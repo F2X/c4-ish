@@ -1,3 +1,3 @@
 # Visualisation
 
-Intention : en tant qu'ingenieur en electronique, je veux pouvoir visualiser un projet d'electronique existant, quelqu'il soit, sans recourrier a kicad ou autre logiciel de CAO, pour comprendre et documenter l'architecture a des fins de verification et controle.
+Intention : As an electronics engineer, I want to view the architecture of an existing KiCad project without opening KiCad or any other CAD tool, so that I can understand and document it for design verification.
