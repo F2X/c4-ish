@@ -18,3 +18,23 @@ composant un par un.
 | REQ-VUE-rcm5 Chaque bloc affiche son nombre de composants, et leur liste quand on le sélectionne. | |
 
 Question : quand le schéma ne dit pas quels composants forment un bloc, l'outil doit-il les regrouper automatiquement d'après leurs connexions ?
+
+## Cas : descendre dans un schéma réparti sur plusieurs pages
+
+Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
+L'auteur a rangé le schéma en pages imbriquées : la page principale montre un rectangle par
+sous-page, chacun nommé, et une sous-page peut elle-même contenir des sous-pages. Elle veut
+voir d'abord les grandes fonctions de la carte, ouvrir l'une d'elles pour voir ce qu'elle
+contient, puis remonter.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-d8dv Quand le schéma est réparti en sous-pages, chaque sous-page de la page principale devient un bloc, au nom que l'auteur lui a donné. | |
+| REQ-VUE-r0jy Ouvrir un bloc qui contient des sous-pages affiche une vue de même forme, un bloc par sous-page : on descend d'un niveau. | |
+| REQ-VUE-0dmc La vue montre toujours où l'on se trouve (par exemple `Carte › Alimentation`) et permet de remonter d'un niveau. | |
+| REQ-VUE-vabx Les composants posés sur la page principale, hors de toute sous-page, forment un bloc à part « Hors sous-pages ». | |
+| REQ-VUE-bsdg Le nombre de composants d'un bloc compte aussi ceux de toutes ses sous-pages. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-rcm5] | |
