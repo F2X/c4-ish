@@ -1,0 +1,6 @@
+{
+  "version": "0.2",
+  "specNode": "specs",
+  "nav": { "strategy": "index", "file": "specs/README.md" },
+  "domains": { "VUE": "Visualisation de l'architecture d'un projet existant" }
+}
