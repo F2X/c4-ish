@@ -38,3 +38,24 @@ contient, puis remonter.
 | [REQ-VUE-me43] | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-rcm5] | |
+
+## Cas : ouvrir un dossier où il manque une sous-page
+
+Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
+Le schéma est rangé en pages imbriquées, chaque sous-page étant un fichier à part ; sur la
+page principale, le rectangle de chaque sous-page porte ses points de connexion, qui nomment
+les fils qui en entrent et en sortent. L'auteur a oublié l'un de ces fichiers. Elle veut
+quand même voir la carte et savoir ce qui manque.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-dmdd Si une sous-page manque, l'outil ouvre quand même le projet et montre tout le reste. | |
+| REQ-VUE-a44v Le bloc de la sous-page manquante apparaît, marqué en toutes lettres « Sous-page manquante », avec le nom du fichier attendu. | |
+| REQ-VUE-4g6v Les traits de ce bloc vers les autres restent affichés, d'après les points de connexion dessinés sur la page principale. | |
+| REQ-VUE-265b Le nombre de composants du bloc manquant s'affiche « inconnu », et le total de la carte est signalé incomplet. | |
+| REQ-VUE-9agn À l'ouverture, un message liste les fichiers manquants. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-bsdg] | |
