@@ -135,3 +135,22 @@ pourquoi et savoir quoi faire.
 | REQ-VUE-ysfg Le message dit quoi faire ensuite : choisir un autre dossier, ou redemander le fichier à l'auteur. | |
 | REQ-VUE-4b6x Quand la page principale est abîmée, aucune vue partielle n'est montrée. | |
 | [REQ-VUE-0jvk] | |
+
+## Cas : ouvrir un fichier enregistré par une version de KiCad non prise en charge
+
+Une ingénieure électronique ouvre une carte dans l'outil, sans avoir KiCad installé. KiCad
+change son format de fichier d'une version à l'autre, et chaque fichier indique la version
+qui l'a enregistré ; l'outil ne sait lire qu'une liste de versions. Le schéma est rangé en
+pages imbriquées, et l'un des fichiers vient d'une version que l'outil ne lit pas. Elle veut
+savoir ce qui est refusé, pourquoi, et quelles versions marchent.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-bbhn L'outil affiche la liste des versions de KiCad qu'il sait lire. | |
+| REQ-VUE-0cx8 La version la plus récente de KiCad est prise en charge avant les plus anciennes. | |
+| REQ-VUE-ntmy Une sous-page d'une version non prise en charge est refusée : son bloc est marqué « Version de KiCad non prise en charge » avec le nom du fichier, et le reste de la carte s'affiche. | |
+| REQ-VUE-1f7b Quand la page principale vient d'une version non prise en charge, le message d'erreur en pleine page donne cette raison. | |
+| REQ-VUE-j88k Chaque refus pour version donne la version trouvée et les versions prises en charge. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-p1ct] | |
+| [REQ-VUE-y3jh] | |
