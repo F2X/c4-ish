@@ -154,3 +154,22 @@ savoir ce qui est refusé, pourquoi, et quelles versions marchent.
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-p1ct] | |
 | [REQ-VUE-y3jh] | |
+
+## Cas : ouvrir une carte dont un fichier est illisible faute de droits
+
+Une ingénieure électronique ouvre une carte depuis un dossier partagé, sans avoir KiCad
+installé. Le schéma est rangé en pages imbriquées, chaque page dans son propre fichier. Tous
+les fichiers sont là, mais l'un d'eux est protégé par des droits d'accès qui ne la concernent
+pas : l'outil le voit, mais ne peut pas le lire. Elle veut voir ce qui est lisible, savoir ce
+qui ne l'est pas, et savoir quoi faire.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-6bd9 Un fichier de sous-page présent mais illisible est signalé en erreur : son bloc est marqué « Fichier illisible » avec le nom du fichier, et le reste de la carte s'affiche. | |
+| REQ-VUE-ay3m Le nombre de composants d'un bloc illisible s'affiche « inconnu », et le total de la carte est signalé incomplet. | |
+| REQ-VUE-wj13 À l'ouverture, un message liste les fichiers illisibles. | |
+| REQ-VUE-tqh8 Quand la page principale est illisible, le message d'erreur en pleine page donne cette raison. | |
+| REQ-VUE-atn9 Le message dit que l'accès au fichier est refusé et invite à demander l'accès à la personne qui a partagé le dossier. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-p1ct] | |
+| [REQ-VUE-y3jh] | |
