@@ -157,7 +157,7 @@ savoir ce qui est refusé, pourquoi, et quelles versions marchent.
 | Règle | Priorité |
 |---|---|
 | REQ-VUE-bbhn L'outil affiche la liste des versions de KiCad qu'il sait lire. | |
-| REQ-VUE-0cx8 L'outil lit les fichiers de la version la plus récente de KiCad. | |
+| REQ-VUE-0cx8 L'outil lit au moins les fichiers de la version la plus récente de KiCad. | |
 | REQ-VUE-ntmy Une sous-page d'une version non prise en charge est refusée : son bloc est marqué « Version de KiCad non prise en charge » avec le nom du fichier, et le reste de la carte s'affiche. | |
 | REQ-VUE-1f7b Quand la page principale vient d'une version non prise en charge, le message d'erreur en pleine page donne cette raison. | |
 | REQ-VUE-j88k Chaque refus pour version donne la version trouvée et les versions prises en charge. | |
