@@ -82,7 +82,7 @@ Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque compo
 |---|---|
 | REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc. | |
 | REQ-VUE-es47 Un composant dont une partie seulement des pattes est reliée à un fil, et dont une autre patte n'est reliée à aucun fil sans que l'auteur l'ait marquée non connectée, est signalé « Patte non reliée », avec le nombre de pattes concernées. | |
-| REQ-VUE-we3m Les trous de fixation, les logos et les repères d'alignement ne sont pas des composants : ils ne sont ni comptés, ni listés, ni signalés « Non relié », sauf un trou de fixation à pastille, qui reste soumis au contrôle « Non relié ». | |
+| REQ-VUE-we3m Les trous de fixation, les logos et les repères d'alignement ne sont pas des composants : ils ne sont ni comptés, ni listés, ni signalés « Non relié ». | |
 | REQ-VUE-t608 Les trous de fixation et les logos ne sont pas dessinés dans la vue. | |
 | REQ-VUE-ke4h Un bloc dont le contenu est connu et où n'entre aucun fil marqué comme alimentation par l'auteur est signalé « Sans alimentation ». | |
 | REQ-VUE-nq7r Quand aucun fil de la carte n'est marqué comme alimentation, le contrôle « Sans alimentation » n'est pas fait : aucun bloc n'est signalé, et le résumé des signalements le dit en une ligne. | |
@@ -310,7 +310,7 @@ qui sera monté sur la carte.
 | REQ-VUE-0dc6 Un symbole marqué « Exclure de la carte » dans KiCad n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
 | REQ-VUE-040m Un point de test qui n'est qu'une pastille du circuit imprimé, sans pièce montée, n'est ni compté ni listé. | |
 | REQ-VUE-q00t Un point de test qui est une pièce montée (picot, boucle) est compté et listé comme un composant. | |
-| REQ-VUE-hhcy Tout point de test, pastille ou pièce montée, est soumis au contrôle « Non relié ». | |
+| REQ-VUE-hhcy Un point de test qui est une pièce montée (picot, boucle) est soumis au contrôle « Non relié » ; une pastille ne l'est pas. | |
 | REQ-VUE-v5ya Un point de test dont l'empreinte n'est pas renseignée est compté, et signalé « Point de test sans empreinte » dans le résumé des signalements. | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
