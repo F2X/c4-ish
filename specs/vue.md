@@ -80,3 +80,22 @@ Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque compo
 | [REQ-VUE-g46d] | |
 
 Question : les composants sans patte électrique (trou de fixation, logo) doivent-ils apparaître dans la vue ?
+
+## Cas : voir un produit fait de deux cartes reliées par un câble
+
+Une ingénieure électronique reçoit un produit fait de deux cartes, sans avoir KiCad installé.
+Chaque carte est un projet KiCad à part ; un câble relie un connecteur de l'une à un
+connecteur de l'autre, et aucun des deux dossiers ne décrit le câble lui-même. Elle veut
+voir le produit entier sur une seule vue, ce qui passe dans le câble, puis le détail de
+chaque carte.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-srac L'outil ouvre ensemble plusieurs projets KiCad d'un même produit, et la vue la plus haute montre un bloc par carte, au nom de son projet. | |
+| REQ-VUE-4rek Ouvrir le bloc d'une carte montre les blocs de cette carte, comme si elle était ouverte seule. | |
+| REQ-VUE-kzwv Un trait relie deux cartes quand un câble branche un connecteur de l'une sur un connecteur de l'autre, et il porte le nom des signaux qui passent dans le câble. | |
+| REQ-VUE-j962 Quand les deux cartes nomment différemment le même fil du câble, le trait montre les deux noms. | |
+| REQ-VUE-gve9 Quand les dossiers ne disent pas quel connecteur est branché sur lequel, l'outil demande à l'utilisateur de l'indiquer. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-0dmc] | |
