@@ -264,7 +264,7 @@ que l'outil change son choix à sa place.
 
 | Règle | Priorité |
 |---|---|
-| REQ-VUE-2gvj Quand les deux connecteurs appariés par l'utilisateur n'ont pas le même nombre de broches, le trait du câble est marqué « Connecteurs incompatibles », avec le nombre de broches de chacun. | |
+| REQ-VUE-2gvj Quand les deux connecteurs appariés par l'utilisateur n'ont pas le même nombre de broches, le trait du câble est marqué « Nombres de broches différents », avec le nombre de broches de chacun. | |
 | REQ-VUE-4g6q La broche de blindage d'un connecteur ne compte pas dans la comparaison du nombre de broches. | |
 | REQ-VUE-7efm Quand le câble amène une alimentation d'une carte sur la masse ou sur une autre alimentation de l'autre carte, le trait est marqué « Alimentation croisée », avec le nom des deux fils. | |
 | REQ-VUE-s3w4 L'outil ne corrige jamais de lui-même l'appariement indiqué par l'utilisateur, mais peut en proposer un. | |
