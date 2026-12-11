@@ -99,3 +99,20 @@ chaque carte.
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-0dmc] | |
+
+## Cas : exporter la vue pour un rapport de revue de conception
+
+Une ingénieure électronique prépare la revue de conception d'une carte, sans avoir KiCad
+installé, et écrit un rapport auquel elle veut joindre la vue de l'architecture. Dans KiCad,
+l'auteur a rempli le cartouche du schéma : nom du projet, révision et date. Elle veut un
+export qu'un relecteur comprenne sans l'outil, même imprimé.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-f0mg La vue affichée s'exporte en image et en PDF. | |
+| REQ-VUE-56e0 L'export reproduit le niveau affiché, avec le chemin (par exemple `Carte › Alimentation`) écrit en titre. | |
+| REQ-VUE-ksk5 L'export porte le nom du projet, la révision et la date inscrites par l'auteur dans KiCad, et la date de l'export. | |
+| REQ-VUE-fmfg Les signalements restent lisibles dans l'export, y compris imprimé en noir et blanc. | |
+| REQ-VUE-vf46 Un seul PDF peut contenir tous les niveaux de la carte, un niveau par page. | |
+| [REQ-VUE-0dmc] | |
+| [REQ-VUE-w79b] | |
