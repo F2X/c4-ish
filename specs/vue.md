@@ -506,3 +506,19 @@ que des trous de fixation. Elle veut savoir si ces groupes apparaissent dans la 
 | REQ-VUE-4n2g Un groupe qui ne contient ni composant ni sous-page (seulement du texte, des dessins, des logos ou des trous de fixation) ne devient pas un bloc. | |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-we3m] | |
+
+## Cas : rouvrir une carte où l'auteur a créé des groupes après un regroupement confirmé
+
+Une ingénieure électronique ouvre une carte d'une seule page, sans avoir KiCad installé. L'auteur
+n'y avait créé aucun groupe : un lundi, elle confirme le regroupement que l'outil lui propose.
+Le mardi, l'auteur crée des groupes dans KiCad. Elle rouvre le projet et veut savoir ce que devient
+son regroupement.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-aq7a Quand le schéma contient des groupes de l'auteur alors qu'un regroupement avait été confirmé, ce sont les groupes de l'auteur qui forment les blocs. | |
+| REQ-VUE-syv6 Le regroupement confirmé est alors gardé à part, marqué « Obsolète », et l'utilisateur peut encore l'afficher. | |
+| REQ-VUE-k7zc À cette ouverture, la vue signale en une ligne que les groupes de l'auteur remplacent le regroupement confirmé. | |
+| [REQ-VUE-yq2s] | |
+| [REQ-VUE-saz9] | |
+| [REQ-VUE-ymes] | |
