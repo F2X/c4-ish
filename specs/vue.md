@@ -59,3 +59,24 @@ quand même voir la carte et savoir ce qui manque.
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
+
+## Cas : repérer les oublis de câblage
+
+Une ingénieure électronique doit vérifier une carte avant sa fabrication, à partir du dossier
+KiCad et sans avoir KiCad installé. Le schéma est rangé en pages imbriquées, et l'auteur
+marque les fils d'alimentation avec des symboles d'alimentation (comme le 3,3 V ou la masse).
+Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque composant.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc. | |
+| REQ-VUE-we3m Un composant sans patte électrique (trou de fixation, logo) n'est jamais signalé « Non relié ». | |
+| REQ-VUE-ke4h Un bloc où n'entre aucun fil marqué comme alimentation par l'auteur est signalé « Sans alimentation ». | |
+| REQ-VUE-w79b Chaque signalement dit en mots ce qui ne va pas, jamais par la seule couleur. | |
+| REQ-VUE-jsxp Un résumé liste tous les signalements de la carte ; choisir une ligne montre le bloc concerné. | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-g46d] | |
+
+Question : les composants sans patte électrique (trou de fixation, logo) doivent-ils apparaître dans la vue ?
