@@ -72,7 +72,7 @@ Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque compo
 | Règle | Priorité |
 |---|---|
 | REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc. | |
-| REQ-VUE-es47 Un composant dont une patte n'est reliée à aucun fil, sans que l'auteur l'ait marquée non connectée, est signalé « Patte non reliée », avec le nombre de pattes concernées. | |
+| REQ-VUE-es47 Un composant dont une partie seulement des pattes est reliée à un fil, et dont une autre patte n'est reliée à aucun fil sans que l'auteur l'ait marquée non connectée, est signalé « Patte non reliée », avec le nombre de pattes concernées. | |
 | REQ-VUE-we3m Les trous de fixation et les logos ne sont pas des composants : ils ne sont ni comptés, ni listés, ni signalés « Non relié ». | |
 | REQ-VUE-ke4h Un bloc dont le contenu est connu et où n'entre aucun fil marqué comme alimentation par l'auteur est signalé « Sans alimentation ». | |
 | REQ-VUE-nq7r Quand aucun fil de la carte n'est marqué comme alimentation, le contrôle « Sans alimentation » n'est pas fait : aucun bloc n'est signalé, et le résumé des signalements le dit en une ligne. | |
