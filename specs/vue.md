@@ -227,3 +227,20 @@ invente ces valeurs, et elle veut que le rapport montre qu'elles manquent.
 | [REQ-VUE-f0mg] | |
 | [REQ-VUE-fmfg] | |
 | [REQ-VUE-jsxp] | |
+
+## Cas : voir une carte dont des sous-pages n'ont pas de nom ou portent le même nom
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le schéma est rangé en
+pages imbriquées, et chaque sous-page devient un bloc au nom que l'auteur lui a donné. Mais
+deux sous-pages portent le même nom, et une autre n'en a pas. Elle veut pouvoir distinguer
+chaque bloc, et savoir que les noms posent problème.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-qk4w Une sous-page sans nom devient un bloc qui porte le nom de son fichier, marqué « Sans nom dans KiCad ». | |
+| REQ-VUE-k1nq Quand deux sous-pages d'une même page portent le même nom, leurs deux blocs sont marqués « Nom en double » et affichent chacun le nom de leur fichier. | |
+| REQ-VUE-xzj6 Ces deux signalements apparaissent dans le résumé des signalements de la vue. | |
+| REQ-VUE-xhe5 Dans le chemin affiché en haut de la vue, un bloc sans nom ou au nom en double est désigné par son nom suivi du nom de son fichier. | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-0dmc] | |
+| [REQ-VUE-jsxp] | |
