@@ -376,3 +376,22 @@ Elle veut quand même voir et exporter les deux cartes, sans que le manque passe
 | [REQ-VUE-1yy0] | |
 | [REQ-VUE-4rek] | |
 | [REQ-VUE-jsxp] | |
+
+## Cas : rouvrir un produit dont le branchement du câble a déjà été indiqué
+
+Une ingénieure électronique a ouvert ensemble les deux cartes d'un produit, sans avoir KiCad
+installé, et a indiqué quel connecteur du câble est branché sur lequel. Elle rouvre le produit
+les jours suivants, pendant que l'auteur continue de modifier ses cartes, puis le transmet à
+un collègue. Les dossiers KiCad appartiennent à l'auteur : elle ne doit pas les modifier.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-ex5f L'outil ne modifie jamais les fichiers des projets KiCad qu'il ouvre. | |
+| REQ-VUE-k78p L'outil retient, d'une ouverture à l'autre, les projets ouverts ensemble et l'appariement confirmé du câble. | |
+| REQ-VUE-r619 Un appariement proposé par l'outil et jamais confirmé n'est pas retenu. | |
+| REQ-VUE-qtq6 Quand un projet a changé depuis (connecteur disparu, nombre de broches différent), l'appariement retenu est gardé et signalé « Appariement à revoir ». | |
+| REQ-VUE-8b95 L'utilisateur peut enregistrer les projets ouverts ensemble et leur appariement dans un fichier à part, et le transmettre à un collègue qui retrouve la même vue. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-srac] | |
+| [REQ-VUE-gve9] | |
+| [REQ-VUE-4d3m] | |
