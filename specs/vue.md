@@ -340,3 +340,22 @@ quelle révision porte l'export, et être alertée de l'écart.
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-jsxp] | |
+
+## Cas : voir un produit dont l'appariement du câble a été proposé par l'outil sans être confirmé
+
+Une ingénieure électronique ouvre ensemble les deux cartes d'un produit, reliées par un câble,
+sans avoir KiCad installé. Les dossiers ne disent pas quel connecteur est branché sur lequel :
+l'outil le lui demande et suggère une réponse. Pressée, elle ferme la question sans confirmer,
+puis exporte la vue. Elle ne veut pas que la suggestion passe pour un fait établi.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-1yy0 Quand l'outil demande quel connecteur est branché sur lequel, il peut présenter un appariement proposé, que l'utilisateur confirme ou change. | |
+| REQ-VUE-bsvd Tant qu'il n'est pas confirmé, un appariement proposé est dessiné marqué « Proposé », distinct d'un appariement confirmé. | |
+| REQ-VUE-htvy L'outil ne propose jamais un appariement qui serait signalé « Connecteurs incompatibles » ou « Alimentation croisée ». | |
+| REQ-VUE-2atr L'export d'une vue qui contient un appariement non confirmé le montre avec la mention « Proposé, non confirmé ». | |
+| REQ-VUE-kdt2 L'outil ne propose un appariement qu'entre deux connecteurs de même nombre de broches qui ont au moins un nom de signal en commun. | |
+| [REQ-VUE-gve9] | |
+| [REQ-VUE-s3w4] | |
+| [REQ-VUE-4d3m] | |
+| [REQ-VUE-kzwv] | |
