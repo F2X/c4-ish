@@ -23,11 +23,12 @@ composant un par un.
 | REQ-VUE-ymes Un regroupement confirmé par l'utilisateur est retenu d'une ouverture à l'autre. | |
 | REQ-VUE-pccw Un groupe qui contient d'autres groupes devient un bloc qui s'ouvre sur un bloc par sous-groupe, comme une sous-page. | |
 | REQ-VUE-9pp9 Dans un tel bloc, les composants qui ne sont dans aucun de ses sous-groupes forment un bloc à part « Hors sous-groupe ». | |
+| REQ-VUE-dea6 Un fil qui relie deux blocs sans étiquette posée par l'auteur est un signal sans nom : le trait porte le nombre de signaux sans nom, à côté du nom des autres. | |
+| REQ-VUE-367c Sélectionner un trait montre, pour chaque signal sans nom, les broches qu'il relie, par repère du composant et numéro de broche. | |
+| REQ-VUE-180t L'outil n'invente jamais de nom pour un signal que l'auteur n'a pas nommé. | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-r0jy] | |
 | [REQ-VUE-0dmc] | |
-
-Question : quand les fils entre deux blocs n'ont pas de nom donné par l'auteur, que porte le trait ?
 
 ## Cas : descendre dans un schéma réparti sur plusieurs pages
 
