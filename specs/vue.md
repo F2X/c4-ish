@@ -19,6 +19,8 @@ composant un par un.
 
 Question : quand le schéma ne dit pas quels composants forment un bloc, l'outil doit-il les regrouper automatiquement d'après leurs connexions ?
 
+Question : quand les fils entre deux blocs n'ont pas de nom donné par l'auteur, que porte le trait ?
+
 ## Cas : descendre dans un schéma réparti sur plusieurs pages
 
 Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
