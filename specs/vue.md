@@ -83,7 +83,7 @@ Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque compo
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-g46d] | |
 
-Question : les composants sans patte électrique (trou de fixation, logo) doivent-ils apparaître dans la vue ?
+Question : les trous de fixation et les logos sont-ils dessinés dans la vue, même sans être comptés ni listés ?
 
 ## Cas : voir un produit fait de deux cartes reliées par un câble
 
