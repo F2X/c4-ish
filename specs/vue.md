@@ -80,7 +80,7 @@ Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque compo
 
 | Règle | Priorité |
 |---|---|
-| REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc. | |
+| REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc, sauf si l'auteur a marqué toutes ses pattes non connectées. | |
 | REQ-VUE-es47 Un composant dont une partie seulement des pattes est reliée à un fil, et dont une autre patte n'est reliée à aucun fil sans que l'auteur l'ait marquée non connectée, est signalé « Patte non reliée », avec le nombre de pattes concernées. | |
 | REQ-VUE-we3m Les trous de fixation, les logos et les repères d'alignement ne sont pas des composants : ils ne sont ni comptés, ni listés, ni signalés « Non relié ». | |
 | REQ-VUE-t608 Les trous de fixation et les logos ne sont pas dessinés dans la vue. | |
@@ -536,3 +536,14 @@ des composants, pour être sûre qu'aucune vraie pièce ne disparaît du compte.
 | [REQ-VUE-040m] | |
 
 À vérifier : quels symboles de la bibliothèque KiCad ont 0 patte ou sont exclus de la nomenclature, et lesquels sont de vraies pièces — bibliothèque de symboles KiCad 10.0.8 installée, et quelques projets publics
+
+## Cas : voir une carte dont une pièce a toutes ses pattes marquées non connectées
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Une entretoise métallique,
+soudée sur la carte, a deux pattes, et l'auteur a marqué chacune « non connecté » : elle n'est
+reliée à rien, exprès. Elle ne veut pas d'alerte pour une pièce que l'auteur a déclarée libre.
+
+| Règle | Priorité |
+|---|---|
+| [REQ-VUE-bftj] | |
+| [REQ-VUE-es47] | |
