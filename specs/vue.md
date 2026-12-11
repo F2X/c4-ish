@@ -73,7 +73,7 @@ Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque compo
 |---|---|
 | REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc. | |
 | REQ-VUE-we3m Les trous de fixation et les logos ne sont pas des composants : ils ne sont ni comptés, ni listés, ni signalés « Non relié ». | |
-| REQ-VUE-ke4h Un bloc où n'entre aucun fil marqué comme alimentation par l'auteur est signalé « Sans alimentation ». | |
+| REQ-VUE-ke4h Un bloc dont le contenu est connu et où n'entre aucun fil marqué comme alimentation par l'auteur est signalé « Sans alimentation ». | |
 | REQ-VUE-w79b Chaque signalement dit en mots ce qui ne va pas, jamais par la seule couleur. | |
 | REQ-VUE-jsxp Un résumé liste tous les signalements de la carte ; choisir une ligne montre le bloc concerné. | |
 | [REQ-VUE-d8dv] | |
@@ -173,3 +173,21 @@ qui ne l'est pas, et savoir quoi faire.
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-p1ct] | |
 | [REQ-VUE-y3jh] | |
+
+## Cas : vérifier le câblage d'une carte dont un bloc a un contenu inconnu
+
+Avant la fabrication, une ingénieure électronique vérifie le câblage d'une carte sans avoir
+KiCad installé : l'outil signale les composants reliés à aucun fil et les blocs où n'entre
+aucun fil d'alimentation. Le schéma est rangé en pages imbriquées, et une sous-page manque
+dans le dossier : du bloc correspondant, on ne connaît que les points de connexion. Elle ne
+veut pas de fausse alerte sur ce bloc, mais elle veut savoir qu'il n'a pas été vérifié.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-4rdp Un bloc dont la sous-page manque est exclu des contrôles « Sans alimentation » et « Non relié ». | |
+| REQ-VUE-zx24 Il en va de même pour un bloc illisible ou d'une version de KiCad non prise en charge : tout bloc au contenu inconnu est exclu des contrôles. | |
+| REQ-VUE-3wck Le résumé des signalements indique chaque bloc non contrôlé, avec la raison. | |
+| [REQ-VUE-a44v] | |
+| [REQ-VUE-4g6v] | |
+| [REQ-VUE-jsxp] | |
+| [REQ-VUE-ke4h] | |
