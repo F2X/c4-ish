@@ -308,11 +308,14 @@ qui sera monté sur la carte.
 |---|---|
 | REQ-VUE-w5w7 Un symbole dont le repère commence par « # » (symbole d'alimentation, drapeau d'alimentation) n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
 | REQ-VUE-0dc6 Un symbole marqué « Exclure de la carte » dans KiCad n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
+| REQ-VUE-040m Un point de test qui n'est qu'une pastille du circuit imprimé, sans pièce montée, n'est ni compté ni listé. | |
+| REQ-VUE-q00t Un point de test qui est une pièce montée (picot, boucle) est compté et listé comme un composant. | |
+| REQ-VUE-hhcy Tout point de test, pastille ou pièce montée, est soumis au contrôle « Non relié ». | |
+| REQ-VUE-v5ya Un point de test dont l'empreinte n'est pas renseignée est compté, et signalé « Point de test sans empreinte » dans le résumé des signalements. | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bftj] | |
-
-Question : un point de test est-il un composant comme les autres (compté, listé, soumis au contrôle « Non relié ») ?
+| [REQ-VUE-jsxp] | |
 
 Question : faut-il reformuler [REQ-VUE-we3m] en « un élément sans patte électrique (trou de fixation, logo, repère d'alignement) n'est pas un composant », sachant qu'un trou de fixation à pastille deviendrait alors un composant ?
 
