@@ -395,3 +395,21 @@ un collègue. Les dossiers KiCad appartiennent à l'auteur : elle ne doit pas le
 | [REQ-VUE-srac] | |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-4d3m] | |
+
+## Cas : ouvrir une carte dont un fichier de sous-page est abîmé
+
+Une ingénieure électronique reçoit le dossier d'une carte et l'ouvre sans avoir KiCad
+installé. Le schéma est rangé en pages imbriquées. Le fichier d'une sous-page est bien dans
+le dossier, mais il est abîmé : vide, coupé pendant l'envoi, ou pas un fichier KiCad. Elle
+veut voir le reste de la carte, savoir quel fichier pose problème, et quoi faire.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-7zcm Un fichier de sous-page présent mais abîmé (vide, coupé, ou qui n'est pas un fichier KiCad) est signalé en erreur : son bloc est marqué « Fichier abîmé » avec le nom du fichier, et le reste de la carte s'affiche. | |
+| REQ-VUE-tv60 Le nombre de composants d'un bloc abîmé s'affiche « inconnu », et le total de la carte est signalé incomplet. | |
+| REQ-VUE-26gt Le message d'ouverture qui liste les fichiers illisibles liste aussi les fichiers abîmés, chacun avec sa raison. | |
+| REQ-VUE-56y5 Pour un fichier abîmé, le message invite à redemander le fichier à l'auteur. | |
+| [REQ-VUE-zx24] | |
+| [REQ-VUE-wj13] | |
+| [REQ-VUE-4b6x] | |
+| [REQ-VUE-0jvk] | |
