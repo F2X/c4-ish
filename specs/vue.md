@@ -531,11 +531,13 @@ des composants, pour être sûre qu'aucune vraie pièce ne disparaît du compte.
 
 | Règle | Priorité |
 |---|---|
+| REQ-VUE-vjse Un symbole qui n'a aucune patte et que l'auteur a exclu de la nomenclature est traité comme un trou de fixation, un logo ou un repère d'alignement. | |
+| REQ-VUE-ppe4 Un composant qui n'a aucune patte mais figure dans la nomenclature est compté et listé, et n'est pas signalé « Non relié ». | |
 | [REQ-VUE-we3m] | |
 | [REQ-VUE-t608] | |
 | [REQ-VUE-040m] | |
 
-À vérifier : quels symboles de la bibliothèque KiCad ont 0 patte ou sont exclus de la nomenclature, et lesquels sont de vraies pièces — bibliothèque de symboles KiCad 10.0.8 installée, et quelques projets publics
+Source : mesure sur la bibliothèque de symboles KiCad 10.0.8 installée (22 911 symboles) et 12 schémas publics. Sur 63 symboles sans patte, 20 sont de vraies pièces ; sur les 38 sans patte et exclus de la nomenclature, un seul en est une (une vis).
 
 ## Cas : voir une carte dont une pièce a toutes ses pattes marquées non connectées
 
