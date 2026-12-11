@@ -359,3 +359,20 @@ puis exporte la vue. Elle ne veut pas que la suggestion passe pour un fait étab
 | [REQ-VUE-s3w4] | |
 | [REQ-VUE-4d3m] | |
 | [REQ-VUE-kzwv] | |
+
+## Cas : voir un produit dont personne n'a indiqué le branchement du câble
+
+Une ingénieure électronique ouvre ensemble les deux cartes d'un produit, sans avoir KiCad
+installé. Les dossiers ne disent pas quel connecteur du câble est branché sur lequel, et
+l'outil n'a aucune réponse à suggérer. Elle ne connaît pas la réponse et ferme la question.
+Elle veut quand même voir et exporter les deux cartes, sans que le manque passe inaperçu.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-zaey Quand l'utilisateur ferme la question de l'appariement sans répondre et que l'outil n'a rien proposé, les cartes s'affichent sans trait de câble entre elles, avec la mention « Câble non indiqué ». | |
+| REQ-VUE-k9zq « Câble non indiqué » apparaît dans le résumé des signalements, et choisir cette ligne repose la question de l'appariement. | |
+| REQ-VUE-h9nv L'export d'une vue où le câble n'est pas indiqué porte la mention « Câble non indiqué ». | |
+| [REQ-VUE-gve9] | |
+| [REQ-VUE-1yy0] | |
+| [REQ-VUE-4rek] | |
+| [REQ-VUE-jsxp] | |
