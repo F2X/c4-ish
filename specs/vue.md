@@ -209,3 +209,21 @@ telle qu'on la fabrique, et savoir que les deux blocs sont le même dessin.
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
+
+## Cas : exporter la vue d'une carte dont le cartouche est incomplet
+
+Une ingénieure électronique prépare une revue de conception sans avoir KiCad installé, et
+exporte la vue pour le rapport. L'auteur du schéma a laissé vides certaines cases du
+cartouche, le cadre d'identification du plan : révision et date. Elle ne veut pas que l'outil
+invente ces valeurs, et elle veut que le rapport montre qu'elles manquent.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-gckg Quand le cartouche n'a pas de révision, l'export n'écrit rien à sa place et porte l'avertissement « Révision non renseignée dans KiCad ». | |
+| REQ-VUE-j9qf Quand le cartouche n'a pas de date, l'export n'écrit rien à sa place et porte l'avertissement « Date non renseignée dans KiCad ». | |
+| REQ-VUE-kzsf Quand le cartouche n'a pas de nom de projet, l'export n'écrit rien à sa place et porte l'avertissement « Nom du projet non renseigné dans KiCad ». | |
+| REQ-VUE-5fq4 Chaque information manquante du cartouche apparaît aussi dans le résumé des signalements de la vue. | |
+| [REQ-VUE-ksk5] | |
+| [REQ-VUE-f0mg] | |
+| [REQ-VUE-fmfg] | |
+| [REQ-VUE-jsxp] | |
