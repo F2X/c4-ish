@@ -461,3 +461,19 @@ revue dise laquelle elle a regardée.
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-k231] | |
+
+## Cas : ouvrir une sous-page dont l'auteur a regroupé les composants
+
+Une ingénieure électronique ouvre une carte répartie en sous-pages, sans avoir KiCad installé.
+La sous-page « Alimentation » n'a pas de sous-page à elle, mais l'auteur y a créé des groupes
+dans KiCad, un par circuit qui fabrique une tension. Elle ouvre le bloc « Alimentation » et veut
+voir ces briques plutôt qu'une liste à plat de ses composants.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-8mh4 Ouvrir le bloc d'une sous-page qui n'a pas de sous-page, mais où l'auteur a créé des groupes, affiche un bloc par groupe, au nom du groupe. | |
+| REQ-VUE-yvxj Dans ce bloc, les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
+| REQ-VUE-43pv Une sous-page sans sous-page ni groupe ne s'ouvre pas sur d'autres blocs : l'outil n'y propose pas de regroupement, et on voit sa liste de composants. | |
+| [REQ-VUE-pccw] | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-rcm5] | |
