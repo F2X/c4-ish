@@ -277,5 +277,10 @@ noyée sous les traits d'alimentation.
 | REQ-VUE-aajx Deux blocs partagent aussi un fil quand ils portent chacun un symbole d'alimentation ou une étiquette globale du même nom, même sans fil dessiné entre eux. | |
 | REQ-VUE-xqb1 Les alimentations et la masse ne sont pas dessinées en traits entre les blocs : chaque bloc affiche la liste des alimentations qu'il reçoit. | |
 | REQ-VUE-k2z4 Un symbole d'alimentation posé dans un bloc compte comme un fil d'alimentation qui entre dans ce bloc. | |
+| REQ-VUE-gsx5 Deux fils dont les noms ne diffèrent que par les majuscules sont deux fils différents : « SDA » et « sda » ne relient pas deux blocs. | |
+| REQ-VUE-601h Sur un schéma d'une seule page, des étiquettes locales de même nom relient aussi les blocs entre eux. Sur des pages différentes, elles ne les relient pas. | |
+| REQ-VUE-a5qe Une patte d'alimentation invisible relie le composant au fil d'alimentation du même nom, et compte comme un fil d'alimentation qui entre dans son bloc. | |
+| REQ-VUE-ejb5 Une étiquette ou un symbole qui ne touche aucun fil ne relie rien. | |
+| REQ-VUE-86c2 Quand deux fils ne diffèrent que par les majuscules, ils sont signalés « Noms proches » dans le résumé des signalements. | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
