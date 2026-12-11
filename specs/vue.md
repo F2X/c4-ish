@@ -296,6 +296,8 @@ noyée sous les traits d'alimentation.
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
 
+Question : un symbole d'alimentation posé dans un bloc doit-il suffire à lever « Sans alimentation » quand aucun bloc de la carte ne produit cette alimentation, sachant que le schéma ne dit pas de façon fiable qui la produit ?
+
 ## Cas : compter les composants d'une carte qui porte aussi des symboles sans rôle de composant
 
 Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Un bloc annonce plus
