@@ -329,7 +329,7 @@ Elle veut que le compte des composants reflète la carte, et savoir où se trouv
 | Règle | Priorité |
 |---|---|
 | REQ-VUE-r431 Un composant dont les parties sont réparties dans plusieurs blocs compte une seule fois, dans le total de la carte comme dans celui de tout bloc qui contient plusieurs de ses parties. | |
-| REQ-VUE-5rrq Ce composant appartient au bloc qui contient sa première partie. | |
+| REQ-VUE-5rrq Ce composant appartient au bloc qui contient sa partie de plus petit numéro. | |
 | REQ-VUE-02j8 Les autres blocs où apparaît une de ses parties la listent avec la mention « Partie de <repère>, compté dans <bloc> », sans la compter. | |
 | REQ-VUE-kckm Partager un composant ne crée pas de trait entre deux blocs. | |
 | [REQ-VUE-me43] | |
