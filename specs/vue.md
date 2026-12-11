@@ -304,3 +304,21 @@ qui sera monté sur la carte.
 Question : un point de test est-il un composant comme les autres (compté, listé, soumis au contrôle « Non relié ») ?
 
 Question : faut-il reformuler [REQ-VUE-we3m] en « un élément sans patte électrique (trou de fixation, logo, repère d'alignement) n'est pas un composant », sachant qu'un trou de fixation à pastille deviendrait alors un composant ?
+
+## Cas : voir une carte dont un composant a ses parties réparties sur plusieurs blocs
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Un circuit intégré
+regroupe plusieurs fonctions dans un seul boîtier, et l'auteur a dessiné chacune de ses
+parties sur une sous-page différente. Sur la carte fabriquée, il n'y a qu'une seule puce.
+Elle veut que le compte des composants reflète la carte, et savoir où se trouve chaque partie.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-r431 Un composant dont les parties sont réparties dans plusieurs blocs compte une seule fois, dans le total de la carte comme dans celui de tout bloc qui contient plusieurs de ses parties. | |
+| REQ-VUE-5rrq Ce composant appartient au bloc qui contient sa première partie. | |
+| REQ-VUE-02j8 Les autres blocs où apparaît une de ses parties la listent avec la mention « Partie de <repère>, compté dans <bloc> », sans la compter. | |
+| REQ-VUE-kckm Partager un composant ne crée pas de trait entre deux blocs. | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-bsdg] | |
+| [REQ-VUE-g46d] | |
