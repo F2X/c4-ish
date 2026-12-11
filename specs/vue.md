@@ -322,3 +322,21 @@ Elle veut que le compte des composants reflète la carte, et savoir où se trouv
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
 | [REQ-VUE-g46d] | |
+
+## Cas : exporter une carte dont les pages n'ont pas le même cartouche
+
+Une ingénieure électronique exporte la vue d'une carte pour une revue de conception, sans
+avoir KiCad installé. Dans KiCad, chaque page a son propre cartouche : l'auteur a mis à jour
+la révision et la date de la page principale, mais pas celles d'une sous-page. Elle veut savoir
+quelle révision porte l'export, et être alertée de l'écart.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-1kz3 Le nom du projet, la révision et la date de l'export viennent du cartouche de la page principale de la carte, quel que soit le niveau exporté. | |
+| REQ-VUE-radn Quand une sous-page a une révision ou une date différente de celles de la page principale, elle est signalée « Cartouche différent » dans le résumé des signalements, avec les deux valeurs. | |
+| REQ-VUE-rmkr Pour un produit de plusieurs cartes, l'export de la vue la plus haute porte le nom, la révision et la date de chaque carte. | |
+| REQ-VUE-1e2d Une sous-page dont le fichier sert à plusieurs blocs n'est signalée « Cartouche différent » qu'une fois, avec la liste de ces blocs. | |
+| [REQ-VUE-ksk5] | |
+| [REQ-VUE-56e0] | |
+| [REQ-VUE-srac] | |
+| [REQ-VUE-jsxp] | |
