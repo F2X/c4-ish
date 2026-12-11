@@ -494,3 +494,15 @@ le bloc « Alimentation » et veut savoir où sont ces composants.
 Question : quand on ouvre le bloc d'une sous-page qui a des sous-pages, où apparaissent les composants posés directement sur elle ?
 
 Question : quand l'auteur a créé des groupes parmi les composants posés hors des sous-pages, à n'importe quel niveau, page principale comprise, ces groupes deviennent-ils des blocs à côté des blocs de sous-pages ?
+
+## Cas : voir une carte dont un groupe ne contient aucun composant
+
+Une ingénieure électronique ouvre une carte d'une seule page, sans avoir KiCad installé. L'auteur
+y a créé des groupes, dont un qui ne contient que le logo et un texte, et un autre qui ne contient
+que des trous de fixation. Elle veut savoir si ces groupes apparaissent dans la vue.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-4n2g Un groupe qui ne contient ni composant ni sous-page (seulement du texte, des dessins, des logos ou des trous de fixation) ne devient pas un bloc. | |
+| [REQ-VUE-yq2s] | |
+| [REQ-VUE-we3m] | |
