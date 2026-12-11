@@ -284,3 +284,23 @@ noyée sous les traits d'alimentation.
 | REQ-VUE-86c2 Quand deux fils ne diffèrent que par les majuscules, ils sont signalés « Noms proches » dans le résumé des signalements. | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
+
+## Cas : compter les composants d'une carte qui porte aussi des symboles sans rôle de composant
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Un bloc annonce plus
+d'éléments qu'il n'a de vrais composants : l'auteur y a posé des symboles d'alimentation, qui
+ne sont que des étiquettes de fil. La carte porte aussi des points de test et des repères
+d'alignement pour la machine de pose. Elle veut que le nombre de composants corresponde à ce
+qui sera monté sur la carte.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-w5w7 Un symbole dont le repère commence par « # » (symbole d'alimentation, drapeau d'alimentation) n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
+| REQ-VUE-0dc6 Un symbole marqué « Exclure de la carte » dans KiCad n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-bftj] | |
+
+Question : un point de test est-il un composant comme les autres (compté, listé, soumis au contrôle « Non relié ») ?
+
+Question : faut-il reformuler [REQ-VUE-we3m] en « un élément sans patte électrique (trou de fixation, logo, repère d'alignement) n'est pas un composant », sachant qu'un trou de fixation à pastille deviendrait alors un composant ?
