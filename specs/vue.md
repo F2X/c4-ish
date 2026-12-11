@@ -1,6 +1,6 @@
 # Visualisation
 
-Intention : As an electronics engineer, I want to view the architecture of an existing KiCad project without opening KiCad or any other CAD tool, so that I can understand and document it for design verification.
+Intention : As an electronics engineer, I want an architecture model of an existing KiCad project, generated from its files and organised in functional blocks and the interfaces between them, viewable without KiCad or any other CAD tool, so that I can understand how the design works and document it for design verification. Reproducing every schematic element is not a goal.
 
 ## Cas : comprendre une petite carte d'un coup d'œil
 
