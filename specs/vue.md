@@ -413,3 +413,20 @@ veut voir le reste de la carte, savoir quel fichier pose problème, et quoi fair
 | [REQ-VUE-wj13] | |
 | [REQ-VUE-4b6x] | |
 | [REQ-VUE-0jvk] | |
+
+## Cas : voir un bloc dont une seule des sous-pages manque
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le schéma est rangé en
+pages imbriquées sur deux niveaux : un bloc contient trois sous-pages, dont deux sont là et
+une manque dans le dossier. Depuis la vue d'ensemble, sans ouvrir le bloc, elle veut savoir
+s'il est complet et si ce qui est connu a bien été vérifié.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-cp52 Quand un bloc contient une sous-page au contenu inconnu, son nombre de composants compte ceux qui sont connus et est signalé incomplet. | |
+| REQ-VUE-7cpe Ce bloc reste soumis aux contrôles « Sans alimentation » et « Non relié » pour son contenu connu ; seule la sous-page au contenu inconnu en est exclue. | |
+| REQ-VUE-8m37 Ce bloc porte, dès le niveau au-dessus, la mention du nombre de ses sous-pages au contenu inconnu. | |
+| [REQ-VUE-bsdg] | |
+| [REQ-VUE-265b] | |
+| [REQ-VUE-zx24] | |
+| [REQ-VUE-ke4h] | |
