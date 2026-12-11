@@ -477,3 +477,20 @@ voir ces briques plutôt qu'une liste à plat de ses composants.
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
+
+## Cas : ouvrir une sous-page qui a des sous-pages et des composants posés directement sur elle
+
+Une ingénieure électronique ouvre une carte répartie en sous-pages, sans avoir KiCad installé.
+La sous-page « Alimentation » a deux sous-pages à elle, et l'auteur a aussi posé quelques
+composants directement dessus : le connecteur d'entrée, un fusible, des condensateurs. Elle ouvre
+le bloc « Alimentation » et veut savoir où sont ces composants.
+
+| Règle | Priorité |
+|---|---|
+| [REQ-VUE-vabx] | |
+| [REQ-VUE-r0jy] | |
+| [REQ-VUE-me43] | |
+
+Question : quand on ouvre le bloc d'une sous-page qui a des sous-pages, où apparaissent les composants posés directement sur elle ?
+
+Question : quand l'auteur a créé des groupes parmi les composants posés hors des sous-pages, à n'importe quel niveau, page principale comprise, ces groupes deviennent-ils des blocs à côté des blocs de sous-pages ?
