@@ -263,3 +263,19 @@ que l'outil change son choix à sa place.
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-j962] | |
 | [REQ-VUE-jsxp] | |
+
+## Cas : voir une carte dont les blocs sont reliés sans fil dessiné
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'a pas tiré
+de fils pour l'alimentation : il a posé dans chaque bloc des symboles d'alimentation de même
+nom, et il a relié un signal de redémarrage par une étiquette globale. Pour KiCad, ces
+éléments de même nom forment un seul fil. Elle veut voir ces liaisons sans que la vue soit
+noyée sous les traits d'alimentation.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-aajx Deux blocs partagent aussi un fil quand ils portent chacun un symbole d'alimentation ou une étiquette globale du même nom, même sans fil dessiné entre eux. | |
+| REQ-VUE-xqb1 Les alimentations et la masse ne sont pas dessinées en traits entre les blocs : chaque bloc affiche la liste des alimentations qu'il reçoit. | |
+| REQ-VUE-k2z4 Un symbole d'alimentation posé dans un bloc compte comme un fil d'alimentation qui entre dans ce bloc. | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-ke4h] | |
