@@ -118,3 +118,20 @@ export qu'un relecteur comprenne sans l'outil, même imprimé.
 | REQ-VUE-vf46 Un seul PDF peut contenir tous les niveaux de la carte, un niveau par page. | |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-w79b] | |
+
+## Cas : ouvrir un dossier qui ne s'ouvre pas du tout
+
+Une ingénieure électronique choisit un dossier dans l'outil, sans avoir KiCad installé. Un
+projet KiCad se compose d'un fichier de projet, le point d'entrée, et d'une page principale
+d'où partent les éventuelles sous-pages. Ici, rien ne peut s'afficher : le dossier ne contient
+aucun projet KiCad, ou la page principale est abîmée ou introuvable. Elle veut comprendre
+pourquoi et savoir quoi faire.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-p1ct Quand le projet ne peut pas s'ouvrir du tout, l'outil affiche un message d'erreur en pleine page, à la place de la vue. | |
+| REQ-VUE-k231 Le message dit la raison en mots simples, et elle change selon le cas : aucun projet KiCad, page principale abîmée, page principale introuvable. | |
+| REQ-VUE-y3jh Le message nomme le dossier ou le fichier en cause. | |
+| REQ-VUE-ysfg Le message dit quoi faire ensuite : choisir un autre dossier, ou redemander le fichier à l'auteur. | |
+| REQ-VUE-4b6x Quand la page principale est abîmée, aucune vue partielle n'est montrée. | |
+| [REQ-VUE-0jvk] | |
