@@ -364,7 +364,7 @@ puis exporte la vue. Elle ne veut pas que la suggestion passe pour un fait étab
 |---|---|
 | REQ-VUE-1yy0 Quand l'outil demande quel connecteur est branché sur lequel, il peut présenter un appariement proposé, que l'utilisateur confirme ou change. | |
 | REQ-VUE-bsvd Tant qu'il n'est pas confirmé, un appariement proposé est dessiné marqué « Proposé », distinct d'un appariement confirmé. | |
-| REQ-VUE-htvy L'outil ne propose jamais un appariement qui serait signalé « Connecteurs incompatibles » ou « Alimentation croisée ». | |
+| REQ-VUE-htvy L'outil ne propose jamais un appariement qui serait signalé « Alimentation croisée ». | |
 | REQ-VUE-2atr L'export d'une vue qui contient un appariement non confirmé le montre avec la mention « Proposé, non confirmé ». | |
 | REQ-VUE-kdt2 L'outil ne propose un appariement qu'entre deux connecteurs de même nombre de broches qui ont au moins un nom de signal en commun. | |
 | [REQ-VUE-gve9] | |
