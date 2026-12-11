@@ -522,3 +522,17 @@ son regroupement.
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ymes] | |
+
+## Cas : savoir sur quel critère l'outil reconnaît un trou de fixation, un logo ou un repère
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. La carte porte des trous
+de fixation, un logo et des repères d'alignement. Elle veut savoir comment l'outil les distingue
+des composants, pour être sûre qu'aucune vraie pièce ne disparaît du compte.
+
+| Règle | Priorité |
+|---|---|
+| [REQ-VUE-we3m] | |
+| [REQ-VUE-t608] | |
+| [REQ-VUE-040m] | |
+
+À vérifier : quels symboles de la bibliothèque KiCad ont 0 patte ou sont exclus de la nomenclature, et lesquels sont de vraies pièces — bibliothèque de symboles KiCad 10.0.8 installée, et quelques projets publics
