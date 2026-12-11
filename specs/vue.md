@@ -430,3 +430,20 @@ s'il est complet et si ce qui est connu a bien été vérifié.
 | [REQ-VUE-265b] | |
 | [REQ-VUE-zx24] | |
 | [REQ-VUE-ke4h] | |
+
+## Cas : ouvrir un dossier qui contient plusieurs projets KiCad
+
+Une ingénieure électronique reçoit le dossier d'une carte et l'ouvre sans avoir KiCad
+installé. L'auteur y a laissé deux projets, par exemple une ancienne et une nouvelle version,
+et rien ne dit lequel est le bon. Elle veut regarder la bonne version, et que son export de
+revue dise laquelle elle a regardée.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-gjkk Quand le dossier ouvert contient plusieurs projets KiCad, l'outil demande à l'utilisateur lequel ouvrir, en les listant par leur nom de fichier. | |
+| REQ-VUE-kse7 L'outil n'en choisit jamais un de lui-même, même si un seul est plus récent. | |
+| REQ-VUE-ztdt La vue et ses exports nomment le fichier projet ouvert. | |
+| REQ-VUE-jxts L'utilisateur peut ensuite ouvrir les autres projets du dossier ensemble, s'il le souhaite, comme les cartes d'un même produit. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-srac] | |
+| [REQ-VUE-k231] | |
