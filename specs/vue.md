@@ -191,3 +191,21 @@ veut pas de fausse alerte sur ce bloc, mais elle veut savoir qu'il n'a pas été
 | [REQ-VUE-4g6v] | |
 | [REQ-VUE-jsxp] | |
 | [REQ-VUE-ke4h] | |
+
+## Cas : voir une carte dont deux blocs réutilisent le même fichier de sous-page
+
+Une ingénieure électronique ouvre une carte qui pilote deux moteurs identiques, sans avoir
+KiCad installé. Le circuit d'un moteur est dessiné une seule fois, dans un fichier de
+sous-page, et la page principale l'utilise deux fois, sous deux noms. Sur la carte fabriquée,
+chaque utilisation a ses propres composants, avec ses propres repères. Elle veut voir la carte
+telle qu'on la fabrique, et savoir que les deux blocs sont le même dessin.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-5thg Quand deux sous-pages renvoient au même fichier, chacune devient un bloc avec ses propres composants. Ces composants comptent dans le total de la carte autant de fois que le fichier est utilisé. | |
+| REQ-VUE-vw3m Dans chaque bloc, les composants portent les repères de leur copie. | |
+| REQ-VUE-1h6w Chaque bloc indique qu'il réutilise un fichier commun, avec le nom du fichier et les noms des autres blocs qui l'utilisent. | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-bsdg] | |
