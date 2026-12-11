@@ -16,8 +16,16 @@ composant un par un.
 | REQ-VUE-me43 Chaque composant du schéma appartient à un seul bloc, et aucun n'est oublié. | |
 | REQ-VUE-g46d Un trait relie deux blocs quand ils partagent au moins un fil, et il porte le nom des signaux qui y passent. | |
 | REQ-VUE-rcm5 Chaque bloc affiche son nombre de composants, et leur liste quand on le sélectionne. | |
-
-Question : quand le schéma ne dit pas quels composants forment un bloc, l'outil doit-il les regrouper automatiquement d'après leurs connexions ?
+| REQ-VUE-yq2s Sur un schéma d'une seule page, chaque groupe que l'auteur a créé dans KiCad devient un bloc, au nom du groupe. | |
+| REQ-VUE-wb0h Les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
+| REQ-VUE-saz9 Quand l'auteur n'a créé aucun groupe, l'outil propose un regroupement d'après les connexions, que l'utilisateur confirme ou change. | |
+| REQ-VUE-j9t0 Tant qu'il n'est pas confirmé, un regroupement proposé montre ses blocs marqués « Proposé ». | |
+| REQ-VUE-ymes Un regroupement confirmé par l'utilisateur est retenu d'une ouverture à l'autre. | |
+| REQ-VUE-pccw Un groupe qui contient d'autres groupes devient un bloc qui s'ouvre sur un bloc par sous-groupe, comme une sous-page. | |
+| REQ-VUE-9pp9 Dans un tel bloc, les composants qui ne sont dans aucun de ses sous-groupes forment un bloc à part « Hors sous-groupe ». | |
+| [REQ-VUE-ex5f] | |
+| [REQ-VUE-r0jy] | |
+| [REQ-VUE-0dmc] | |
 
 Question : quand les fils entre deux blocs n'ont pas de nom donné par l'auteur, que porte le trait ?
 
