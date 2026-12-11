@@ -244,3 +244,22 @@ chaque bloc, et savoir que les noms posent problème.
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-jsxp] | |
+
+## Cas : voir un produit dont l'utilisateur a mal indiqué le branchement du câble
+
+Une ingénieure électronique ouvre ensemble les deux cartes d'un produit, reliées par un câble,
+sans avoir KiCad installé. Les dossiers ne disent pas quel connecteur est branché sur lequel :
+elle l'indique elle-même, et se trompe de connecteur. Elle veut être alertée de l'erreur, sans
+que l'outil change son choix à sa place.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-2gvj Quand les deux connecteurs appariés par l'utilisateur n'ont pas le même nombre de broches, le trait du câble est marqué « Connecteurs incompatibles », avec le nombre de broches de chacun. | |
+| REQ-VUE-7efm Quand le câble amène une alimentation d'une carte sur la masse ou sur une autre alimentation de l'autre carte, le trait est marqué « Alimentation croisée », avec le nom des deux fils. | |
+| REQ-VUE-s3w4 L'outil ne corrige jamais de lui-même l'appariement indiqué par l'utilisateur, mais peut en proposer un. | |
+| REQ-VUE-4d3m L'utilisateur peut modifier à tout moment l'appariement qu'il a indiqué. | |
+| REQ-VUE-g9jt Ces signalements apparaissent dans le résumé des signalements de la vue. | |
+| [REQ-VUE-gve9] | |
+| [REQ-VUE-kzwv] | |
+| [REQ-VUE-j962] | |
+| [REQ-VUE-jsxp] | |
