@@ -848,3 +848,17 @@ trouver le filtre de chaque voie, avec ses propres composants, sans fausse alert
 | [REQ-VUE-vw3m] | |
 | [REQ-VUE-8mh4] | |
 | [REQ-VUE-pgyg] | |
+
+## Cas : voir un bloc de conception posé depuis une bibliothèque
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Pour l'entrée USB, l'auteur
+a posé depuis une bibliothèque un morceau de schéma tout fait, que KiCad enregistre comme un groupe
+sans nom relié à cette bibliothèque. Elle veut le retrouver comme un bloc, sous un nom qui lui dise
+ce qu'il fait.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-k7dx Un bloc de conception posé depuis une bibliothèque compte comme un groupe créé par l'auteur. | |
+| REQ-VUE-dp5w Quand il n'a pas de nom, son bloc prend le nom du bloc de conception dans sa bibliothèque. | |
+| [REQ-VUE-yq2s] | |
+| [REQ-VUE-8mh4] | |
