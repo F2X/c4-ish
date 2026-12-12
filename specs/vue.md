@@ -31,8 +31,6 @@ composant un par un.
 | [REQ-VUE-r0jy] | |
 | [REQ-VUE-0dmc] | |
 
-Question : comment désigner une broche d'un composant pas encore numéroté (repère « R? » porté par plusieurs composants) dans la liste des broches de [REQ-VUE-367c] ?
-
 ## Cas : descendre dans un schéma réparti sur plusieurs pages
 
 Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
@@ -567,3 +565,18 @@ contient vraiment.
 | REQ-VUE-ypht Un composant posé dans une sous-page marquée « Ne pas monter » est traité comme s'il était marqué lui-même. | |
 | REQ-VUE-61ha Un composant situé dans une zone que l'auteur a marquée « Ne pas monter » est traité comme s'il était marqué lui-même. | |
 | [REQ-VUE-0dc6] | |
+
+## Cas : voir une carte dont des composants ne sont pas encore numérotés
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'a pas encore
+lancé la numérotation : dans le bloc « Capteur », trois résistances portent toutes le repère
+« R? », et une seule est reliée au trait qui va vers le bloc « Alimentation ». Elle veut savoir ce
+que le bloc contient et quelle broche part où.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-f8jz Un composant dont le repère finit par « ? » est compté et listé sous ce repère, avec la mention « Non numéroté ». | |
+| REQ-VUE-yqnm Quand des composants ne sont pas numérotés, le résumé des signalements le dit, avec leur nombre. | |
+| REQ-VUE-rdph Dans la liste des broches d'un trait, la broche d'un composant non numéroté est désignée par son repère, sa valeur et son numéro de broche, avec la mention « Non numéroté ». | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-367c] | |
