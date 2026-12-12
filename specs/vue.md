@@ -553,3 +553,17 @@ reliée à rien, exprès. Elle ne veut pas d'alerte pour une pièce que l'auteur
 |---|---|
 | [REQ-VUE-bftj] | |
 | [REQ-VUE-es47] | |
+
+## Cas : voir une carte dont un composant est marqué « Ne pas monter »
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Dans le bloc « Capteur »,
+qui a 10 composants, l'auteur a marqué une résistance « Ne pas monter » : sa place est prévue sur
+le circuit imprimé, mais on ne la soude pas sur cette version. Elle veut savoir ce que le bloc
+contient vraiment.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-z0dk Un composant marqué « Ne pas monter » dans KiCad est compté et listé, avec la mention « Ne pas monter ». | |
+| REQ-VUE-ypht Un composant posé dans une sous-page marquée « Ne pas monter » est traité comme s'il était marqué lui-même. | |
+| REQ-VUE-61ha Un composant situé dans une zone que l'auteur a marquée « Ne pas monter » est traité comme s'il était marqué lui-même. | |
+| [REQ-VUE-0dc6] | |
