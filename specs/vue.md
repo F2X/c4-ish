@@ -644,3 +644,17 @@ Elle veut voir ce qui a changé depuis sa confirmation.
 | REQ-VUE-mebh Un composant supprimé depuis la confirmation disparaît de son bloc, et la vue signale en une ligne les composants retirés depuis la confirmation. | |
 | REQ-VUE-pqyy Un bloc du regroupement confirmé qui n'a plus aucun composant disparaît, et la vue le signale. | |
 | [REQ-VUE-ymes] | |
+
+## Cas : rouvrir le même projet inchangé
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
+groupe : l'outil propose un regroupement, qu'elle ne confirme pas. Elle en envoie une capture à
+un collègue, ferme l'outil, puis rouvre le lendemain le même projet, que personne n'a modifié.
+Elle veut que la capture d'hier corresponde toujours à ce qu'elle voit.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-35yv Deux ouvertures du même projet inchangé proposent le même regroupement. | |
+| REQ-VUE-7xp9 Deux ouvertures du même projet inchangé placent les blocs au même endroit. | |
+| REQ-VUE-99vm Deux exports du même projet inchangé, au même niveau, sont identiques, à la date de l'export près. | |
+| [REQ-VUE-saz9] | |
