@@ -1155,3 +1155,40 @@ that sub-sheet. The tool tells her the project changed; she reloads.
 |---|---|
 | REQ-VUE-8asb When the displayed level no longer exists after a reload, the view shows the closest level that still exists above it, with the note "Level no longer exists", with its path. | |
 | [REQ-VUE-sv2k] | |
+
+## Case: export a level with many blocks to PDF
+
+An electronics engineer exports to PDF, without having KiCad installed, the top level of a board that
+has many blocks, to print it for a design review. She wants the whole level on one sheet of paper,
+in a size she can print.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-q33v The PDF export puts the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | |
+| [REQ-VUE-56e0] | |
+| [REQ-VUE-fmfg] | |
+
+## Case: saving the grouping fails
+
+An electronics engineer confirms a grouping, without having KiCad installed, but the disk is full, so
+the grouping file cannot be written. She wants to keep working and to know that nothing was saved,
+without losing the grouping saved the day before.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-sgs6 When saving the grouping or the product file fails, the confirmed choices stay in the open view, marked "Not saved" with the reason, and the file saved before is left unchanged. | |
+| [REQ-VUE-x1b9] | |
+| [REQ-VUE-fvax] | |
+| [REQ-VUE-8b95] | |
+
+## Case: open a grouping file left broken by two colleagues' edits
+
+Two colleagues changed the grouping of the same board at the same time and merged their work; the
+grouping file is left with both versions mixed and cannot be read. An electronics engineer opens the
+board, without having KiCad installed.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1kyv A grouping file that cannot be read is flagged "Unreadable grouping file"; the tool proposes the grouping again, and does not overwrite that file until the user confirms a new grouping. | |
+| [REQ-VUE-fvax] | |
+| [REQ-VUE-ymes] | |

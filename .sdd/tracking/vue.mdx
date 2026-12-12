@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74 (after investigation), C76, C79 done in auto; checkpoint 4.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 done in auto; checkpoint 5.
 
 ## The intention
 
@@ -97,9 +97,9 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C77 · Is the chosen variant remembered from one opening to the next? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C78 · The remembered variant was deleted by the author: what is shown? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C79 · After reload, the displayed level no longer exists: where does the view go? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C80 · Export legibility: page size, splitting a level over several pages? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C81 · Saving the product or grouping file fails (disk full, locked): what happens? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C82 · The grouping file is edited in parallel by two colleagues (merge conflict)? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C80 · Export legibility: page size, splitting a level over several pages? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C81 · Saving the product or grouping file fails (disk full, locked): what happens? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C82 · The grouping file is edited in parallel by two colleagues (merge conflict)? |
 | ⏳ To do (gap, evaluation no. 3, auto-accepted) | C83 · An author's group named like a tool block ("Ungrouped")? |
 | ⏳ To do (gap, evaluation no. 3, auto-accepted) | C84 · Two unnamed groups: flagged as duplicate names? |
 | ⏳ To do (gap, evaluation no. 3, auto-accepted) | C85 · Two boards opened together with the same project name: how are they told apart? |
@@ -418,22 +418,27 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C76) | [REQ-VUE-26gt], [REQ-VUE-56y5] | Opening message lists corrupted files; ask the author again | — |
 | ✅ Auto-accepted (C79) | [REQ-VUE-8asb] | Level gone after reload: closest existing level above, "Level no longer exists". | — |
 | ✅ Auto-cited (C79) | [REQ-VUE-sv2k] | Reload when the user decides | — |
+| ✅ Auto-accepted (C80) | [REQ-VUE-q33v] | PDF export: one page, scaled; A4 or A3, A4 by default. | — |
+| ✅ Auto-cited (C80) | [REQ-VUE-56e0], [REQ-VUE-fmfg] | Export of the displayed level; legible flags | — |
+| ✅ Auto-accepted (C81) | [REQ-VUE-sgs6] | Save failure: choices kept, "Not saved" with reason, previous file unchanged. | — |
+| ✅ Auto-cited (C81) | [REQ-VUE-x1b9], [REQ-VUE-fvax], [REQ-VUE-8b95] | Read-only folder; grouping file; product file | — |
+| ✅ Auto-accepted (C82) | [REQ-VUE-1kyv] | Unreadable grouping file: flagged, grouping proposed again, file kept until confirmation. | — |
+| ✅ Auto-cited (C82) | [REQ-VUE-fvax], [REQ-VUE-ymes] | Grouping file; confirmed grouping remembered | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
 ## Auto-accepted, not reviewed
 
-C69–C73, C75, C77, C78 confirmed by the PM.
+C69–C79 confirmed by the PM (checkpoints 1 to 4).
 
 | Case | Decision | Choice | Reason | Situation | Result |
 |---|---|---|---|---|---|
-| C74 | Rule [REQ-VUE-naa7] (shield recognised by number or name) | ok (A, after investigation) | Measured on KiCad 10.0.8: 771 of 1637 connector symbols have a shield pin; number SH/MP or the name list covers 100 %, no false positive; S1/G/GND left out (jack contacts). | Léa pairs USB connector `J3` (5 signal pins + pin `SH` named `Shield`) with a 5-pin connector. | No "Different pin counts" flag. |
-| C74 | Rule [REQ-VUE-3rx9] (user marks or unmarks a shield) | ok | Third-party or personal libraries were not measured. | A connector from her own library numbers its shell pin `9`, named `Case`. | She marks pin 9 as shield; the count drops to 8, kept at the next opening. |
-| C74 | Citations [REQ-VUE-4g6q] (shield out of the count), [REQ-VUE-2gvj] (different pin counts flagged) | ok | The new rules only say which pin is a shield. | `J3` paired with a 4-pin connector. | "Different pin counts: 5 and 4". |
-| C76 | Rule [REQ-VUE-fzn3] (corrupted project file: board shown, flagged) | ok | The sheets carry the content; refusing the whole board would hide what is readable. | Léa opens a folder whose project file is cut off; the sheets are intact. | The board is displayed, flagged "Corrupted project file". |
-| C76 | Citations [REQ-VUE-26gt] (opening message lists corrupted files), [REQ-VUE-56y5] (invites to ask the author again) | ok | Same treatment as a corrupted sub-sheet. | Same folder. | The opening message names the project file and suggests asking the author for it again. |
-| C79 | Rule [REQ-VUE-8asb] (level gone: closest level above, stated) | ok | Going back to the top would lose her place; staying on a vanished level is impossible. | Léa views `Board › Sensor`; the author removed the "Sensor" sub-sheet; she reloads. | She sees `Board`, with "Level no longer exists: Board › Sensor". |
-| C79 | Citation [REQ-VUE-sv2k] (reload when the user decides) | ok | The jump only happens on her reload. | Same board, before she reloads. | She still sees "Sensor", with "Project modified since opening". |
+| C80 | Rule [REQ-VUE-q33v] (PDF on one page, A4 or A3, A4 by default) | ok | A level is read as a whole; A4 prints everywhere, A3 for dense boards. | Léa exports the top level of a board with 14 blocks to PDF. | One A4 page with all 14 blocks; she can switch to A3. |
+| C80 | Citations [REQ-VUE-56e0] (export = displayed level, path as title), [REQ-VUE-fmfg] (flags legible, even in black and white) | ok | The page format does not change what is exported. | Same export, printed in black and white. | Title `Board`, flags still readable. |
+| C81 | Rule [REQ-VUE-sgs6] (save failure: choices kept, "Not saved", old file untouched) | ok | Losing the work or corrupting yesterday's file would both be worse than a visible warning. | Léa confirms a grouping; the disk is full. | The view keeps her grouping, marked "Not saved: disk full"; yesterday's file is intact. |
+| C81 | Citations [REQ-VUE-x1b9] (read-only folder: "Not saved"), [REQ-VUE-fvax] (grouping file), [REQ-VUE-8b95] (product file) | ok | Same marking as the read-only folder, now for any write failure, both files. | She saves the product file onto a full USB stick. | "Not saved: disk full"; the product view stays open. |
+| C82 | Rule [REQ-VUE-1kyv] (unreadable grouping file: flagged, proposed again, file kept) | ok | Overwriting a broken file would destroy what the colleagues could still repair by hand. | Two colleagues merged their edits of the grouping file; it is left with both versions mixed. Léa opens the board. | "Unreadable grouping file"; the tool proposes a grouping; the file stays as is until she confirms. |
+| C82 | Citations [REQ-VUE-fvax] (grouping saved in a separate file), [REQ-VUE-ymes] (confirmed grouping remembered) | ok | Remembering only works from a readable file. | Same board, once a colleague repaired the file. | The confirmed grouping comes back. |
 
 ## Open questions
 
@@ -451,7 +456,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 4 (C74, C76, C79) — `ok`, or the corrections only.
+Your move: checkpoint 5 (C80, C81, C82) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 
