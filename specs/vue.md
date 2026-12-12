@@ -1,939 +1,939 @@
-# Visualisation
+# Visualization
 
 Intent: As an electronics engineer, I want an architecture model of an existing KiCad project, generated from its files and organised in functional blocks and the interfaces between them, viewable without KiCad or any other CAD tool, so that I can understand how the design works and document it for design verification. Reproducing every schematic element is not a goal.
 
-## Cas : comprendre une petite carte d'un coup d'œil
+## Case: understand a small board at a glance
 
-Une ingénieure électronique reçoit le dossier KiCad d'une petite carte, sans avoir KiCad installé.
-Le schéma tient sur une seule page. Elle veut voir les grandes fonctions de la carte
-(alimentation, microcontrôleur, capteur…) et comment elles se parlent, sans lire chaque
-composant un par un.
+An electronics engineer receives the KiCad folder of a small board, without having KiCad installed.
+The schematic fits on a single sheet. She wants to see the board's main functions
+(power, microcontroller, sensor…) and how they talk to each other, without reading each
+component one by one.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-0jvk L'outil ouvre un projet KiCad, tel qu'on le reçoit, sans que KiCad soit installé. | |
-| REQ-VUE-dhm0 Pour un schéma d'une seule page, la vue montre des blocs, un par fonction de la carte. | |
-| REQ-VUE-me43 Chaque composant du schéma appartient à un seul bloc, et aucun n'est oublié. | |
-| REQ-VUE-g46d Un trait relie deux blocs quand ils partagent au moins un fil, et il porte le nom des signaux qui y passent. | |
-| REQ-VUE-rcm5 Chaque bloc affiche son nombre de composants, et leur liste quand on le sélectionne. | |
-| REQ-VUE-yq2s Sur un schéma d'une seule page, chaque groupe que l'auteur a créé dans KiCad devient un bloc, au nom du groupe, ou « Groupe sans nom » s'il n'en a pas. | |
-| REQ-VUE-wb0h Les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
-| REQ-VUE-ngn8 Un composant que le fichier place dans deux groupes qui ne s'emboîtent pas est rangé dans « Hors groupe » et signalé « Dans plusieurs groupes ». | |
-| REQ-VUE-saz9 Quand l'auteur n'a créé aucun groupe, l'outil propose un regroupement d'après les connexions, que l'utilisateur confirme ou change. | |
-| REQ-VUE-j9t0 Tant qu'il n'est pas confirmé, un regroupement proposé montre ses blocs marqués « Proposé ». | |
-| REQ-VUE-ymes Un regroupement confirmé par l'utilisateur est retenu d'une ouverture à l'autre. | |
-| REQ-VUE-pccw Un groupe qui contient d'autres groupes devient un bloc qui s'ouvre sur un bloc par sous-groupe, comme une sous-page. | |
-| REQ-VUE-9pp9 Dans un tel bloc, les composants qui ne sont dans aucun de ses sous-groupes forment un bloc à part « Hors sous-groupe ». | |
-| REQ-VUE-dea6 Un fil qui relie deux blocs sans étiquette posée par l'auteur est un signal sans nom : le trait porte le nombre de signaux sans nom, à côté du nom des autres. | |
-| REQ-VUE-367c Sélectionner un trait montre, pour chaque signal sans nom, les broches qu'il relie, par repère du composant et numéro de broche. | |
-| REQ-VUE-180t L'outil n'invente jamais de nom pour un signal que l'auteur n'a pas nommé. | |
+| REQ-VUE-0jvk The tool opens a KiCad project as received, without KiCad being installed. | |
+| REQ-VUE-dhm0 For a single-sheet schematic, the view shows blocks, one per function of the board. | |
+| REQ-VUE-me43 Each component of the schematic belongs to a single block, and none is forgotten. | |
+| REQ-VUE-g46d A link connects two blocks when they share at least one net, and it carries the name of the signals that pass through it. | |
+| REQ-VUE-rcm5 Each block displays its number of components, and their list when it is selected. | |
+| REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | |
+| REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | |
+| REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | |
+| REQ-VUE-saz9 When the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | |
+| REQ-VUE-j9t0 As long as it is not confirmed, a proposed grouping shows its blocks marked "Proposed". | |
+| REQ-VUE-ymes A grouping confirmed by the user is remembered from one opening to the next. | |
+| REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | |
+| REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | |
+| REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link carries the number of unnamed signals, next to the names of the others. | |
+| REQ-VUE-367c Selecting a link shows, for each unnamed signal, the pins it connects, by component reference and pin number. | |
+| REQ-VUE-180t The tool never invents a name for a signal that the author has not named. | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-r0jy] | |
 | [REQ-VUE-0dmc] | |
 
-## Cas : descendre dans un schéma réparti sur plusieurs pages
+## Case: drill down into a schematic spread over several sheets
 
-Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
-L'auteur a rangé le schéma en pages imbriquées : la page principale montre un rectangle par
-sous-page, chacun nommé, et une sous-page peut elle-même contenir des sous-pages. Elle veut
-voir d'abord les grandes fonctions de la carte, ouvrir l'une d'elles pour voir ce qu'elle
-contient, puis remonter.
+An electronics engineer receives the KiCad folder of a board, without having KiCad installed.
+The author organised the schematic in nested sheets: the root sheet shows one rectangle per
+sub-sheet, each one named, and a sub-sheet can itself contain sub-sheets. She wants to
+see the main functions of the board first, open one of them to see what it
+contains, then go back up.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-d8dv Quand le schéma est réparti en sous-pages, chaque sous-page de la page principale devient un bloc, au nom que l'auteur lui a donné. | |
-| REQ-VUE-r0jy Ouvrir un bloc qui contient des sous-pages affiche une vue de même forme, un bloc par sous-page : on descend d'un niveau. | |
-| REQ-VUE-0dmc La vue montre toujours où l'on se trouve (par exemple `Carte › Alimentation`) et permet de remonter d'un niveau. | |
-| REQ-VUE-vabx Les composants posés sur la page principale, hors de toute sous-page, forment un bloc à part « Hors sous-pages ». | |
-| REQ-VUE-cvpj Quand le projet a plusieurs pages principales, le plus haut niveau de la vue montre un bloc par page principale, au nom que l'auteur lui a donné. | |
-| REQ-VUE-g8m3 Les règles sur la page principale valent pour chacune d'elles. | |
-| REQ-VUE-bsdg Le nombre de composants d'un bloc compte aussi ceux de toutes ses sous-pages. | |
+| REQ-VUE-d8dv When the schematic is spread over sub-sheets, each sub-sheet of the root sheet becomes a block, named as the author named it. | |
+| REQ-VUE-r0jy Opening a block that contains sub-sheets shows a view of the same form, one block per sub-sheet: we go down one level. | |
+| REQ-VUE-0dmc The view always shows where we are (for example `Board › Power supply`) and lets us go back up one level. | |
+| REQ-VUE-vabx Components placed on the root sheet, outside any sub-sheet, form a separate block "Outside sub-sheets". | |
+| REQ-VUE-cvpj When the project has several root sheets, the top level of the view shows one block per root sheet, named as the author named it. | |
+| REQ-VUE-g8m3 The rules about the root sheet hold for each of them. | |
+| REQ-VUE-bsdg A block's number of components also counts those of all its sub-sheets. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-rcm5] | |
 
-## Cas : ouvrir un dossier où il manque une sous-page
+## Case: open a folder where a sub-sheet is missing
 
-Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
-Le schéma est rangé en pages imbriquées, chaque sous-page étant un fichier à part ; sur la
-page principale, le rectangle de chaque sous-page porte ses points de connexion, qui nomment
-les fils qui en entrent et en sortent. L'auteur a oublié l'un de ces fichiers. Elle veut
-quand même voir la carte et savoir ce qui manque.
+An electronics engineer receives the KiCad folder of a board, without having KiCad installed.
+The schematic is organised in nested sheets, each sub-sheet being a separate file; on the
+root sheet, each sub-sheet's rectangle carries its sheet pins, which name
+the nets going in and out of it. The author forgot one of these files. She still
+wants to see the board and know what is missing.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-dmdd Si une sous-page manque, l'outil ouvre quand même le projet et montre tout le reste. | |
-| REQ-VUE-a44v Le bloc de la sous-page manquante apparaît, marqué en toutes lettres « Sous-page manquante », avec le nom du fichier attendu. | |
-| REQ-VUE-4g6v Les traits de ce bloc vers les autres restent affichés, d'après les points de connexion dessinés sur la page principale. | |
-| REQ-VUE-265b Le nombre de composants du bloc manquant s'affiche « inconnu », et le total de la carte est signalé incomplet. | |
-| REQ-VUE-9agn À l'ouverture, un message liste les fichiers manquants. | |
+| REQ-VUE-dmdd If a sub-sheet is missing, the tool still opens the project and shows everything else. | |
+| REQ-VUE-a44v The block of the missing sub-sheet appears, marked in plain words "Missing sub-sheet", with the name of the expected file. | |
+| REQ-VUE-4g6v The links from this block to the others remain displayed, based on the sheet pins drawn on the root sheet. | |
+| REQ-VUE-265b The missing block's number of components is displayed as "unknown", and the board's total is flagged incomplete. | |
+| REQ-VUE-9agn On opening, a message lists the missing files. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
 
-## Cas : repérer les oublis de câblage
+## Case: spot wiring oversights
 
-Une ingénieure électronique doit vérifier une carte avant sa fabrication, à partir du dossier
-KiCad et sans avoir KiCad installé. Le schéma est rangé en pages imbriquées, et l'auteur
-marque les fils d'alimentation avec des symboles d'alimentation (comme le 3,3 V ou la masse).
-Elle veut que la vue lui montre ce qui a été oublié, sans relire chaque composant.
+An electronics engineer must check a board before manufacturing, from the KiCad
+folder and without having KiCad installed. The schematic is organised in nested sheets, and the author
+marks power nets with power symbols (such as 3.3 V or ground).
+She wants the view to show her what was forgotten, without rereading each component.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-bftj Un composant dont aucune patte n'est reliée à un fil est signalé « Non relié », sur son bloc et dans la liste du bloc, sauf si l'auteur a marqué toutes ses pattes non connectées. | |
-| REQ-VUE-es47 Un composant dont une partie seulement des pattes est reliée à un fil, et dont une autre patte n'est reliée à aucun fil sans que l'auteur l'ait marquée non connectée, est signalé « Patte non reliée », avec le nombre de pattes concernées. | |
-| REQ-VUE-we3m Les trous de fixation, les logos et les repères d'alignement ne sont pas des composants : ils ne sont ni comptés, ni listés, ni signalés « Non relié ». | |
-| REQ-VUE-t608 Les trous de fixation et les logos ne sont pas dessinés dans la vue. | |
-| REQ-VUE-ke4h Un bloc dont le contenu est connu et où n'entre aucun fil marqué comme alimentation par l'auteur est signalé « Sans alimentation ». | |
-| REQ-VUE-nq7r Quand aucun fil de la carte n'est marqué comme alimentation, le contrôle « Sans alimentation » n'est pas fait : aucun bloc n'est signalé, et le résumé des signalements le dit en une ligne. | |
-| REQ-VUE-w79b Chaque signalement dit en mots ce qui ne va pas, jamais par la seule couleur. | |
-| REQ-VUE-jsxp Un résumé liste tous les signalements de la carte ; choisir une ligne montre le bloc concerné. | |
+| REQ-VUE-bftj A component none of whose pins is connected to a wire is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins as no connect. | |
+| REQ-VUE-es47 A component only some of whose pins are connected to a wire, and another of whose pins is connected to no wire without the author having marked it no connect, is flagged "Unconnected pin", with the number of pins concerned. | |
+| REQ-VUE-we3m Mounting holes, logos and fiducials are not components: they are neither counted, nor listed, nor flagged "Unconnected". | |
+| REQ-VUE-t608 Mounting holes and logos are not drawn in the view. | |
+| REQ-VUE-ke4h A block whose content is known and into which no net marked as power by the author enters is flagged "No power". | |
+| REQ-VUE-nq7r When no net of the board is marked as power, the "No power" check is not run: no block is flagged, and the flag summary says so in one line. | |
+| REQ-VUE-w79b Each flag says in words what is wrong, never by colour alone. | |
+| REQ-VUE-jsxp A summary lists all the flags of the board; choosing a line shows the block concerned. | |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-g46d] | |
 
-## Cas : voir un produit fait de deux cartes reliées par un câble
+## Case: see a product made of two boards connected by a cable
 
-Une ingénieure électronique reçoit un produit fait de deux cartes, sans avoir KiCad installé.
-Chaque carte est un projet KiCad à part ; un câble relie un connecteur de l'une à un
-connecteur de l'autre, et aucun des deux dossiers ne décrit le câble lui-même. Elle veut
-voir le produit entier sur une seule vue, ce qui passe dans le câble, puis le détail de
-chaque carte.
+An electronics engineer receives a product made of two boards, without having KiCad installed.
+Each board is a separate KiCad project; a cable connects a connector of one to a
+connector of the other, and neither folder describes the cable itself. She wants to
+see the whole product in a single view, what passes through the cable, then the detail of
+each board.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-srac L'outil ouvre ensemble plusieurs projets KiCad d'un même produit, et la vue la plus haute montre un bloc par carte, au nom de son projet. | |
-| REQ-VUE-4rek Ouvrir le bloc d'une carte montre les blocs de cette carte, comme si elle était ouverte seule. | |
-| REQ-VUE-kzwv Un trait relie deux cartes quand un câble branche un connecteur de l'une sur un connecteur de l'autre, et il porte le nom des signaux qui passent dans le câble. | |
-| REQ-VUE-j962 Quand les deux cartes nomment différemment le même fil du câble, le trait montre les deux noms. | |
-| REQ-VUE-gve9 Quand les dossiers ne disent pas quel connecteur est branché sur lequel, l'outil demande à l'utilisateur de l'indiquer. | |
+| REQ-VUE-srac The tool opens several KiCad projects of the same product together, and the highest view shows one block per board, named after its project. | |
+| REQ-VUE-4rek Opening a board's block shows the blocks of that board, as if it were opened alone. | |
+| REQ-VUE-kzwv A link connects two boards when a cable plugs a connector of one into a connector of the other, and it carries the name of the signals that pass through the cable. | |
+| REQ-VUE-j962 When the two boards name the same cable wire differently, the link shows both names. | |
+| REQ-VUE-gve9 When the folders do not say which connector is plugged into which, the tool asks the user to indicate it. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-0dmc] | |
 
-## Cas : exporter la vue pour un rapport de revue de conception
+## Case: export the view for a design review report
 
-Une ingénieure électronique prépare la revue de conception d'une carte, sans avoir KiCad
-installé, et écrit un rapport auquel elle veut joindre la vue de l'architecture. Dans KiCad,
-l'auteur a rempli le cartouche du schéma : nom du projet, révision et date. Elle veut un
-export qu'un relecteur comprenne sans l'outil, même imprimé.
+An electronics engineer is preparing the design review of a board, without having KiCad
+installed, and is writing a report to which she wants to attach the architecture view. In KiCad,
+the author filled in the schematic's title block: project name, revision and date. She wants an
+export that a reviewer understands without the tool, even printed.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-f0mg La vue affichée s'exporte en image et en PDF. | |
-| REQ-VUE-56e0 L'export reproduit le niveau affiché, avec le chemin (par exemple `Carte › Alimentation`) écrit en titre. | |
-| REQ-VUE-ksk5 L'export porte le titre du cartouche, la révision et la date inscrites par l'auteur dans KiCad, et la date de l'export. | |
-| REQ-VUE-fmfg Les signalements restent lisibles dans l'export, y compris imprimé en noir et blanc. | |
-| REQ-VUE-vf46 Un seul PDF peut contenir tous les niveaux de la carte, un niveau par page. | |
+| REQ-VUE-f0mg The displayed view can be exported as an image and as a PDF. | |
+| REQ-VUE-56e0 The export reproduces the displayed level, with the path (for example `Board › Power supply`) written as the title. | |
+| REQ-VUE-ksk5 The export carries the title block's title, the revision and the date entered by the author in KiCad, and the export date. | |
+| REQ-VUE-fmfg Flags remain legible in the export, including when printed in black and white. | |
+| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one level per page. | |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-w79b] | |
 
-## Cas : ouvrir un dossier qui ne s'ouvre pas du tout
+## Case: open a folder that does not open at all
 
-Une ingénieure électronique choisit un dossier dans l'outil, sans avoir KiCad installé. Un
-projet KiCad se compose d'un fichier de projet, le point d'entrée, et d'une page principale
-d'où partent les éventuelles sous-pages. Ici, rien ne peut s'afficher : le dossier ne contient
-aucun projet KiCad, ou la page principale est abîmée ou introuvable. Elle veut comprendre
-pourquoi et savoir quoi faire.
+An electronics engineer chooses a folder in the tool, without having KiCad installed. A
+KiCad project is made of a project file, the entry point, and a root sheet
+from which the possible sub-sheets start. Here, nothing can be displayed: the folder contains
+no KiCad project, or the root sheet is corrupted or cannot be found. She wants to understand
+why and know what to do.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-p1ct Quand le projet ne peut pas s'ouvrir du tout, l'outil affiche un message d'erreur en pleine page, à la place de la vue. | |
-| REQ-VUE-k231 Le message dit la raison en mots simples, et elle change selon le cas : aucun projet KiCad, projet dans l'ancien format de KiCad 4 ou 5, page principale abîmée, page principale introuvable. | |
-| REQ-VUE-y3jh Le message nomme le dossier ou le fichier en cause. | |
-| REQ-VUE-ysfg Le message dit quoi faire ensuite : choisir un autre dossier, ou redemander le fichier à l'auteur. | |
-| REQ-VUE-4b6x Quand la page principale est abîmée, aucune vue partielle n'est montrée. | |
+| REQ-VUE-p1ct When the project cannot be opened at all, the tool displays a full-page error message, in place of the view. | |
+| REQ-VUE-k231 The message states the reason in plain words, and it changes depending on the case: no KiCad project, project in the old KiCad 4 or 5 format, corrupted root sheet, root sheet not found. | |
+| REQ-VUE-y3jh The message names the folder or file at fault. | |
+| REQ-VUE-ysfg The message says what to do next: choose another folder, or ask the author for the file again. | |
+| REQ-VUE-4b6x When the root sheet is corrupted, no partial view is shown. | |
 | [REQ-VUE-0jvk] | |
 
-## Cas : ouvrir un fichier enregistré par une version de KiCad non prise en charge
+## Case: open a file saved by an unsupported KiCad version
 
-Une ingénieure électronique ouvre une carte dans l'outil, sans avoir KiCad installé. KiCad
-change son format de fichier d'une version à l'autre, et chaque fichier indique la version
-qui l'a enregistré ; l'outil ne sait lire qu'une liste de versions. Le schéma est rangé en
-pages imbriquées, et l'un des fichiers vient d'une version que l'outil ne lit pas. Elle veut
-savoir ce qui est refusé, pourquoi, et quelles versions marchent.
+An electronics engineer opens a board in the tool, without having KiCad installed. KiCad
+changes its file format from one version to the next, and each file states the version
+that saved it; the tool can only read a list of versions. The schematic is organised in
+nested sheets, and one of the files comes from a version the tool does not read. She wants to
+know what is refused, why, and which versions work.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-bbhn L'outil affiche la liste des versions de KiCad qu'il sait lire. | |
-| REQ-VUE-0cx8 L'outil lit au moins les fichiers de la version la plus récente de KiCad. | |
-| REQ-VUE-ntmy Une sous-page d'une version non prise en charge est refusée : son bloc est marqué « Version de KiCad non prise en charge » avec le nom du fichier, et le reste de la carte s'affiche. | |
-| REQ-VUE-1f7b Quand la page principale vient d'une version non prise en charge, le message d'erreur en pleine page donne cette raison. | |
-| REQ-VUE-j88k Chaque refus pour version donne la version trouvée et les versions prises en charge. | |
-| [REQ-VUE-0jvk] | |
-| [REQ-VUE-p1ct] | |
-| [REQ-VUE-y3jh] | |
-
-## Cas : ouvrir une carte dont un fichier est illisible faute de droits
-
-Une ingénieure électronique ouvre une carte depuis un dossier partagé, sans avoir KiCad
-installé. Le schéma est rangé en pages imbriquées, chaque page dans son propre fichier. Tous
-les fichiers sont là, mais l'un d'eux est protégé par des droits d'accès qui ne la concernent
-pas : l'outil le voit, mais ne peut pas le lire. Elle veut voir ce qui est lisible, savoir ce
-qui ne l'est pas, et savoir quoi faire.
-
-| Règle | Priorité |
-|---|---|
-| REQ-VUE-6bd9 Un fichier de sous-page présent mais illisible est signalé en erreur : son bloc est marqué « Fichier illisible » avec le nom du fichier, et le reste de la carte s'affiche. | |
-| REQ-VUE-ay3m Le nombre de composants d'un bloc illisible s'affiche « inconnu », et le total de la carte est signalé incomplet. | |
-| REQ-VUE-wj13 À l'ouverture, un message liste les fichiers illisibles. | |
-| REQ-VUE-tqh8 Quand la page principale est illisible, le message d'erreur en pleine page donne cette raison. | |
-| REQ-VUE-atn9 Le message dit que l'accès au fichier est refusé et invite à demander l'accès à la personne qui a partagé le dossier. | |
+| REQ-VUE-bbhn The tool displays the list of KiCad versions it can read. | |
+| REQ-VUE-0cx8 The tool reads at least the files of the most recent KiCad version. | |
+| REQ-VUE-ntmy A sub-sheet from an unsupported version is refused: its block is marked "Unsupported KiCad version" with the file name, and the rest of the board is displayed. | |
+| REQ-VUE-1f7b When the root sheet comes from an unsupported version, the full-page error message gives that reason. | |
+| REQ-VUE-j88k Each refusal due to version gives the version found and the supported versions. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-p1ct] | |
 | [REQ-VUE-y3jh] | |
 
-## Cas : vérifier le câblage d'une carte dont un bloc a un contenu inconnu
+## Case: open a board with a file that is unreadable for lack of permissions
 
-Avant la fabrication, une ingénieure électronique vérifie le câblage d'une carte sans avoir
-KiCad installé : l'outil signale les composants reliés à aucun fil et les blocs où n'entre
-aucun fil d'alimentation. Le schéma est rangé en pages imbriquées, et une sous-page manque
-dans le dossier : du bloc correspondant, on ne connaît que les points de connexion. Elle ne
-veut pas de fausse alerte sur ce bloc, mais elle veut savoir qu'il n'a pas été vérifié.
+An electronics engineer opens a board from a shared folder, without having KiCad
+installed. The schematic is organised in nested sheets, each sheet in its own file. All
+the files are there, but one of them is protected by access permissions that do not
+concern her: the tool sees it, but cannot read it. She wants to see what is readable, know what
+is not, and know what to do.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-4rdp Un bloc dont la sous-page manque est exclu des contrôles « Sans alimentation » et « Non relié ». | |
-| REQ-VUE-zx24 Il en va de même pour un bloc illisible ou d'une version de KiCad non prise en charge : tout bloc au contenu inconnu est exclu des contrôles. | |
-| REQ-VUE-3wck Le résumé des signalements indique chaque bloc non contrôlé, avec la raison. | |
+| REQ-VUE-6bd9 A sub-sheet file that is present but unreadable is flagged as an error: its block is marked "Unreadable file" with the file name, and the rest of the board is displayed. | |
+| REQ-VUE-ay3m The number of components of an unreadable block is displayed as "unknown", and the board's total is flagged incomplete. | |
+| REQ-VUE-wj13 On opening, a message lists the unreadable files. | |
+| REQ-VUE-tqh8 When the root sheet is unreadable, the full-page error message gives that reason. | |
+| REQ-VUE-atn9 The message says that access to the file is denied and invites her to ask for access from the person who shared the folder. | |
+| [REQ-VUE-0jvk] | |
+| [REQ-VUE-p1ct] | |
+| [REQ-VUE-y3jh] | |
+
+## Case: check the wiring of a board where a block has unknown content
+
+Before manufacturing, an electronics engineer checks the wiring of a board without having
+KiCad installed: the tool flags components connected to no wire and blocks into which no
+power net enters. The schematic is organised in nested sheets, and a sub-sheet is missing
+from the folder: of the corresponding block, only the sheet pins are known. She does not
+want a false alarm on this block, but she wants to know that it was not checked.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-4rdp A block whose sub-sheet is missing is excluded from the "No power" and "Unconnected" checks. | |
+| REQ-VUE-zx24 The same goes for an unreadable block or one from an unsupported KiCad version: any block with unknown content is excluded from the checks. | |
+| REQ-VUE-3wck The flag summary lists each unchecked block, with the reason. | |
 | [REQ-VUE-a44v] | |
 | [REQ-VUE-4g6v] | |
 | [REQ-VUE-jsxp] | |
 | [REQ-VUE-ke4h] | |
 
-## Cas : voir une carte dont deux blocs réutilisent le même fichier de sous-page
+## Case: see a board where two blocks reuse the same sub-sheet file
 
-Une ingénieure électronique ouvre une carte qui pilote deux moteurs identiques, sans avoir
-KiCad installé. Le circuit d'un moteur est dessiné une seule fois, dans un fichier de
-sous-page, et la page principale l'utilise deux fois, sous deux noms. Sur la carte fabriquée,
-chaque utilisation a ses propres composants, avec ses propres repères. Elle veut voir la carte
-telle qu'on la fabrique, et savoir que les deux blocs sont le même dessin.
+An electronics engineer opens a board that drives two identical motors, without having
+KiCad installed. One motor's circuit is drawn once, in a sub-sheet
+file, and the root sheet uses it twice, under two names. On the manufactured board,
+each use has its own components, with their own references. She wants to see the board
+as it is manufactured, and know that the two blocks are the same drawing.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-5thg Quand deux sous-pages renvoient au même fichier, chacune devient un bloc avec ses propres composants. Ces composants comptent dans le total de la carte autant de fois que le fichier est utilisé. | |
-| REQ-VUE-vw3m Dans chaque bloc, les composants portent les repères de leur copie. | |
-| REQ-VUE-1h6w Chaque bloc indique qu'il réutilise un fichier commun, avec le nom du fichier et les noms des autres blocs qui l'utilisent. | |
+| REQ-VUE-5thg When two sub-sheets point to the same file, each becomes a block with its own components. These components count in the board's total as many times as the file is used. | |
+| REQ-VUE-vw3m In each block, the components carry the references of their copy. | |
+| REQ-VUE-1h6w Each block indicates that it reuses a shared file, with the file name and the names of the other blocks that use it. | |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
 
-## Cas : exporter la vue d'une carte dont le cartouche est incomplet
+## Case: export the view of a board whose title block is incomplete
 
-Une ingénieure électronique prépare une revue de conception sans avoir KiCad installé, et
-exporte la vue pour le rapport. L'auteur du schéma a laissé vides certaines cases du
-cartouche, le cadre d'identification du plan : révision et date. Elle ne veut pas que l'outil
-invente ces valeurs, et elle veut que le rapport montre qu'elles manquent.
+An electronics engineer is preparing a design review without having KiCad installed, and
+exports the view for the report. The schematic's author left some fields of the
+title block, the drawing's identification frame, empty: revision and date. She does not want the tool to
+invent these values, and she wants the report to show that they are missing.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-gckg Quand le cartouche n'a pas de révision, l'export n'écrit rien à sa place et porte l'avertissement « Révision non renseignée dans KiCad ». | |
-| REQ-VUE-j9qf Quand le cartouche n'a pas de date, l'export n'écrit rien à sa place et porte l'avertissement « Date non renseignée dans KiCad ». | |
-| REQ-VUE-kzsf Quand le cartouche n'a pas de titre, l'export n'écrit rien à sa place et porte l'avertissement « Titre non renseigné dans KiCad ». | |
-| REQ-VUE-5fq4 Chaque information manquante du cartouche apparaît aussi dans le résumé des signalements de la vue. | |
+| REQ-VUE-gckg When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | |
+| REQ-VUE-j9qf When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | |
+| REQ-VUE-kzsf When the title block has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | |
+| REQ-VUE-5fq4 Each missing piece of title block information also appears in the view's flag summary. | |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-f0mg] | |
 | [REQ-VUE-fmfg] | |
 | [REQ-VUE-jsxp] | |
 
-## Cas : voir une carte dont des sous-pages n'ont pas de nom ou portent le même nom
+## Case: see a board whose sub-sheets have no name or share the same name
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le schéma est rangé en
-pages imbriquées, et chaque sous-page devient un bloc au nom que l'auteur lui a donné. Mais
-deux sous-pages portent le même nom, et une autre n'en a pas. Elle veut pouvoir distinguer
-chaque bloc, et savoir que les noms posent problème.
+An electronics engineer opens a board without having KiCad installed. The schematic is organised in
+nested sheets, and each sub-sheet becomes a block named as the author named it. But
+two sub-sheets have the same name, and another has none. She wants to be able to tell
+each block apart, and know that the names are a problem.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-qk4w Une sous-page sans nom devient un bloc qui porte le nom de son fichier, marqué « Sans nom dans KiCad ». | |
-| REQ-VUE-k1nq Quand deux sous-pages d'une même page portent le même nom, leurs deux blocs sont marqués « Nom en double » et affichent chacun le nom de leur fichier. | |
-| REQ-VUE-xzj6 Ces deux signalements apparaissent dans le résumé des signalements de la vue. | |
-| REQ-VUE-xhe5 Dans le chemin affiché en haut de la vue, un bloc sans nom ou au nom en double est désigné par son nom suivi du nom de son fichier. | |
+| REQ-VUE-qk4w A sub-sheet without a name becomes a block that carries its file name, marked "Unnamed in KiCad". | |
+| REQ-VUE-k1nq When two sub-sheets of the same sheet have the same name, their two blocks are marked "Duplicate name" and each displays the name of their file. | |
+| REQ-VUE-xzj6 These two flags appear in the view's flag summary. | |
+| REQ-VUE-xhe5 In the path displayed at the top of the view, a block with no name or with a duplicate name is designated by its name followed by the name of its file. | |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-jsxp] | |
 
-## Cas : voir un produit dont l'utilisateur a mal indiqué le branchement du câble
+## Case: see a product where the user indicated the cable connection wrongly
 
-Une ingénieure électronique ouvre ensemble les deux cartes d'un produit, reliées par un câble,
-sans avoir KiCad installé. Les dossiers ne disent pas quel connecteur est branché sur lequel :
-elle l'indique elle-même, et se trompe de connecteur. Elle veut être alertée de l'erreur, sans
-que l'outil change son choix à sa place.
+An electronics engineer opens together the two boards of a product, connected by a cable,
+without having KiCad installed. The folders do not say which connector is plugged into which:
+she indicates it herself, and picks the wrong connector. She wants to be alerted to the mistake, without
+the tool changing her choice for her.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-2gvj Quand les deux connecteurs appariés par l'utilisateur n'ont pas le même nombre de broches, le trait du câble est marqué « Nombres de broches différents », avec le nombre de broches de chacun. | |
-| REQ-VUE-4g6q La broche de blindage d'un connecteur ne compte pas dans la comparaison du nombre de broches. | |
-| REQ-VUE-7efm Quand le câble amène une alimentation d'une carte sur la masse ou sur une autre alimentation de l'autre carte, le trait est marqué « Alimentation croisée », avec le nom des deux fils. | |
-| REQ-VUE-s3w4 L'outil ne corrige jamais de lui-même l'appariement indiqué par l'utilisateur, mais peut en proposer un. | |
-| REQ-VUE-4d3m L'utilisateur peut modifier à tout moment l'appariement qu'il a indiqué. | |
-| REQ-VUE-g9jt Ces signalements apparaissent dans le résumé des signalements de la vue. | |
+| REQ-VUE-2gvj When the two connectors paired by the user do not have the same number of pins, the cable's link is marked "Different pin counts", with the number of pins of each. | |
+| REQ-VUE-4g6q A connector's shield pin does not count in the pin count comparison. | |
+| REQ-VUE-7efm When the cable carries a power net of one board onto the ground or onto another power net of the other board, the link is marked "Crossed power", with the name of both nets. | |
+| REQ-VUE-s3w4 The tool never corrects on its own the pairing indicated by the user, but may propose one. | |
+| REQ-VUE-4d3m The user can change at any time the pairing she indicated. | |
+| REQ-VUE-g9jt These flags appear in the view's flag summary. | |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-j962] | |
 | [REQ-VUE-jsxp] | |
 
-## Cas : voir une carte dont les blocs sont reliés sans fil dessiné
+## Case: see a board whose blocks are connected without a drawn wire
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'a pas tiré
-de fils pour l'alimentation : il a posé dans chaque bloc des symboles d'alimentation de même
-nom, et il a relié un signal de redémarrage par une étiquette globale. Pour KiCad, ces
-éléments de même nom forment un seul fil. Elle veut voir ces liaisons sans que la vue soit
-noyée sous les traits d'alimentation.
+An electronics engineer opens a board without having KiCad installed. The author drew no
+wires for power: in each block they placed power symbols of the same
+name, and they connected a reset signal through a global label. For KiCad, these
+elements of the same name form a single net. She wants to see these connections without the view being
+drowned under power links.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-aajx Deux blocs partagent aussi un fil quand ils portent chacun un symbole d'alimentation qui n'est pas marqué local, ou une étiquette globale, du même nom, même sans fil dessiné entre eux. | |
-| REQ-VUE-xqb1 Les alimentations et la masse ne sont pas dessinées en traits entre les blocs : chaque bloc affiche la liste des alimentations qu'il reçoit. | |
-| REQ-VUE-k2z4 Un symbole d'alimentation posé dans un bloc compte comme un fil d'alimentation qui entre dans ce bloc. | |
-| REQ-VUE-37mg L'outil ne cherche pas quel bloc produit une alimentation : un bloc qui la reçoit n'est jamais signalé parce qu'aucun bloc ne la produit. | |
-| REQ-VUE-gsx5 Deux fils dont les noms ne diffèrent que par les majuscules sont deux fils différents : « SDA » et « sda » ne relient pas deux blocs. | |
-| REQ-VUE-601h Sur un schéma d'une seule page, des étiquettes locales de même nom relient aussi les blocs entre eux. Sur des pages différentes, elles ne les relient pas. | |
-| REQ-VUE-a5qe Une patte d'alimentation invisible relie le composant au fil d'alimentation du même nom, et compte comme un fil d'alimentation qui entre dans son bloc. | |
-| REQ-VUE-ejb5 Une étiquette ou un symbole qui ne touche aucun fil ne relie rien. | |
-| REQ-VUE-86c2 Quand deux fils ne diffèrent que par les majuscules, ils sont signalés « Noms proches » dans le résumé des signalements. | |
+| REQ-VUE-aajx Two blocks also share a net when they each carry a power symbol not marked local, or a global label, of the same name, even without a wire drawn between them. | |
+| REQ-VUE-xqb1 Power and ground are not drawn as links between blocks: each block displays the list of power nets it receives. | |
+| REQ-VUE-k2z4 A power symbol placed in a block counts as a power net entering that block. | |
+| REQ-VUE-37mg The tool does not look for which block produces a power net: a block that receives it is never flagged because no block produces it. | |
+| REQ-VUE-gsx5 Two nets whose names differ only by case are two different nets: "SDA" and "sda" do not connect two blocks. | |
+| REQ-VUE-601h On a single-sheet schematic, local labels of the same name also connect the blocks to each other. On different sheets, they do not connect them. | |
+| REQ-VUE-a5qe An invisible power pin connects the component to the power net of the same name, and counts as a power net entering its block. | |
+| REQ-VUE-ejb5 A label or a symbol that touches no wire connects nothing. | |
+| REQ-VUE-86c2 When two nets differ only by case, they are flagged "Similar names" in the flag summary. | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
 
-## Cas : compter les composants d'une carte qui porte aussi des symboles sans rôle de composant
+## Case: count the components of a board that also carries symbols with no component role
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Un bloc annonce plus
-d'éléments qu'il n'a de vrais composants : l'auteur y a posé des symboles d'alimentation, qui
-ne sont que des étiquettes de fil. La carte porte aussi des points de test et des repères
-d'alignement pour la machine de pose. Elle veut que le nombre de composants corresponde à ce
-qui sera monté sur la carte.
+An electronics engineer opens a board without having KiCad installed. A block announces more
+items than it has real components: the author placed power symbols there, which
+are only net labels. The board also carries test points and fiducials
+for the pick-and-place machine. She wants the number of components to match what
+will be mounted on the board.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-w5w7 Un symbole dont le repère commence par « # » (symbole d'alimentation, drapeau d'alimentation) n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
-| REQ-VUE-0dc6 Un symbole marqué « Exclure de la carte » dans KiCad n'est pas un composant : il n'est ni compté, ni listé, ni signalé. | |
-| REQ-VUE-040m Un point de test qui n'est qu'une pastille du circuit imprimé, sans pièce montée, n'est ni compté ni listé. | |
-| REQ-VUE-q00t Un point de test qui est une pièce montée (picot, boucle) est compté et listé comme un composant. | |
-| REQ-VUE-hhcy Un point de test qui est une pièce montée (picot, boucle) est soumis au contrôle « Non relié » ; une pastille ne l'est pas. | |
-| REQ-VUE-v5ya Un point de test dont l'empreinte n'est pas renseignée est compté, et signalé « Point de test sans empreinte » dans le résumé des signalements. | |
+| REQ-VUE-w5w7 A symbol whose reference starts with "#" (power symbol, power flag) is not a component: it is neither counted, nor listed, nor flagged. | |
+| REQ-VUE-0dc6 A symbol marked "Exclude from board" in KiCad is not a component: it is neither counted, nor listed, nor flagged. | |
+| REQ-VUE-040m A test point that is only a pad of the printed circuit board, with no mounted part, is neither counted nor listed. | |
+| REQ-VUE-q00t A test point that is a mounted part (pin, loop) is counted and listed as a component. | |
+| REQ-VUE-hhcy A test point that is a mounted part (pin, loop) is subject to the "Unconnected" check; a pad is not. | |
+| REQ-VUE-v5ya A test point whose footprint is not set is counted, and flagged "Test point without footprint" in the flag summary. | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bftj] | |
 | [REQ-VUE-jsxp] | |
 
-## Cas : voir une carte dont un composant a ses parties réparties sur plusieurs blocs
+## Case: see a board where a component has its units spread over several blocks
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Un circuit intégré
-regroupe plusieurs fonctions dans un seul boîtier, et l'auteur a dessiné chacune de ses
-parties sur une sous-page différente. Sur la carte fabriquée, il n'y a qu'une seule puce.
-Elle veut que le compte des composants reflète la carte, et savoir où se trouve chaque partie.
+An electronics engineer opens a board without having KiCad installed. An integrated circuit
+groups several functions in a single package, and the author drew each of its
+units on a different sub-sheet. On the manufactured board, there is only one chip.
+She wants the component count to reflect the board, and to know where each unit is.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-r431 Un composant dont les parties sont réparties dans plusieurs blocs compte une seule fois, dans le total de la carte comme dans celui de tout bloc qui contient plusieurs de ses parties. | |
-| REQ-VUE-5rrq Ce composant appartient au bloc qui contient sa partie de plus petit numéro. | |
-| REQ-VUE-02j8 Les autres blocs où apparaît une de ses parties la listent avec la mention « Partie de <repère>, compté dans <bloc> », sans la compter. | |
-| REQ-VUE-kckm Partager un composant ne crée pas de trait entre deux blocs. | |
+| REQ-VUE-r431 A component whose units are spread over several blocks counts only once, in the board's total as well as in that of any block that contains several of its units. | |
+| REQ-VUE-5rrq This component belongs to the block that contains its lowest-numbered unit. | |
+| REQ-VUE-02j8 The other blocks where one of its units appears list it with the note "Unit of <reference>, counted in <block>", without counting it. | |
+| REQ-VUE-kckm Sharing a component does not create a link between two blocks. | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
 | [REQ-VUE-g46d] | |
 
-## Cas : exporter une carte dont les pages n'ont pas le même cartouche
+## Case: export a board whose sheets do not have the same title block
 
-Une ingénieure électronique exporte la vue d'une carte pour une revue de conception, sans
-avoir KiCad installé. Dans KiCad, chaque page a son propre cartouche : l'auteur a mis à jour
-la révision et la date de la page principale, mais pas celles d'une sous-page. Elle veut savoir
-quelle révision porte l'export, et être alertée de l'écart.
+An electronics engineer exports a board's view for a design review, without
+having KiCad installed. In KiCad, each sheet has its own title block: the author updated
+the revision and date of the root sheet, but not those of a sub-sheet. She wants to know
+which revision the export carries, and be alerted to the discrepancy.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-1kz3 Le titre du cartouche, la révision et la date de l'export viennent du cartouche de la page principale de la carte, quel que soit le niveau exporté. | |
-| REQ-VUE-radn Quand une sous-page a une révision ou une date différente de celles de la page principale, elle est signalée « Cartouche différent » dans le résumé des signalements, avec les deux valeurs. | |
-| REQ-VUE-rmkr Pour un produit de plusieurs cartes, l'export de la vue la plus haute porte le nom, la révision et la date de chaque carte. | |
-| REQ-VUE-1e2d Une sous-page dont le fichier sert à plusieurs blocs n'est signalée « Cartouche différent » qu'une fois, avec la liste de ces blocs. | |
+| REQ-VUE-1kz3 The export's title block title, revision and date come from the title block of the board's root sheet, whatever level is exported. | |
+| REQ-VUE-radn When a sub-sheet has a revision or a date different from those of the root sheet, it is flagged "Different title block" in the flag summary, with both values. | |
+| REQ-VUE-rmkr For a multi-board product, the export of the highest view carries the name, revision and date of each board. | |
+| REQ-VUE-1e2d A sub-sheet whose file serves several blocks is flagged "Different title block" only once, with the list of those blocks. | |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-jsxp] | |
 
-## Cas : voir un produit dont l'appariement du câble a été proposé par l'outil sans être confirmé
+## Case: see a product whose cable pairing was proposed by the tool without being confirmed
 
-Une ingénieure électronique ouvre ensemble les deux cartes d'un produit, reliées par un câble,
-sans avoir KiCad installé. Les dossiers ne disent pas quel connecteur est branché sur lequel :
-l'outil le lui demande et suggère une réponse. Pressée, elle ferme la question sans confirmer,
-puis exporte la vue. Elle ne veut pas que la suggestion passe pour un fait établi.
+An electronics engineer opens together the two boards of a product, connected by a cable,
+without having KiCad installed. The folders do not say which connector is plugged into which:
+the tool asks her and suggests an answer. In a hurry, she closes the question without confirming,
+then exports the view. She does not want the suggestion to pass for an established fact.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-1yy0 Quand l'outil demande quel connecteur est branché sur lequel, il peut présenter un appariement proposé, que l'utilisateur confirme ou change. | |
-| REQ-VUE-bsvd Tant qu'il n'est pas confirmé, un appariement proposé est dessiné marqué « Proposé », distinct d'un appariement confirmé. | |
-| REQ-VUE-htvy L'outil ne propose jamais un appariement qui serait signalé « Alimentation croisée ». | |
-| REQ-VUE-2atr L'export d'une vue qui contient un appariement non confirmé le montre avec la mention « Proposé, non confirmé ». | |
-| REQ-VUE-kdt2 L'outil ne propose un appariement qu'entre deux connecteurs de même nombre de broches qui ont au moins un nom de signal en commun. | |
+| REQ-VUE-1yy0 When the tool asks which connector is plugged into which, it can present a proposed pairing, which the user confirms or changes. | |
+| REQ-VUE-bsvd As long as it is not confirmed, a proposed pairing is drawn marked "Proposed", distinct from a confirmed pairing. | |
+| REQ-VUE-htvy The tool never proposes a pairing that would be flagged "Crossed power". | |
+| REQ-VUE-2atr The export of a view that contains an unconfirmed pairing shows it with the note "Proposed, not confirmed". | |
+| REQ-VUE-kdt2 The tool only proposes a pairing between two connectors with the same number of pins that have at least one signal name in common. | |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-s3w4] | |
 | [REQ-VUE-4d3m] | |
 | [REQ-VUE-kzwv] | |
 
-## Cas : voir un produit dont personne n'a indiqué le branchement du câble
+## Case: see a product whose cable connection nobody has indicated
 
-Une ingénieure électronique ouvre ensemble les deux cartes d'un produit, sans avoir KiCad
-installé. Les dossiers ne disent pas quel connecteur du câble est branché sur lequel, et
-l'outil n'a aucune réponse à suggérer. Elle ne connaît pas la réponse et ferme la question.
-Elle veut quand même voir et exporter les deux cartes, sans que le manque passe inaperçu.
+An electronics engineer opens together the two boards of a product, without having KiCad
+installed. The folders do not say which connector of the cable is plugged into which, and
+the tool has no answer to suggest. She does not know the answer and closes the question.
+She still wants to see and export both boards, without the gap going unnoticed.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-zaey Quand l'utilisateur ferme la question de l'appariement sans répondre et que l'outil n'a rien proposé, les cartes s'affichent sans trait de câble entre elles, avec la mention « Câble non indiqué ». | |
-| REQ-VUE-k9zq « Câble non indiqué » apparaît dans le résumé des signalements, et choisir cette ligne repose la question de l'appariement. | |
-| REQ-VUE-h9nv L'export d'une vue où le câble n'est pas indiqué porte la mention « Câble non indiqué ». | |
+| REQ-VUE-zaey When the user closes the pairing question without answering and the tool proposed nothing, the boards are displayed without a cable link between them, with the note "Cable not specified". | |
+| REQ-VUE-k9zq "Cable not specified" appears in the flag summary, and choosing that line asks the pairing question again. | |
+| REQ-VUE-h9nv The export of a view where the cable is not specified carries the note "Cable not specified". | |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-1yy0] | |
 | [REQ-VUE-4rek] | |
 | [REQ-VUE-jsxp] | |
 
-## Cas : rouvrir un produit dont le branchement du câble a déjà été indiqué
+## Case: reopen a product whose cable connection has already been indicated
 
-Une ingénieure électronique a ouvert ensemble les deux cartes d'un produit, sans avoir KiCad
-installé, et a indiqué quel connecteur du câble est branché sur lequel. Elle rouvre le produit
-les jours suivants, pendant que l'auteur continue de modifier ses cartes, puis le transmet à
-un collègue. Les dossiers KiCad appartiennent à l'auteur : elle ne doit pas les modifier.
+An electronics engineer opened together the two boards of a product, without having KiCad
+installed, and indicated which connector of the cable is plugged into which. She reopens the product
+on the following days, while the author keeps modifying their boards, then passes it on to
+a colleague. The KiCad folders belong to the author: she must not modify them.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-ex5f L'outil ne modifie jamais les fichiers des projets KiCad qu'il ouvre. | |
-| REQ-VUE-k78p L'outil retient, d'une ouverture à l'autre, les projets ouverts ensemble et l'appariement confirmé du câble. | |
-| REQ-VUE-r619 Un appariement proposé par l'outil et jamais confirmé n'est pas retenu. | |
-| REQ-VUE-qtq6 Quand un projet a changé depuis (connecteur disparu, nombre de broches différent), l'appariement retenu est gardé et signalé « Appariement à revoir ». | |
-| REQ-VUE-8b95 L'utilisateur peut enregistrer les projets ouverts ensemble et leur appariement dans un fichier à part, et le transmettre à un collègue qui retrouve la même vue. | |
+| REQ-VUE-ex5f The tool never modifies the files of the KiCad projects it opens. | |
+| REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairing. | |
+| REQ-VUE-r619 A pairing proposed by the tool and never confirmed is not remembered. | |
+| REQ-VUE-qtq6 When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | |
+| REQ-VUE-8b95 The user can save the projects opened together and their pairing in a separate file, and pass it on to a colleague who gets the same view. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-4d3m] | |
 
-## Cas : ouvrir une carte dont un fichier de sous-page est abîmé
+## Case: open a board where a sub-sheet file is corrupted
 
-Une ingénieure électronique reçoit le dossier d'une carte et l'ouvre sans avoir KiCad
-installé. Le schéma est rangé en pages imbriquées. Le fichier d'une sous-page est bien dans
-le dossier, mais il est abîmé : vide, coupé pendant l'envoi, ou pas un fichier KiCad. Elle
-veut voir le reste de la carte, savoir quel fichier pose problème, et quoi faire.
+An electronics engineer receives the folder of a board and opens it without having KiCad
+installed. The schematic is organised in nested sheets. A sub-sheet's file is in
+the folder, but it is corrupted: empty, cut off during transfer, or not a KiCad file. She
+wants to see the rest of the board, know which file is the problem, and what to do.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-7zcm Un fichier de sous-page présent mais abîmé (vide, coupé, ou qui n'est pas un fichier KiCad) est signalé en erreur : son bloc est marqué « Fichier abîmé » avec le nom du fichier, et le reste de la carte s'affiche. | |
-| REQ-VUE-tv60 Le nombre de composants d'un bloc abîmé s'affiche « inconnu », et le total de la carte est signalé incomplet. | |
-| REQ-VUE-26gt Le message d'ouverture qui liste les fichiers illisibles liste aussi les fichiers abîmés, chacun avec sa raison. | |
-| REQ-VUE-56y5 Pour un fichier abîmé, le message invite à redemander le fichier à l'auteur. | |
+| REQ-VUE-7zcm A sub-sheet file that is present but corrupted (empty, cut off, or not a KiCad file) is flagged as an error: its block is marked "Corrupted file" with the file name, and the rest of the board is displayed. | |
+| REQ-VUE-tv60 The number of components of a corrupted block is displayed as "unknown", and the board's total is flagged incomplete. | |
+| REQ-VUE-26gt The opening message that lists unreadable files also lists corrupted files, each with its reason. | |
+| REQ-VUE-56y5 For a corrupted file, the message invites her to ask the author for the file again. | |
 | [REQ-VUE-zx24] | |
 | [REQ-VUE-wj13] | |
 | [REQ-VUE-4b6x] | |
 | [REQ-VUE-0jvk] | |
 
-## Cas : voir un bloc dont une seule des sous-pages manque
+## Case: see a block where only one of the sub-sheets is missing
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le schéma est rangé en
-pages imbriquées sur deux niveaux : un bloc contient trois sous-pages, dont deux sont là et
-une manque dans le dossier. Depuis la vue d'ensemble, sans ouvrir le bloc, elle veut savoir
-s'il est complet et si ce qui est connu a bien été vérifié.
+An electronics engineer opens a board without having KiCad installed. The schematic is organised in
+nested sheets over two levels: a block contains three sub-sheets, two of which are there and
+one is missing from the folder. From the overview, without opening the block, she wants to know
+whether it is complete and whether what is known has been checked.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-cp52 Quand un bloc contient une sous-page au contenu inconnu, son nombre de composants compte ceux qui sont connus et est signalé incomplet. | |
-| REQ-VUE-7cpe Ce bloc reste soumis aux contrôles « Sans alimentation » et « Non relié » pour son contenu connu ; seule la sous-page au contenu inconnu en est exclue. | |
-| REQ-VUE-8m37 Ce bloc porte, dès le niveau au-dessus, la mention du nombre de ses sous-pages au contenu inconnu. | |
+| REQ-VUE-cp52 When a block contains a sub-sheet with unknown content, its number of components counts those that are known and is flagged incomplete. | |
+| REQ-VUE-7cpe This block remains subject to the "No power" and "Unconnected" checks for its known content; only the sub-sheet with unknown content is excluded from them. | |
+| REQ-VUE-8m37 This block carries, from the level above, the note of the number of its sub-sheets with unknown content. | |
 | [REQ-VUE-bsdg] | |
 | [REQ-VUE-265b] | |
 | [REQ-VUE-zx24] | |
 | [REQ-VUE-ke4h] | |
 
-## Cas : ouvrir un dossier qui contient plusieurs projets KiCad
+## Case: open a folder that contains several KiCad projects
 
-Une ingénieure électronique reçoit le dossier d'une carte et l'ouvre sans avoir KiCad
-installé. L'auteur y a laissé deux projets, par exemple une ancienne et une nouvelle version,
-et rien ne dit lequel est le bon. Elle veut regarder la bonne version, et que son export de
-revue dise laquelle elle a regardée.
+An electronics engineer receives the folder of a board and opens it without having KiCad
+installed. The author left two projects there, for example an old and a new version,
+and nothing says which is the right one. She wants to look at the right version, and for her review
+export to say which one she looked at.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-gjkk Quand le dossier ouvert contient plusieurs projets KiCad, l'outil demande à l'utilisateur lequel ouvrir, en les listant par leur nom de fichier. | |
-| REQ-VUE-kse7 L'outil n'en choisit jamais un de lui-même, même si un seul est plus récent. | |
-| REQ-VUE-ztdt La vue et ses exports nomment le fichier projet ouvert. | |
-| REQ-VUE-jxts L'utilisateur peut ensuite ouvrir les autres projets du dossier ensemble, s'il le souhaite, comme les cartes d'un même produit. | |
+| REQ-VUE-gjkk When the opened folder contains several KiCad projects, the tool asks the user which to open, listing them by file name. | |
+| REQ-VUE-kse7 The tool never picks one on its own, even if only one is more recent. | |
+| REQ-VUE-ztdt The view and its exports name the project file that was opened. | |
+| REQ-VUE-jxts The user can then open the other projects of the folder together, if she wishes, like the boards of the same product. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-k231] | |
 
-## Cas : ouvrir une sous-page dont l'auteur a regroupé les composants
+## Case: open a sub-sheet whose components the author has grouped
 
-Une ingénieure électronique ouvre une carte répartie en sous-pages, sans avoir KiCad installé.
-La sous-page « Alimentation » n'a pas de sous-page à elle, mais l'auteur y a créé des groupes
-dans KiCad, un par circuit qui fabrique une tension. Elle ouvre le bloc « Alimentation » et veut
-voir ces briques plutôt qu'une liste à plat de ses composants.
+An electronics engineer opens a board spread over sub-sheets, without having KiCad installed.
+The "Power supply" sub-sheet has no sub-sheet of its own, but the author created groups there
+in KiCad, one per circuit that produces a voltage. She opens the "Power supply" block and wants to
+see these building blocks rather than a flat list of its components.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-8mh4 Ouvrir le bloc d'une sous-page qui n'a pas de sous-page, mais où l'auteur a créé des groupes, affiche un bloc par groupe, au nom du groupe, ou « Groupe sans nom » s'il n'en a pas. | |
-| REQ-VUE-yvxj Dans ce bloc, les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
-| REQ-VUE-43pv Une sous-page sans sous-page ni groupe ne s'ouvre pas sur d'autres blocs : l'outil n'y propose pas de regroupement, et on voit sa liste de composants. | |
+| REQ-VUE-8mh4 Opening the block of a sub-sheet that has no sub-sheet, but where the author created groups, shows one block per group, named after the group, or "Unnamed group" if it has no name. | |
+| REQ-VUE-yvxj In this block, the components that are in no group form a separate block "Ungrouped". | |
+| REQ-VUE-43pv A sub-sheet with neither sub-sheet nor group does not open onto other blocks: the tool does not propose a grouping there, and its component list is shown. | |
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 
-## Cas : ouvrir une sous-page qui a des sous-pages et des composants posés directement sur elle
+## Case: open a sub-sheet that has sub-sheets and components placed directly on it
 
-Une ingénieure électronique ouvre une carte répartie en sous-pages, sans avoir KiCad installé.
-La sous-page « Alimentation » a deux sous-pages à elle, et l'auteur a aussi posé quelques
-composants directement dessus : le connecteur d'entrée, un fusible, des condensateurs. Elle ouvre
-le bloc « Alimentation » et veut savoir où sont ces composants.
+An electronics engineer opens a board spread over sub-sheets, without having KiCad installed.
+The "Power supply" sub-sheet has two sub-sheets of its own, and the author also placed a few
+components directly on it: the input connector, a fuse, capacitors. She opens
+the "Power supply" block and wants to know where these components are.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-gjxq Ouvrir le bloc d'une sous-page qui a des sous-pages montre aussi un bloc « Hors sous-pages », avec les composants posés directement sur elle. | |
+| REQ-VUE-gjxq Opening the block of a sub-sheet that has sub-sheets also shows a block "Outside sub-sheets", with the components placed directly on it. | |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-r0jy] | |
-| REQ-VUE-mhzf À tout niveau, un groupe de l'auteur fait de composants posés hors des sous-pages devient un bloc à côté des blocs de sous-pages. « Hors sous-pages » ne garde que les composants qui ne sont dans aucun groupe. | |
+| REQ-VUE-mhzf At any level, an author's group made of components placed outside the sub-sheets becomes a block next to the sub-sheet blocks. "Outside sub-sheets" keeps only the components that are in no group. | |
 | [REQ-VUE-me43] | |
 
-## Cas : voir une carte dont un groupe ne contient aucun composant
+## Case: see a board where a group contains no component
 
-Une ingénieure électronique ouvre une carte d'une seule page, sans avoir KiCad installé. L'auteur
-y a créé des groupes, dont un qui ne contient que le logo et un texte, et un autre qui ne contient
-que des trous de fixation. Elle veut savoir si ces groupes apparaissent dans la vue.
+An electronics engineer opens a single-sheet board, without having KiCad installed. The author
+created groups there, one that contains only the logo and a text, and another that contains
+only mounting holes. She wants to know whether these groups appear in the view.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-4n2g Un groupe qui ne contient ni composant ni sous-page (seulement du texte, des dessins, des logos ou des trous de fixation) ne devient pas un bloc. | |
+| REQ-VUE-4n2g A group that contains neither a component nor a sub-sheet (only text, drawings, logos or mounting holes) does not become a block. | |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-we3m] | |
 
-## Cas : rouvrir une carte où l'auteur a créé des groupes après un regroupement confirmé
+## Case: reopen a board where the author created groups after a confirmed grouping
 
-Une ingénieure électronique ouvre une carte d'une seule page, sans avoir KiCad installé. L'auteur
-n'y avait créé aucun groupe : un lundi, elle confirme le regroupement que l'outil lui propose.
-Le mardi, l'auteur crée des groupes dans KiCad. Elle rouvre le projet et veut savoir ce que devient
-son regroupement.
+An electronics engineer opens a single-sheet board, without having KiCad installed. The author
+had created no group there: on a Monday, she confirms the grouping the tool proposes to her.
+On Tuesday, the author creates groups in KiCad. She reopens the project and wants to know what becomes of
+her grouping.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-aq7a Quand le schéma contient des groupes de l'auteur alors qu'un regroupement avait été confirmé, ce sont les groupes de l'auteur qui forment les blocs. | |
-| REQ-VUE-syv6 Le regroupement confirmé est alors gardé à part, marqué « Obsolète », et l'utilisateur peut encore l'afficher. | |
-| REQ-VUE-k7zc À cette ouverture, la vue signale en une ligne que les groupes de l'auteur remplacent le regroupement confirmé. | |
+| REQ-VUE-aq7a When the schematic contains author groups although a grouping had been confirmed, it is the author's groups that form the blocks. | |
+| REQ-VUE-syv6 The confirmed grouping is then kept aside, marked "Obsolete", and the user can still display it. | |
+| REQ-VUE-k7zc On this opening, the view states in one line that the author's groups replace the confirmed grouping. | |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ymes] | |
 
-## Cas : savoir sur quel critère l'outil reconnaît un trou de fixation, un logo ou un repère
+## Case: know by what criterion the tool recognises a mounting hole, a logo or a fiducial
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. La carte porte des trous
-de fixation, un logo et des repères d'alignement. Elle veut savoir comment l'outil les distingue
-des composants, pour être sûre qu'aucune vraie pièce ne disparaît du compte.
+An electronics engineer opens a board without having KiCad installed. The board carries mounting
+holes, a logo and fiducials. She wants to know how the tool tells them apart
+from components, to be sure that no real part disappears from the count.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-vjse Un symbole qui n'a aucune patte et que l'auteur a exclu de la nomenclature est traité comme un trou de fixation, un logo ou un repère d'alignement. | |
-| REQ-VUE-ppe4 Un composant qui n'a aucune patte mais figure dans la nomenclature est compté et listé, et n'est pas signalé « Non relié ». | |
+| REQ-VUE-vjse A symbol that has no pin and that the author excluded from the BOM is treated as a mounting hole, a logo or a fiducial. | |
+| REQ-VUE-ppe4 A component that has no pin but appears in the BOM is counted and listed, and is not flagged "Unconnected". | |
 | [REQ-VUE-we3m] | |
 | [REQ-VUE-t608] | |
 | [REQ-VUE-040m] | |
 
-Source : mesure sur la bibliothèque de symboles KiCad 10.0.8 installée (22 911 symboles) et 12 schémas publics. Sur 63 symboles sans patte, 20 sont de vraies pièces ; sur les 38 sans patte et exclus de la nomenclature, un seul en est une (une vis).
+Source: measurement on the installed KiCad 10.0.8 symbol library (22,911 symbols) and 12 public schematics. Of 63 symbols without a pin, 20 are real parts; of the 38 without a pin and excluded from the BOM, only one is one (a screw).
 
-## Cas : voir une carte dont une pièce a toutes ses pattes marquées non connectées
+## Case: see a board where a part has all its pins marked no connect
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Une entretoise métallique,
-soudée sur la carte, a deux pattes, et l'auteur a marqué chacune « non connecté » : elle n'est
-reliée à rien, exprès. Elle ne veut pas d'alerte pour une pièce que l'auteur a déclarée libre.
+An electronics engineer opens a board without having KiCad installed. A metal standoff,
+soldered onto the board, has two pins, and the author marked each one "no connect": it is
+connected to nothing, on purpose. She does not want an alert for a part that the author declared free.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
 | [REQ-VUE-bftj] | |
 | [REQ-VUE-es47] | |
 
-## Cas : voir une carte dont un composant est marqué « Ne pas monter »
+## Case: see a board where a component is marked "Do not populate"
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Dans le bloc « Capteur »,
-qui a 10 composants, l'auteur a marqué une résistance « Ne pas monter » : sa place est prévue sur
-le circuit imprimé, mais on ne la soude pas sur cette version. Elle veut savoir ce que le bloc
-contient vraiment.
+An electronics engineer opens a board without having KiCad installed. In the "Sensor" block,
+which has 10 components, the author marked a resistor "Do not populate": its place is provided on
+the printed circuit board, but it is not soldered on this version. She wants to know what the block
+really contains.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-z0dk Un composant marqué « Ne pas monter » dans KiCad est compté et listé, avec la mention « Ne pas monter ». | |
-| REQ-VUE-ypht Un composant posé dans une sous-page marquée « Ne pas monter » est traité comme s'il était marqué lui-même. | |
-| REQ-VUE-61ha Un composant situé dans une zone que l'auteur a marquée « Ne pas monter » est traité comme s'il était marqué lui-même. | |
+| REQ-VUE-z0dk A component marked "Do not populate" in KiCad is counted and listed, with the note "Do not populate". | |
+| REQ-VUE-ypht A component placed in a sub-sheet marked "Do not populate" is treated as if it were marked itself. | |
+| REQ-VUE-61ha A component located in an area that the author marked "Do not populate" is treated as if it were marked itself. | |
 | [REQ-VUE-0dc6] | |
 
-## Cas : voir une carte dont des composants ne sont pas encore numérotés
+## Case: see a board where some components are not yet annotated
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'a pas encore
-lancé la numérotation : dans le bloc « Capteur », trois résistances portent toutes le repère
-« R? », et une seule est reliée au trait qui va vers le bloc « Alimentation ». Elle veut savoir ce
-que le bloc contient et quelle broche part où.
+An electronics engineer opens a board without having KiCad installed. The author has not yet
+run annotation: in the "Sensor" block, three resistors all carry the reference
+"R?", and only one is connected to the link that goes to the "Power supply" block. She wants to know what
+the block contains and which pin goes where.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-f8jz Un composant dont le repère finit par « ? » est compté et listé sous ce repère, avec la mention « Non numéroté ». | |
-| REQ-VUE-yqnm Quand des composants ne sont pas numérotés, le résumé des signalements le dit, avec leur nombre. | |
-| REQ-VUE-rdph Dans la liste des broches d'un trait, la broche d'un composant non numéroté est désignée par son repère, sa valeur et son numéro de broche, avec la mention « Non numéroté ». | |
+| REQ-VUE-f8jz A component whose reference ends with "?" is counted and listed under that reference, with the note "Unannotated". | |
+| REQ-VUE-yqnm When components are not annotated, the flag summary says so, with their number. | |
+| REQ-VUE-rdph In a link's pin list, the pin of an unannotated component is designated by its reference, its value and its pin number, with the note "Unannotated". | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-367c] | |
 
-## Cas : voir une carte où deux composants portent le même repère
+## Case: see a board where two components carry the same reference
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Par erreur, l'auteur a
-donné le repère « R1 » à deux résistances : une de 10k dans le bloc « Capteur », une de 1k dans
-le bloc « Radio ». Elle veut savoir si la carte est cohérente.
+An electronics engineer opens a board without having KiCad installed. By mistake, the author
+gave the reference "R1" to two resistors: a 10k one in the "Sensor" block, a 1k one in
+the "Radio" block. She wants to know whether the board is consistent.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-f7yf Deux composants qui portent le même repère et le même numéro de partie sont comptés comme deux composants. | |
-| REQ-VUE-n23n Ils sont signalés « Repère en double », sur leur bloc et dans le résumé des signalements. | |
+| REQ-VUE-f7yf Two components that carry the same reference and the same unit number are counted as two components. | |
+| REQ-VUE-n23n They are flagged "Duplicate reference", on their block and in the flag summary. | |
 | [REQ-VUE-r431] | |
 
-## Cas : distinguer deux composants qui portent le même repère
+## Case: tell apart two components that carry the same reference
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Par erreur, l'auteur a
-donné le repère « R1 » à deux résistances : une de 10k dans le bloc « Capteur », une de 1k dans
-le bloc « Radio ». Un trait relie les deux blocs par la broche 2 de l'une et la broche 1 de
-l'autre. Quand elle sélectionne ce trait, elle veut savoir de quelle résistance il s'agit.
+An electronics engineer opens a board without having KiCad installed. By mistake, the author
+gave the reference "R1" to two resistors: a 10k one in the "Sensor" block, a 1k one in
+the "Radio" block. A link connects the two blocks through pin 2 of one and pin 1 of
+the other. When she selects this link, she wants to know which resistor it is.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-hstk Partout où la vue cite un repère en double, elle l'accompagne de la valeur du composant et du nom de son bloc. | |
+| REQ-VUE-hstk Wherever the view cites a duplicate reference, it accompanies it with the component's value and the name of its block. | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-367c] | |
 
-## Cas : voir une carte que l'auteur modifie pendant la lecture
+## Case: see a board that the author modifies while reading
 
-Une ingénieure électronique a ouvert le projet d'une carte sans avoir KiCad installé. Pendant
-qu'elle lit la vue, l'auteur corrige la carte et enregistre la sous-page « Alimentation », où il
-ajoute un condensateur. Elle veut savoir que sa vue n'est plus à jour, sans perdre ce qu'elle est
-en train de regarder.
+An electronics engineer has opened a board's project without having KiCad installed. While
+she reads the view, the author fixes the board and saves the "Power supply" sub-sheet, where they
+add a capacitor. She wants to know that her view is no longer up to date, without losing what she is
+looking at.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-sv2k Quand un fichier du projet change pendant que la vue est ouverte, la vue l'indique par « Projet modifié depuis l'ouverture », et l'utilisateur la recharge quand il le décide. | |
+| REQ-VUE-sv2k When a project file changes while the view is open, the view indicates it with "Project modified since opening", and the user reloads it when she decides. | |
 | [REQ-VUE-ex5f] | |
 
-## Cas : rouvrir une carte où l'auteur a ajouté un composant après un regroupement confirmé
+## Case: reopen a board where the author added a component after a confirmed grouping
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
-groupe : un lundi, elle confirme le regroupement que l'outil lui propose. Le mardi, l'auteur
-ajoute au schéma un condensateur relié au capteur, et elle rouvre la carte. Elle veut garder son
-travail du lundi et savoir où est passé le nouveau composant.
+An electronics engineer opens a board without having KiCad installed. The author created no
+group there: on a Monday, she confirms the grouping the tool proposes to her. On Tuesday, the author
+adds to the schematic a capacitor connected to the sensor, and she reopens the board. She wants to keep her
+Monday work and know where the new component went.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-ekz9 Un composant apparu depuis la confirmation est placé dans le bloc que l'outil propose d'après ses connexions, marqué « Proposé » tant que l'utilisateur ne l'a pas confirmé. | |
+| REQ-VUE-ekz9 A component that appeared since the confirmation is placed in the block the tool proposes based on its connections, marked "Proposed" as long as the user has not confirmed it. | |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-j9t0] | |
 
-## Cas : rouvrir une carte où l'auteur a supprimé des composants après un regroupement confirmé
+## Case: reopen a board where the author deleted components after a confirmed grouping
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
-groupe : un lundi, elle confirme le regroupement que l'outil lui propose. Le bloc « Capteur »
-contient trois composants, le petit bloc « Option » une seule résistance. Le mardi, l'auteur
-supprime une résistance du bloc « Capteur » et celle du bloc « Option », et elle rouvre la carte.
-Elle veut voir ce qui a changé depuis sa confirmation.
+An electronics engineer opens a board without having KiCad installed. The author created no
+group there: on a Monday, she confirms the grouping the tool proposes to her. The "Sensor" block
+contains three components, the small "Option" block a single resistor. On Tuesday, the author
+deletes a resistor from the "Sensor" block and the one from the "Option" block, and she reopens the board.
+She wants to see what has changed since her confirmation.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-mebh Un composant supprimé depuis la confirmation disparaît de son bloc, et la vue signale en une ligne les composants retirés depuis la confirmation. | |
-| REQ-VUE-pqyy Un bloc du regroupement confirmé qui n'a plus aucun composant disparaît, et la vue le signale. | |
+| REQ-VUE-mebh A component deleted since the confirmation disappears from its block, and the view states in one line the components removed since the confirmation. | |
+| REQ-VUE-pqyy A block of the confirmed grouping that no longer has any component disappears, and the view flags it. | |
 | [REQ-VUE-ymes] | |
 
-## Cas : rouvrir le même projet inchangé
+## Case: reopen the same unchanged project
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
-groupe : l'outil propose un regroupement, qu'elle ne confirme pas. Elle en envoie une capture à
-un collègue, ferme l'outil, puis rouvre le lendemain le même projet, que personne n'a modifié.
-Elle veut que la capture d'hier corresponde toujours à ce qu'elle voit.
+An electronics engineer opens a board without having KiCad installed. The author created no
+group there: the tool proposes a grouping, which she does not confirm. She sends a screenshot of it to
+a colleague, closes the tool, then reopens the next day the same project, which nobody has modified.
+She wants yesterday's screenshot to still match what she sees.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-35yv Deux ouvertures du même projet inchangé proposent le même regroupement. | |
-| REQ-VUE-7xp9 Deux ouvertures du même projet inchangé placent les blocs au même endroit. | |
-| REQ-VUE-99vm Deux exports du même projet inchangé, au même niveau, sont identiques, à la date de l'export près. | |
+| REQ-VUE-35yv Two openings of the same unchanged project propose the same grouping. | |
+| REQ-VUE-7xp9 Two openings of the same unchanged project place the blocks in the same spot. | |
+| REQ-VUE-99vm Two exports of the same unchanged project, at the same level, are identical, apart from the export date. | |
 | [REQ-VUE-saz9] | |
 
-## Cas : partager un regroupement confirmé avec l'équipe
+## Case: share a confirmed grouping with the team
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
-groupe : elle confirme le regroupement que l'outil lui propose, après y avoir déplacé deux
-composants. Le projet est dans un dépôt que toute l'équipe partage, et un collègue ouvrira la
-même carte le lendemain. Elle veut qu'il retrouve son regroupement.
+An electronics engineer opens a board without having KiCad installed. The author created no
+group there: she confirms the grouping the tool proposes to her, after moving two
+components in it. The project is in a repository that the whole team shares, and a colleague will open the
+same board the next day. She wants him to find her grouping.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-fvax Un regroupement confirmé est enregistré dans un fichier à part, posé dans le dossier du projet, à côté des fichiers KiCad. | |
+| REQ-VUE-fvax A confirmed grouping is saved in a separate file, placed in the project folder, next to the KiCad files. | |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-8b95] | |
 
-## Cas : confirmer un regroupement depuis un dossier en lecture seule
+## Case: confirm a grouping from a read-only folder
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé, depuis un dossier où elle
-n'a pas le droit d'écrire, comme un partage réseau de l'équipe. L'auteur n'y a créé aucun
-groupe : elle ajuste le regroupement proposé, puis le confirme. Elle veut garder son travail le
-temps de sa lecture, et savoir qu'il ne sera pas enregistré.
+An electronics engineer opens a board without having KiCad installed, from a folder where she
+has no write permission, such as the team's network share. The author created no
+group there: she adjusts the proposed grouping, then confirms it. She wants to keep her work for
+the duration of her reading, and know that it will not be saved.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-x1b9 Quand le dossier du projet est en lecture seule, le regroupement est confirmé pour la durée de l'ouverture seulement, marqué « Non enregistré », et la vue dit pourquoi. | |
+| REQ-VUE-x1b9 When the project folder is read-only, the grouping is confirmed for the duration of the opening only, marked "Not saved", and the view says why. | |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ex5f] | |
 
-## Cas : ouvrir chez un collègue un fichier de produit de plusieurs cartes
+## Case: open at a colleague's a multi-board product file
 
-Une ingénieure électronique a ouvert ensemble les deux cartes d'un même produit, indiqué quels
-connecteurs se branchent ensemble, et tout enregistré dans un fichier de produit. Elle l'envoie à
-un collègue qui a cloné le même dépôt, avec les mêmes sous-dossiers, mais à un autre endroit de
-son ordinateur. Il veut retrouver la même vue sans rien régler.
+An electronics engineer opened together the two boards of the same product, indicated which
+connectors plug together, and saved everything in a product file. She sends it to
+a colleague who cloned the same repository, with the same subfolders, but in a different place on
+his computer. He wants to get the same view without configuring anything.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-wxr6 Le fichier de produit désigne chaque carte par son chemin à partir de son propre dossier. | |
+| REQ-VUE-wxr6 The product file designates each board by its path from its own folder. | |
 | [REQ-VUE-8b95] | |
 
-## Cas : ouvrir un fichier de produit dont une carte est introuvable
+## Case: open a product file where a board cannot be found
 
-Une ingénieure électronique envoie à un collègue le fichier de produit de deux cartes. Il
-l'enregistre à côté de son clone du dépôt, mais n'a pas récupéré le dossier de la seconde carte,
-rangé dans un autre dépôt. Il veut quand même voir ce qui est disponible, sans perdre ce qu'elle
-a indiqué sur les connecteurs.
+An electronics engineer sends a colleague the product file of two boards. He
+saves it next to his clone of the repository, but did not get the folder of the second board,
+stored in another repository. He still wants to see what is available, without losing what she
+indicated about the connectors.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-6frx Quand une carte du fichier de produit est introuvable, l'outil ouvre les autres cartes, et le bloc de la carte manquante est marqué « Carte introuvable », avec le chemin cherché. | |
-| REQ-VUE-evzz Le nombre de composants de la carte introuvable s'affiche « inconnu », et le total du produit est signalé incomplet. | |
-| REQ-VUE-2av5 Les appariements avec la carte introuvable sont gardés dans le fichier de produit, et la vue les marque « Non vérifiés ». | |
+| REQ-VUE-6frx When a board of the product file cannot be found, the tool opens the other boards, and the missing board's block is marked "Board not found", with the path that was searched. | |
+| REQ-VUE-evzz The number of components of the board that was not found is displayed as "unknown", and the product's total is flagged incomplete. | |
+| REQ-VUE-2av5 Pairings with the board that was not found are kept in the product file, and the view marks them "Unverified". | |
 | [REQ-VUE-srac] | |
 
-## Cas : revenir sur un regroupement confirmé trop tôt
+## Case: go back on a grouping confirmed too early
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
-groupe : elle déplace une résistance d'un bloc proposé vers un autre, puis confirme le
-regroupement trop tôt, alors qu'elle voulait encore séparer un bloc en deux. Elle veut reprendre
-son travail sans le perdre, ou repartir de la proposition de départ.
+An electronics engineer opens a board without having KiCad installed. The author created no
+group there: she moves a resistor from one proposed block to another, then confirms the
+grouping too early, when she still wanted to split a block in two. She wants to resume
+her work without losing it, or start again from the initial proposal.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-cq9g L'utilisateur peut annuler une confirmation : le regroupement redevient « Proposé », avec ses ajustements, et le fichier à part ne le retient plus. | |
-| REQ-VUE-sdzh L'utilisateur peut revenir à la proposition d'origine de l'outil, ce qui efface ses ajustements. | |
+| REQ-VUE-cq9g The user can cancel a confirmation: the grouping becomes "Proposed" again, with its adjustments, and the separate file no longer retains it. | |
+| REQ-VUE-sdzh The user can return to the tool's original proposal, which erases her adjustments. | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-j9t0] | |
 | [REQ-VUE-fvax] | |
 
-## Cas : supprimer un appariement indiqué par erreur
+## Case: delete a pairing indicated by mistake
 
-Une ingénieure électronique a ouvert ensemble les deux cartes d'un même produit et indiqué qu'un
-connecteur de la première se branche sur un connecteur de la seconde. Elle l'a enregistré dans le
-fichier de produit. L'auteur lui apprend ensuite qu'aucun câble ne relie les deux cartes. Elle ne
-veut pas remplacer l'appariement par un autre : elle veut l'enlever.
+An electronics engineer opened together the two boards of the same product and indicated that a
+connector of the first plugs into a connector of the second. She saved it in the
+product file. The author then tells her that no cable connects the two boards. She does not
+want to replace the pairing with another one: she wants to remove it.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-e91r L'utilisateur peut supprimer un appariement qu'il a indiqué. | |
-| REQ-VUE-nz30 Un appariement supprimé n'est plus retenu, ni d'une ouverture à l'autre, ni dans le fichier de produit. | |
+| REQ-VUE-e91r The user can delete a pairing she indicated. | |
+| REQ-VUE-nz30 A deleted pairing is no longer remembered, neither from one opening to the next, nor in the product file. | |
 | [REQ-VUE-4d3m] | |
 | [REQ-VUE-k78p] | |
 
-## Cas : indiquer qu'aucun câble ne relie deux cartes
+## Case: indicate that no cable connects two boards
 
-Une ingénieure électronique a ouvert ensemble les deux cartes d'un même produit. Elle supprime
-l'appariement qu'elle avait indiqué entre elles, parce que l'auteur lui a appris qu'aucun câble ne
-les relie. Elle ne veut pas qu'on lui signale un câble manquant à chaque ouverture.
+An electronics engineer opened together the two boards of the same product. She deletes
+the pairing she had indicated between them, because the author told her that no cable
+connects them. She does not want to be told about a missing cable at every opening.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-2yec L'utilisateur qui supprime un appariement peut indiquer qu'aucun câble ne relie ces cartes. Elles s'affichent alors sans trait de câble, avec la mention « Sans câble », et rien n'est signalé. | |
+| REQ-VUE-2yec The user who deletes a pairing can indicate that no cable connects these boards. They are then displayed without a cable link, with the note "No cable", and nothing is flagged. | |
 | [REQ-VUE-zaey] | |
 | [REQ-VUE-k9zq] | |
 | [REQ-VUE-h9nv] | |
 
-## Cas : trouver une sous-page que l'auteur a placée dans un groupe
+## Case: find a sub-sheet that the author placed in a group
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Sur la page principale,
-l'auteur a fait un groupe qui contient le rectangle d'une sous-page et une résistance posée à côté.
-Elle veut savoir où trouver cette sous-page dans la vue.
+An electronics engineer opens a board without having KiCad installed. On the root sheet,
+the author made a group that contains a sub-sheet's rectangle and a resistor placed next to it.
+She wants to know where to find this sub-sheet in the view.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-3sk4 Une sous-page que l'auteur a placée dans un groupe devient un bloc à l'intérieur du bloc de ce groupe. | |
-| REQ-VUE-pv2f Dans le bloc de ce groupe, les composants qui ne sont ni dans une sous-page ni dans un sous-groupe forment le bloc « Hors sous-groupe ». | |
+| REQ-VUE-3sk4 A sub-sheet that the author placed in a group becomes a block inside the block of that group. | |
+| REQ-VUE-pv2f In this group's block, the components that are in neither a sub-sheet nor a sub-group form the block "Outside sub-groups". | |
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-9pp9] | |
 | [REQ-VUE-4n2g] | |
 
-## Cas : distinguer deux groupes du même nom
+## Case: tell apart two groups with the same name
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur y a fait deux
-groupes nommés « Capteur » : l'un contient le capteur de température, l'autre le capteur de
-pression. Elle voit deux blocs et veut savoir lequel ouvrir.
+An electronics engineer opens a board without having KiCad installed. The author made two
+groups named "Sensor": one contains the temperature sensor, the other the pressure
+sensor. She sees two blocks and wants to know which to open.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-2h63 Quand plusieurs groupes portent le même nom, chaque bloc est suivi du repère du composant de plus petit repère qu'il contient. | |
+| REQ-VUE-2h63 When several groups carry the same name, each block is followed by the reference of the component with the lowest reference that it contains. | |
 | [REQ-VUE-yq2s] | |
 
-## Cas : repérer deux groupes du même nom
+## Case: spot two groups with the same name
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur y a fait deux
-groupes nommés « Capteur ». Elle se demande s'il l'a voulu ou s'il s'est trompé, et veut le noter
-dans ses remarques de revue.
+An electronics engineer opens a board without having KiCad installed. The author made two
+groups named "Sensor". She wonders whether it was intended or a mistake, and wants to note it
+in her review remarks.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-pgyg Les blocs de groupes qui portent le même nom sont signalés « Nom de groupe en double ». | |
-| REQ-VUE-njde Ce signalement apparaît dans le résumé des signalements de la vue. | |
+| REQ-VUE-pgyg Blocks of groups that carry the same name are flagged "Duplicate group name". | |
+| REQ-VUE-njde This flag appears in the view's flag summary. | |
 | [REQ-VUE-2h63] | |
 
-## Cas : repérer un bloc qui ne reçoit que la masse
+## Case: spot a block that receives only ground
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le bloc du capteur ne
-reçoit qu'un seul fil d'alimentation : la masse. Aucune tension positive n'y entre, le capteur ne
-peut pas fonctionner, et c'est sans doute un oubli de l'auteur. Elle veut que la vue le lui
-montre.
+An electronics engineer opens a board without having KiCad installed. The sensor block
+receives only a single power net: ground. No positive voltage enters it, the sensor cannot
+work, and it is probably an oversight by the author. She wants the view
+to show it to her.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-ge2v Un bloc qui ne reçoit que la masse est signalé « Sans alimentation ». | |
-| REQ-VUE-ttzp Un fil d'alimentation est la masse quand son nom commence par `GND` ou `Earth`. | |
+| REQ-VUE-ge2v A block that receives only ground is flagged "No power". | |
+| REQ-VUE-ttzp A power net is ground when its name starts with `GND` or `Earth`. | |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-7efm] | |
 | [REQ-VUE-xqb1] | |
 
-## Cas : vérifier l'alimentation d'un bloc relié par une étiquette globale
+## Case: check the power of a block connected by a global label
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Dans la sous-page USB,
-l'auteur n'a pas posé de symbole d'alimentation sur le 5 V qui arrive par la prise : il y a mis une
-étiquette globale du même nom que le symbole d'alimentation posé dans le bloc d'alimentation. Elle
-ne veut pas de fausse alerte quand le fil est marqué ailleurs, mais veut voir l'oubli quand il ne
-l'est nulle part.
+An electronics engineer opens a board without having KiCad installed. In the USB sub-sheet,
+the author did not place a power symbol on the 5 V that arrives through the socket: they put there a
+global label with the same name as the power symbol placed in the power block. She
+does not want a false alarm when the net is marked elsewhere, but wants to see the oversight when it
+is marked nowhere.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-znwq Un fil est une alimentation dans tout bloc où il entre, dès qu'un symbole d'alimentation le marque quelque part sur la carte. | |
+| REQ-VUE-znwq A net is a power net in every block it enters, as soon as a power symbol marks it somewhere on the board. | |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-aajx] | |
 
-## Cas : recevoir une proposition de regroupement sur une page où tout touche la masse
+## Case: receive a grouping proposal on a sheet where everything touches ground
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. La page principale contient
-trente composants, sans groupe de l'auteur, et tous touchent la masse ; la plupart touchent aussi le
-3,3 V. Elle veut que l'outil lui propose des blocs qui ont un sens, pas un seul bloc qui contient
-tout.
+An electronics engineer opens a board without having KiCad installed. The root sheet contains
+thirty components, with no author group, and all of them touch ground; most also touch
+3.3 V. She wants the tool to propose blocks that make sense, not a single block that contains
+everything.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-vzy6 Pour proposer un regroupement, l'outil ne tient compte ni des fils d'alimentation ni de la masse. | |
-| REQ-VUE-296b Un composant qui n'est relié qu'à des alimentations ou à la masse est placé dans le bloc « Hors groupe » de la proposition. | |
+| REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | |
+| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
 
-## Cas : voir les groupes d'une sous-page utilisée deux fois
+## Case: see the groups of a sub-sheet used twice
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le même fichier de schéma
-sert aux deux voies d'un amplificateur stéréo, et l'auteur y a fait un groupe « Filtre ». Elle veut
-trouver le filtre de chaque voie, avec ses propres composants, sans fausse alerte.
+An electronics engineer opens a board without having KiCad installed. The same schematic file
+serves the two channels of a stereo amplifier, and the author made a "Filter" group in it. She wants to
+find each channel's filter, with its own components, without a false alarm.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-6zpk Dans une sous-page dont le fichier est utilisé plusieurs fois, chaque copie a ses propres blocs de groupe, avec les composants de cette copie. | |
-| REQ-VUE-r7vh Des groupes de même nom qui sont dans des copies différentes d'une même sous-page ne sont pas signalés « Nom de groupe en double ». | |
+| REQ-VUE-6zpk In a sub-sheet whose file is used several times, each copy has its own group blocks, with the components of that copy. | |
+| REQ-VUE-r7vh Groups of the same name that are in different copies of the same sub-sheet are not flagged "Duplicate group name". | |
 | [REQ-VUE-5thg] | |
 | [REQ-VUE-vw3m] | |
 | [REQ-VUE-8mh4] | |
 | [REQ-VUE-pgyg] | |
 
-## Cas : voir un bloc de conception posé depuis une bibliothèque
+## Case: see a design block placed from a library
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Pour l'entrée USB, l'auteur
-a posé depuis une bibliothèque un morceau de schéma tout fait, que KiCad enregistre comme un groupe
-sans nom relié à cette bibliothèque. Elle veut le retrouver comme un bloc, sous un nom qui lui dise
-ce qu'il fait.
+An electronics engineer opens a board without having KiCad installed. For the USB input, the author
+placed from a library a ready-made piece of schematic, which KiCad saves as an unnamed group
+linked to that library. She wants to find it as a block, under a name that tells her
+what it does.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-k7dx Un bloc de conception posé depuis une bibliothèque compte comme un groupe créé par l'auteur. | |
-| REQ-VUE-dp5w Quand il n'a pas de nom, son bloc prend le nom du bloc de conception dans sa bibliothèque. | |
+| REQ-VUE-k7dx A design block placed from a library counts as a group created by the author. | |
+| REQ-VUE-dp5w When it has no name, its block takes the name of the design block in its library. | |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-8mh4] | |
 
-## Cas : revoir une version précise d'une carte à variantes
+## Case: review a specific version of a board with variants
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur y a défini deux
-variantes : dans l'une, une résistance et le module Wi-Fi ne sont pas montés, dans l'autre ils le
-sont. Elle doit revoir la version haut de gamme, et veut que son export dise de quelle version il
-s'agit.
+An electronics engineer opens a board without having KiCad installed. The author defined two
+variants there: in one, a resistor and the Wi-Fi module are not populated, in the other they
+are. She must review the high-end version, and wants her export to say which version
+it is.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-sdm2 L'utilisateur choisit la variante affichée. Sans choix, la vue montre les valeurs sans variante. La variante affichée est nommée dans la vue et dans l'export. | |
+| REQ-VUE-sdm2 The user chooses the displayed variant. Without a choice, the view shows the values without a variant. The displayed variant is named in the view and in the export. | |
 | [REQ-VUE-z0dk] | |
 
-## Cas : savoir ce que contenait une sous-page manquante d'un projet KiCad 6
+## Case: know what a missing sub-sheet of a KiCad 6 project contained
 
-Une ingénieure électronique ouvre une carte faite avec KiCad 6, sans avoir KiCad installé. Le
-fichier d'une sous-page manque, mais la page principale liste encore les composants de cette
-sous-page, avec leur repère et leur valeur. Elle veut savoir quels composants manquent, pour le
-dire à l'auteur.
+An electronics engineer opens a board made with KiCad 6, without having KiCad installed. The
+file of a sub-sheet is missing, but the root sheet still lists the components of this
+sub-sheet, with their reference and value. She wants to know which components are missing, to
+tell the author.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-5xny Quand la page principale liste encore les composants d'une sous-page manquante, le bloc de cette sous-page les liste avec leur repère et leur valeur, marqués « D'après la page principale », et en donne le nombre au lieu de « inconnu ». Le total de la carte reste signalé incomplet. | |
+| REQ-VUE-5xny When the root sheet still lists the components of a missing sub-sheet, this sub-sheet's block lists them with their reference and value, marked "From the root sheet", and gives their number instead of "unknown". The board's total remains flagged incomplete. | |
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-a44v] | |
 | [REQ-VUE-265b] | |
 
-## Cas : ouvrir une carte enregistrée par une version de développement de KiCad
+## Case: open a board saved by a development version of KiCad
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur l'a enregistrée
-avec une version de test de KiCad, pas encore sortie, qui écrit un numéro de format ne
-correspondant à aucune version publiée. Elle veut comprendre pourquoi un fichier est refusé, ou
-savoir qu'il a été lu malgré tout.
+An electronics engineer opens a board without having KiCad installed. The author saved it
+with a test version of KiCad, not yet released, which writes a format number that does not
+match any published version. She wants to understand why a file is refused, or
+know that it was read anyway.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-gmt0 Quand le numéro de format d'un fichier ne correspond à aucune version publiée de KiCad, le refus parle de « Version de développement de KiCad » et donne la version écrite dans le fichier et le numéro de format. | |
-| REQ-VUE-yjjw Un fichier d'une version de développement plus ancienne qu'une version prise en charge est lu comme cette version, et marqué « Version de développement ». | |
+| REQ-VUE-gmt0 When a file's format number matches no published KiCad version, the refusal speaks of "KiCad development version" and gives the version written in the file and the format number. | |
+| REQ-VUE-yjjw A file from a development version older than a supported version is read as that version, and marked "Development version". | |
 | [REQ-VUE-ntmy] | |
 | [REQ-VUE-j88k] | |
 
-## Cas : ouvrir une carte dont une sous-page se contient elle-même
+## Case: open a board where a sub-sheet contains itself
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Par erreur, l'auteur a posé
-dans une sous-page un rectangle de sous-page qui renvoie au même fichier. Elle veut voir la carte
-quand même, sans boucle infinie ni composants comptés plusieurs fois, et savoir où est l'erreur.
+An electronics engineer opens a board without having KiCad installed. By mistake, the author placed
+in a sub-sheet a sub-sheet rectangle that points to the same file. She wants to see the board
+anyway, without an infinite loop or components counted several times, and know where the mistake is.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-p4dg Une sous-page qui se contient elle-même, directement ou par d'autres sous-pages, n'est ouverte qu'une fois. Le bloc où la boucle revient est marqué « Sous-page en boucle », avec le nom du fichier, et le reste de la carte s'affiche. | |
-| REQ-VUE-45pe Un bloc « Sous-page en boucle » n'est pas compté dans le total de la carte, et il est exclu des contrôles. | |
+| REQ-VUE-p4dg A sub-sheet that contains itself, directly or through other sub-sheets, is opened only once. The block where the loop comes back is marked "Looping sub-sheet", with the file name, and the rest of the board is displayed. | |
+| REQ-VUE-45pe A "Looping sub-sheet" block is not counted in the board's total, and it is excluded from the checks. | |
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-zx24] | |
 
-## Cas : lire un trait qui porte un bus
+## Case: read a link that carries a bus
 
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le processeur et la mémoire
-sont reliés par un bus de huit fils, que l'auteur a nommé d'une seule étiquette, et par un signal à
-part. Elle veut un trait lisible, puis le détail des huit fils quand elle en a besoin.
+An electronics engineer opens a board without having KiCad installed. The processor and the memory
+are connected by an eight-wire bus, which the author named with a single label, and by a separate
+signal. She wants a legible link, then the detail of the eight wires when she needs it.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-wjv5 Les signaux d'un même bus apparaissent sur le trait sous le nom du bus, avec leur nombre. Sélectionner le trait montre chacun d'eux. | |
+| REQ-VUE-wjv5 The signals of a same bus appear on the link under the bus name, with their number. Selecting the link shows each of them. | |
 | [REQ-VUE-g46d] | |
 
-## Cas : exporter un projet à plusieurs pages principales
+## Case: export a project with several root sheets
 
-Une ingénieure électronique ouvre un projet sans avoir KiCad installé. L'auteur y a mis deux pages
-principales, chacune avec son cartouche, son titre et sa révision. Elle exporte la vue la plus
-haute pour sa revue et veut que l'export dise de quelles révisions il s'agit, sans en cacher une.
+An electronics engineer opens a project without having KiCad installed. The author put two root
+sheets in it, each with its title block, title and revision. She exports the highest view
+for her review and wants the export to say which revisions are involved, without hiding one.
 
-| Règle | Priorité |
+| Rule | Priority |
 |---|---|
-| REQ-VUE-97qz Quand le projet a plusieurs pages principales, l'export de la vue la plus haute porte le titre, la révision et la date du cartouche de chacune. | |
+| REQ-VUE-97qz When the project has several root sheets, the export of the highest view carries the title, revision and date of each one's title block. | |
 | [REQ-VUE-cvpj] | |
 | [REQ-VUE-g8m3] | |
 | [REQ-VUE-ksk5] | |

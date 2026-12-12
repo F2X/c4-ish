@@ -1,3 +1,3 @@
 # Specs
 
-- [Visualisation](vue.md)
+- [Visualization](vue.md)
