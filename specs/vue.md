@@ -915,14 +915,3 @@ quand même, sans boucle infinie ni composants comptés plusieurs fois, et savoi
 | REQ-VUE-45pe Un bloc « Sous-page en boucle » n'est pas compté dans le total de la carte, et il est exclu des contrôles. | |
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-zx24] | |
-
-## Cas : lire un trait qui porte un bus
-
-Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le processeur et la mémoire
-sont reliés par un bus de huit fils, que l'auteur a nommé d'une seule étiquette, et par un signal à
-part. Elle veut un trait lisible, puis le détail des huit fils quand elle en a besoin.
-
-| Règle | Priorité |
-|---|---|
-|  Les signaux d'un même bus apparaissent sur le trait sous le nom du bus, avec leur nombre. Sélectionner le trait montre chacun d'eux. | |
-| [REQ-VUE-g46d] | |
