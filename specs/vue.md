@@ -31,6 +31,8 @@ composant un par un.
 | [REQ-VUE-r0jy] | |
 | [REQ-VUE-0dmc] | |
 
+Question : comment désigner une broche d'un composant pas encore numéroté (repère « R? » porté par plusieurs composants) dans la liste des broches de [REQ-VUE-367c] ?
+
 ## Cas : descendre dans un schéma réparti sur plusieurs pages
 
 Une ingénieure électronique reçoit le dossier KiCad d'une carte, sans avoir KiCad installé.
