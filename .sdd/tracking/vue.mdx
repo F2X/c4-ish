@@ -4,7 +4,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Next case: C65.
+Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Next case: C66.
 
 ## The intention
 
@@ -80,8 +80,8 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done | C62 · Two root sheets, each with a title block of a different title: which one carries the export? |
 | ✅ Done (gap T1) | C63 · When finding the projects of the chosen folder, does the tool also search sub-folders? |
 | ✅ Done (gap T2) | C64 · A signal shared by more than 2 blocks: one link per pair, or otherwise? |
-| ⏳ In progress (gap T3) | C65 · Do the pins of a never-placed unit count for "Unconnected pin"? |
-| ⏳ To do (gap T4) | C66 · Is "smallest reference" read in natural order (`R2` before `R10`)? |
+| ✅ Done (gap T3) | C65 · Do the pins of a never-placed unit count for "Unconnected pin"? |
+| ⏳ In progress (gap T4) | C66 · Is "smallest reference" read in natural order (`R2` before `R10`)? |
 | ⏳ To do (gap T5a) | C67 · Do other names count as ground (`VSS`, `AGND`, `0V`)? |
 | ⏳ To do (gap T5b) | C68 · Is ground recognition case-sensitive? |
 | ⏳ To do (gap T6) | C69 · Is a pin that is "no connect" by type exempt from "Unconnected pin"? |
@@ -368,6 +368,8 @@ Accepted (with anchor), cited and refused.
 | ✅ Cited (C63) | [REQ-VUE-gjkk], [REQ-VUE-k231] | Several projects; no project | — |
 | ✅ Accepted (C64) | [REQ-VUE-3eqh] | Signal on more than 2 blocks: a named point, one link per block. | — |
 | ✅ Cited (C64) | [REQ-VUE-g46d], [REQ-VUE-xqb1] | Links; power not drawn | — |
+| ✅ Accepted (C65) | [REQ-VUE-fwa7] | Unplaced unit: not "Unconnected pin", flagged "Unit not placed". | — |
+| ✅ Cited (C65) | [REQ-VUE-es47] | Unconnected pin | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
@@ -387,7 +389,7 @@ None.
 
 ## The PM's move
 
-Your move: choose for C65, `K A · K B · K ?`, then `cit ok` or `cit no` for [REQ-VUE-es47].
+Your move: choose for C66, `K A · K B · K ?`, then `cit ok` or `cit no` for [REQ-VUE-2h63] and [REQ-VUE-5rrq].
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 

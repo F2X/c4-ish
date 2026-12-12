@@ -964,3 +964,15 @@ She wants to see at a glance which blocks share it.
 | REQ-VUE-3eqh A signal that connects more than two blocks is drawn as a point bearing its name, connected by a link to each of these blocks. | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-xqb1] | |
+
+## Case: open a board where a multi-unit component is only partly placed
+
+An electronics engineer opens a board without having KiCad installed. One component is a quad
+amplifier, four units in one package, and the author placed only the first two units on the
+schematic. The pins of the two other units appear on no sheet. She wants to know what is really
+missing rather than hunt for unconnected pins she cannot find.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-fwa7 The pins of a unit that is never placed do not count for "Unconnected pin". The component is flagged "Unit not placed", with the number of each missing unit. | |
+| [REQ-VUE-es47] | |
