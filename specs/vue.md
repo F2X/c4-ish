@@ -1069,3 +1069,38 @@ link to show which signal meets which, and to know when that is only assumed.
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-j962] | |
 | [REQ-VUE-gve9] | |
+
+## Case: two boards where several connector pairings could be proposed
+
+An electronics engineer opens two boards together, without having KiCad installed. Each board has two
+connectors of six pins, and each possible pair of connectors shares at least one signal name, so
+several pairings meet the conditions for a proposal. She wants the tool to propose the most likely
+one, the same one at every opening, or nothing when it cannot tell.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-mvyx When several pairings meet the conditions for a proposal, the tool proposes the one whose connectors share the most signal names; on a tie, it proposes none and asks the question without a proposal. | |
+| [REQ-VUE-kdt2] | |
+| [REQ-VUE-1yy0] | |
+
+## Case: reopen a board on the variant chosen the day before
+
+An electronics engineer chose the high-end variant of a board on Monday to review it. On Tuesday she
+reopens the board and expects to find the same variant rather than the values without a variant.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1pny The displayed variant chosen by the user is remembered from one opening to the next, with the grouping. | |
+| [REQ-VUE-sdm2] | |
+| [REQ-VUE-fvax] | |
+
+## Case: reopen a board whose remembered variant was deleted by the author
+
+An electronics engineer reviewed the high-end variant of a board. Since then the author deleted that
+variant from the project. She reopens the board and needs to know that what she sees is no longer
+that variant.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-p97d When the remembered variant no longer exists in the project, the view shows the values without a variant and states "Variant no longer exists", with its name. | |
+| [REQ-VUE-sdm2] | |
