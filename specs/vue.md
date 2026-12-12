@@ -767,3 +767,14 @@ Elle veut savoir où trouver cette sous-page dans la vue.
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-9pp9] | |
 | [REQ-VUE-4n2g] | |
+
+## Cas : distinguer deux groupes du même nom
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur y a fait deux
+groupes nommés « Capteur » : l'un contient le capteur de température, l'autre le capteur de
+pression. Elle voit deux blocs et veut savoir lequel ouvrir.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-2h63 Quand plusieurs groupes portent le même nom, chaque bloc est suivi du repère du composant de plus petit repère qu'il contient. | |
+| [REQ-VUE-yq2s] | |
