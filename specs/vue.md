@@ -18,6 +18,7 @@ composant un par un.
 | REQ-VUE-rcm5 Chaque bloc affiche son nombre de composants, et leur liste quand on le sélectionne. | |
 | REQ-VUE-yq2s Sur un schéma d'une seule page, chaque groupe que l'auteur a créé dans KiCad devient un bloc, au nom du groupe, ou « Groupe sans nom » s'il n'en a pas. | |
 | REQ-VUE-wb0h Les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
+| REQ-VUE-ngn8 Un composant que le fichier place dans deux groupes qui ne s'emboîtent pas est rangé dans « Hors groupe » et signalé « Dans plusieurs groupes ». | |
 | REQ-VUE-saz9 Quand l'auteur n'a créé aucun groupe, l'outil propose un regroupement d'après les connexions, que l'utilisateur confirme ou change. | |
 | REQ-VUE-j9t0 Tant qu'il n'est pas confirmé, un regroupement proposé montre ses blocs marqués « Proposé ». | |
 | REQ-VUE-ymes Un regroupement confirmé par l'utilisateur est retenu d'une ouverture à l'autre. | |
