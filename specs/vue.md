@@ -697,3 +697,17 @@ son ordinateur. Il veut retrouver la même vue sans rien régler.
 |---|---|
 | REQ-VUE-wxr6 Le fichier de produit désigne chaque carte par son chemin à partir de son propre dossier. | |
 | [REQ-VUE-8b95] | |
+
+## Cas : ouvrir un fichier de produit dont une carte est introuvable
+
+Une ingénieure électronique envoie à un collègue le fichier de produit de deux cartes. Il
+l'enregistre à côté de son clone du dépôt, mais n'a pas récupéré le dossier de la seconde carte,
+rangé dans un autre dépôt. Il veut quand même voir ce qui est disponible, sans perdre ce qu'elle
+a indiqué sur les connecteurs.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-6frx Quand une carte du fichier de produit est introuvable, l'outil ouvre les autres cartes, et le bloc de la carte manquante est marqué « Carte introuvable », avec le chemin cherché. | |
+| REQ-VUE-evzz Le nombre de composants de la carte introuvable s'affiche « inconnu », et le total du produit est signalé incomplet. | |
+| REQ-VUE-2av5 Les appariements avec la carte introuvable sont gardés dans le fichier de produit, et la vue les marque « Non vérifiés ». | |
+| [REQ-VUE-srac] | |
