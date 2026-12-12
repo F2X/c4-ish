@@ -403,7 +403,7 @@ a colleague. The KiCad folders belong to the author: she must not modify them.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-ex5f The tool never modifies the files of the KiCad projects it opens. | |
-| REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairing. | |
+| REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairings. | |
 | REQ-VUE-r619 A pairing proposed by the tool and never confirmed is not remembered. | |
 | REQ-VUE-qtq6 When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | |
 | REQ-VUE-8b95 The user can save the projects opened together and their pairing in a separate file, and pass it on to a colleague who gets the same view. | |
@@ -1104,3 +1104,18 @@ that variant.
 |---|---|
 | REQ-VUE-p97d When the remembered variant no longer exists in the project, the view shows the values without a variant and states "Variant no longer exists", with its name. | |
 | [REQ-VUE-sdm2] | |
+
+## Case: two boards connected by several cables
+
+An electronics engineer opens two boards together, without having KiCad installed. A first cable
+plugs the serial connector of one into the serial connector of the other; a second cable carries the
+power between two other connectors. She wants to see each cable, so that a missing power cable does
+not hide behind the serial one.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-6v7v Two boards can be connected by several cables: each connector pairing gives its own link, named after its two connectors. | |
+| [REQ-VUE-k78p] | |
+| [REQ-VUE-kzwv] | |
+| [REQ-VUE-e91r] | |
+| [REQ-VUE-8b95] | |

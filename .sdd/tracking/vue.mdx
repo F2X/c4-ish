@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 presented to the PM (rewording of [REQ-VUE-k78p]).
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74 presented: rests on an unverified fact.
 
 ## The intention
 
@@ -90,8 +90,8 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (gap T7, auto, confirmed) | C70 · Between two openings, is a component identified by its reference or by an internal file identifier? |
 | ✅ Done (gap T8, auto, confirmed) | C71 · A sheet pin with no matching hierarchical label (or the reverse): what does the view show? |
 | ✅ Done (gap T9, auto after investigation, confirmed) | C72 · How does the tool know which pin of one connector goes with which pin of the other? |
-| ⏳ In progress — stops: touches [REQ-VUE-k78p] ("the confirmed cable pairing", singular) (gap, evaluation no. 3, auto-accepted) | C73 · Two boards connected by several cables: several pairings, one link per cable? |
-| ⏳ To do — stops: rests on an unverified KiCad/connector fact (gap, evaluation no. 3, auto-accepted) | C74 · How is a connector's shield pin recognised? |
+| ✅ Done (PM: K A; [REQ-VUE-k78p] reworded to plural) ("the confirmed cable pairing", singular) (gap, evaluation no. 3, auto-accepted) | C73 · Two boards connected by several cables: several pairings, one link per cable? |
+| ⏳ In progress — stops: rests on an unverified KiCad/connector fact (gap, evaluation no. 3, auto-accepted) | C74 · How is a connector's shield pin recognised? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C75 · Several pairings meet the proposal conditions: which one is proposed? |
 | ⏳ To do (gap, evaluation no. 3, auto-accepted) | C76 · A corrupted `.kicad_pro` with an intact root sheet: block or continue? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C77 · Is the chosen variant remembered from one opening to the next? |
@@ -408,6 +408,9 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C77) | [REQ-VUE-sdm2], [REQ-VUE-fvax] | Variant choice; grouping file | — |
 | ✅ Auto-accepted (C78) | [REQ-VUE-p97d] | Deleted variant: values without variant, "Variant no longer exists". | — |
 | ✅ Auto-cited (C78) | [REQ-VUE-sdm2] | Variant choice | — |
+| ✅ Accepted (C73) | [REQ-VUE-6v7v] | Several cables between two boards: one link per pairing, named after its connectors. | — |
+| ✅ Reworded (C73) | [REQ-VUE-k78p] | "the confirmed cable pairing" → "pairings" | — |
+| ✅ Cited (C73) | [REQ-VUE-k78p], [REQ-VUE-kzwv], [REQ-VUE-e91r], [REQ-VUE-8b95] | Remembered pairings; cable link; delete a pairing; product file | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
@@ -431,7 +434,7 @@ None.
 
 ## The PM's move
 
-Your move: C73 — `K A`, `K B` or `K ?`.
+Your move: C74 — `enquête`, `de côté` or `K B`.
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 
