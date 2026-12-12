@@ -16,7 +16,7 @@ composant un par un.
 | REQ-VUE-me43 Chaque composant du schéma appartient à un seul bloc, et aucun n'est oublié. | |
 | REQ-VUE-g46d Un trait relie deux blocs quand ils partagent au moins un fil, et il porte le nom des signaux qui y passent. | |
 | REQ-VUE-rcm5 Chaque bloc affiche son nombre de composants, et leur liste quand on le sélectionne. | |
-| REQ-VUE-yq2s Sur un schéma d'une seule page, chaque groupe que l'auteur a créé dans KiCad devient un bloc, au nom du groupe. | |
+| REQ-VUE-yq2s Sur un schéma d'une seule page, chaque groupe que l'auteur a créé dans KiCad devient un bloc, au nom du groupe, ou « Groupe sans nom » s'il n'en a pas. | |
 | REQ-VUE-wb0h Les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
 | REQ-VUE-saz9 Quand l'auteur n'a créé aucun groupe, l'outil propose un regroupement d'après les connexions, que l'utilisateur confirme ou change. | |
 | REQ-VUE-j9t0 Tant qu'il n'est pas confirmé, un regroupement proposé montre ses blocs marqués « Proposé ». | |
@@ -471,7 +471,7 @@ voir ces briques plutôt qu'une liste à plat de ses composants.
 
 | Règle | Priorité |
 |---|---|
-| REQ-VUE-8mh4 Ouvrir le bloc d'une sous-page qui n'a pas de sous-page, mais où l'auteur a créé des groupes, affiche un bloc par groupe, au nom du groupe. | |
+| REQ-VUE-8mh4 Ouvrir le bloc d'une sous-page qui n'a pas de sous-page, mais où l'auteur a créé des groupes, affiche un bloc par groupe, au nom du groupe, ou « Groupe sans nom » s'il n'en a pas. | |
 | REQ-VUE-yvxj Dans ce bloc, les composants qui ne sont dans aucun groupe forment un bloc à part « Hors groupe ». | |
 | REQ-VUE-43pv Une sous-page sans sous-page ni groupe ne s'ouvre pas sur d'autres blocs : l'outil n'y propose pas de regroupement, et on voit sa liste de composants. | |
 | [REQ-VUE-pccw] | |
