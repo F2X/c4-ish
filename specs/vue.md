@@ -790,3 +790,18 @@ dans ses remarques de revue.
 | REQ-VUE-pgyg Les blocs de groupes qui portent le même nom sont signalés « Nom de groupe en double ». | |
 | REQ-VUE-njde Ce signalement apparaît dans le résumé des signalements de la vue. | |
 | [REQ-VUE-2h63] | |
+
+## Cas : repérer un bloc qui ne reçoit que la masse
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le bloc du capteur ne
+reçoit qu'un seul fil d'alimentation : la masse. Aucune tension positive n'y entre, le capteur ne
+peut pas fonctionner, et c'est sans doute un oubli de l'auteur. Elle veut que la vue le lui
+montre.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-ge2v Un bloc qui ne reçoit que la masse est signalé « Sans alimentation ». | |
+| REQ-VUE-ttzp Un fil d'alimentation est la masse quand son nom commence par `GND` ou `Earth`. | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-7efm] | |
+| [REQ-VUE-xqb1] | |
