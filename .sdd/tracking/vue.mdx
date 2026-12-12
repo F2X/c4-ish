@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Auto mode on since C69. Checkpoint 1 (C69–C71) confirmed. C72 done in auto after the investigation (cable-pinmap-facts). All candidate cases done.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 after C75, C77, C78; C73 and C74 wait for the PM.
 
 ## The intention
 
@@ -89,7 +89,21 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (gap T6, auto, confirmed) | C69 · Is a pin that is "no connect" by type exempt from "Unconnected pin"? |
 | ✅ Done (gap T7, auto, confirmed) | C70 · Between two openings, is a component identified by its reference or by an internal file identifier? |
 | ✅ Done (gap T8, auto, confirmed) | C71 · A sheet pin with no matching hierarchical label (or the reverse): what does the view show? |
-| ✅ Done (gap T9, auto after investigation) | C72 · How does the tool know which pin of one connector goes with which pin of the other? |
+| ✅ Done (gap T9, auto after investigation, confirmed) | C72 · How does the tool know which pin of one connector goes with which pin of the other? |
+| ⏳ To do — stops: touches [REQ-VUE-k78p] ("the confirmed cable pairing", singular) (gap, evaluation no. 3, auto-accepted) | C73 · Two boards connected by several cables: several pairings, one link per cable? |
+| ⏳ To do — stops: rests on an unverified KiCad/connector fact (gap, evaluation no. 3, auto-accepted) | C74 · How is a connector's shield pin recognised? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C75 · Several pairings meet the proposal conditions: which one is proposed? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C76 · A corrupted `.kicad_pro` with an intact root sheet: block or continue? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C77 · Is the chosen variant remembered from one opening to the next? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C78 · The remembered variant was deleted by the author: what is shown? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C79 · After reload, the displayed level no longer exists: where does the view go? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C80 · Export legibility: page size, splitting a level over several pages? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C81 · Saving the product or grouping file fails (disk full, locked): what happens? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C82 · The grouping file is edited in parallel by two colleagues (merge conflict)? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C83 · An author's group named like a tool block ("Ungrouped")? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C84 · Two unnamed groups: flagged as duplicate names? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C85 · Two boards opened together with the same project name: how are they told apart? |
+| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C86 · Title block date compared as a date or as free text? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -388,18 +402,28 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-accepted (C72) | [REQ-VUE-7ac1] | Straight by default, marked "Assumed straight" until confirmed. | — |
 | ✅ Auto-accepted (C72) | [REQ-VUE-zzfs] | User maps a crossed cable pin by pin, remembered. | — |
 | ✅ Auto-cited (C72) | [REQ-VUE-kzwv], [REQ-VUE-j962], [REQ-VUE-gve9] | Cable link; two names; pairing asked | — |
+| ✅ Auto-accepted (C75) | [REQ-VUE-mvyx] | Several candidate pairings: most shared names, none on a tie. | — |
+| ✅ Auto-cited (C75) | [REQ-VUE-kdt2], [REQ-VUE-1yy0] | Proposal conditions; proposed pairing | — |
+| ✅ Auto-accepted (C77) | [REQ-VUE-1pny] | Chosen variant remembered with the grouping. | — |
+| ✅ Auto-cited (C77) | [REQ-VUE-sdm2], [REQ-VUE-fvax] | Variant choice; grouping file | — |
+| ✅ Auto-accepted (C78) | [REQ-VUE-p97d] | Deleted variant: values without variant, "Variant no longer exists". | — |
+| ✅ Auto-cited (C78) | [REQ-VUE-sdm2] | Variant choice | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
 ## Auto-accepted, not reviewed
 
-C69–C71 confirmed by the PM ("ok", checkpoint 1).
+C69–C72 confirmed by the PM ("ok", checkpoints 1 and 2).
 
 | Case | Decision | Choice | Reason | Situation | Result |
 |---|---|---|---|---|---|
-| C72 | Rule [REQ-VUE-7ac1] (straight by default, shown as assumed) | ok (A, reworded) | Investigation: IDC ribbon pin 1 to pin 1 is a convention (pages read), crossed and mirrored cables exist, frequency unknown; so straight is a default shown as an assumption, never asserted. | Léa pairs connector `J1` of the flight board with `J4` of the radio board; pin 2 is named `TX` on both. | The cable link shows `TX` meeting `TX`, marked "Assumed straight". |
-| C72 | Rule [REQ-VUE-zzfs] (pin-by-pin mapping by the user) | ok | A crossed serial line or a connector mounted upside down must be expressible. | Same pairing; Léa knows the cable crosses pins 2 and 3 (`TX` to `RX`) and indicates it. | The link shows `TX` meeting `RX`; the mark "Assumed straight" goes away, and the mapping is there at the next opening. |
-| C72 | Citations [REQ-VUE-kzwv] (cable link carries its signal names), [REQ-VUE-j962] (two names shown when boards differ), [REQ-VUE-gve9] (tool asks which connector goes where) | ok | They still frame the cable link; the new rules only say which pin meets which. | Same pairing, pin 5 is `SCL` on one board and `I2C_CLK` on the other. | The link shows both names, `SCL` and `I2C_CLK`, for that wire. |
+| C73–C86 | The 14 not-shown gaps of evaluation no. 3 | accepted as candidate cases | The PM asked "gaps auto"; none is dismissed. | — | 14 new candidate cases; C73 and C74 will stop for the PM. |
+| C75 | Rule [REQ-VUE-mvyx] (tie-break between possible pairings) | ok | A proposal must be the same at every opening; when nothing tells pairings apart, guessing would mislead. | Léa opens two boards with two 6-pin connectors each; `J1`↔`J3` share 3 signal names (e.g. `SDA`, `SCL`, `INT`), `J1`↔`J4` share 1. | The tool proposes `J1`↔`J3`; with 2 names each, it proposes nothing and asks. |
+| C75 | Citations [REQ-VUE-kdt2] (only same pin count and a shared name), [REQ-VUE-1yy0] (a proposal the user confirms or changes) | ok | The tie-break only picks among pairings these rules already allow. | Same boards, `J2` has 8 pins. | `J2` is never proposed with a 6-pin connector. |
+| C77 | Rule [REQ-VUE-1pny] (chosen variant remembered) | ok | Reopening on another variant would silently change counts and values. | On Monday Léa chose the "High-end" variant of the flight board; on Tuesday she reopens it. | The view opens on "High-end", named as such. |
+| C77 | Citations [REQ-VUE-sdm2] (user chooses, variant named), [REQ-VUE-fvax] (grouping saved in a separate file) | ok | The variant travels in the same file as the grouping. | Same board, folder read-only. | The choice holds for this opening only, like the grouping. |
+| C78 | Rule [REQ-VUE-p97d] (deleted variant: back to no variant, stated) | ok | Showing a vanished variant's name would be false. | Léa reviewed "High-end"; the author has since deleted it; she reopens the board. | Values without a variant, with "Variant no longer exists: High-end". |
+| C78 | Citation [REQ-VUE-sdm2] (without a choice, values without a variant) | ok | The fallback is the existing default. | Same board. | She can choose another variant from the list. |
 
 ## Open questions
 
@@ -417,7 +441,7 @@ None.
 
 ## The PM's move
 
-Your move: `ok` on C72 (or corrections), then `gaps auto` (the 14 not-shown gaps of evaluation no. 3, played in auto) or `prios` (MVP pass).
+Your move: checkpoint 3 (C75, C77, C78) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 
