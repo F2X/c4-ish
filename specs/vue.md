@@ -1001,3 +1001,15 @@ treat it as such from now on.
 | REQ-VUE-1ksf The user can indicate that a power net is ground. Her choice is saved with the grouping. Without a choice, the name rule for ground applies. | |
 | [REQ-VUE-ttzp] | |
 | [REQ-VUE-ge2v] | |
+
+## Case: recognise a ground written in lower case
+
+An electronics engineer opens a board without having KiCad installed. The author wrote the ground
+net name in lower case, and named an isolated ground with a mixed-case name. She expects both to be
+read as ground, while nets that differ only by case still stay separate.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-vbkf Recognising ground by its name ignores case: "gnd" and "Gnd" start with `GND`. | |
+| [REQ-VUE-ttzp] | |
+| [REQ-VUE-gsx5] | |
