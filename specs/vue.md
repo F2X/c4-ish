@@ -862,3 +862,15 @@ ce qu'il fait.
 | REQ-VUE-dp5w Quand il n'a pas de nom, son bloc prend le nom du bloc de conception dans sa bibliothèque. | |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-8mh4] | |
+
+## Cas : revoir une version précise d'une carte à variantes
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur y a défini deux
+variantes : dans l'une, une résistance et le module Wi-Fi ne sont pas montés, dans l'autre ils le
+sont. Elle doit revoir la version haut de gamme, et veut que son export dise de quelle version il
+s'agit.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-sdm2 L'utilisateur choisit la variante affichée. Sans choix, la vue montre les valeurs sans variante. La variante affichée est nommée dans la vue et dans l'export. | |
+| [REQ-VUE-z0dk] | |
