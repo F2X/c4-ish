@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Auto mode on since C69. Checkpoint 1 (C69–C71) confirmed. C72 stopped for the PM: its recommendation rests on an unverified fact.
+Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Auto mode on since C69. Checkpoint 1 (C69–C71) confirmed. C72 done in auto after the investigation (cable-pinmap-facts). All candidate cases done.
 
 ## The intention
 
@@ -89,7 +89,7 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (gap T6, auto, confirmed) | C69 · Is a pin that is "no connect" by type exempt from "Unconnected pin"? |
 | ✅ Done (gap T7, auto, confirmed) | C70 · Between two openings, is a component identified by its reference or by an internal file identifier? |
 | ✅ Done (gap T8, auto, confirmed) | C71 · A sheet pin with no matching hierarchical label (or the reverse): what does the view show? |
-| ⏳ In progress (gap T9, stopped: unverified fact) | C72 · How does the tool know which pin of one connector goes with which pin of the other? |
+| ✅ Done (gap T9, auto after investigation) | C72 · How does the tool know which pin of one connector goes with which pin of the other? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -385,12 +385,21 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-accepted (C71) | [REQ-VUE-njcj] | No link through an unmatched sheet pin or label. | — |
 | ✅ Auto-accepted (C71) | [REQ-VUE-ns00] | Flag "Unmatched sheet pin" / "Unmatched hierarchical label". | — |
 | ✅ Auto-cited (C71) | [REQ-VUE-g46d] | Links | — |
+| ✅ Auto-accepted (C72) | [REQ-VUE-7ac1] | Straight by default, marked "Assumed straight" until confirmed. | — |
+| ✅ Auto-accepted (C72) | [REQ-VUE-zzfs] | User maps a crossed cable pin by pin, remembered. | — |
+| ✅ Auto-cited (C72) | [REQ-VUE-kzwv], [REQ-VUE-j962], [REQ-VUE-gve9] | Cable link; two names; pairing asked | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
 ## Auto-accepted, not reviewed
 
-None. C69–C71 confirmed by the PM ("ok", checkpoint 1).
+C69–C71 confirmed by the PM ("ok", checkpoint 1).
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| C72 | Rule [REQ-VUE-7ac1] (straight by default, shown as assumed) | ok (A, reworded) | Investigation: IDC ribbon pin 1 to pin 1 is a convention (pages read), crossed and mirrored cables exist, frequency unknown; so straight is a default shown as an assumption, never asserted. | Léa pairs connector `J1` of the flight board with `J4` of the radio board; pin 2 is named `TX` on both. | The cable link shows `TX` meeting `TX`, marked "Assumed straight". |
+| C72 | Rule [REQ-VUE-zzfs] (pin-by-pin mapping by the user) | ok | A crossed serial line or a connector mounted upside down must be expressible. | Same pairing; Léa knows the cable crosses pins 2 and 3 (`TX` to `RX`) and indicates it. | The link shows `TX` meeting `RX`; the mark "Assumed straight" goes away, and the mapping is there at the next opening. |
+| C72 | Citations [REQ-VUE-kzwv] (cable link carries its signal names), [REQ-VUE-j962] (two names shown when boards differ), [REQ-VUE-gve9] (tool asks which connector goes where) | ok | They still frame the cable link; the new rules only say which pin meets which. | Same pairing, pin 5 is `SCL` on one board and `I2C_CLK` on the other. | The link shows both names, `SCL` and `I2C_CLK`, for that wire. |
 
 ## Open questions
 
@@ -408,7 +417,7 @@ None.
 
 ## The PM's move
 
-Your move: for C72, `enquête` (a sub-session checks the fact), `de côté` (a `To verify:` line, next case), or `K B` (does not depend on the fact).
+Your move: `ok` on C72 (or corrections), then `gaps auto` (the 14 not-shown gaps of evaluation no. 3, played in auto) or `prios` (MVP pass).
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 

@@ -1053,3 +1053,19 @@ the connection is broken rather than see a link that the schematic does not make
 | REQ-VUE-njcj No link passes through a sheet pin that has no hierarchical label of exactly the same name in its sub-sheet, nor through a hierarchical label that has no matching sheet pin. | |
 | REQ-VUE-ns00 The block of that sub-sheet is flagged "Unmatched sheet pin" or "Unmatched hierarchical label", with the name concerned. | |
 | [REQ-VUE-g46d] | |
+
+## Case: read which pin of a cable goes to which pin of the other board
+
+An electronics engineer opens two boards together, without having KiCad installed, and indicates
+which connector of the first is plugged into which connector of the second. A cable may be straight,
+pin 1 to pin 1, or crossed, for example a serial transmit line arriving on the receive pin, and a
+connector mounted upside down reverses the order without the cable being crossed. She wants the
+link to show which signal meets which, and to know when that is only assumed.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-7ac1 By default, pin n of one connector goes with pin n of the other, and the cable link is marked "Assumed straight" as long as the user has not confirmed it. | |
+| REQ-VUE-zzfs The user can indicate, pin by pin, that the cable is crossed or remapped; her mapping is remembered with the pairing. | |
+| [REQ-VUE-kzwv] | |
+| [REQ-VUE-j962] | |
+| [REQ-VUE-gve9] | |
