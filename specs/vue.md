@@ -489,11 +489,10 @@ le bloc « Alimentation » et veut savoir où sont ces composants.
 
 | Règle | Priorité |
 |---|---|
+| REQ-VUE-gjxq Ouvrir le bloc d'une sous-page qui a des sous-pages montre aussi un bloc « Hors sous-pages », avec les composants posés directement sur elle. | |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-r0jy] | |
 | [REQ-VUE-me43] | |
-
-Question : quand on ouvre le bloc d'une sous-page qui a des sous-pages, où apparaissent les composants posés directement sur elle ?
 
 Question : quand l'auteur a créé des groupes parmi les composants posés hors des sous-pages, à n'importe quel niveau, page principale comprise, ces groupes deviennent-ils des blocs à côté des blocs de sous-pages ?
 
