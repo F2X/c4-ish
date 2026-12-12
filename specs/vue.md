@@ -658,3 +658,17 @@ Elle veut que la capture d'hier corresponde toujours à ce qu'elle voit.
 | REQ-VUE-7xp9 Deux ouvertures du même projet inchangé placent les blocs au même endroit. | |
 | REQ-VUE-99vm Deux exports du même projet inchangé, au même niveau, sont identiques, à la date de l'export près. | |
 | [REQ-VUE-saz9] | |
+
+## Cas : partager un regroupement confirmé avec l'équipe
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
+groupe : elle confirme le regroupement que l'outil lui propose, après y avoir déplacé deux
+composants. Le projet est dans un dépôt que toute l'équipe partage, et un collègue ouvrira la
+même carte le lendemain. Elle veut qu'il retrouve son regroupement.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-fvax Un regroupement confirmé est enregistré dans un fichier à part, posé dans le dossier du projet, à côté des fichiers KiCad. | |
+| [REQ-VUE-ymes] | |
+| [REQ-VUE-ex5f] | |
+| [REQ-VUE-8b95] | |
