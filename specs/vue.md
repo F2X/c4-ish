@@ -126,7 +126,7 @@ export qu'un relecteur comprenne sans l'outil, même imprimé.
 |---|---|
 | REQ-VUE-f0mg La vue affichée s'exporte en image et en PDF. | |
 | REQ-VUE-56e0 L'export reproduit le niveau affiché, avec le chemin (par exemple `Carte › Alimentation`) écrit en titre. | |
-| REQ-VUE-ksk5 L'export porte le nom du projet, la révision et la date inscrites par l'auteur dans KiCad, et la date de l'export. | |
+| REQ-VUE-ksk5 L'export porte le titre du cartouche, la révision et la date inscrites par l'auteur dans KiCad, et la date de l'export. | |
 | REQ-VUE-fmfg Les signalements restent lisibles dans l'export, y compris imprimé en noir et blanc. | |
 | REQ-VUE-vf46 Un seul PDF peut contenir tous les niveaux de la carte, un niveau par page. | |
 | [REQ-VUE-0dmc] | |
@@ -234,7 +234,7 @@ invente ces valeurs, et elle veut que le rapport montre qu'elles manquent.
 |---|---|
 | REQ-VUE-gckg Quand le cartouche n'a pas de révision, l'export n'écrit rien à sa place et porte l'avertissement « Révision non renseignée dans KiCad ». | |
 | REQ-VUE-j9qf Quand le cartouche n'a pas de date, l'export n'écrit rien à sa place et porte l'avertissement « Date non renseignée dans KiCad ». | |
-| REQ-VUE-kzsf Quand le cartouche n'a pas de nom de projet, l'export n'écrit rien à sa place et porte l'avertissement « Nom du projet non renseigné dans KiCad ». | |
+| REQ-VUE-kzsf Quand le cartouche n'a pas de titre, l'export n'écrit rien à sa place et porte l'avertissement « Titre non renseigné dans KiCad ». | |
 | REQ-VUE-5fq4 Chaque information manquante du cartouche apparaît aussi dans le résumé des signalements de la vue. | |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-f0mg] | |
@@ -349,7 +349,7 @@ quelle révision porte l'export, et être alertée de l'écart.
 
 | Règle | Priorité |
 |---|---|
-| REQ-VUE-1kz3 Le nom du projet, la révision et la date de l'export viennent du cartouche de la page principale de la carte, quel que soit le niveau exporté. | |
+| REQ-VUE-1kz3 Le titre du cartouche, la révision et la date de l'export viennent du cartouche de la page principale de la carte, quel que soit le niveau exporté. | |
 | REQ-VUE-radn Quand une sous-page a une révision ou une date différente de celles de la page principale, elle est signalée « Cartouche différent » dans le résumé des signalements, avec les deux valeurs. | |
 | REQ-VUE-rmkr Pour un produit de plusieurs cartes, l'export de la vue la plus haute porte le nom, la révision et la date de chaque carte. | |
 | REQ-VUE-1e2d Une sous-page dont le fichier sert à plusieurs blocs n'est signalée « Cartouche différent » qu'une fois, avec la liste de ces blocs. | |
