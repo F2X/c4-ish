@@ -740,3 +740,16 @@ veut pas remplacer l'appariement par un autre : elle veut l'enlever.
 | REQ-VUE-nz30 Un appariement supprimé n'est plus retenu, ni d'une ouverture à l'autre, ni dans le fichier de produit. | |
 | [REQ-VUE-4d3m] | |
 | [REQ-VUE-k78p] | |
+
+## Cas : indiquer qu'aucun câble ne relie deux cartes
+
+Une ingénieure électronique a ouvert ensemble les deux cartes d'un même produit. Elle supprime
+l'appariement qu'elle avait indiqué entre elles, parce que l'auteur lui a appris qu'aucun câble ne
+les relie. Elle ne veut pas qu'on lui signale un câble manquant à chaque ouverture.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-2yec L'utilisateur qui supprime un appariement peut indiquer qu'aucun câble ne relie ces cartes. Elles s'affichent alors sans trait de câble, avec la mention « Sans câble », et rien n'est signalé. | |
+| [REQ-VUE-zaey] | |
+| [REQ-VUE-k9zq] | |
+| [REQ-VUE-h9nv] | |
