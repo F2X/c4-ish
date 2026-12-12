@@ -45,6 +45,8 @@ contient, puis remonter.
 | REQ-VUE-r0jy Ouvrir un bloc qui contient des sous-pages affiche une vue de même forme, un bloc par sous-page : on descend d'un niveau. | |
 | REQ-VUE-0dmc La vue montre toujours où l'on se trouve (par exemple `Carte › Alimentation`) et permet de remonter d'un niveau. | |
 | REQ-VUE-vabx Les composants posés sur la page principale, hors de toute sous-page, forment un bloc à part « Hors sous-pages ». | |
+| REQ-VUE-cvpj Quand le projet a plusieurs pages principales, le plus haut niveau de la vue montre un bloc par page principale, au nom que l'auteur lui a donné. | |
+| REQ-VUE-g8m3 Les règles sur la page principale valent pour chacune d'elles. | |
 | REQ-VUE-bsdg Le nombre de composants d'un bloc compte aussi ceux de toutes ses sous-pages. | |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-me43] | |
