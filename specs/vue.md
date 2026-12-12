@@ -1228,3 +1228,15 @@ called "main", in two different folders. She wants to know which board is which.
 | REQ-VUE-ztef When boards opened together have the same project name, each one is followed by the path of its folder. | |
 | [REQ-VUE-ztdt] | |
 | [REQ-VUE-57m5] | |
+
+## Case: title block dates written in two formats
+
+An electronics engineer opens a board, without having KiCad installed. The root sheet's title block
+date is written `2026-03-01`, and a sub-sheet's is written `01/03/2026`. She wants to know when the
+title blocks disagree, without the tool guessing what a date written by hand means.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ng7v Title block dates are compared as written: two dates written differently are different, even when they could mean the same day. | |
+| [REQ-VUE-radn] | |
+| [REQ-VUE-ksk5] | |

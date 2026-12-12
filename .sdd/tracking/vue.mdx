@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 done in auto; checkpoint 6. Next: C86.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 done in auto; checkpoint 7. All candidate cases done; 4 conflicts from evaluation no. 3 remain.
 
 ## The intention
 
@@ -103,7 +103,7 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C83 · An author's group named like a tool block ("Ungrouped")? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C84 · Two unnamed groups: flagged as duplicate names? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C85 · Two boards opened together with the same project name: how are they told apart? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C86 · Title block date compared as a date or as free text? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C86 · Title block date compared as a date or as free text? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -430,21 +430,19 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C84) | [REQ-VUE-yq2s], [REQ-VUE-2h63], [REQ-VUE-pgyg] | Unnamed group; lowest reference; duplicate name flag | — |
 | ✅ Auto-accepted (C85) | [REQ-VUE-ztef] | Same project name: each board followed by its folder path. | — |
 | ✅ Auto-cited (C85) | [REQ-VUE-ztdt], [REQ-VUE-57m5] | Project file named; projects listed by path | — |
+| ✅ Auto-accepted (C86) | [REQ-VUE-ng7v] | Title block dates compared as written. | — |
+| ✅ Auto-cited (C86) | [REQ-VUE-radn], [REQ-VUE-ksk5] | "Different title block"; date as entered in KiCad | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
 ## Auto-accepted, not reviewed
 
-C69–C82 confirmed by the PM (checkpoints 1 to 5).
+C69–C85 confirmed by the PM (checkpoints 1 to 6).
 
 | Case | Decision | Choice | Reason | Situation | Result |
 |---|---|---|---|---|---|
-| C83 | Rule [REQ-VUE-ebk7] (author group named "Ungrouped": both shown, marked) | ok | Merging them would mix chosen and unchosen components; renaming the author's group would betray KiCad. | Léa opens a one-sheet schematic: the author made a group named "Ungrouped" with `R1`, `R2`; `C5` is in no group. | Two blocks: "Ungrouped (KiCad group)" with `R1`, `R2`, and "Ungrouped" with `C5`. |
-| C83 | Citations [REQ-VUE-wb0h] (components in no group → "Ungrouped"), [REQ-VUE-yq2s] (each group becomes a block) | ok | Both still apply; the new rule only tells them apart. | Same schematic without the author's group. | Only the tool's "Ungrouped" block, unmarked. |
-| C84 | Rule [REQ-VUE-0p6s] (unnamed groups: no duplicate flag, lowest reference shown) | ok | No name is not a duplicated name; flagging would be noise. | Léa opens a schematic with three unnamed groups, holding `U1`…, `U4`… and `J1`…. | "Unnamed group U1", "Unnamed group U4", "Unnamed group J1"; no "Duplicate group name". |
-| C84 | Citations [REQ-VUE-yq2s] ("Unnamed group"), [REQ-VUE-2h63] (lowest reference in natural order), [REQ-VUE-pgyg] (same-name groups flagged) | ok | Named duplicates stay flagged. | Two groups both named "Power". | Both flagged "Duplicate group name". |
-| C85 | Rule [REQ-VUE-ztef] (same project name: folder path shown) | ok | Two boards called "main" cannot be told apart otherwise. | Léa opens `flight/main.kicad_pro` and `radio/main.kicad_pro` together. | The view shows "main (flight)" and "main (radio)". |
-| C85 | Citations [REQ-VUE-ztdt] (view and export name the project file), [REQ-VUE-57m5] (projects listed by path) | ok | The path is already how projects are listed. | Same two boards, exported. | The export names both files with their folder. |
+| C86 | Rule [REQ-VUE-ng7v] (dates compared as written) | ok | `01/03/2026` is 1 March in France and 3 January in the US: reading it would be a guess; two spellings on one board are worth a look anyway. | Léa opens a board whose root sheet says `2026-03-01` and whose "Sensor" sub-sheet says `01/03/2026`. | "Sensor" is flagged "Different title block", with both dates as written. |
+| C86 | Citations [REQ-VUE-radn] (sub-sheet with a different revision or date flagged), [REQ-VUE-ksk5] (export carries the date as entered) | ok | The export keeps the author's spelling. | Same board, exported. | The export shows `2026-03-01`, the root sheet's date, unchanged. |
 
 ## Open questions
 
@@ -462,7 +460,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 6 (C83, C84, C85) — `ok`, or the corrections only.
+Your move: checkpoint 7 (C86) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 
