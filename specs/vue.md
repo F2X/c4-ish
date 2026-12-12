@@ -143,7 +143,7 @@ pourquoi et savoir quoi faire.
 | Règle | Priorité |
 |---|---|
 | REQ-VUE-p1ct Quand le projet ne peut pas s'ouvrir du tout, l'outil affiche un message d'erreur en pleine page, à la place de la vue. | |
-| REQ-VUE-k231 Le message dit la raison en mots simples, et elle change selon le cas : aucun projet KiCad, page principale abîmée, page principale introuvable. | |
+| REQ-VUE-k231 Le message dit la raison en mots simples, et elle change selon le cas : aucun projet KiCad, projet dans l'ancien format de KiCad 4 ou 5, page principale abîmée, page principale introuvable. | |
 | REQ-VUE-y3jh Le message nomme le dossier ou le fichier en cause. | |
 | REQ-VUE-ysfg Le message dit quoi faire ensuite : choisir un autre dossier, ou redemander le fichier à l'auteur. | |
 | REQ-VUE-4b6x Quand la page principale est abîmée, aucune vue partielle n'est montrée. | |
