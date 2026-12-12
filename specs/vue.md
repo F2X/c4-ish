@@ -492,9 +492,8 @@ le bloc « Alimentation » et veut savoir où sont ces composants.
 | REQ-VUE-gjxq Ouvrir le bloc d'une sous-page qui a des sous-pages montre aussi un bloc « Hors sous-pages », avec les composants posés directement sur elle. | |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-r0jy] | |
+| REQ-VUE-mhzf À tout niveau, un groupe de l'auteur fait de composants posés hors des sous-pages devient un bloc à côté des blocs de sous-pages. « Hors sous-pages » ne garde que les composants qui ne sont dans aucun groupe. | |
 | [REQ-VUE-me43] | |
-
-Question : quand l'auteur a créé des groupes parmi les composants posés hors des sous-pages, à n'importe quel niveau, page principale comprise, ces groupes deviennent-ils des blocs à côté des blocs de sous-pages ?
 
 ## Cas : voir une carte dont un groupe ne contient aucun composant
 
