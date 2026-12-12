@@ -580,3 +580,15 @@ que le bloc contient et quelle broche part où.
 | REQ-VUE-rdph Dans la liste des broches d'un trait, la broche d'un composant non numéroté est désignée par son repère, sa valeur et son numéro de broche, avec la mention « Non numéroté ». | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-367c] | |
+
+## Cas : voir une carte où deux composants portent le même repère
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Par erreur, l'auteur a
+donné le repère « R1 » à deux résistances : une de 10k dans le bloc « Capteur », une de 1k dans
+le bloc « Radio ». Elle veut savoir si la carte est cohérente.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-f7yf Deux composants qui portent le même repère et le même numéro de partie sont comptés comme deux composants. | |
+| REQ-VUE-n23n Ils sont signalés « Repère en double », sur leur bloc et dans le résumé des signalements. | |
+| [REQ-VUE-r431] | |
