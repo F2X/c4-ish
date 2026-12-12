@@ -685,3 +685,15 @@ temps de sa lecture, et savoir qu'il ne sera pas enregistré.
 | REQ-VUE-x1b9 Quand le dossier du projet est en lecture seule, le regroupement est confirmé pour la durée de l'ouverture seulement, marqué « Non enregistré », et la vue dit pourquoi. | |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ex5f] | |
+
+## Cas : ouvrir chez un collègue un fichier de produit de plusieurs cartes
+
+Une ingénieure électronique a ouvert ensemble les deux cartes d'un même produit, indiqué quels
+connecteurs se branchent ensemble, et tout enregistré dans un fichier de produit. Elle l'envoie à
+un collègue qui a cloné le même dépôt, avec les mêmes sous-dossiers, mais à un autre endroit de
+son ordinateur. Il veut retrouver la même vue sans rien régler.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-wxr6 Le fichier de produit désigne chaque carte par son chemin à partir de son propre dossier. | |
+| [REQ-VUE-8b95] | |
