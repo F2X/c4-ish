@@ -874,3 +874,17 @@ s'agit.
 |---|---|
 | REQ-VUE-sdm2 L'utilisateur choisit la variante affichée. Sans choix, la vue montre les valeurs sans variante. La variante affichée est nommée dans la vue et dans l'export. | |
 | [REQ-VUE-z0dk] | |
+
+## Cas : savoir ce que contenait une sous-page manquante d'un projet KiCad 6
+
+Une ingénieure électronique ouvre une carte faite avec KiCad 6, sans avoir KiCad installé. Le
+fichier d'une sous-page manque, mais la page principale liste encore les composants de cette
+sous-page, avec leur repère et leur valeur. Elle veut savoir quels composants manquent, pour le
+dire à l'auteur.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-5xny Quand la page principale liste encore les composants d'une sous-page manquante, le bloc de cette sous-page les liste avec leur repère et leur valeur, marqués « D'après la page principale », et en donne le nombre au lieu de « inconnu ». Le total de la carte reste signalé incomplet. | |
+| [REQ-VUE-dmdd] | |
+| [REQ-VUE-a44v] | |
+| [REQ-VUE-265b] | |
