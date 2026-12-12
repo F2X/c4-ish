@@ -912,7 +912,7 @@ anyway, without an infinite loop or components counted several times, and know w
 | Rule | Priority |
 |---|---|
 | REQ-VUE-p4dg A sub-sheet that contains itself, directly or through other sub-sheets, is opened only once. The block where the loop comes back is marked "Looping sub-sheet", with the file name, and the rest of the board is displayed. | |
-| REQ-VUE-45pe A "Looping sub-sheet" block is not counted in the board's total, and it is excluded from the checks. | |
+| REQ-VUE-45pe A "Looping sub-sheet" block is not counted in the board's total, the board's total is flagged incomplete, and the block is excluded from the checks. | |
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-zx24] | |
 
