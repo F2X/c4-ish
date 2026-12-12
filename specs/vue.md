@@ -976,3 +976,15 @@ missing rather than hunt for unconnected pins she cannot find.
 |---|---|
 | REQ-VUE-fwa7 The pins of a unit that is never placed do not count for "Unconnected pin". The component is flagged "Unit not placed", with the number of each missing unit. | |
 | [REQ-VUE-es47] | |
+
+## Case: tell apart two groups of the same name by their smallest reference
+
+An electronics engineer opens a board without having KiCad installed. The author created two groups
+both named "Filter". Each block name is followed by the smallest reference it contains, and one of
+the blocks holds R2, R10 and R11. She expects R2 to come before R10, as anyone reading the board
+would.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-b1kp References are compared in natural order: the letters in alphabetical order, then the number as a number (C5 before R2, R2 before R10). | |
+| [REQ-VUE-2h63] | |
