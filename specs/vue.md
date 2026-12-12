@@ -753,3 +753,17 @@ les relie. Elle ne veut pas qu'on lui signale un câble manquant à chaque ouver
 | [REQ-VUE-zaey] | |
 | [REQ-VUE-k9zq] | |
 | [REQ-VUE-h9nv] | |
+
+## Cas : trouver une sous-page que l'auteur a placée dans un groupe
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Sur la page principale,
+l'auteur a fait un groupe qui contient le rectangle d'une sous-page et une résistance posée à côté.
+Elle veut savoir où trouver cette sous-page dans la vue.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-3sk4 Une sous-page que l'auteur a placée dans un groupe devient un bloc à l'intérieur du bloc de ce groupe. | |
+| REQ-VUE-pv2f Dans le bloc de ce groupe, les composants qui ne sont ni dans une sous-page ni dans un sous-groupe forment le bloc « Hors sous-groupe ». | |
+| [REQ-VUE-pccw] | |
+| [REQ-VUE-9pp9] | |
+| [REQ-VUE-4n2g] | |
