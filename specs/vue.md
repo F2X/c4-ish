@@ -617,3 +617,16 @@ en train de regarder.
 |---|---|
 | REQ-VUE-sv2k Quand un fichier du projet change pendant que la vue est ouverte, la vue l'indique par « Projet modifié depuis l'ouverture », et l'utilisateur la recharge quand il le décide. | |
 | [REQ-VUE-ex5f] | |
+
+## Cas : rouvrir une carte où l'auteur a ajouté un composant après un regroupement confirmé
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
+groupe : un lundi, elle confirme le regroupement que l'outil lui propose. Le mardi, l'auteur
+ajoute au schéma un condensateur relié au capteur, et elle rouvre la carte. Elle veut garder son
+travail du lundi et savoir où est passé le nouveau composant.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-ekz9 Un composant apparu depuis la confirmation est placé dans le bloc que l'outil propose d'après ses connexions, marqué « Proposé » tant que l'utilisateur ne l'a pas confirmé. | |
+| [REQ-VUE-ymes] | |
+| [REQ-VUE-j9t0] | |
