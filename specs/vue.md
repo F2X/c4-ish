@@ -833,3 +833,18 @@ tout.
 | REQ-VUE-296b Un composant qui n'est relié qu'à des alimentations ou à la masse est placé dans le bloc « Hors groupe » de la proposition. | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
+
+## Cas : voir les groupes d'une sous-page utilisée deux fois
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Le même fichier de schéma
+sert aux deux voies d'un amplificateur stéréo, et l'auteur y a fait un groupe « Filtre ». Elle veut
+trouver le filtre de chaque voie, avec ses propres composants, sans fausse alerte.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-6zpk Dans une sous-page dont le fichier est utilisé plusieurs fois, chaque copie a ses propres blocs de groupe, avec les composants de cette copie. | |
+| REQ-VUE-r7vh Des groupes de même nom qui sont dans des copies différentes d'une même sous-page ne sont pas signalés « Nom de groupe en double ». | |
+| [REQ-VUE-5thg] | |
+| [REQ-VUE-vw3m] | |
+| [REQ-VUE-8mh4] | |
+| [REQ-VUE-pgyg] | |
