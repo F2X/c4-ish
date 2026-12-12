@@ -390,15 +390,15 @@ Accepted (with anchor), cited and refused.
 
 ## Auto-accepted, not reviewed
 
-| Case | Decision | Choice | Reason | Example |
-|---|---|---|---|---|
-| C69 | Rule [REQ-VUE-exrx] | ok (option A) | The library already says the pin is not to be connected; flagging it is noise. | U5 has 3 pins of type no connect, no mark: nothing flagged. |
-| C69 | Citations [REQ-VUE-es47], [REQ-VUE-bftj] | ok | Both stay true for the other pins. | — |
-| C70 | Rule [REQ-VUE-yrcb] | ok (option A) | Unannotated components share "R?"; only the file identifier (uuid) is unique (KiCad code, verified). | R? confirmed in "Sensor" on Monday, R12 on Tuesday: still in "Sensor". |
-| C70 | Citations [REQ-VUE-ymes], [REQ-VUE-ekz9], [REQ-VUE-mebh] | ok | Renumbering is neither an appearance nor a deletion. | — |
-| C71 | Rule [REQ-VUE-njcj] | ok (option A) | KiCad pairs sheet pin and hierarchical label by exactly equal text (KiCad code, verified). | Sheet pin SDA, label I2C_SDA: no link through SDA. |
-| C71 | Rule [REQ-VUE-ns00] | ok (option A) | The broken connection is the author's error to show. | "Sensor" flagged "Unmatched sheet pin: SDA". |
-| C71 | Citation [REQ-VUE-g46d] | ok | Links still need a shared net. | — |
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| C69 | Rule [REQ-VUE-exrx] (library no-connect pin type counts as marked) | ok (A) | The library already says the pin is not to be connected; flagging it is noise. | Léa opens a board where `U5`, an integrated circuit, has 3 pins that its library declares "no connect"; the author drew no no-connect cross on them and no wire reaches them. | `U5` carries no flag. |
+| C69 | Citations [REQ-VUE-es47] (partly connected component → "Unconnected pin"), [REQ-VUE-bftj] (no pin connected → "Unconnected") | ok | Both still apply to ordinary pins. | Same board, `U6`, another integrated circuit, has one ordinary pin with no wire and no cross. | `U6` is flagged "Unconnected pin (1)". |
+| C70 | Rule [REQ-VUE-yrcb] (component recognised by its file identifier, not its reference) | ok (A) | Unannotated components all share "R?"; only the file identifier is unique (KiCad code, verified). | On Monday Léa confirmed a resistor still named `R?` (not yet numbered) in the "Sensor" block; on Tuesday the author numbered it `R12`, and Léa reopens the board. | The resistor, now `R12`, is still in "Sensor"; nothing is listed as removed or proposed. |
+| C70 | Citations [REQ-VUE-ymes] (confirmed grouping remembered), [REQ-VUE-ekz9] (new component proposed), [REQ-VUE-mebh] (deleted component listed) | ok | A renumbering is neither a new nor a deleted component; real additions and deletions still behave as before. | Same reopening; the author also added a capacitor `C9` and deleted `R3`. | `C9` appears "Proposed"; `R3` is listed as removed since the confirmation. |
+| C71 | Rule [REQ-VUE-njcj] (no link through an unmatched sheet pin or label) | ok (A) | KiCad pairs a sheet pin and a hierarchical label only when their text is exactly equal (KiCad code, verified). | Léa opens a board whose "Sensor" sub-sheet rectangle has a connection point `SDA` (data line), while inside the sub-sheet the author renamed the matching label `I2C_SDA`. | No link passes through `SDA` between "Sensor" and the rest of the board. |
+| C71 | Rule [REQ-VUE-ns00] (flag "Unmatched sheet pin" / "Unmatched hierarchical label") | ok (A) | A broken connection is the author's error and must be visible. | Same board, same renamed label. | "Sensor" is flagged "Unmatched sheet pin: SDA" and "Unmatched hierarchical label: I2C_SDA". |
+| C71 | Citation [REQ-VUE-g46d] (a link needs a shared net) | ok | Matching names still give the usual link. | Same "Sensor" sub-sheet; its `SCL` connection point matches an `SCL` label inside. | A link between "Sensor" and the processor carries `SCL`. |
 
 ## Open questions
 
