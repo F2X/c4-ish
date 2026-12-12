@@ -888,3 +888,17 @@ dire à l'auteur.
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-a44v] | |
 | [REQ-VUE-265b] | |
+
+## Cas : ouvrir une carte enregistrée par une version de développement de KiCad
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur l'a enregistrée
+avec une version de test de KiCad, pas encore sortie, qui écrit un numéro de format ne
+correspondant à aucune version publiée. Elle veut comprendre pourquoi un fichier est refusé, ou
+savoir qu'il a été lu malgré tout.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-gmt0 Quand le numéro de format d'un fichier ne correspond à aucune version publiée de KiCad, le refus parle de « Version de développement de KiCad » et donne la version écrite dans le fichier et le numéro de format. | |
+| REQ-VUE-yjjw Un fichier d'une version de développement plus ancienne qu'une version prise en charge est lu comme cette version, et marqué « Version de développement ». | |
+| [REQ-VUE-ntmy] | |
+| [REQ-VUE-j88k] | |
