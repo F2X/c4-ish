@@ -1,0 +1,439 @@
+# c4-ish — functional spec "View": tracking page
+
+Tracking page derived from `specs/vue.md` (the spec remains the source of truth). Updated: 2026-12-10.
+
+## Current phase
+
+Exploration finished; second gap evaluation in progress: 24 gaps found, 10 shown (T1–T10), plus 4 conflicts; awaiting the PM's verdict per gap.
+
+## The intention
+
+Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-srac] opens several projects.
+
+> As an electronics engineer, I want an architecture model of an existing KiCad project, generated from its files and organised in functional blocks and the interfaces between them, viewable without KiCad or any other CAD tool, so that I can understand how the design works and document it for design verification. Reproducing every schematic element is not a goal.
+
+## Candidate cases (done / current / next)
+
+| Status | Case |
+|---|---|
+| ✅ Done | C1 · Lea receives the KiCad folder of a small board (1 schematic sheet, ~40 components) and wants to see its 4-5 main blocks and their links, without KiCad installed. |
+| ✅ Done | C2 · The schematic is split into nested sheets (1 root sheet, 5 sub-sheets): Lea starts from the overview and goes down into the "Power supply" block. |
+| ✅ Done | C3 · The product spans 2 boards joined by a cable: Lea wants a single view of the 2 boards and of what runs through the cable. |
+| ✅ Done | C4 · Lea prepares a design review: she wants to export the view as an image or PDF to attach to her 10-page report. |
+| ✅ Done | C5 · Lea checks the board: 1 component is connected to nothing and 1 block has no visible power supply. She wants the view to make them stand out. |
+| ✅ Done | C6 · The received folder is incomplete: 1 of the 5 sub-sheets is missing. |
+| ❌ Out of scope (intent restricted to KiCad) | C7 · The received project comes from other software (Eagle, Altium) that the tool does not read yet. |
+| ✅ Done | C8 · The folder does not open at all: no KiCad project, or damaged root sheet. (from G3; PM's lead: full-page error message, depending on the reason) |
+| ✅ Done | C9 · A sub-sheet comes from a KiCad version the tool does not read. (from G4; PM's lead: list of supported versions (latest first); any other version is refused with an error) |
+| ✅ Done | C10 · Lea exports a board whose title block has neither revision nor date. (from G6; PM's lead: nothing in their place, but a warning about the gap) |
+| ✅ Done | C11 · Two sub-sheets have the same name, or a sub-sheet has no name. (from G8; PM's lead: the gap is flagged) |
+| ✅ Done | C12 · A sub-sheet file is there but unreadable (permission denied). (from G9; PM's lead: an error, at first) |
+| ✅ Done | C13 · Lea made a mistake when stating which cable connector is plugged into which. (from G10; PM's lead: no correction; flag it) |
+| ✅ Done | C14 · Two rectangles of the root sheet point to the same sub-sheet file. (from G1 and G2; PM's lead: its components count once, and appear in a single block) |
+| ✅ Done | C15 · A sub-sheet is missing: should its block be checked? (from G5; PM's lead: the missing block is excluded from the "No power" and "Unconnected" checks) |
+| ✅ Done (completed after the PM's KiCad correction) | C16 · The 3.3 V and ground link 8 blocks through power symbols, with no wire drawn between them: do these links count as a shared wire? (from G1, evaluation no. 2) |
+| ✅ Done | C17 · A block contains 40 components plus 12 power symbols, test points and alignment marks: are they components? (from G2, evaluation no. 2) |
+| ✅ Done | C18 · A 4-unit amplifier has one unit in "Input" and its power unit in "Power supply": where does it go, and does it count as 1 or 2? (from G3, evaluation no. 2) |
+| ✅ Done | C19 · The root sheet is at revision B, a sub-sheet at revision A: which title block feeds the export? (from G4, evaluation no. 2) |
+| ✅ Done | C20 · The tool proposes a cable pairing that Lea does not confirm: is it drawn, checked, exported? (from G5, evaluation no. 2) |
+| ✅ Done | C21 · Lea closes the pairing request without answering: what does the view show? (from G6, evaluation no. 2) |
+| ✅ Done | C22 · Lea paired the cable, closes the tool and reopens the product the next day: is the pairing kept? (from G7, evaluation no. 2) |
+| ✅ Done | C23 · A sub-sheet is present but damaged (truncated file): "Corrupted file" block? (from G8, evaluation no. 2) |
+| ✅ Done | C24 · The "Motors" block contains 2 known sub-sheets and 1 missing one: what component count, and is it checked? (from G9, evaluation no. 2) |
+| ✅ Done | C25 · The folder contains two project files: does the tool ask which one, or open everything? (from G10, evaluation no. 2) |
+| ✅ Done | C26 · A sub-sheet without sub-sheets carries 2 author groups, "Buck 3V3" and "LDO 1V8": Lea opens its block and wants to see one block per group. (gap T1-1) |
+| ✅ Done | C27 · The "Power supply" sub-sheet has 2 sub-sheets and 5 components placed directly on it: Lea wants to know where these 5 components appear when she opens "Power supply". (gap T1-2) |
+| ✅ Done | C28 · The author left an empty group "Spare" with no component: Lea wants to know whether it appears in the view. (gap T1-5) |
+| ✅ Done | C29 · On Monday, Lea confirms the grouping proposed by the tool; on Tuesday, the author creates a group "Power supply" in KiCad: Lea reopens the project. (gap T1-8) |
+| ✅ Done | C30 · U1 is a 2-unit circuit: unit B is on the 1st sub-sheet "Power", unit A on the 2nd "MCU": Lea wants to know in which block U1 is counted. (gap T1-9) |
+| ✅ Done | C31 · H3 carries a mounting-hole footprint: Lea wants to know on what criterion the tool recognises holes, test points, logos and alignment marks. (gap T2-1) |
+| ✅ Done | C32 · R12 is marked "Do not populate" in a block of 10 components: is it counted? (gap T2-2) KiCad fact to verify before the case. |
+| ✅ Done | C33 · 3 components of the "Sensor" block have a not-yet-numbered reference R?: how does Lea see them? (gap T2-3) KiCad fact to verify before the case. |
+| ✅ Done | C34 · A spacer has all its pins marked "no connect": is it flagged "Unconnected"? (gap T2-4) |
+| ✅ Done | C35 · Two components R1 in two different groups: is the duplicate reference flagged? (gap T2-5) KiCad fact to verify before the case. |
+| ✅ Done | C36 · Same board: how does Lea tell the two R1 apart in the list? (gap T2-6) KiCad fact to verify before the case. |
+| ✅ Done | C37 · Lea has the tool open while the author saves power.kicad_sch: reload, warning or snapshot? (gap T3-1) |
+| ✅ Done | C38 · Grouping confirmed on Monday; on Tuesday the author adds C40: which block does it go into? (gap T3-2) |
+| ✅ Done | C39 · Same grouping; the author deletes R7: what happens to it? (gap T3-3) |
+| ✅ Done | C40 · Lea opens the same unchanged project twice: same proposed blocks, same layout? (gap T3-4) |
+| ✅ Done | C41 · Lea confirms a grouping: where is it saved? (gap T3-5) |
+| ✅ Done | C42 · The project folder is read-only: what happens on confirmation? (gap T3-6) |
+| ✅ Done | C43 · Lea passes her product file to Paul, whose board folders are elsewhere: how does the file find them? (gap T3-7) |
+| ✅ Done | C44 · Same case, one board cannot be found on Paul's side: what does he see? (gap T3-8) |
+| ✅ Done | C45 · Lea confirmed a grouping by mistake: can she undo it? (gap T3-9) |
+| ✅ Done | C46 · Lea paired J1 with J3, then learns that board B has no cable: can she delete the pairing? (gap T3-10) |
+| ✅ Done | C47 · Pairing deleted: does the link become "Cable not specified" again? (gap T3-11) |
+| ✅ Done | C48 · On the root sheet, the group "Motors" contains the sub-sheet "Motor G" and R5: does the "Motors" block contain the "Motor G" block? (gap T1-3) Fact proven by the KiCad code; touchelibre contains no KiCad schematic, no proof on a real file. |
+| ✅ Settled by the KiCad format conflict 1/7 | C49 · The author used "Group" on 6 components without naming it: what name does the block carry? (gap T1-4) Fact proven by the KiCad code; touchelibre contains no KiCad schematic, no proof on a real file. |
+| ✅ Done | C50 · Two groups are named "Sensor": how does Lea tell their blocks apart? (gap T1-6) Fact proven by the KiCad code; touchelibre contains no KiCad schematic, no proof on a real file. |
+| ✅ Done | C51 · Same board: are the two groups with the same name flagged? (gap T1-7) Fact proven by the KiCad code; touchelibre contains no KiCad schematic, no proof on a real file. |
+| ✅ Done | C52 · The "Sensor" block only receives the GND ground: does ground alone clear "No power"? (gap T6-1) |
+| ✅ Done | C53 · The "USB" block is powered by a VBUS wire placed with a global label, without a power symbol: does that count as a power supply marked by the author? (gap T6-2) |
+| ✅ Done | C54 · The tool proposes a grouping on a sheet of 30 components that all touch GND: are ground and power supplies ignored for grouping? (gap T6-3) |
+| ✅ Done | C55 · The sub-sheet amp.kicad_sch, used twice, contains the group "Filter": one "Filter" block in each copy? |
+| ✅ Done | C56 · A design block placed from a library forms a group: is it a group "created by the author" ([REQ-VUE-yq2s])? |
+| ✅ Done | C57 · Board with 2 KiCad 10 variants, "Base" and "Pro", R12 populated on "Pro" only: which variant does the view show? |
+| ✅ Done | C58 · KiCad 6: the "Radio" sub-sheet is missing, its references remain listed in the root sheet: does Lea see them? |
+| ✅ Done | C59 · File from a development version (number without a version name): what does the message say? |
+| ✅ Done | C60 · The "Bus" sub-sheet contains itself: what does Lea see? |
+| ✅ Done | C61 · A bus D[0..7] links "Processor" and "Memory": 1 bus or 8 signals on the link? |
+| ✅ Done | C62 · Two root sheets, each with a title block of a different title: which one carries the export? |
+
+Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
+
+## Rules
+
+Accepted (with anchor), cited and refused.
+
+| Status | Anchor | Rule | Priority |
+|---|---|---|---|
+| ✅ Accepted (C1) | [REQ-VUE-0jvk] | R1 · The tool opens a KiCad project (the folder as received) without KiCad installed. | empty (not given) |
+| ✅ Accepted (C1) | [REQ-VUE-dhm0] | R2 · For a single-sheet schematic, the view shows blocks, one per function of the board. | empty (not given) |
+| ✅ Accepted (C1) | [REQ-VUE-me43] | R3 · Every component of the schematic belongs to a single block, and none is forgotten. | empty (not given) |
+| ✅ Accepted (C1) | [REQ-VUE-g46d] | R4 · A link joins two blocks when they share at least one wire, and it carries the name of the signals running through it. | empty (not given) |
+| ✅ Accepted (C1) | [REQ-VUE-rcm5] | R5 · Each block shows its component count, and their list when it is selected. | empty (not given) |
+| ✅ Accepted (C2) | [REQ-VUE-d8dv] | C2-R1 · When the schematic is split into sub-sheets, each sub-sheet of the root sheet becomes a block, named as the author named it. | empty (not given) |
+| ✅ Accepted (C2) | [REQ-VUE-r0jy] | C2-R2 · Opening a block that contains sub-sheets shows a view of the same shape, one block per sub-sheet: one level down. | empty (not given) |
+| ✅ Accepted (C2) | [REQ-VUE-0dmc] | C2-R3 · The view always shows where one is (Board › Power supply) and allows going back up one level. | empty (not given) |
+| ✅ Accepted (C2) | [REQ-VUE-vabx] | C2-R4 · Components placed on the root sheet, outside any sub-sheet, form a separate block "Outside sub-sheets". | empty (not given) |
+| ✅ Accepted (C2) | [REQ-VUE-bsdg] | C2-R5 · A block's component count also includes those of all its sub-sheets. | empty (not given) |
+| ✅ Cited (C2) | [REQ-VUE-0jvk], [REQ-VUE-me43], [REQ-VUE-g46d], [REQ-VUE-rcm5] | Cited as is under C2 | — |
+| ✅ Accepted (C6) | [REQ-VUE-dmdd] | C6-R1 · If a sub-sheet is missing, the tool still opens the project and shows everything else. | empty (not given) |
+| ✅ Accepted (C6) | [REQ-VUE-a44v] | C6-R2 · The block of the missing sub-sheet appears, marked in plain words "Missing sub-sheet", with the expected file name. | empty (not given) |
+| ✅ Accepted (C6) | [REQ-VUE-4g6v] | C6-R3 · The links from this block to the others remain displayed, based on the connection points drawn on the root sheet. | empty (not given) |
+| ✅ Accepted (C6) | [REQ-VUE-265b] | C6-R4 · The missing block's component count is shown as "unknown", and the board total is flagged incomplete. | empty (not given) |
+| ✅ Accepted (Question C1) | [REQ-VUE-9pp9] | QC1-R7 · In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". (✅ fact verified: KiCad source code) | MVP phase |
+| ✅ Cited (Question C1) | [REQ-VUE-dhm0], [REQ-VUE-me43], [REQ-VUE-ex5f], [REQ-VUE-r0jy], [REQ-VUE-0dmc] | Cited as is under C1 | — |
+| ✅ Answered (C1, "G then A") | — | R6 · When the schematic does not say which components form a block, the tool groups them automatically from their connections. | — |
+| ✅ Accepted (Question C1 child) | [REQ-VUE-dea6] | QC1b-R1 · A wire joining two blocks without an author-placed label is an unnamed signal: the link carries the count of unnamed signals, next to the names of the others. | MVP phase |
+| ✅ Accepted (Question C1 child) | [REQ-VUE-367c] | QC1b-R2 · Selecting a link shows, for each unnamed signal, the pins it joins, by component reference and pin number. | MVP phase |
+| ✅ Accepted (Question C1 child) | [REQ-VUE-180t] | QC1b-R3 · The tool never invents a name for a signal the author did not name. | MVP phase |
+| ✅ Accepted (C6) | [REQ-VUE-9agn] | C6-R5 · On opening, a message lists the missing files. | empty (not given) |
+| ✅ Cited (C6) | [REQ-VUE-0jvk], [REQ-VUE-d8dv], [REQ-VUE-g46d], [REQ-VUE-rcm5], [REQ-VUE-bsdg] | Cited as is under C6 | — |
+| ✅ Accepted (C5) | [REQ-VUE-bftj] | C5-R1 · A component none of whose pins is connected to a wire is flagged "Unconnected", on its block and in the block's list. | empty (not given) |
+| ✅ Accepted (C5) | [REQ-VUE-we3m] | C5-R2 · Mounting holes, logos and alignment marks are not components: they are neither counted, nor listed, nor flagged "Unconnected". (reworded: Question C17 option D, then conflict 1 of evaluation no. 3, option D) (reworded on 2026-12-11) | empty (not given) |
+| ✅ Accepted (C5) | [REQ-VUE-ke4h] | C5-R3 · A block into which no author-marked power wire enters is flagged "No power". | empty (not given) |
+| ✅ Accepted (C5) | [REQ-VUE-w79b] | C5-R4 · Each flag says in words what is wrong, never by colour alone. | empty (not given) |
+| ✅ Accepted (C5) | [REQ-VUE-jsxp] | C5-R5 · A summary lists all the flags of the board; choosing a line shows the block concerned. | empty (not given) |
+| ✅ Cited (C5) | [REQ-VUE-d8dv], [REQ-VUE-me43], [REQ-VUE-rcm5], [REQ-VUE-g46d] | Cited as is under C5 | — |
+| ✅ Accepted (C3) | [REQ-VUE-srac] | C3-R1 · The tool opens several KiCad projects of the same product together; the top view shows one block per board, named after its project. | empty (not given) |
+| ✅ Accepted (C3) | [REQ-VUE-4rek] | C3-R2 · Opening a board's block shows that board's blocks, as if it were opened alone. | empty (not given) |
+| ✅ Accepted (C3) | [REQ-VUE-kzwv] | C3-R3 · A link joins two boards when a cable plugs a connector of one into a connector of the other; it carries the name of the signals running through the cable. | empty (not given) |
+| ✅ Accepted (C3) | [REQ-VUE-j962] | C3-R4 · When the two boards name the same cable wire differently, the link shows both names. | empty (not given) |
+| ✅ Accepted (C3) | [REQ-VUE-gve9] | C3-R5 · When the folders do not say which connector is plugged into which, the tool asks the user to state it. | empty (not given) |
+| ✅ Cited (C3) | [REQ-VUE-0jvk], [REQ-VUE-g46d], [REQ-VUE-0dmc] | Cited as is under C3 | — |
+| ✅ Accepted (C4) | [REQ-VUE-f0mg] | C4-R1 · The displayed view can be exported as an image and as a PDF. | empty (not given) |
+| ✅ Accepted (C4) | [REQ-VUE-56e0] | C4-R2 · The export reproduces the displayed level, with the path (for example Board › Power supply) written as a title. | empty (not given) |
+| ✅ Accepted (C4) | [REQ-VUE-ksk5] | C4-R3 · The export carries the project name, the revision and the date entered by the author in KiCad, and the export date. | empty (not given) |
+| ✅ Accepted (C4) | [REQ-VUE-fmfg] | C4-R4 · Flags remain readable in the export, including when printed in black and white. | empty (not given) |
+| ✅ Accepted (C4) | [REQ-VUE-vf46] | C4-R5 · A single PDF can hold all the levels of the board, one level per page. | empty (not given) |
+| ✅ Cited (C4) | [REQ-VUE-0dmc], [REQ-VUE-w79b] | Cited as is under C4 | — |
+| ✅ Accepted (C8) | [REQ-VUE-p1ct] | C8-R1 · When the project cannot open at all, the tool shows a full-page error message instead of the view. | MVP phase |
+| ✅ Accepted (C8) | [REQ-VUE-k231] | C8-R2 · The message gives the reason in plain words, different by case: no KiCad project, damaged root sheet, root sheet not found. | MVP phase |
+| ✅ Accepted (C8) | [REQ-VUE-y3jh] | C8-R3 · The message names the folder or file at fault. | MVP phase |
+| ✅ Accepted (C8) | [REQ-VUE-ysfg] | C8-R4 · The message says what to do next (choose another folder, ask the author for the file again). | MVP phase |
+| ✅ Accepted (C8) | [REQ-VUE-4b6x] | C8-R5 · When the root sheet is damaged, no partial view is shown. | MVP phase |
+| ✅ Cited (C8) | [REQ-VUE-[REQ-VUE-0jvk]] | Cited as is under C8 | — |
+| ✅ Accepted (C9) | [REQ-VUE-bbhn] | C9-R1 · The tool displays the list of KiCad versions it can read. | MVP phase |
+| ✅ Accepted (C9) | [REQ-VUE-0cx8] | C9-R2 · The tool reads at least the files of the latest KiCad version. (reworded: conflict 5 of evaluation no. 3, option B) (reworded, conflict 0cx8 option B) | MVP phase |
+| ✅ Accepted (C9) | [REQ-VUE-ntmy] | C9-R3 · A sub-sheet from an unsupported version is refused: its block is marked "Unsupported KiCad version" with the file name, and the rest of the board is displayed. | MVP phase |
+| ✅ Accepted (C9) | [REQ-VUE-1f7b] | C9-R4 · When the root sheet comes from an unsupported version, the full-page error message gives that reason. | MVP phase |
+| ✅ Accepted (C9) | [REQ-VUE-j88k] | C9-R5 · Each version refusal gives the version found and the supported versions. | MVP phase |
+| ✅ Cited (C9) | [REQ-VUE-0jvk], [REQ-VUE-p1ct], [REQ-VUE-y3jh] | Cited as is under C9 | — |
+| ✅ Accepted (C12) | [REQ-VUE-6bd9] | C12-R1 · A sub-sheet file that is present but unreadable is flagged as an error: its block is marked "Unreadable file" with the file name, and the rest of the board is displayed. | MVP phase |
+| ✅ Accepted (C12) | [REQ-VUE-ay3m] | C12-R2 · The component count of an unreadable block is shown as "unknown", and the board total is flagged incomplete. | MVP phase |
+| ✅ Accepted (C12) | [REQ-VUE-wj13] | C12-R3 · On opening, a message lists the unreadable files. | MVP phase |
+| ✅ Accepted (C12) | [REQ-VUE-tqh8] | C12-R4 · When the root sheet is unreadable, the full-page error message gives that reason. | MVP phase |
+| ✅ Accepted (C12) | [REQ-VUE-atn9] | C12-R5 · The message says that access to the file is denied and invites asking for access from whoever shared the folder. | MVP phase |
+| ✅ Cited (C12) | [REQ-VUE-0jvk], [REQ-VUE-p1ct], [REQ-VUE-y3jh] | Cited as is under C12 | — |
+| ✅ Accepted (C15) | [REQ-VUE-4rdp] | C15-R1 · A block whose sub-sheet is missing is excluded from the "No power" and "Unconnected" checks. | MVP phase |
+| ✅ Accepted (C15) | [REQ-VUE-zx24] | C15-R2 · The same applies to an unreadable block or one from an unsupported KiCad version: any block with unknown content is excluded from the checks. | MVP phase |
+| ✅ Accepted (C15) | [REQ-VUE-3wck] | C15-R3 · The flag summary lists each unchecked block, with the reason. | MVP phase |
+| ✅ Reworded (C15, option A) | [REQ-VUE-[REQ-VUE-ke4h]] | A block whose content is known and into which no author-marked power wire enters is flagged "No power". | MVP phase |
+| ✅ Cited (C15) | [REQ-VUE-a44v], [REQ-VUE-4g6v], [REQ-VUE-jsxp] | Cited as is under C15 | — |
+| ❌ Refused (C14, option A) | — | C14-R1 · When two sub-sheets point to the same file, the components of that file count only once in the board total. | — |
+| ❌ Refused (C14, option A) | — | C14-R2 · These components appear in a single block only: that of the first rectangle in the root sheet's order. | — |
+| ❌ Refused (C14, option A) | — | C14-R3 · The other block is marked "Same file as `&lt;name of the first block>`" and leads to that block. | — |
+| ✅ Decided (C14) | — | K B · we count once per rectangle, like the manufactured board. | — |
+| ✅ Accepted (C14) | [REQ-VUE-5thg] | C14-R4 · When two sub-sheets point to the same file, each becomes a block with its own components, and these count in the board total as many times as the file is used. | MVP phase |
+| ✅ Accepted (C14) | [REQ-VUE-vw3m] | C14-R5 · In each block, the components carry the references of their copy (for example R1 on one side, R101 on the other). | MVP phase |
+| ✅ Accepted (C14) | [REQ-VUE-1h6w] | C14-R6 · Each block states that it reuses a shared file, with the file name and the names of the other blocks that use it. | MVP phase |
+| ✅ Cited (C14) | [REQ-VUE-d8dv], [REQ-VUE-me43], [REQ-VUE-rcm5], [REQ-VUE-bsdg] | Cited as is under C14 | — |
+| ✅ Accepted (C10) | [REQ-VUE-gckg] | C10-R1 · When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | MVP phase |
+| ✅ Accepted (C10) | [REQ-VUE-j9qf] | C10-R2 · When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | MVP phase |
+| ✅ Accepted (C10) | [REQ-VUE-kzsf] | C10-R3 · When the title block has no project name, the export writes nothing in its place and carries the warning "Title not set in KiCad". | MVP phase |
+| ✅ Accepted (C10) | [REQ-VUE-5fq4] | C10-R4 · Each missing title block item also appears in the view's flag summary. | MVP phase |
+| ✅ Cited (C10) | [REQ-VUE-ksk5], [REQ-VUE-f0mg], [REQ-VUE-fmfg], [REQ-VUE-jsxp] | Cited as is under C10 | — |
+| ✅ Accepted (C11) | [REQ-VUE-qk4w] | C11-R1 · A sub-sheet without a name becomes a block carrying its file name, marked "Unnamed in KiCad". | MVP phase |
+| ✅ Accepted (C11) | [REQ-VUE-k1nq] | C11-R2 · When two sub-sheets of the same sheet have the same name, their two blocks are marked "Duplicate name" and each shows its file name. | MVP phase |
+| ✅ Accepted (C11) | [REQ-VUE-xzj6] | C11-R3 · These two flags appear in the view's flag summary. | MVP phase |
+| ✅ Accepted (C11) | [REQ-VUE-xhe5] | C11-R4 · In the path displayed at the top of the view, a block with no name or a duplicate name is designated by its name followed by its file name. | MVP phase |
+| ✅ Cited (C11) | [REQ-VUE-d8dv], [REQ-VUE-0dmc], [REQ-VUE-jsxp] | Cited as is under C11 | — |
+| ✅ Accepted (C13) | [REQ-VUE-2gvj] | C13-R1 · When the two connectors paired by the user do not have the same number of pins, the cable link is marked "Different pin counts", with the pin count of each. (reworded: conflict 2 of evaluation no. 3, option B) | MVP phase |
+| ✅ Accepted (C13) | [REQ-VUE-7efm] | C13-R2 · When the cable carries a power supply from one board onto the ground or onto another power supply of the other board, the link is marked "Crossed power", with the names of both wires. | MVP phase |
+| ✅ Accepted (C13) | [REQ-VUE-s3w4] | C13-R3 · The tool never corrects on its own the pairing stated by the user, but may propose one. (reworded by the PM) | MVP phase |
+| ✅ Accepted (C13) | [REQ-VUE-4d3m] | C13-R4 · The user can change the pairing they stated at any time. | MVP phase |
+| ✅ Accepted (C13) | [REQ-VUE-g9jt] | C13-R5 · These flags appear in the view's flag summary. | MVP phase |
+| ✅ Cited (C13) | [REQ-VUE-gve9], [REQ-VUE-kzwv], [REQ-VUE-j962], [REQ-VUE-jsxp] | Cited as is under C13 | — |
+| ✅ Accepted (C16) | [REQ-VUE-aajx] | C16-R1 · Two blocks also share a wire when each carries a power symbol or a global label of the same name, even without a wire drawn between them. | MVP phase |
+| ✅ Accepted (C16) | [REQ-VUE-xqb1] | C16-R2 · Power supplies and ground are not drawn as links between blocks: each block shows the list of power supplies it receives. | MVP phase |
+| ✅ Accepted (C16) | [REQ-VUE-k2z4] | C16-R3 · A power symbol placed in a block counts as a power wire entering that block. | MVP phase |
+| ✅ Cited (C16) | [REQ-VUE-g46d], [REQ-VUE-ke4h] | Cited as is under C16 | — |
+| ✅ Accepted (C16) | [REQ-VUE-gsx5] | C16-N1 · Two wires whose names differ only by case are two different wires: "SDA" and "sda" do not join two blocks. | MVP phase |
+| ✅ Accepted (C16) | [REQ-VUE-601h] | C16-N2 · On a single-sheet schematic, local labels of the same name also join blocks together; on different sheets, they do not join them. | MVP phase |
+| ✅ Accepted (C16) | [REQ-VUE-a5qe] | C16-N3 · A component's invisible power pin joins it to the power wire of the same name, and counts as a power wire entering its block. | MVP phase |
+| ✅ Accepted (C16) | [REQ-VUE-ejb5] | C16-N4 · A label or symbol that touches no wire joins nothing. | MVP phase |
+| ✅ Accepted (C16) | [REQ-VUE-86c2] | C16-N5 · When two wires differ only by case, they are flagged "Similar names" in the flag summary. | MVP phase |
+| ✅ Accepted (C17) | [REQ-VUE-w5w7] | C17-R1 · A symbol whose reference starts with "#" (power symbols, power flags) is not a component: it is neither counted, nor listed, nor flagged. (✅ verified: KiCad 9 manual) | MVP phase |
+| ✅ Accepted (C17) | [REQ-VUE-0dc6] | C17-R2 · A symbol marked "Exclude from board" in KiCad is not a component: it is neither counted, nor listed, nor flagged. (✅ attribute verified: KiCad 9 manual) | MVP phase |
+| ✅ Answered (C17, "C") | — | Is a test point a component like any other? | — |
+| ✅ Answered (C17, "D") | [REQ-VUE-[REQ-VUE-we3m]] | Should it be reworded as "element without an electrical pin" (alignment marks included)? | — |
+| ✅ Cited (C17) | [REQ-VUE-me43], [REQ-VUE-rcm5], [REQ-VUE-bftj] | Cited as is under C17 | — |
+| ✅ Accepted (C18) | [REQ-VUE-r431] | C18-R1 · A component whose units are spread over several blocks counts once, in the board total as in that of any block that contains several of its units. | MVP phase |
+| ✅ Accepted (C18) | [REQ-VUE-5rrq] | C18-R2 · This component belongs to the block that contains its first unit. | MVP phase |
+| ✅ Accepted (C18) | [REQ-VUE-02j8] | C18-R3 · The other blocks where one of its units appears list it with the note "Unit of `&lt;reference>`, counted in `&lt;block>`", without counting it. | MVP phase |
+| ✅ Accepted (C18) | [REQ-VUE-kckm] | C18-R4 · Sharing a component does not create a link between two blocks. (✅ per your KiCad note) | MVP phase |
+| ✅ Cited (C18) | [REQ-VUE-me43], [REQ-VUE-rcm5], [REQ-VUE-bsdg], [REQ-VUE-g46d] | Cited as is under C18 | — |
+| ✅ Accepted (C19) | [REQ-VUE-1kz3] | C19-R1 · The project name, revision and date of the export come from the title block of the board's root sheet, whatever level is exported. | MVP phase |
+| ✅ Accepted (C19) | [REQ-VUE-radn] | C19-R2 · When a sub-sheet has a revision or date different from those of the root sheet, it is flagged "Different title block" in the flag summary, with both values. | MVP phase |
+| ✅ Accepted (C19) | [REQ-VUE-rmkr] | C19-R3 · For a multi-board product, the export of the top view carries the name, revision and date of each board. | MVP phase |
+| ✅ Accepted (C19) | [REQ-VUE-1e2d] | C19-R4 · A sub-sheet whose file serves several blocks is flagged "Different title block" only once, with the list of those blocks. (⚠️ assumption: a single title block per file) | MVP phase |
+| ℹ️ Verified by the PM (C19) | — | Each sheet is a file with its own title block; the "Export to other sheets" box copies a field onto all sheets (Eeschema 8/9 manual). | — |
+| ✅ Cited (C19) | [REQ-VUE-ksk5], [REQ-VUE-56e0], [REQ-VUE-srac], [REQ-VUE-jsxp] | Cited as is under C19 | — |
+| ✅ Accepted (C20) | [REQ-VUE-1yy0] | C20-R1 · When the tool asks which connector is plugged into which, it can present a proposed pairing, which the user confirms or changes. | MVP phase |
+| ✅ Accepted (C20) | [REQ-VUE-bsvd] | C20-R2 · Until confirmed, a proposed pairing is drawn marked "Proposed", distinct from a confirmed pairing. | MVP phase |
+| ✅ Accepted (C20) | [REQ-VUE-htvy] | C20-R3 · The tool never proposes a pairing that would be flagged "Crossed power". (reworded after conflict 2 of evaluation no. 3, option B) | MVP phase |
+| ✅ Accepted (C20) | [REQ-VUE-2atr] | C20-R4 · The export of a view that contains an unconfirmed pairing shows it with the note "Proposed, not confirmed". | MVP phase |
+| ✅ Accepted (C20) | [REQ-VUE-kdt2] | C20-R5 · The tool only proposes a pairing between two connectors with the same pin count that have at least one signal name in common. | MVP phase |
+| ✅ Cited (C20) | [REQ-VUE-gve9], [REQ-VUE-s3w4], [REQ-VUE-4d3m], [REQ-VUE-kzwv] | Cited as is under C20 | — |
+| ✅ Accepted (C21) | [REQ-VUE-zaey] | C21-R1 · When the user closes the pairing question without answering and the tool proposed nothing, the boards are displayed with no cable link between them, with the note "Cable not specified". | MVP phase |
+| ✅ Accepted (C21) | [REQ-VUE-k9zq] | C21-R2 · "Cable not specified" appears in the flag summary, and choosing that line asks the pairing question again. | MVP phase |
+| ✅ Accepted (C21) | [REQ-VUE-h9nv] | C21-R3 · The export of a view where the cable is not specified carries the note "Cable not specified". | MVP phase |
+| ✅ Cited (C21) | [REQ-VUE-gve9], [REQ-VUE-1yy0], [REQ-VUE-4rek], [REQ-VUE-jsxp] | Cited as is under C21 | — |
+| ✅ Accepted (C22) | [REQ-VUE-ex5f] | C22-R1 · The tool never modifies the files of the KiCad projects it opens. | MVP phase |
+| ✅ Accepted (C22) | [REQ-VUE-k78p] | C22-R2 · The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairing. | MVP phase |
+| ✅ Accepted (C22) | [REQ-VUE-r619] | C22-R3 · A pairing proposed by the tool and never confirmed is not remembered. | MVP phase |
+| ✅ Accepted (C22) | [REQ-VUE-qtq6] | C22-R4 · When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | MVP phase |
+| ✅ Accepted (C22) | [REQ-VUE-8b95] | C22-R5 · The user can save the projects opened together and their pairing in a separate file, and pass it to a colleague who gets the same view back. | MVP phase |
+| ✅ Cited (C22) | [REQ-VUE-srac], [REQ-VUE-gve9], [REQ-VUE-4d3m], [REQ-VUE-0jvk] | Cited as is under C22 | — |
+| ✅ Accepted (C23) | [REQ-VUE-7zcm] | C23-R1 · A sub-sheet file that is present but damaged (empty, truncated, or not a KiCad file) is flagged as an error: its block is marked "Corrupted file" with the file name, and the rest of the board is displayed. | MVP phase |
+| ✅ Accepted (C23) | [REQ-VUE-tv60] | C23-R2 · The component count of a damaged block is shown as "unknown", and the board total is flagged incomplete. | MVP phase |
+| ✅ Accepted (C23) | [REQ-VUE-26gt] | C23-R3 · The opening message that lists unreadable files also lists damaged files, each with its reason. | MVP phase |
+| ✅ Accepted (C23) | [REQ-VUE-56y5] | C23-R4 · For a damaged file, the message invites asking the author for the file again. | MVP phase |
+| ✅ Cited (C23) | [REQ-VUE-zx24], [REQ-VUE-wj13], [REQ-VUE-4b6x], [REQ-VUE-0jvk] | Cited as is under C23 | — |
+| ✅ Accepted (C24) | [REQ-VUE-cp52] | C24-R1 · When a block contains a sub-sheet with unknown content, its component count includes the known ones and is flagged incomplete. | MVP phase |
+| ✅ Accepted (C24) | [REQ-VUE-7cpe] | C24-R2 · This block remains subject to the "No power" and "Unconnected" checks for its known content; only the sub-sheet with unknown content is excluded from them. | MVP phase |
+| ✅ Accepted (C24) | [REQ-VUE-8m37] | C24-R3 · From the level above, this block carries the note of the number of its sub-sheets with unknown content. | MVP phase |
+| ✅ Cited (C24) | [REQ-VUE-bsdg], [REQ-VUE-265b], [REQ-VUE-zx24], [REQ-VUE-ke4h] | Cited as is under C24 | — |
+| ✅ Accepted (C25) | [REQ-VUE-gjkk] | C25-R1 · When the opened folder contains several KiCad projects, the tool asks the user which one to open, listing them by file name. | MVP phase |
+| ✅ Accepted (C25) | [REQ-VUE-kse7] | C25-R2 · The tool never picks one on its own, even if only one is more recent. | MVP phase |
+| ✅ Accepted (C25) | [REQ-VUE-ztdt] | C25-R3 · The view and its exports name the project file that was opened. | MVP phase |
+| ✅ Accepted (C25) | [REQ-VUE-jxts] | C25-R4 · The user can then open the folder's other projects together, if they wish, like the boards of one product. | MVP phase |
+| ✅ Cited (C25) | [REQ-VUE-0jvk], [REQ-VUE-srac], [REQ-VUE-k231] | Cited as is under C25 | — |
+| ✅ Accepted (conflict bftj, option B) | [REQ-VUE-[REQ-VUE-es47]] | (reworded, duplicate bftj option B) A component of which only some pins are connected to a wire, and another pin is connected to no wire without the author having marked it no-connect, is flagged "Unconnected pin", with the number of pins concerned. | MVP phase |
+| ✅ Accepted (conflict ke4h, option B) | [REQ-VUE-[REQ-VUE-nq7r]] | When no wire of the board is marked as a power supply, the "No power" check is not done: no block is flagged, and the flag summary says so in one line. | MVP phase |
+| ✅ Accepted (conflict 2gvj, option B) | [REQ-VUE-[REQ-VUE-4g6q]] | A connector's shield pin does not count in the pin-count comparison. (✅ fact verified: KiCad 10.0.8, local library) | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-yq2s] | QC1-R1 · On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group. | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-wb0h] | QC1-R2 · Components that are in no group form a separate block "Ungrouped". | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-saz9] | QC1-R3 · When the author created no group, the tool proposes a grouping from the connections, which the user confirms or changes. | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-j9t0] | QC1-R4 · Until confirmed, a proposed grouping shows its blocks marked "Proposed". | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-ymes] | QC1-R5 · A grouping confirmed by the user is remembered from one opening to the next. | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-pccw] | QC1-R6 · A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. (✅ fact verified: KiCad source code) | MVP phase |
+| ✅ Accepted (Question C1) | [REQ-VUE-9pp9] | QC1-R7 · In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". (✅ fact verified: KiCad source code) | MVP phase |
+| ✅ Cited (Question C1) | [REQ-VUE-dhm0], [REQ-VUE-me43], [REQ-VUE-ex5f], [REQ-VUE-r0jy], [REQ-VUE-0dmc] | Cited as is under C1 | — |
+| ✅ Answered (C1, "G then A") | — | R6 · When the schematic does not say which components form a block, the tool groups them automatically from their connections. | — |
+| ✅ Accepted (Question C1 child) | [REQ-VUE-dea6] | QC1b-R1 · A wire joining two blocks without an author-placed label is an unnamed signal: the link carries the count of unnamed signals, next to the names of the others. | MVP phase |
+| ✅ Accepted (Question C1 child) | [REQ-VUE-367c] | QC1b-R2 · Selecting a link shows, for each unnamed signal, the pins it joins, by component reference and pin number. | MVP phase |
+| ✅ Accepted (Question C1 child) | [REQ-VUE-180t] | QC1b-R3 · The tool never invents a name for a signal the author did not name. | MVP phase |
+| ✅ Accepted (Question C5) | [REQ-VUE-t608] | QC5-R1 · Mounting holes and logos are not drawn in the view. | — |
+| ✅ Accepted (Question C17 test) | [REQ-VUE-040m] | QC17-R1 · A test point that is only a printed-circuit pad, with no mounted part, is neither counted nor listed. | MVP phase |
+| ✅ Accepted (Question C17 test) | [REQ-VUE-q00t] | QC17-R2 · A test point that is a mounted part (pin, loop) is counted and listed as a component. | MVP phase |
+| ✅ Accepted (Question C17 test) | [REQ-VUE-hhcy] | QC17-R3 · A test point that is a mounted part (pin, loop) is subject to the "Unconnected" check; a pad is not. (reworded: conflict 1 of evaluation no. 3, option D) | MVP phase |
+| ✅ Accepted (Question C17 test) | [REQ-VUE-v5ya] | QC17-R4 · A test point whose footprint is not set is counted, and flagged "Test point without footprint" in the flag summary. | MVP phase |
+| ✅ Cited (Question C17 test) | [REQ-VUE-[REQ-VUE-bftj]], [REQ-VUE-[REQ-VUE-jsxp]] | bftj is already cited under C17; jsxp to be cited | — |
+| ✅ Accepted (C26) | [REQ-VUE-8mh4] | C26-R1 · Opening the block of a sub-sheet that has no sub-sheet, but where the author created groups, shows one block per group, named after the group. | MVP phase |
+| ✅ Accepted (C26) | [REQ-VUE-yvxj] | C26-R2 · In this block, the components that are in no group form a separate block "Ungrouped". | MVP phase |
+| ✅ Accepted (C26) | [REQ-VUE-43pv] | C26-R3 · A sub-sheet with neither sub-sheet nor group does not open onto other blocks: the tool proposes no grouping there, and its component list is shown. | MVP phase |
+| ✅ Cited (C26) | [REQ-VUE-[REQ-VUE-pccw]], [REQ-VUE-[REQ-VUE-me43]], [REQ-VUE-[REQ-VUE-rcm5]] | to be cited under C26 | — |
+| ❓ Question (C27) | — | C27-R1 · Opening the block of a sub-sheet that has sub-sheets also shows, separately, the components placed directly on it, in an "Outside sub-sheets" block. | — |
+| ❓ Question (C27) | — | C27-R2 · At any level, root sheet included, when the author created groups among the components placed outside sub-sheets, each group becomes a block next to the sub-sheet blocks, and only the components outside any group form the "Outside sub-sheets" block. | — |
+| ✅ Cited (C27) | [REQ-VUE-[REQ-VUE-vabx]], [REQ-VUE-[REQ-VUE-r0jy]], [REQ-VUE-[REQ-VUE-me43]] | to be cited under C27 | — |
+| ✅ Accepted (C28) | [REQ-VUE-4n2g] | C28-R1 · A group that contains neither component nor sub-sheet (empty, or only text, drawings, logos or mounting holes) does not become a block. | MVP phase |
+| ✅ Cited (C28) | [REQ-VUE-[REQ-VUE-yq2s]], [REQ-VUE-[REQ-VUE-we3m]] | to be cited under C28 | — |
+| ✅ Accepted (C29) | [REQ-VUE-aq7a] | C29-R1 · When the schematic contains author groups although a grouping had been confirmed, the author's groups form the blocks. | MVP phase |
+| ✅ Accepted (C29) | [REQ-VUE-syv6] | C29-R2 · The confirmed grouping is then kept aside, marked "Obsolete", and the user can still display it. | MVP phase |
+| ✅ Accepted (C29) | [REQ-VUE-k7zc] | C29-R3 · On that opening, the view flags in one line that the author's groups replace the confirmed grouping. | MVP phase |
+| ✅ Cited (C29) | [REQ-VUE-[REQ-VUE-yq2s]], [REQ-VUE-[REQ-VUE-saz9]], [REQ-VUE-[REQ-VUE-ymes]] | to be cited under C29 | — |
+| ✅ Reworded (C30) | [REQ-VUE-[REQ-VUE-5rrq]] | "This component belongs to the block that contains its lowest-numbered unit." (today: "its first unit") | — |
+| ✅ Reworded (C34, option B) | [REQ-VUE-[REQ-VUE-bftj]] | Proposed rewording: "A component none of whose pins is connected to a wire is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins no-connect." | — |
+| ✅ Accepted (C31) | [REQ-VUE-vjse] | C31-R1 · A symbol that has no pin and that the author excluded from the bill of materials is treated like a mounting hole, a logo or an alignment mark. | MVP phase |
+| ✅ Accepted (C31) | [REQ-VUE-ppe4] | C31-R2 · A component that has no pin but appears in the bill of materials is counted and listed, and is not flagged "Unconnected". | MVP phase |
+| ✅ Reworded (KiCad format 1/7, option B) | [REQ-VUE-[REQ-VUE-yq2s]], [REQ-VUE-[REQ-VUE-8mh4]] | 93 % of real groups are unnamed. Proposed rewording: "... named after the group, or "Unnamed group" if it has none." | — |
+| ✅ New rule (KiCad format 2/7, option C) | [REQ-VUE-[REQ-VUE-ngn8] ([REQ-VUE-me43] unchanged)] | A symbol can be in 2 groups that do not nest. New proposed rule: placed in "Ungrouped" and flagged "In several groups". | — |
+| ✅ 2 new rules (KiCad format 3/7, option C) | [REQ-VUE-[REQ-VUE-cvpj]], [REQ-VUE-[REQ-VUE-g8m3]] | One block per root sheet; the rules about the root sheet hold for each. | — |
+| ✅ Reworded (KiCad format 4/7, option B) | [REQ-VUE-[REQ-VUE-ksk5]], [REQ-VUE-[REQ-VUE-kzsf]], [REQ-VUE-[REQ-VUE-1kz3]] | The title block has no "project name", only a title. Option B: replace "project name" with "title block title" in the 3 rules. | — |
+| ✅ Reworded (KiCad format 5/7, option B) | [REQ-VUE-[REQ-VUE-aajx]] | A local power symbol (KiCad 10) does not join sheets. Option B: "... a power symbol not marked local, or a global label, of the same name ..." | — |
+| ✅ Question closed by C33 (KiCad format 6/7) | [REQ-VUE-[REQ-VUE-367c]] | How to designate a pin of a not-yet-numbered component? To be closed with C33. | — |
+| ✅ Kept (KiCad format 7/7, option A) | [REQ-VUE-[REQ-VUE-vw3m]], [REQ-VUE-[REQ-VUE-5thg]] | Unchanged: where to read references in KiCad 6 is a construction detail. | — |
+| ✅ Accepted (C32) | [REQ-VUE-z0dk] | "Do not populate" component counted and listed with the note. | — |
+| ✅ Accepted (C32) | [REQ-VUE-ypht] | "Do not populate" sub-sheet: its components are too. | — |
+| ✅ Accepted (C32) | [REQ-VUE-61ha] | "Do not populate" area: its components are too. | — |
+| ✅ Cited (C32) | [REQ-VUE-[REQ-VUE-0dc6]] | Exclude from board | — |
+| ✅ Accepted (C33) | [REQ-VUE-f8jz] | R? component counted and listed, note "Unannotated". | — |
+| ✅ Accepted (C33) | [REQ-VUE-yqnm] | Flag summary: number of unannotated components. | — |
+| ✅ Accepted (C33) | [REQ-VUE-rdph] | Pin of an R?: reference, value, number, note "Unannotated". | — |
+| ✅ Cited (C33) | [REQ-VUE-[REQ-VUE-rcm5]], [REQ-VUE-[REQ-VUE-367c]] | Block list; pins of a link | — |
+| ✅ Accepted (C35) | [REQ-VUE-f7yf] | Same reference and same unit: counted as two components. | — |
+| ✅ Accepted (C35) | [REQ-VUE-n23n] | Flagged "Duplicate reference", on the block and in the summary. | — |
+| ✅ Cited (C35) | [REQ-VUE-[REQ-VUE-r431]] | Multi-unit component | — |
+| ✅ Accepted (C36) | [REQ-VUE-hstk] | Duplicate reference cited with its value and its block. | — |
+| ✅ Cited (C36) | [REQ-VUE-[REQ-VUE-rcm5]], [REQ-VUE-[REQ-VUE-367c]] | Block list; pins of a link | — |
+| ✅ Accepted (C37) | [REQ-VUE-sv2k] | "Project modified since opening", reload on request. | — |
+| ✅ Cited (C37) | [REQ-VUE-[REQ-VUE-ex5f]] | Never modifies the files | — |
+| ✅ Reworded (K5, option B) | [REQ-VUE-[REQ-VUE-k231]] | Reason added: "project in the old KiCad 4 or 5 format". | — |
+| ✅ Accepted (C38) | [REQ-VUE-ekz9] | Added component: placed in the proposed block, marked "Proposed". | — |
+| ✅ Cited (C38) | [REQ-VUE-[REQ-VUE-ymes]], [REQ-VUE-[REQ-VUE-j9t0]] | Grouping remembered; "Proposed" note | — |
+| ✅ Accepted (C39) | [REQ-VUE-mebh] | Deleted component: removed from the block and flagged. | — |
+| ✅ Accepted (C39) | [REQ-VUE-pqyy] | Confirmed block emptied: disappears and is flagged. | — |
+| ✅ Cited (C39) | [REQ-VUE-[REQ-VUE-ymes]] | Grouping remembered | — |
+| ✅ Accepted (C40) | [REQ-VUE-35yv] | Same unchanged project: same proposed grouping. | — |
+| ✅ Accepted (C40) | [REQ-VUE-7xp9] | Same unchanged project: blocks at the same place. | — |
+| ✅ Accepted (C40) | [REQ-VUE-99vm] | Same unchanged project: identical exports, date aside. | — |
+| ✅ Cited (C40) | [REQ-VUE-[REQ-VUE-saz9]] | Proposed grouping | — |
+| ✅ Accepted (C41) | [REQ-VUE-fvax] | Confirmed grouping saved in a separate file, in the project's folder. | — |
+| ✅ Cited (C41) | [REQ-VUE-[REQ-VUE-ymes]], [REQ-VUE-[REQ-VUE-ex5f]], [REQ-VUE-[REQ-VUE-8b95]] | Remembered; KiCad files intact; product file | — |
+| ✅ Accepted (C42) | [REQ-VUE-x1b9] | Read-only: confirmed for the opening, marked "Not saved". | — |
+| ✅ Cited (C42) | [REQ-VUE-[REQ-VUE-fvax]], [REQ-VUE-[REQ-VUE-ex5f]] | Location; KiCad files intact | — |
+| ✅ Accepted (C43) | [REQ-VUE-wxr6] | Product file: each board by relative path. | — |
+| ✅ Cited (C43) | [REQ-VUE-[REQ-VUE-8b95]] | Product file passed on | — |
+| ✅ Accepted (C44) | [REQ-VUE-6frx] | Board not found: other boards opened, block marked with the path. | — |
+| ✅ Accepted (C44) | [REQ-VUE-evzz] | Board not found: "unknown", product total incomplete. | — |
+| ✅ Accepted (C44) | [REQ-VUE-2av5] | Pairings kept, marked "Unverified". | — |
+| ✅ Cited (C44) | [REQ-VUE-[REQ-VUE-srac]] | One block per board | — |
+| ✅ Accepted (C45) | [REQ-VUE-cq9g] | Undo a confirmation: back to "Proposed", adjustments kept. | — |
+| ✅ Accepted (C45) | [REQ-VUE-sdzh] | Revert to the original proposal, adjustments erased. | — |
+| ✅ Cited (C45) | [REQ-VUE-[REQ-VUE-saz9]], [REQ-VUE-[REQ-VUE-j9t0]], [REQ-VUE-[REQ-VUE-fvax]] | Proposal; "Proposed"; location | — |
+| ✅ Accepted (C46) | [REQ-VUE-e91r] | Delete a stated pairing. | — |
+| ✅ Accepted (C46) | [REQ-VUE-nz30] | Pairing deleted: no longer remembered, nor in the product file. | — |
+| ✅ Cited (C46) | [REQ-VUE-[REQ-VUE-4d3m]], [REQ-VUE-[REQ-VUE-k78p]] | Change the pairing; remembered | — |
+| ✅ Accepted (C47) | [REQ-VUE-2yec] | "No cable" stated by the user, nothing flagged. | — |
+| ✅ Cited (C47) | [REQ-VUE-[REQ-VUE-zaey]], [REQ-VUE-[REQ-VUE-k9zq]], [REQ-VUE-[REQ-VUE-h9nv]] | "Cable not specified" | — |
+| ✅ Accepted (C48) | [REQ-VUE-3sk4] | Grouped sub-sheet: block inside the group's block. | — |
+| ✅ Accepted (C48) | [REQ-VUE-pv2f] | Components alongside: "Outside sub-groups". | — |
+| ✅ Cited (C48) | [REQ-VUE-[REQ-VUE-pccw]], [REQ-VUE-[REQ-VUE-9pp9]], [REQ-VUE-[REQ-VUE-4n2g]] | Nested groups; empty group | — |
+| ✅ Accepted (C50) | [REQ-VUE-2h63] | Same-name groups: name followed by the smallest reference. | — |
+| ✅ Cited (C50) | [REQ-VUE-[REQ-VUE-yq2s]] | One block per group | — |
+| ✅ Accepted (C51) | [REQ-VUE-pgyg] | "Duplicate group name". | — |
+| ✅ Accepted (C51) | [REQ-VUE-njde] | In the flag summary. | — |
+| ✅ Cited (C51) | [REQ-VUE-[REQ-VUE-2h63]] | Reference suffix | — |
+| ✅ Accepted (C52) | [REQ-VUE-ge2v] | Ground alone: "No power". | — |
+| ✅ Accepted (C52) | [REQ-VUE-ttzp] | Ground = name starting with GND or Earth. | — |
+| ✅ Cited (C52) | [REQ-VUE-[REQ-VUE-ke4h]], [REQ-VUE-[REQ-VUE-7efm]], [REQ-VUE-[REQ-VUE-xqb1]] | No power; ground | — |
+| ✅ Accepted (C53) | [REQ-VUE-znwq] | Wire marked as power somewhere on the board: power everywhere. | — |
+| ✅ Cited (C53) | [REQ-VUE-[REQ-VUE-ke4h]], [REQ-VUE-[REQ-VUE-aajx]] | No power; shared wire | — |
+| ✅ Accepted (C54) | [REQ-VUE-vzy6] | Proposal: power supplies and ground ignored. | — |
+| ✅ Accepted (C54) | [REQ-VUE-296b] | Connected only to power supplies: "Ungrouped". | — |
+| ✅ Cited (C54) | [REQ-VUE-[REQ-VUE-saz9]], [REQ-VUE-[REQ-VUE-ttzp]] | Proposal; ground | — |
+| ✅ Accepted (C55) | [REQ-VUE-6zpk] | Reused sub-sheet: group blocks per copy. | — |
+| ✅ Accepted (C55) | [REQ-VUE-r7vh] | No "Duplicate group name" between copies. | — |
+| ✅ Cited (C55) | [REQ-VUE-[REQ-VUE-5thg]], [REQ-VUE-[REQ-VUE-vw3m]], [REQ-VUE-[REQ-VUE-8mh4]], [REQ-VUE-[REQ-VUE-pgyg]] | Copies; sub-sheet groups; duplicate | — |
+| ✅ Accepted (C56) | [REQ-VUE-k7dx] | Design block = author group. | — |
+| ✅ Accepted (C56) | [REQ-VUE-dp5w] | Unnamed: name of the design block. | — |
+| ✅ Cited (C56) | [REQ-VUE-[REQ-VUE-yq2s]], [REQ-VUE-[REQ-VUE-8mh4]] | One block per group | — |
+| ✅ Accepted (C57) | [REQ-VUE-sdm2] | Chosen variant, named in the view and the export. | — |
+| ✅ Cited (C57) | [REQ-VUE-[REQ-VUE-z0dk]] | "Do not populate" | — |
+| ✅ Accepted (C58) | [REQ-VUE-5xny] | Missing sub-sheet: components listed "From the root sheet". | — |
+| ✅ Cited (C58) | [REQ-VUE-[REQ-VUE-dmdd]], [REQ-VUE-[REQ-VUE-a44v]], [REQ-VUE-[REQ-VUE-265b]] | Missing sub-sheet | — |
+| ✅ Accepted (C59) | [REQ-VUE-gmt0] | Refusal: "Development version of KiCad", version and format. | — |
+| ✅ Accepted (C59) | [REQ-VUE-yjjw] | Older development version: read, marked. | — |
+| ✅ Cited (C59) | [REQ-VUE-[REQ-VUE-ntmy]], [REQ-VUE-[REQ-VUE-j88k]] | Version refusal | — |
+| ✅ Accepted (C60) | [REQ-VUE-p4dg] | Loop: opened once, "Looping sub-sheet". | — |
+| ✅ Accepted (C60) | [REQ-VUE-45pe] | Looping block: not counted, outside the checks. | — |
+| ✅ Cited (C60) | [REQ-VUE-[REQ-VUE-dmdd]], [REQ-VUE-[REQ-VUE-zx24]] | Open the rest; unknown content | — |
+| ✅ Accepted (C61) | [REQ-VUE-wjv5] | Bus: bus name and signal count on the link. | — |
+| ✅ Cited (C61) | [REQ-VUE-[REQ-VUE-g46d]] | Signals of the link | — |
+| ✅ Accepted (C62) | [REQ-VUE-97qz] | Several root sheets: title block of each in the export. | — |
+| ✅ Cited (C62) | [REQ-VUE-[REQ-VUE-cvpj]], [REQ-VUE-[REQ-VUE-g8m3]], [REQ-VUE-[REQ-VUE-ksk5]], [REQ-VUE-[REQ-VUE-rmkr]] | Root sheets; title block | — |
+| ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
+| ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
+
+## Open questions
+
+None (0 `Question:` lines in `specs/vue.md`).
+
+## To verify
+
+None.
+
+## Maturity signal
+
+- 0 open `Question:` lines
+- 0 `To verify:` lines
+- 188 rules
+
+## The PM's move
+
+Your move: one verdict per gap, shape `T1 ok · T2 dismissed <reason> · T3 ?` (`ok` = candidate case, `?` = `Question:` line).
+
+## Gaps under review
+
+Second gap evaluation: 24 gaps found, 10 shown (T1–T10), 14 not shown.
+
+| # | Category | Example | Question | Proposed priority |
+|---|---|---|---|---|
+| T1 | Bounds | user picks `Produit/`, the only project is in `Produit/archive/v1/` (assumption) | When finding the projects of the chosen folder, does the tool also search sub-folders? | M |
+| T2 | Volumes | `RESET` shared by 10 blocks → 45 links for one signal with one link per pair | Is a signal shared by more than 2 blocks drawn as one link per pair, or otherwise? | M |
+| T3 | Missing values | an `LM324` with 4 units, only 2 placed | Do the pins of a never-placed unit count for "Unconnected pin" ([REQ-VUE-es47])? | M |
+| T4 | Order | suffix "smallest reference" ([REQ-VUE-2h63]): alphabetically `R10` comes before `R2` | Is "smallest reference" read in natural order (`R2` before `R10`)? | S |
+| T5a | Bounds | a block only receives `AGND` and `VSS` (assumption); [REQ-VUE-ttzp] only recognises `GND…` and `Earth…` | Do other names count as ground (`VSS`, `AGND`, `0V`)? | S |
+| T5b | Bounds | `gnd` in lower case, while `SDA` and `sda` are 2 different nets | Is ground recognition case-sensitive? | S |
+| T6 | Missing values | an IC has 3 pins of electrical type "no connect" in the library, no cross placed | Is a pin that is "no connect" by type exempt from "Unconnected pin"? | S |
+| T7 | Order | Monday `R?` confirmed in "Sensor"; Tuesday renumbered `R12` | Between two openings, is a component identified by its reference or by an internal file identifier? | S |
+| T8 | Errors | sheet pin `SDA` on the "Sensor" rectangle, hierarchical label now `I2C_SDA` | When a sheet pin has no matching label (or the reverse), what does the view show? | S |
+| T9 | Bounds | crossed cable (assumption): pin 2 `TX` of A to pin 3 `RX` of B | How does the tool know which pin of one connector goes with which pin of the other? | S |
+
+Not shown: 14 gaps (7 S, 7 C).
+
+### Conflicts with existing rules
+
+- [REQ-VUE-296b]: a decoupling capacitor between 3.3 V and GND lands in "Ungrouped".
+- [REQ-VUE-7efm]: `+5V` vs `VBUS`, same voltage, flagged "Crossed power".
+- [REQ-VUE-45pe]: a looping block is excluded from the total without the total being marked incomplete (unlike [REQ-VUE-265b]).
+- [REQ-VUE-ex5f] [REQ-VUE-fvax]: creates a file in the author's folder.
+## Gap evaluation no. 2 (sdd-gaps, 2026-12-11, after C10 to C15)
+
+49 gaps found, 10 shown, 39 not shown. By category: bounds 6 · missing values 9 · duplicates 7 · order 5 · permissions 2 · dates 2 · volumes 6 · cancellations 4 · errors 8. Proposed priorities not shown (exploration phase). 6 conflicts with existing rules, 7 out-of-scope points.
+
+| Status | # | Category | Example | Question |
+|---|---|---|---|---|
+| ✅ Accepted → C16 | G1 | bounds | 3V3 and ground link 8 blocks through power symbols, with no wire drawn between them | Does a "shared wire" count links through power symbols and global labels? |
+| ✅ Accepted → C17 | G2 | missing values | A block of 40 components plus 12 power symbols (#PWR) | Are power symbols, test points and fiducials components? |
+| ✅ Accepted → C18 | G3 | duplicates | A 4-unit amplifier: unit A in "Input", the power unit in "Power supply" | Into which block does a component spread over two sub-sheets go, and does it count as 1 or 2? |
+| ✅ Accepted → C19 | G4 | duplicates | Root sheet at revision B, sub-sheet "Power supply" at revision A | Which title block provides the name, revision and date of the export? |
+| ✅ Accepted → C20 | G5 | order | The tool proposes J3↔J1, the user does not confirm | Is an unconfirmed proposal drawn, checked and exported? |
+| ✅ Accepted → C21 | G6 | cancellations | The user closes the pairing request without answering | What does the view show without a cable pairing? |
+| ✅ Accepted → C22 | G7 | cancellations | Pairing J1↔J2 done the day before, product reopened the next day | Is the pairing kept from one session to the next, without writing in the KiCad folders? |
+| ✅ Accepted → C23 | G8 | errors | power.kicad_sch present but truncated (0 bytes) | Does a damaged sub-sheet become a "Corrupted file" block, like an unreadable one? |
+| ✅ Accepted → C24 | G9 | errors | "Motors" block: A (10), B (10), C missing | Does a parent block with an unknown descendant display 20, "unknown" or "20 and more"? |
+| ✅ Accepted → C25 | G10 | errors | A folder contains board.kicad_pro and variant.kicad_pro | Several projects in a folder: does the tool ask which one, or open all? |
+
+Conflicts to review with the facilitator: [REQ-VUE-bftj], [REQ-VUE-ke4h], [REQ-VUE-2gvj], [REQ-VUE-0cx8], [REQ-VUE-we3m], [REQ-VUE-s3w4] / [REQ-VUE-gve9].
+
+## Gap evaluation no. 1 (sdd-gaps, 2026-12-11)
+
+30 gaps found, 10 shown (the best ranked), 20 not shown.
+
+| Status | # | Category | Gap |
+|---|---|---|---|
+| ✅ Accepted → C14 | G1 | Duplicates | The same sub-sheet (file) is used by 2 rectangles, for example 2 identical power rails (assumption): do its components count once or twice? |
+| ✅ Accepted → C14 | G2 | Duplicates | In this same case, in which block(s) do these components appear? |
+| ✅ Accepted → C8 | G3 | Errors | The folder contains no KiCad project, or the root sheet is corrupted: what message when the project cannot open at all? |
+| ✅ Accepted → C9 | G4 | Errors | A sub-sheet is written in a KiCad version the tool cannot read (assumption: v6 versus v9): missing, partly opened, or project refused? |
+| ✅ Accepted → C15 | G5 | Errors | Does a block whose sub-sheet is missing receive the "No power" and "Unconnected" flags, or is it excluded from the checks? |
+| ✅ Accepted → C10 | G6 | Missing values | The title block has neither revision nor date: what does the export show in their place? |
+| ✅ Answered (C1, "A+B") | G7 | Missing values | The wires between two blocks have no author-given name (KiCad generates for example Net-(U1-Pad3), assumption): what does the link carry? |
+| ✅ Accepted → C11 | G8 | Missing values | Two sub-sheets are named "Power supply", or a sub-sheet has no name: how to tell the blocks apart? |
+| ✅ Accepted → C12 | G9 | Permissions | A sub-sheet file is present but unreadable (permission denied): treated as missing, or a separate error? |
+| ✅ Accepted → C13 | G10 | Cancellations | Lea stated that J1 of board A is plugged into J2 of board B, and that is wrong: can she correct this choice? |
+
+To review with the facilitator (conflicts with a rule): [REQ-VUE-ke4h] (no power symbol placed → all blocks flagged) · [REQ-VUE-bftj] (1 pin connected out of 10 → not flagged) · [REQ-VUE-we3m] (the rule already partly settles the Question of C5) · [REQ-VUE-g46d] (ground links almost all blocks).
