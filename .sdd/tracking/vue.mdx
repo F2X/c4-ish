@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 done in auto; checkpoint 7. All candidate cases done; 4 conflicts from evaluation no. 3 remain.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) presented.
 
 ## The intention
 
@@ -437,12 +437,7 @@ Accepted (with anchor), cited and refused.
 
 ## Auto-accepted, not reviewed
 
-C69–C85 confirmed by the PM (checkpoints 1 to 6).
-
-| Case | Decision | Choice | Reason | Situation | Result |
-|---|---|---|---|---|---|
-| C86 | Rule [REQ-VUE-ng7v] (dates compared as written) | ok | `01/03/2026` is 1 March in France and 3 January in the US: reading it would be a guess; two spellings on one board are worth a look anyway. | Léa opens a board whose root sheet says `2026-03-01` and whose "Sensor" sub-sheet says `01/03/2026`. | "Sensor" is flagged "Different title block", with both dates as written. |
-| C86 | Citations [REQ-VUE-radn] (sub-sheet with a different revision or date flagged), [REQ-VUE-ksk5] (export carries the date as entered) | ok | The export keeps the author's spelling. | Same board, exported. | The export shows `2026-03-01`, the root sheet's date, unchanged. |
+None. C69–C86 confirmed by the PM (checkpoints 1 to 7).
 
 ## Open questions
 
@@ -460,7 +455,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 7 (C86) — `ok`, or the corrections only.
+Your move: conflict 1 ([REQ-VUE-296b]) — `K A`, `K B` or `K ?`.
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 
