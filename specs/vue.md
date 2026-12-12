@@ -805,3 +805,17 @@ montre.
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-7efm] | |
 | [REQ-VUE-xqb1] | |
+
+## Cas : vérifier l'alimentation d'un bloc relié par une étiquette globale
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Dans la sous-page USB,
+l'auteur n'a pas posé de symbole d'alimentation sur le 5 V qui arrive par la prise : il y a mis une
+étiquette globale du même nom que le symbole d'alimentation posé dans le bloc d'alimentation. Elle
+ne veut pas de fausse alerte quand le fil est marqué ailleurs, mais veut voir l'oubli quand il ne
+l'est nulle part.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-znwq Un fil est une alimentation dans tout bloc où il entre, dès qu'un symbole d'alimentation le marque quelque part sur la carte. | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-aajx] | |
