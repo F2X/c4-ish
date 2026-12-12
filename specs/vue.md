@@ -1192,3 +1192,39 @@ board, without having KiCad installed.
 | REQ-VUE-1kyv A grouping file that cannot be read is flagged "Unreadable grouping file"; the tool proposes the grouping again, and does not overwrite that file until the user confirms a new grouping. | |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ymes] | |
+
+## Case: an author's group named like the tool's "Ungrouped" block
+
+An electronics engineer opens a single-sheet schematic, without having KiCad installed. The author
+created a group in KiCad and named it "Ungrouped", and some components are in no group at all. She
+must not confuse the author's group with the block the tool makes of the components in no group.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ebk7 When a group of the author carries the name of a block the tool creates ("Ungrouped"), both blocks are shown, and the author's block is followed by "(KiCad group)". | |
+| [REQ-VUE-wb0h] | |
+| [REQ-VUE-yq2s] | |
+
+## Case: several groups without a name
+
+An electronics engineer opens a schematic, without having KiCad installed, where the author created
+three groups without naming them. She wants to tell the three blocks apart without being told that
+their names are duplicated, since they have none.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-0p6s Groups without a name are not flagged "Duplicate group name"; each "Unnamed group" block is followed by the reference of the component with the lowest reference that it contains. | |
+| [REQ-VUE-yq2s] | |
+| [REQ-VUE-2h63] | |
+| [REQ-VUE-pgyg] | |
+
+## Case: two boards with the same project name
+
+An electronics engineer opens two boards together, without having KiCad installed. Both projects are
+called "main", in two different folders. She wants to know which board is which.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ztef When boards opened together have the same project name, each one is followed by the path of its folder. | |
+| [REQ-VUE-ztdt] | |
+| [REQ-VUE-57m5] | |

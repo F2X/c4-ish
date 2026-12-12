@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 done in auto; checkpoint 5.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 done in auto; checkpoint 6. Next: C86.
 
 ## The intention
 
@@ -100,9 +100,9 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C80 · Export legibility: page size, splitting a level over several pages? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C81 · Saving the product or grouping file fails (disk full, locked): what happens? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C82 · The grouping file is edited in parallel by two colleagues (merge conflict)? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C83 · An author's group named like a tool block ("Ungrouped")? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C84 · Two unnamed groups: flagged as duplicate names? |
-| ⏳ To do (gap, evaluation no. 3, auto-accepted) | C85 · Two boards opened together with the same project name: how are they told apart? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C83 · An author's group named like a tool block ("Ungrouped")? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C84 · Two unnamed groups: flagged as duplicate names? |
+| ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C85 · Two boards opened together with the same project name: how are they told apart? |
 | ⏳ To do (gap, evaluation no. 3, auto-accepted) | C86 · Title block date compared as a date or as free text? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
@@ -424,21 +424,27 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C81) | [REQ-VUE-x1b9], [REQ-VUE-fvax], [REQ-VUE-8b95] | Read-only folder; grouping file; product file | — |
 | ✅ Auto-accepted (C82) | [REQ-VUE-1kyv] | Unreadable grouping file: flagged, grouping proposed again, file kept until confirmation. | — |
 | ✅ Auto-cited (C82) | [REQ-VUE-fvax], [REQ-VUE-ymes] | Grouping file; confirmed grouping remembered | — |
+| ✅ Auto-accepted (C83) | [REQ-VUE-ebk7] | Author group named "Ungrouped": both shown, author's followed by "(KiCad group)". | — |
+| ✅ Auto-cited (C83) | [REQ-VUE-wb0h], [REQ-VUE-yq2s] | Ungrouped block; group blocks | — |
+| ✅ Auto-accepted (C84) | [REQ-VUE-0p6s] | Unnamed groups: no duplicate flag, lowest reference shown. | — |
+| ✅ Auto-cited (C84) | [REQ-VUE-yq2s], [REQ-VUE-2h63], [REQ-VUE-pgyg] | Unnamed group; lowest reference; duplicate name flag | — |
+| ✅ Auto-accepted (C85) | [REQ-VUE-ztef] | Same project name: each board followed by its folder path. | — |
+| ✅ Auto-cited (C85) | [REQ-VUE-ztdt], [REQ-VUE-57m5] | Project file named; projects listed by path | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
 ## Auto-accepted, not reviewed
 
-C69–C79 confirmed by the PM (checkpoints 1 to 4).
+C69–C82 confirmed by the PM (checkpoints 1 to 5).
 
 | Case | Decision | Choice | Reason | Situation | Result |
 |---|---|---|---|---|---|
-| C80 | Rule [REQ-VUE-q33v] (PDF on one page, A4 or A3, A4 by default) | ok | A level is read as a whole; A4 prints everywhere, A3 for dense boards. | Léa exports the top level of a board with 14 blocks to PDF. | One A4 page with all 14 blocks; she can switch to A3. |
-| C80 | Citations [REQ-VUE-56e0] (export = displayed level, path as title), [REQ-VUE-fmfg] (flags legible, even in black and white) | ok | The page format does not change what is exported. | Same export, printed in black and white. | Title `Board`, flags still readable. |
-| C81 | Rule [REQ-VUE-sgs6] (save failure: choices kept, "Not saved", old file untouched) | ok | Losing the work or corrupting yesterday's file would both be worse than a visible warning. | Léa confirms a grouping; the disk is full. | The view keeps her grouping, marked "Not saved: disk full"; yesterday's file is intact. |
-| C81 | Citations [REQ-VUE-x1b9] (read-only folder: "Not saved"), [REQ-VUE-fvax] (grouping file), [REQ-VUE-8b95] (product file) | ok | Same marking as the read-only folder, now for any write failure, both files. | She saves the product file onto a full USB stick. | "Not saved: disk full"; the product view stays open. |
-| C82 | Rule [REQ-VUE-1kyv] (unreadable grouping file: flagged, proposed again, file kept) | ok | Overwriting a broken file would destroy what the colleagues could still repair by hand. | Two colleagues merged their edits of the grouping file; it is left with both versions mixed. Léa opens the board. | "Unreadable grouping file"; the tool proposes a grouping; the file stays as is until she confirms. |
-| C82 | Citations [REQ-VUE-fvax] (grouping saved in a separate file), [REQ-VUE-ymes] (confirmed grouping remembered) | ok | Remembering only works from a readable file. | Same board, once a colleague repaired the file. | The confirmed grouping comes back. |
+| C83 | Rule [REQ-VUE-ebk7] (author group named "Ungrouped": both shown, marked) | ok | Merging them would mix chosen and unchosen components; renaming the author's group would betray KiCad. | Léa opens a one-sheet schematic: the author made a group named "Ungrouped" with `R1`, `R2`; `C5` is in no group. | Two blocks: "Ungrouped (KiCad group)" with `R1`, `R2`, and "Ungrouped" with `C5`. |
+| C83 | Citations [REQ-VUE-wb0h] (components in no group → "Ungrouped"), [REQ-VUE-yq2s] (each group becomes a block) | ok | Both still apply; the new rule only tells them apart. | Same schematic without the author's group. | Only the tool's "Ungrouped" block, unmarked. |
+| C84 | Rule [REQ-VUE-0p6s] (unnamed groups: no duplicate flag, lowest reference shown) | ok | No name is not a duplicated name; flagging would be noise. | Léa opens a schematic with three unnamed groups, holding `U1`…, `U4`… and `J1`…. | "Unnamed group U1", "Unnamed group U4", "Unnamed group J1"; no "Duplicate group name". |
+| C84 | Citations [REQ-VUE-yq2s] ("Unnamed group"), [REQ-VUE-2h63] (lowest reference in natural order), [REQ-VUE-pgyg] (same-name groups flagged) | ok | Named duplicates stay flagged. | Two groups both named "Power". | Both flagged "Duplicate group name". |
+| C85 | Rule [REQ-VUE-ztef] (same project name: folder path shown) | ok | Two boards called "main" cannot be told apart otherwise. | Léa opens `flight/main.kicad_pro` and `radio/main.kicad_pro` together. | The view shows "main (flight)" and "main (radio)". |
+| C85 | Citations [REQ-VUE-ztdt] (view and export name the project file), [REQ-VUE-57m5] (projects listed by path) | ok | The path is already how projects are listed. | Same two boards, exported. | The export names both files with their folder. |
 
 ## Open questions
 
@@ -456,7 +462,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 5 (C80, C81, C82) — `ok`, or the corrections only.
+Your move: checkpoint 6 (C83, C84, C85) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 
