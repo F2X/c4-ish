@@ -630,3 +630,17 @@ travail du lundi et savoir où est passé le nouveau composant.
 | REQ-VUE-ekz9 Un composant apparu depuis la confirmation est placé dans le bloc que l'outil propose d'après ses connexions, marqué « Proposé » tant que l'utilisateur ne l'a pas confirmé. | |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-j9t0] | |
+
+## Cas : rouvrir une carte où l'auteur a supprimé des composants après un regroupement confirmé
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
+groupe : un lundi, elle confirme le regroupement que l'outil lui propose. Le bloc « Capteur »
+contient trois composants, le petit bloc « Option » une seule résistance. Le mardi, l'auteur
+supprime une résistance du bloc « Capteur » et celle du bloc « Option », et elle rouvre la carte.
+Elle veut voir ce qui a changé depuis sa confirmation.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-mebh Un composant supprimé depuis la confirmation disparaît de son bloc, et la vue signale en une ligne les composants retirés depuis la confirmation. | |
+| REQ-VUE-pqyy Un bloc du regroupement confirmé qui n'a plus aucun composant disparaît, et la vue le signale. | |
+| [REQ-VUE-ymes] | |
