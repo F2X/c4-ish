@@ -293,6 +293,7 @@ noyée sous les traits d'alimentation.
 | REQ-VUE-aajx Deux blocs partagent aussi un fil quand ils portent chacun un symbole d'alimentation qui n'est pas marqué local, ou une étiquette globale, du même nom, même sans fil dessiné entre eux. | |
 | REQ-VUE-xqb1 Les alimentations et la masse ne sont pas dessinées en traits entre les blocs : chaque bloc affiche la liste des alimentations qu'il reçoit. | |
 | REQ-VUE-k2z4 Un symbole d'alimentation posé dans un bloc compte comme un fil d'alimentation qui entre dans ce bloc. | |
+| REQ-VUE-37mg L'outil ne cherche pas quel bloc produit une alimentation : un bloc qui la reçoit n'est jamais signalé parce qu'aucun bloc ne la produit. | |
 | REQ-VUE-gsx5 Deux fils dont les noms ne diffèrent que par les majuscules sont deux fils différents : « SDA » et « sda » ne relient pas deux blocs. | |
 | REQ-VUE-601h Sur un schéma d'une seule page, des étiquettes locales de même nom relient aussi les blocs entre eux. Sur des pages différentes, elles ne les relient pas. | |
 | REQ-VUE-a5qe Une patte d'alimentation invisible relie le composant au fil d'alimentation du même nom, et compte comme un fil d'alimentation qui entre dans son bloc. | |
@@ -300,8 +301,6 @@ noyée sous les traits d'alimentation.
 | REQ-VUE-86c2 Quand deux fils ne diffèrent que par les majuscules, ils sont signalés « Noms proches » dans le résumé des signalements. | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
-
-Question : un symbole d'alimentation posé dans un bloc doit-il suffire à lever « Sans alimentation » quand aucun bloc de la carte ne produit cette alimentation, sachant que le schéma ne dit pas de façon fiable qui la produit ?
 
 ## Cas : compter les composants d'une carte qui porte aussi des symboles sans rôle de composant
 
