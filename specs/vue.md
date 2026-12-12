@@ -592,3 +592,16 @@ le bloc « Radio ». Elle veut savoir si la carte est cohérente.
 | REQ-VUE-f7yf Deux composants qui portent le même repère et le même numéro de partie sont comptés comme deux composants. | |
 | REQ-VUE-n23n Ils sont signalés « Repère en double », sur leur bloc et dans le résumé des signalements. | |
 | [REQ-VUE-r431] | |
+
+## Cas : distinguer deux composants qui portent le même repère
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Par erreur, l'auteur a
+donné le repère « R1 » à deux résistances : une de 10k dans le bloc « Capteur », une de 1k dans
+le bloc « Radio ». Un trait relie les deux blocs par la broche 2 de l'une et la broche 1 de
+l'autre. Quand elle sélectionne ce trait, elle veut savoir de quelle résistance il s'agit.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-hstk Partout où la vue cite un repère en double, elle l'accompagne de la valeur du composant et du nom de son bloc. | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-367c] | |
