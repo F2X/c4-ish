@@ -403,7 +403,7 @@ a colleague. The KiCad folders belong to the author: she must not modify them.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ex5f The tool never modifies the files of the KiCad projects it opens. | |
+| REQ-VUE-ex5f The tool never modifies the KiCad files of the projects it opens; the only file it writes in a project folder is the grouping file. | |
 | REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairings. | |
 | REQ-VUE-r619 A pairing proposed by the tool and never confirmed is not remembered. | |
 | REQ-VUE-qtq6 When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | |
