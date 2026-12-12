@@ -711,3 +711,18 @@ a indiqué sur les connecteurs.
 | REQ-VUE-evzz Le nombre de composants de la carte introuvable s'affiche « inconnu », et le total du produit est signalé incomplet. | |
 | REQ-VUE-2av5 Les appariements avec la carte introuvable sont gardés dans le fichier de produit, et la vue les marque « Non vérifiés ». | |
 | [REQ-VUE-srac] | |
+
+## Cas : revenir sur un regroupement confirmé trop tôt
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur n'y a créé aucun
+groupe : elle déplace une résistance d'un bloc proposé vers un autre, puis confirme le
+regroupement trop tôt, alors qu'elle voulait encore séparer un bloc en deux. Elle veut reprendre
+son travail sans le perdre, ou repartir de la proposition de départ.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-cq9g L'utilisateur peut annuler une confirmation : le regroupement redevient « Proposé », avec ses ajustements, et le fichier à part ne le retient plus. | |
+| REQ-VUE-sdzh L'utilisateur peut revenir à la proposition d'origine de l'outil, ce qui efface ses ajustements. | |
+| [REQ-VUE-saz9] | |
+| [REQ-VUE-j9t0] | |
+| [REQ-VUE-fvax] | |
