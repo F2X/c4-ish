@@ -270,6 +270,7 @@ the tool changing her choice for her.
 | REQ-VUE-2gvj When the two connectors paired by the user do not have the same number of pins, the cable's link is marked "Different pin counts", with the number of pins of each. | |
 | REQ-VUE-4g6q A connector's shield pin does not count in the pin count comparison. | |
 | REQ-VUE-7efm When the cable carries a power net of one board onto the ground or onto another power net of the other board, the link is marked "Crossed power", with the name of both nets. | |
+| REQ-VUE-q7s6 The user can confirm that two power nets with different names on the two boards are the same supply; the link is then no longer marked "Crossed power", and her choice is remembered with the pairing. | |
 | REQ-VUE-s3w4 The tool never corrects on its own the pairing indicated by the user, but may propose one. | |
 | REQ-VUE-4d3m The user can change at any time the pairing she indicated. | |
 | REQ-VUE-g9jt These flags appear in the view's flag summary. | |
