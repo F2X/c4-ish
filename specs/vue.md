@@ -1119,3 +1119,39 @@ not hide behind the serial one.
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-e91r] | |
 | [REQ-VUE-8b95] | |
+
+## Case: recognise the shield pin of a connector
+
+An electronics engineer pairs two connectors, without having KiCad installed. One of them, a USB
+connector, has its signal pins plus a shield pin tied to the metal shell. She expects the tool to
+leave the shield out of the pin count without her having to point at it, and to let her correct it
+when a library names the shield in an unusual way.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-naa7 A connector pin is recognised as a shield when its number is `SH` or `MP`, or its name is `Shield`, `SH`, `Shell`, `MountPin`, `MP` or `PAD`, regardless of case. | |
+| REQ-VUE-3rx9 The user can mark a connector pin as a shield, or remove that mark; her choice is remembered with the pairing. | |
+| [REQ-VUE-4g6q] | |
+| [REQ-VUE-2gvj] | |
+
+## Case: open a board whose project file is corrupted
+
+An electronics engineer receives a board folder, without having KiCad installed. The root sheet and
+the sub-sheets are intact, but the project file next to them is cut off. She wants to see the board
+anyway and to know that something is missing.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-fzn3 When the project file is corrupted and the root sheet is readable, the board is displayed and flagged "Corrupted project file"; information that only the project file holds is shown as unknown. | |
+| [REQ-VUE-26gt] | |
+| [REQ-VUE-56y5] | |
+
+## Case: reload a view whose displayed level no longer exists
+
+An electronics engineer is looking at the "Sensor" sub-sheet of a board. Meanwhile the author removed
+that sub-sheet. The tool tells her the project changed; she reloads.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-8asb When the displayed level no longer exists after a reload, the view shows the closest level that still exists above it, with the note "Level no longer exists", with its path. | |
+| [REQ-VUE-sv2k] | |
