@@ -672,3 +672,16 @@ même carte le lendemain. Elle veut qu'il retrouve son regroupement.
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-8b95] | |
+
+## Cas : confirmer un regroupement depuis un dossier en lecture seule
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé, depuis un dossier où elle
+n'a pas le droit d'écrire, comme un partage réseau de l'équipe. L'auteur n'y a créé aucun
+groupe : elle ajuste le regroupement proposé, puis le confirme. Elle veut garder son travail le
+temps de sa lecture, et savoir qu'il ne sera pas enregistré.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-x1b9 Quand le dossier du projet est en lecture seule, le regroupement est confirmé pour la durée de l'ouverture seulement, marqué « Non enregistré », et la vue dit pourquoi. | |
+| [REQ-VUE-fvax] | |
+| [REQ-VUE-ex5f] | |
