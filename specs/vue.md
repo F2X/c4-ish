@@ -819,3 +819,17 @@ l'est nulle part.
 | REQ-VUE-znwq Un fil est une alimentation dans tout bloc où il entre, dès qu'un symbole d'alimentation le marque quelque part sur la carte. | |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-aajx] | |
+
+## Cas : recevoir une proposition de regroupement sur une page où tout touche la masse
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. La page principale contient
+trente composants, sans groupe de l'auteur, et tous touchent la masse ; la plupart touchent aussi le
+3,3 V. Elle veut que l'outil lui propose des blocs qui ont un sens, pas un seul bloc qui contient
+tout.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-vzy6 Pour proposer un regroupement, l'outil ne tient compte ni des fils d'alimentation ni de la masse. | |
+| REQ-VUE-296b Un composant qui n'est relié qu'à des alimentations ou à la masse est placé dans le bloc « Hors groupe » de la proposition. | |
+| [REQ-VUE-saz9] | |
+| [REQ-VUE-ttzp] | |
