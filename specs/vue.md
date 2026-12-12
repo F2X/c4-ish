@@ -951,3 +951,16 @@ the boards without having to guess where they are.
 | REQ-VUE-57m5 The tool looks for KiCad projects in the opened folder and in all its sub-folders, and lists them by their path from that folder. | |
 | [REQ-VUE-gjkk] | |
 | [REQ-VUE-k231] | |
+
+## Case: read a signal shared by many blocks
+
+An electronics engineer opens a board without having KiCad installed. The author named a reset
+signal with a global label, and it reaches ten blocks: the processor, the radio, three sensors, the
+memory and others. With one link per pair of blocks, that single signal would draw forty-five links.
+She wants to see at a glance which blocks share it.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-3eqh A signal that connects more than two blocks is drawn as a point bearing its name, connected by a link to each of these blocks. | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-xqb1] | |
