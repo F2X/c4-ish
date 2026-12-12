@@ -605,3 +605,15 @@ l'autre. Quand elle sélectionne ce trait, elle veut savoir de quelle résistanc
 | REQ-VUE-hstk Partout où la vue cite un repère en double, elle l'accompagne de la valeur du composant et du nom de son bloc. | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-367c] | |
+
+## Cas : voir une carte que l'auteur modifie pendant la lecture
+
+Une ingénieure électronique a ouvert le projet d'une carte sans avoir KiCad installé. Pendant
+qu'elle lit la vue, l'auteur corrige la carte et enregistre la sous-page « Alimentation », où il
+ajoute un condensateur. Elle veut savoir que sa vue n'est plus à jour, sans perdre ce qu'elle est
+en train de regarder.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-sv2k Quand un fichier du projet change pendant que la vue est ouverte, la vue l'indique par « Projet modifié depuis l'ouverture », et l'utilisateur la recharge quand il le décide. | |
+| [REQ-VUE-ex5f] | |
