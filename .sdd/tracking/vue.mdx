@@ -4,7 +4,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Next case: C63.
+Exploration, resumed after gap evaluation no. 3: the PM accepted all 10 gaps shown (T1–T10) as candidate cases C63 to C72. Next case: C64.
 
 ## The intention
 
@@ -78,8 +78,8 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done | C60 · The "Bus" sub-sheet contains itself: what does Lea see? |
 | ✅ Done | C61 · A bus D[0..7] links "Processor" and "Memory": 1 bus or 8 signals on the link? |
 | ✅ Done | C62 · Two root sheets, each with a title block of a different title: which one carries the export? |
-| ⏳ To do (gap T1) | C63 · When finding the projects of the chosen folder, does the tool also search sub-folders? |
-| ⏳ To do (gap T2) | C64 · A signal shared by more than 2 blocks: one link per pair, or otherwise? |
+| ✅ Done (gap T1) | C63 · When finding the projects of the chosen folder, does the tool also search sub-folders? |
+| ⏳ In progress (gap T2) | C64 · A signal shared by more than 2 blocks: one link per pair, or otherwise? |
 | ⏳ To do (gap T3) | C65 · Do the pins of a never-placed unit count for "Unconnected pin"? |
 | ⏳ To do (gap T4) | C66 · Is "smallest reference" read in natural order (`R2` before `R10`)? |
 | ⏳ To do (gap T5a) | C67 · Do other names count as ground (`VSS`, `AGND`, `0V`)? |
@@ -364,6 +364,8 @@ Accepted (with anchor), cited and refused.
 | ✅ Cited (C61) | [REQ-VUE-g46d] | Signals of the link | — |
 | ✅ Accepted (C62) | [REQ-VUE-97qz] | Several root sheets: title block of each in the export. | — |
 | ✅ Cited (C62) | [REQ-VUE-cvpj], [REQ-VUE-g8m3], [REQ-VUE-ksk5], [REQ-VUE-rmkr] | Root sheets; title block | — |
+| ✅ Accepted (C63) | [REQ-VUE-57m5] | Projects searched in all sub-folders, listed by path. | — |
+| ✅ Cited (C63) | [REQ-VUE-gjkk], [REQ-VUE-k231] | Several projects; no project | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
@@ -383,7 +385,7 @@ None.
 
 ## The PM's move
 
-Your move: `go C63` (sub-folders when finding projects), or name another candidate case.
+Your move: choose for C64, `K A · K B · K C · K ?`, then `cit ok` or `cit no` for [REQ-VUE-g46d] and [REQ-VUE-xqb1].
 
 ## Gap evaluation no. 3 (sdd-gaps, 2026-12-12): all 10 shown gaps accepted as cases C63–C72
 

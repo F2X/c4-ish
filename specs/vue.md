@@ -938,3 +938,16 @@ for her review and wants the export to say which revisions are involved, without
 | [REQ-VUE-g8m3] | |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-rmkr] | |
+
+## Case: open a folder whose KiCad projects sit in sub-folders
+
+An electronics engineer receives a product folder from a colleague, without having KiCad installed.
+The folder holds no KiCad project at its top: each board's project is in its own sub-folder, and an
+old revision sits deeper, in an archive sub-folder. She opens the product folder and wants to reach
+the boards without having to guess where they are.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-57m5 The tool looks for KiCad projects in the opened folder and in all its sub-folders, and lists them by their path from that folder. | |
+| [REQ-VUE-gjkk] | |
+| [REQ-VUE-k231] | |
