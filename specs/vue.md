@@ -1013,3 +1013,43 @@ read as ground, while nets that differ only by case still stay separate.
 | REQ-VUE-vbkf Recognising ground by its name ignores case: "gnd" and "Gnd" start with `GND`. | |
 | [REQ-VUE-ttzp] | |
 | [REQ-VUE-gsx5] | |
+
+## Case: open a board whose component has pins that the library marks as no connect
+
+An electronics engineer opens a board without having KiCad installed. One integrated circuit has
+three pins that its library declares of type no connect. The author placed no no-connect mark on
+them, and no wire reaches them. She does not want to be warned about pins that are not meant to be
+connected.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-exrx A pin that the library declares of type no connect is treated as if the author had marked it no connect. | |
+| [REQ-VUE-es47] | |
+| [REQ-VUE-bftj] | |
+
+## Case: reopen a board after the author renumbered a component
+
+An electronics engineer confirmed the grouping of a board on Monday, while one resistor was still
+unannotated, with a reference ending in a question mark. On Tuesday the author annotated it, and it
+now carries a real reference. She reopens the board and expects the resistor to stay in the block
+she confirmed, not to disappear from one block and reappear as a new proposal.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-yrcb A component is recognised from one opening to the next by its identifier in the KiCad file, not by its reference: a renumbered component stays in its confirmed block. | |
+| [REQ-VUE-ymes] | |
+| [REQ-VUE-ekz9] | |
+| [REQ-VUE-mebh] | |
+
+## Case: open a sub-sheet whose sheet pin no longer matches a label inside
+
+An electronics engineer opens a board split into sub-sheets, without having KiCad installed. On the
+root sheet, the sensor sub-sheet rectangle has a sheet pin named for the data line of a bus, but
+inside the sensor sheet the author renamed the matching hierarchical label. She wants to know that
+the connection is broken rather than see a link that the schematic does not make.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-njcj No link passes through a sheet pin that has no hierarchical label of exactly the same name in its sub-sheet, nor through a hierarchical label that has no matching sheet pin. | |
+| REQ-VUE-ns00 The block of that sub-sheet is flagged "Unmatched sheet pin" or "Unmatched hierarchical label", with the name concerned. | |
+| [REQ-VUE-g46d] | |
