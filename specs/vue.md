@@ -726,3 +726,17 @@ son travail sans le perdre, ou repartir de la proposition de départ.
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-j9t0] | |
 | [REQ-VUE-fvax] | |
+
+## Cas : supprimer un appariement indiqué par erreur
+
+Une ingénieure électronique a ouvert ensemble les deux cartes d'un même produit et indiqué qu'un
+connecteur de la première se branche sur un connecteur de la seconde. Elle l'a enregistré dans le
+fichier de produit. L'auteur lui apprend ensuite qu'aucun câble ne relie les deux cartes. Elle ne
+veut pas remplacer l'appariement par un autre : elle veut l'enlever.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-e91r L'utilisateur peut supprimer un appariement qu'il a indiqué. | |
+| REQ-VUE-nz30 Un appariement supprimé n'est plus retenu, ni d'une ouverture à l'autre, ni dans le fichier de produit. | |
+| [REQ-VUE-4d3m] | |
+| [REQ-VUE-k78p] | |
