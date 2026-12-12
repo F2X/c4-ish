@@ -778,3 +778,15 @@ pression. Elle voit deux blocs et veut savoir lequel ouvrir.
 |---|---|
 | REQ-VUE-2h63 Quand plusieurs groupes portent le même nom, chaque bloc est suivi du repère du composant de plus petit repère qu'il contient. | |
 | [REQ-VUE-yq2s] | |
+
+## Cas : repérer deux groupes du même nom
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. L'auteur y a fait deux
+groupes nommés « Capteur ». Elle se demande s'il l'a voulu ou s'il s'est trompé, et veut le noter
+dans ses remarques de revue.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-pgyg Les blocs de groupes qui portent le même nom sont signalés « Nom de groupe en double ». | |
+| REQ-VUE-njde Ce signalement apparaît dans le résumé des signalements de la vue. | |
+| [REQ-VUE-2h63] | |
