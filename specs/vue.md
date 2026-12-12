@@ -926,3 +926,17 @@ part. Elle veut un trait lisible, puis le détail des huit fils quand elle en a 
 |---|---|
 | REQ-VUE-wjv5 Les signaux d'un même bus apparaissent sur le trait sous le nom du bus, avec leur nombre. Sélectionner le trait montre chacun d'eux. | |
 | [REQ-VUE-g46d] | |
+
+## Cas : exporter un projet à plusieurs pages principales
+
+Une ingénieure électronique ouvre un projet sans avoir KiCad installé. L'auteur y a mis deux pages
+principales, chacune avec son cartouche, son titre et sa révision. Elle exporte la vue la plus
+haute pour sa revue et veut que l'export dise de quelles révisions il s'agit, sans en cacher une.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-97qz Quand le projet a plusieurs pages principales, l'export de la vue la plus haute porte le titre, la révision et la date du cartouche de chacune. | |
+| [REQ-VUE-cvpj] | |
+| [REQ-VUE-g8m3] | |
+| [REQ-VUE-ksk5] | |
+| [REQ-VUE-rmkr] | |
