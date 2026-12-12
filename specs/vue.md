@@ -902,3 +902,16 @@ savoir qu'il a été lu malgré tout.
 | REQ-VUE-yjjw Un fichier d'une version de développement plus ancienne qu'une version prise en charge est lu comme cette version, et marqué « Version de développement ». | |
 | [REQ-VUE-ntmy] | |
 | [REQ-VUE-j88k] | |
+
+## Cas : ouvrir une carte dont une sous-page se contient elle-même
+
+Une ingénieure électronique ouvre une carte sans avoir KiCad installé. Par erreur, l'auteur a posé
+dans une sous-page un rectangle de sous-page qui renvoie au même fichier. Elle veut voir la carte
+quand même, sans boucle infinie ni composants comptés plusieurs fois, et savoir où est l'erreur.
+
+| Règle | Priorité |
+|---|---|
+| REQ-VUE-p4dg Une sous-page qui se contient elle-même, directement ou par d'autres sous-pages, n'est ouverte qu'une fois. Le bloc où la boucle revient est marqué « Sous-page en boucle », avec le nom du fichier, et le reste de la carte s'affiche. | |
+| REQ-VUE-45pe Un bloc « Sous-page en boucle » n'est pas compté dans le total de la carte, et il est exclu des contrôles. | |
+| [REQ-VUE-dmdd] | |
+| [REQ-VUE-zx24] | |
