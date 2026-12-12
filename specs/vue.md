@@ -988,3 +988,16 @@ would.
 |---|---|
 | REQ-VUE-b1kp References are compared in natural order: the letters in alphabetical order, then the number as a number (C5 before R2, R2 before R10). | |
 | [REQ-VUE-2h63] | |
+
+## Case: read a block whose ground has a name the tool does not recognise
+
+An electronics engineer opens an audio board without having KiCad installed. The preamplifier block
+receives only an analog ground named by the author and a supply whose name does not start with
+GND. The tool lists both as power nets. She knows which one is the ground and wants the view to
+treat it as such from now on.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1ksf The user can indicate that a power net is ground. Her choice is saved with the grouping. Without a choice, the name rule for ground applies. | |
+| [REQ-VUE-ttzp] | |
+| [REQ-VUE-ge2v] | |
