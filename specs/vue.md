@@ -288,7 +288,7 @@ noyée sous les traits d'alimentation.
 
 | Règle | Priorité |
 |---|---|
-| REQ-VUE-aajx Deux blocs partagent aussi un fil quand ils portent chacun un symbole d'alimentation ou une étiquette globale du même nom, même sans fil dessiné entre eux. | |
+| REQ-VUE-aajx Deux blocs partagent aussi un fil quand ils portent chacun un symbole d'alimentation qui n'est pas marqué local, ou une étiquette globale, du même nom, même sans fil dessiné entre eux. | |
 | REQ-VUE-xqb1 Les alimentations et la masse ne sont pas dessinées en traits entre les blocs : chaque bloc affiche la liste des alimentations qu'il reçoit. | |
 | REQ-VUE-k2z4 Un symbole d'alimentation posé dans un bloc compte comme un fil d'alimentation qui entre dans ce bloc. | |
 | REQ-VUE-gsx5 Deux fils dont les noms ne diffèrent que par les majuscules sont deux fils différents : « SDA » et « sda » ne relient pas deux blocs. | |
