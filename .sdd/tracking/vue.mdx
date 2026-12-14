@@ -1,4 +1,4 @@
-Mode: auto
+Mode: balanced
 
 # c4-ish — functional spec "View": tracking page
 
@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 done in auto; checkpoint 9. Then the 4 remaining conflicts of evaluation no. 4.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised (evaluation no. 4 found 31 gaps vs 24; ~37 rules on several boards while the intent says "a project"): refine the intent or carry on. Then the 4 remaining conflicts of evaluation no. 4.
 
 ## The intention
 
@@ -456,13 +456,7 @@ Accepted (with anchor), cited and refused.
 
 ## Auto-accepted, not reviewed
 
-C87–C89 confirmed by the PM (checkpoint 8).
-
-| Case | Decision | Choice | Reason | Situation | Result |
-|---|---|---|---|---|---|
-| C90 | Rule [REQ-VUE-tyst] (connector = default reference J or P, not a placed `JP`) | ok | Measured (kicad-connector-id-facts): J/P covers 100 % of KiCad 10 official connectors; the library name alone takes 8 test points; one real project places a 2-pin header as `JP1`. | Board A has `J1` (USB), `JP1` (solder jumper, or a 2-pin header placed as `JP1`) and `TP2` (test point). | Only `J1` is offered for the cable. |
-| C90 | Rule [REQ-VUE-6mnp] (user marks or unmarks a connector) | ok | Measured: on real schematics the prefix misses 50 of 287 connectors with free references (`OLED1`, `MOTOR-1-P1`). | `OLED1`, a display connector from the author's own library, is not offered. | Léa marks `OLED1` as a connector; it is offered, and the mark is there at the next opening. |
-| C90 | Citations [REQ-VUE-kzwv] (cable link), [REQ-VUE-gve9] (pairing asked), [REQ-VUE-kdt2] (same pin count and a shared name), [REQ-VUE-2gvj] (different pin counts flagged) | ok | They now apply to the components this rule calls connectors. | `J1` (5 pins) and the other board's `J4` (5 pins) share `VBUS`. | The pairing `J1`–`J4` is proposed. |
+None. C69–C90 confirmed by the PM (checkpoints 1 to 9).
 
 ## Open questions
 
@@ -480,7 +474,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 9 (C90) — `ok`, or the corrections only.
+Your move: refine the intent (rewrite the sentence) or `on continue`.
 
 ## Gap evaluation no. 4 (sdd-gaps, 2026-12-12, after C86 and the 4 conflicts)
 
