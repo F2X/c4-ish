@@ -119,6 +119,15 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (gap G13, evaluation no. 5, auto-accepted) | C99 · Only a variant or a ground choice, nothing to confirm: is a grouping file written? |
 | ✅ Done (PM: K A) (gap G6, evaluation no. 5, auto-accepted) | C100 · Are tool-made blocks ("Ungrouped", "Outside sub-sheets", "Power only") subject to the "No power" check? |
 | ✅ Done (balanced) (gap G10, evaluation no. 5, auto-accepted) | C101 · An unnamed net joining three blocks: how is its point drawn and labelled without inventing a name? |
+| ▶️ Current (stopped for the PM: rewrites [REQ-VUE-fvax]) (new MVP intent, 2026-12-14) | C124 · First opening of `ecc83-pp`: the blocks text does not exist yet. What does the user find in the folder? |
+| ⏳ To do (new MVP intent, 2026-12-14) | C125 · In `pic_programmer`, the user moves `R14` to another block in the text and reopens the project |
+| ⏳ To do (new MVP intent, 2026-12-14) | C126 · The user renames the block `U1 · ECC83` to `Ampli` in the text |
+| ⏳ To do (new MVP intent, 2026-12-14) | C127 · The user types `R99`, a component absent from the schematic |
+| ⏳ To do (new MVP intent, 2026-12-14) | C128 · The user puts `C1` in two blocks |
+| ⏳ To do (new MVP intent, 2026-12-14) | C129 · The user edits the text while the view is open |
+| ⏳ To do (new MVP intent, 2026-12-14) | C130 · The author adds `R15` in KiCad after the user's correction |
+| ⏳ To do (new MVP intent, 2026-12-14) | C131 · The author deletes `R14`, which the user had moved |
+| ⏳ To do (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R20` while the user's text names `R14` |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -805,7 +814,7 @@ None.
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Your move: candidate cases for the text and the schematic changes.
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: C124, conflict with [REQ-VUE-fvax] — `K A`, `K B` or `K C`.
 
 ## Gap evaluation no. 8 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
