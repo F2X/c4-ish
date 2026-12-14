@@ -1438,8 +1438,8 @@ not to a power net. She wants warnings only on the blocks that stand for a funct
 ## Case: a board whose author marked no power but ground
 
 An electronics engineer opens the KiCad demo `ecc83`, a valve preamplifier, without having KiCad
-installed. Its supplies arrive through the connectors `P1` to `P4`, and the author placed no power
-symbol other than `GND`. The tool proposes three blocks.
+installed. Its supplies arrive through the connectors `P3` and `P4`, and the author placed no power
+symbol other than `GND`. The tool proposes a single block, `U1 · ECC83`.
 
 | Rule | Priority |
 |---|---|
