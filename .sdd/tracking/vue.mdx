@@ -781,7 +781,22 @@ None.
 
 ## The PM's move
 
-Your move: `fin` (spec V1 done), or `trous` (gap evaluation no. 7 on the V1 scope).
+Your move: conflict [REQ-VUE-43pv] on ampli_ht (29 components, flat list) — `K A`, `K B` or `K ?`.
+
+## Gap evaluation no. 7 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
+
+Fresh subagent, spec, writing rules and the 3 demos only (kicad-cli netlists and ERC on copies). 13 gaps (bounds 2, empty or missing values 2, duplicates 1, order and concurrency 3, rights and roles 0, dates and time zones 1, volumes 1, cancellations and rollbacks 2, errors 1); proposed M 1, S 6, C 5, W 1. 3 conflicts, 6 out of scope. Balanced: budget 5.
+
+| Gap | Theme | Question | Status |
+|---|---|---|---|
+| G1 | No flag found on the 3 demos (every one-pin net is marked no connect) | Does the flag summary say a check ran and found nothing? | ⏳ To do (gap G1, evaluation no. 7, auto-accepted) · C114 |
+| G4 | Tie for most pins (`C101`/`C102`, `R15`/`R16`) | Which component names the block? | ⏳ To do (gap G4, evaluation no. 7, auto-accepted) · C115 |
+| G5 | `complex_hierarchy` top level: blocks sharing only power | Does the view say no signal links them? | ⏳ To do (gap G5, evaluation no. 7, auto-accepted) · C116 |
+| G3 | Adjustments on a never-confirmed proposal | Lost on closing, with a warning? | ⏳ To do (gap G3, evaluation no. 7, auto-accepted) · C117 |
+| G2 | Confirming while "Project modified since opening" | Allowed, and where does the new component go? | ⏳ To do (gap G2, evaluation no. 7, auto-accepted) · C118 |
+| G6–G13 | Opening time, internal analysis failure, single undo, duplicate renamed names, name length, signal order, flag order, export date | — | Not shown |
+
+Conflicts: [REQ-VUE-43pv] against [REQ-VUE-saz9] on `ampli_ht` (29 components, flat list) → PM; [REQ-VUE-ex5f] "the grouping file" singular against [REQ-VUE-5s82] (one grouping per project, two in the `ecc83` folder) → PM; [REQ-VUE-2m9t] one or two names for `VPP{slash}MCLR` / `VPP/MCLR` → already settled by the measured fact (one net, kicad-label-midwire-facts) and [REQ-VUE-wtcj], not shown.
 
 ## Gap evaluation no. 6 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
