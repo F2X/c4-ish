@@ -1636,3 +1636,16 @@ share only `GND`, `+12V`, `HT` and `-VAA`, and no signal.
 | REQ-VUE-yydd When the blocks of a level share no signal, only power, the level says "No signal between these blocks". | |
 | [REQ-VUE-xqb1] | |
 | [REQ-VUE-g46d] | |
+
+## Case: closing without confirming the adjustments
+
+An electronics engineer opens the KiCad demo `ecc83-pp` without having KiCad installed. On the
+proposed grouping she moves `C1` to another block and renames a block, then closes the tool without
+confirming.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-gnsj Changes made to a grouping that is not confirmed are lost on closing; before closing, the tool says "Unconfirmed changes will be lost" and lets the user confirm them. | |
+| [REQ-VUE-ymes] | |
+| [REQ-VUE-m5qy] | |
+| [REQ-VUE-35yv] | |

@@ -523,6 +523,8 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C115) | [REQ-VUE-x8qv], [REQ-VUE-35yv], [REQ-VUE-b1kp] | Block name; stable proposal; natural order | — |
 | ✅ Auto-accepted (C116) | [REQ-VUE-yydd] | A level whose blocks share only power says "No signal between these blocks". | — (priority pending) |
 | ✅ Auto-cited (C116) | [REQ-VUE-xqb1], [REQ-VUE-g46d] | Power not drawn; links | — |
+| ✅ Auto-accepted (C117) | [REQ-VUE-gnsj] | Unconfirmed changes lost on closing, with a warning that offers to confirm. | — (priority pending) |
+| ✅ Auto-cited (C117) | [REQ-VUE-ymes], [REQ-VUE-m5qy], [REQ-VUE-35yv] | Confirmed grouping remembered; adjustments; stable proposal | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
@@ -773,12 +775,8 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 | Case | Decision | Choice | Reason | Situation | Result |
 |---|---|---|---|---|---|
-| C114 | Rule [REQ-VUE-ed3b] (a check that found nothing says so) | ok | On the 3 demos no check finds anything: an empty summary reads as "not checked". | `ecc83-pp`, every pin wired or marked no connect. | Summary: "Unconnected pin: none found". |
-| C114 | Citations [REQ-VUE-jsxp], [REQ-VUE-nq7r] | ok | Flag summary; the "check not run" line it complements. | — | — |
-| C115 | Rule [REQ-VUE-gakw] (tie on pin count: first reference names the block) | ok | [REQ-VUE-35yv] wants the same proposal at each opening, so the tie needs a fixed winner. | Proposed block with `R15` and `R16`, 2 pins each. | Block named "R15 · <value>". |
-| C115 | Citations [REQ-VUE-x8qv], [REQ-VUE-35yv], [REQ-VUE-b1kp] | ok | Naming rule; stable proposal; natural order. | — | — |
-| C116 | Rule [REQ-VUE-yydd] (level with only power shared says so) | ok | Keeps the PM's K B on [REQ-VUE-xqb1] (no power link drawn) while telling why the blocks stand alone. | `complex_hierarchy` top level, 3 blocks, 4 power rails, 0 signal. | "No signal between these blocks" above the 3 blocks. |
-| C116 | Citations [REQ-VUE-xqb1], [REQ-VUE-g46d] | ok | Power not drawn; what makes a link. | — | — |
+| C117 | Rule [REQ-VUE-gnsj] (unconfirmed changes lost on closing, with a warning) | ok | [REQ-VUE-ymes] keeps only what is confirmed and [REQ-VUE-35yv] restarts from the same proposal; the warning avoids a silent loss. | `ecc83-pp`: `C1` moved, a block renamed, tool closed. | "Unconfirmed changes will be lost", with a choice to confirm. |
+| C117 | Citations [REQ-VUE-ymes], [REQ-VUE-m5qy], [REQ-VUE-35yv] | ok | Memory of a confirmed grouping; adjustments; same proposal. | — | — |
 
 ## Open questions
 
@@ -796,7 +794,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 17 (C114, C115, C116) — `ok`, or the corrections only.
+Your move: C118 rests on [REQ-VUE-sv2k] (W V1) — `de côté`, `K A` or `K ?`.
 
 ## Gap evaluation no. 7 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
@@ -807,8 +805,8 @@ Fresh subagent, spec, writing rules and the 3 demos only (kicad-cli netlists and
 | G1 | No flag found on the 3 demos (every one-pin net is marked no connect) | Does the flag summary say a check ran and found nothing? | ✅ Done (balanced) (gap G1, evaluation no. 7, auto-accepted) · C114 |
 | G4 | Tie for most pins (`C101`/`C102`, `R15`/`R16`) | Which component names the block? | ✅ Done (balanced) (gap G4, evaluation no. 7, auto-accepted) · C115 |
 | G5 | `complex_hierarchy` top level: blocks sharing only power | Does the view say no signal links them? | ✅ Done (balanced) (gap G5, evaluation no. 7, auto-accepted) · C116 |
-| G3 | Adjustments on a never-confirmed proposal | Lost on closing, with a warning? | ⏳ To do (gap G3, evaluation no. 7, auto-accepted) · C117 |
-| G2 | Confirming while "Project modified since opening" | Allowed, and where does the new component go? | ⏳ To do (gap G2, evaluation no. 7, auto-accepted) · C118 |
+| G3 | Adjustments on a never-confirmed proposal | Lost on closing, with a warning? | ✅ Done (balanced) (gap G3, evaluation no. 7, auto-accepted) · C117 |
+| G2 | Confirming while "Project modified since opening" | Allowed, and where does the new component go? | ⏳ To the PM (rests on [REQ-VUE-sv2k], W V1) · C118 |
 | G6–G13 | Opening time, internal analysis failure, single undo, duplicate renamed names, name length, signal order, flag order, export date | — | Not shown |
 
 Conflicts: [REQ-VUE-43pv] kept (PM K B); [REQ-VUE-ex5f] reworded (PM K A, one grouping file per project); [REQ-VUE-2m9t] one or two names for `VPP{slash}MCLR` / `VPP/MCLR` → already settled by the measured fact (one net, kicad-label-midwire-facts) and [REQ-VUE-wtcj], not shown.
