@@ -1357,3 +1357,16 @@ and never invents a signal name. She wants to tell the blocks apart before renam
 | [REQ-VUE-180t] | |
 | [REQ-VUE-m5qy] | |
 | [REQ-VUE-2h63] | |
+
+## Case: open the block of components placed outside the sub-sheets
+
+An electronics engineer opens a board whose root sheet holds 3 sub-sheets and 40 components placed
+directly on it, without groups, without having KiCad installed. She opens the block "Outside
+sub-sheets" and wants to know what she will find there.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ke63 The block "Outside sub-sheets" does not open onto proposed blocks: its component list is shown, as for a sub-sheet with neither sub-sheet nor group. | |
+| [REQ-VUE-vabx] | |
+| [REQ-VUE-gjxq] | |
+| [REQ-VUE-43pv] | |
