@@ -46,3 +46,25 @@ Consequences:
 
 - The S-expression reader is ported from `sexpr.rs` to TypeScript, with its error cases.
 - How the user installs the command (through Node, or as a standalone binary) is a decision of its own: D3.
+
+## D3 · How the command is installed · 2026-12-14 · decided (PM: A)
+
+Decision: **A**, an npm package run with `npx c4-ish <folder>` for V1. Node is required.
+
+| Option | Summary | Verdict |
+|---|---|---|
+| A | npm package | Chosen for V1 |
+| B | Standalone binary (Node single executable application) | Later: experimental in Node 22, one binary per platform, macOS signing |
+| C | Homebrew formula | Rejected: macOS only, a formula repository to maintain |
+
+Facts:
+
+| Fact | Source |
+|---|---|
+| Node `v22.24.0` builds a single executable only through `--experimental-sea-config` | `node --help`, run on 2026-12-14 |
+
+To verify: whether the electronics engineers who receive a KiCad folder have Node installed. Not checked; if they do not, B becomes the condition for [REQ-VUE-0jvk] beyond V1.
+
+Consequences:
+
+- V1 is opened on the three KiCad demos of the test set by the PM, through `npx`.
