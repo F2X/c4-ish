@@ -1285,3 +1285,19 @@ small blocks that belong together.
 | [REQ-VUE-cq9g] | |
 | [REQ-VUE-sdzh] | |
 | [REQ-VUE-ysd7] | |
+
+## Case: tell a connector from a solder jumper
+
+An electronics engineer opens two boards together, without having KiCad installed, to indicate which
+connector is plugged into which. Board A has a USB connector `J1`, a two-pin solder jumper `JP1` and
+a test point `TP2`; a connector from the author's own library is named `OLED1`. She wants only real
+connectors offered for a cable, and a way to fix the tool's guess.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-tyst A component is a connector when the default reference of its library symbol starts with `J` or `P`, unless its placed reference starts with `JP`. | |
+| REQ-VUE-6mnp The user can mark a component as a connector, or remove that mark; her choice is remembered with the pairing. | |
+| [REQ-VUE-kzwv] | |
+| [REQ-VUE-gve9] | |
+| [REQ-VUE-kdt2] | |
+| [REQ-VUE-2gvj] | |
