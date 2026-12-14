@@ -1302,3 +1302,58 @@ connectors offered for a cable, and a way to fix the tool's guess.
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-kdt2] | |
 | [REQ-VUE-2gvj] | |
+
+## Case: reopen a board where the author moved a circuit into a new sub-sheet
+
+An electronics engineer opens a single-sheet board, without having KiCad installed, and confirms on a
+Monday the grouping the tool proposes, with the capacitor `C7` in the block "Sensor". On Tuesday, the
+author cuts the sensor circuit and pastes it into a new sub-sheet; KiCad gives the pasted components
+new identifiers and new references. She reopens the project and wants to understand why her blocks
+emptied.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-w273 When the author has added sub-sheets since a grouping was confirmed, the confirmed grouping stays in place, the view states in one line how many sub-sheets were added and how many components are no longer found, and it offers to propose a grouping again. | |
+| [REQ-VUE-yrcb] | |
+| [REQ-VUE-mebh] | |
+| [REQ-VUE-aq7a] | |
+
+## Case: save a grouping that a colleague changed in the meantime
+
+An electronics engineer opens a board, without having KiCad installed, and adjusts its 5 confirmed
+blocks. Meanwhile a colleague's version of the grouping file, with 7 blocks, lands in the project
+folder. She saves her grouping and needs to know whose version is kept.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-g4j4 When the grouping file was changed on disk since the opening, saving does not overwrite it: the view says so, and the user chooses either to reload that file, losing her unsaved changes, or to replace it with her grouping. | |
+| [REQ-VUE-sgs6] | |
+| [REQ-VUE-1kyv] | |
+| [REQ-VUE-sv2k] | |
+
+## Case: how many blocks the proposal makes
+
+An electronics engineer opens a single-sheet board of 300 components where the author created no
+group, without having KiCad installed. The tool could propose 1 block of 300 components or 150
+blocks of 2; she wants blocks that match the functions of the board.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-dhm0] | |
+| [REQ-VUE-saz9] | |
+| [REQ-VUE-m5qy] | |
+
+Question: Is there a target for the number or size of proposed blocks (for example 5 to 15 blocks, at least 3 components per block), or is "one block per function" enough?
+
+## Case: name the blocks of a proposal
+
+An electronics engineer opens a single-sheet board of 30 components where the author created no
+group, without having KiCad installed. The tool proposes 4 blocks; it cannot know their function
+and never invents a signal name. She wants to tell the blocks apart before renaming them.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-x8qv A proposed block is named after the reference and value of its component with the most pins, for example "U3 · ATmega328P", until the user renames it. | |
+| [REQ-VUE-180t] | |
+| [REQ-VUE-m5qy] | |
+| [REQ-VUE-2h63] | |
