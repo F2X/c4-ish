@@ -84,7 +84,7 @@ She wants the view to show her what was forgotten, without rereading each compon
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-e5ca A pin is connected when its end shares a point with a wire, another pin, a label or a power symbol. | |
+| REQ-VUE-e5ca A pin is connected when its net reaches at least one other pin, through wires, pins, labels or power symbols sharing its point. | |
 | REQ-VUE-bftj A component none of whose pins is connected is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins as no connect. | |
 | REQ-VUE-es47 A component only some of whose pins are connected, and another of whose pins is not connected without the author having marked it no connect, is flagged "Unconnected pin", with the number of pins concerned. | |
 | REQ-VUE-we3m Mounting holes, logos and fiducials are not components: they are neither counted, nor listed, nor flagged "Unconnected". | |
@@ -1370,3 +1370,39 @@ sub-sheets" and wants to know what she will find there.
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-gjxq] | |
 | [REQ-VUE-43pv] | |
+
+## Case: wires that cross without a junction
+
+An electronics engineer checks a board's wiring without having KiCad installed. The wire `SDA`
+crosses the wire `3V3` without a junction dot, and the end of a wire `EN` stops on the middle of the
+wire `PWR_EN` without a junction dot. She wants the view to connect what KiCad connects, no more.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-jgn6 Two wires are connected only where an end of one meets an end of the other, or where a junction dot joins them; wires that merely cross, or a wire end resting on the middle of another wire without a junction dot, connect nothing. | |
+| [REQ-VUE-e5ca] | |
+| [REQ-VUE-ejb5] | |
+
+## Case: two projects in the same folder, each with its grouping
+
+An electronics engineer keeps `board_v1` and `board_v2`, two KiCad projects, in the same folder,
+and has no KiCad installed. She confirms a grouping on each and wants to find each one again.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-5s82 Each project has its own grouping, even when two projects share a folder: confirming or changing the grouping of one leaves the other's unchanged. | |
+| [REQ-VUE-ygd3] | |
+| [REQ-VUE-ex5f] | |
+
+## Case: keep a variant choice on a board that needs no grouping
+
+An electronics engineer opens a board where the author created groups, so there is nothing to
+confirm, without having KiCad installed. She picks the variant "High-end" and marks the net `AGND`
+as ground, then closes the tool.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-yt7w A variant or ground choice is saved even when no grouping is confirmed, and is found again at the next opening. | |
+| [REQ-VUE-ygd3] | |
+| [REQ-VUE-1pny] | |
+| [REQ-VUE-1ksf] | |
