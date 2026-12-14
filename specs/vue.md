@@ -1816,7 +1816,7 @@ text still names `R14`.
 | [REQ-VUE-cqcv] | |
 | [REQ-VUE-rr3p] | |
 
-To verify: KiCad keeps a component's identity when it is renumbered (re-annotated) in place; the facts read so far only cover moving a component between sheets.
+To verify: KiCad keeps a component's identity when it is renumbered (re-annotated) in place; the facts read so far only cover moving a component between sheets; the KiCad 10.0.8 source read on 2026-12-14 shows annotation changing only the reference of each instance and never creating a new identity, including when two components swap references, but this was not run (no scriptable re-annotation), and the PM accepted the reading.
 
 ## Case: a sheet block in the blocks text
 
@@ -1856,3 +1856,17 @@ name and misspells the mark "Proposed" as `Proposd` on another block. She saves 
 | REQ-VUE-cjbn A part of the blocks text that the tool cannot read is ignored and pointed out with the warning "Unreadable line" and its line number; the rest of the text still applies. | |
 | [REQ-VUE-1kyv] | |
 | [REQ-VUE-cqcv] | |
+
+## Case: two components swap references
+
+An electronics engineer has placed the resistor `R14` in the block `Power` and the resistor `R20` in the
+block `Sensor` in the blocks text of the KiCad demo `pic_programmer`, and saved it. Later, the author
+swaps their numbers in KiCad: the former `R14` is now `R20`, and the former `R20` is now `R14`. She
+reopens the project; her text is unchanged.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-8g3w The references of the blocks text designate the components that carried them when the user last saved the text: after two components swap references, each stays in the block that named it, both are marked "Renumbered in the schematic", and the text is not changed. | |
+| [REQ-VUE-nf7g] | |
+| [REQ-VUE-a40w] | |
+| [REQ-VUE-rr3p] | |
