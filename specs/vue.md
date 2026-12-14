@@ -833,8 +833,8 @@ everything.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | M V1 |
-| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | W V1 |
-| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block. | W V1 |
+| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | M V1 |
+| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block. | M V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
 
@@ -1652,3 +1652,39 @@ confirming.
 | [REQ-VUE-35yv] | |
 
 Dismissed: confirming a grouping while the project is shown as modified — rests on [REQ-VUE-sv2k], out of V1.
+
+## Case: power reaching a proposed block through a pin
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. On the
+root sheet, the tool proposes a block holding the diode `D9` and the resistor `R14`; pin 1 of `R14`
+is on `VCC` and pin 1 of `D9` on `GND`, while the `VCC` and `GND` power symbols are drawn elsewhere
+on the sheet.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-wcq0 A power net enters a proposed block when a pin of one of its components is on that net, wherever the power symbol is drawn. | |
+| [REQ-VUE-k2z4] | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-w5w7] | |
+
+## Case: a jumper excluded from the BOM
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. The
+jumper `JP1` is excluded from the BOM, but its pin 1 is wired to `VCC` and its pin 2 to `VCC_PIC`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ra4a A symbol excluded from the BOM whose pins are wired is a component: it is counted, listed and checked like the others. | |
+| [REQ-VUE-vjse] | |
+| [REQ-VUE-rcm5] | |
+
+## Case: a tool-made block with nothing in it
+
+An electronics engineer opens the KiCad demo `ecc83-pp` without having KiCad installed. Every
+component has at least one signal connection, so no component is connected only to power or ground.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-841f A block the tool creates ("Ungrouped", "Power only") is not shown when it would hold no component. | |
+| [REQ-VUE-296b] | |
+| [REQ-VUE-ysd7] | |

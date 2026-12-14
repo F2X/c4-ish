@@ -527,6 +527,13 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C117) | [REQ-VUE-ymes], [REQ-VUE-m5qy], [REQ-VUE-35yv] | Confirmed grouping remembered; adjustments; stable proposal | — |
 | ✅ Reprioritised (conflict gakw, evaluation no. 8, PM K A) | [REQ-VUE-b1kp] | Natural order of references, needed by gakw and the component list. | S V1 |
 | ✅ Reprioritised (conflict z134, evaluation no. 8, PM K A) | [REQ-VUE-z134] | No sheet-pin net carries a power symbol on the parent sheet in the 3 demos. | W V1 |
+| ✅ Reprioritised (conflict 296b/ysd7, evaluation no. 8, PM K A) | [REQ-VUE-296b], [REQ-VUE-ysd7] | Power-only components (`U101`, `P101`, `C101`–`C104`) go to "Ungrouped › Power only (6)". | M V1 |
+| ✅ Auto-accepted (C119) | [REQ-VUE-wcq0] | Power enters a proposed block through a component pin. | — (priority pending) |
+| ✅ Auto-cited (C119) | [REQ-VUE-k2z4], [REQ-VUE-ke4h], [REQ-VUE-w5w7] | Power symbol in a block; "No power"; `#` symbols | — |
+| ✅ Auto-accepted (C120) | [REQ-VUE-ra4a] | A BOM-excluded symbol with wired pins is a component. | — (priority pending) |
+| ✅ Auto-cited (C120) | [REQ-VUE-vjse], [REQ-VUE-rcm5] | Mounting holes; component count | — |
+| ✅ Auto-accepted (C121) | [REQ-VUE-841f] | An empty tool-made block is not shown. | — (priority pending) |
+| ✅ Auto-cited (C121) | [REQ-VUE-296b], [REQ-VUE-ysd7] | "Ungrouped"; "Power only" | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
@@ -775,7 +782,14 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-None (checkpoints 17 and 18 confirmed by the PM). V1 priorities accepted (PM ok): ed3b M, gakw S, yydd S, gnsj S.
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| C119 | Rule [REQ-VUE-wcq0] (power enters a proposed block through a pin) | ok | A proposed block has no area on the sheet, so [REQ-VUE-k2z4] (symbol placed in the block) cannot apply to it. | `pic_programmer`: block {`D9`, `R14`}, `R14` pin 1 on `VCC`. | The block is not flagged "No power". |
+| C119 | Citations [REQ-VUE-k2z4], [REQ-VUE-ke4h], [REQ-VUE-w5w7] | ok | The rule it complements; the flag it avoids; power symbols are not components. | — | — |
+| C120 | Rule [REQ-VUE-ra4a] (BOM-excluded symbol with wired pins is a component) | ok | [REQ-VUE-vjse] sets aside only symbols with no wired pin; `JP1` is a real jumper. | `JP1`: in_bom no, pins on `VCC` and `VCC_PIC`. | "Outside sub-sheets" counts `JP1`, 50 components. |
+| C120 | Citations [REQ-VUE-vjse], [REQ-VUE-rcm5] | ok | Mounting holes; component count and list. | — | — |
+| C121 | Rule [REQ-VUE-841f] (empty tool-made block not shown) | ok | An empty "Ungrouped (0)" adds a block with nothing to read. | `ecc83-pp`: no power-only component. | No "Ungrouped" block. |
+| C121 | Citations [REQ-VUE-296b], [REQ-VUE-ysd7] | ok | The blocks it hides when empty. | — | — |
 
 ## Open questions
 
@@ -793,7 +807,7 @@ None.
 
 ## The PM's move
 
-Your move: [REQ-VUE-296b]/[REQ-VUE-ysd7] (W V1), power-only components of complex_hierarchy — `K A`, `K B` or `K ?`.
+Your move: checkpoint 19 (C119, C120, C121) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 8 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
@@ -801,15 +815,15 @@ Fresh subagent, spec, writing rules and the 3 demos only (kicad-cli 10.0.8 netli
 
 | Gap | Theme | Question | Status |
 |---|---|---|---|
-| G1 | Power reaching a proposed block through a component pin (`R14` pin 1 on `VCC`) | Does a power net enter the block? | ⏳ To do (gap G1, evaluation no. 8, auto-accepted) · C119 |
-| G2 | `JP1` excluded from the BOM, pins wired | Counted and listed as a component? | ⏳ To do (gap G2, evaluation no. 8, auto-accepted) · C120 |
-| G4 | No power-only component in `ecc83-pp` | Empty "Ungrouped" hidden? | ⏳ To do (gap G4, evaluation no. 8, auto-accepted) · C121 |
+| G1 | Power reaching a proposed block through a component pin (`R14` pin 1 on `VCC`) | Does a power net enter the block? | ✅ Done (balanced) (gap G1, evaluation no. 8, auto-accepted) · C119 |
+| G2 | `JP1` excluded from the BOM, pins wired | Counted and listed as a component? | ✅ Done (balanced) (gap G2, evaluation no. 8, auto-accepted) · C120 |
+| G4 | No power-only component in `ecc83-pp` | Empty "Ungrouped" hidden? | ✅ Done (balanced) (gap G4, evaluation no. 8, auto-accepted) · C121 |
 | G3 | Board total (68 in `complex_hierarchy`) | Shown in V1, and where? | ⏳ To do (gap G3, evaluation no. 8, auto-accepted) · C122 |
 | G6 | "Which project?" closed without choosing (`ecc83` folder) | What does the tool show? | ⏳ To do (gap G6, evaluation no. 8, auto-accepted) · C123 |
 | G5 | Order of the component list (`D2` before `D10`) | Rests on [REQ-VUE-b1kp] (W V1) | ✅ Settled by citing [REQ-VUE-b1kp] under [REQ-VUE-rcm5] (PM K A) |
 | G7–G11 | Missing root revision, opening time, "unchanged" project, flag order, single undo | — | Not shown |
 
-Conflicts → PM: C102 case text corrected from the measured `ecc83-pp` netlist (PM K A: one proposed block `U1 · ECC83`, supplies through `P3` and `P4`; [REQ-VUE-296e] kept); [REQ-VUE-b1kp] raised W → S V1 (PM K A, settles [REQ-VUE-gakw] and G5); [REQ-VUE-z134] lowered M → W V1 (PM K A, structure absent from the 3 demos); [REQ-VUE-296b]/[REQ-VUE-ysd7] put the regulator `U101` and the connector `P101` of `complex_hierarchy` in "Power only (6)".
+Conflicts → PM: C102 case text corrected from the measured `ecc83-pp` netlist (PM K A: one proposed block `U1 · ECC83`, supplies through `P3` and `P4`; [REQ-VUE-296e] kept); [REQ-VUE-b1kp] raised W → S V1 (PM K A, settles [REQ-VUE-gakw] and G5); [REQ-VUE-z134] lowered M → W V1 (PM K A, structure absent from the 3 demos); [REQ-VUE-296b]/[REQ-VUE-ysd7] raised W → M V1, wording kept (PM K A).
 
 ## Gap evaluation no. 7 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
