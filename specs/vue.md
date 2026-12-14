@@ -1443,7 +1443,7 @@ symbol other than `GND`. The tool proposes three blocks.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-jb6x When the author marked no net as power other than ground, no block is flagged "No power", and the summary states in one line that the author marked no power, so the "No power" check was not made. | |
+| REQ-VUE-jb6x When the author marked no net as power other than ground, no block is flagged "No power", and the summary states in one line that the author marked no power, so the "No power" check was not made. | M V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-k2z4] | |
@@ -1457,7 +1457,7 @@ root sheet through the sheet pin `VCC_PIC`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-z134 A net that enters a sub-sheet through a sheet pin counts as a power net entering that block when, on the parent sheet, it carries a power symbol. | |
+| REQ-VUE-z134 A net that enters a sub-sheet through a sheet pin counts as a power net entering that block when, on the parent sheet, it carries a power symbol. | M V1 |
 | [REQ-VUE-k2z4] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-njcj] | |
@@ -1484,7 +1484,7 @@ the sub-sheet `pic_sockets` through the sheet pin `VPP-MCLR`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-2m9t A net name is shown as the author typed it: the escaped forms KiCad stores, such as `{slash}` for `/`, are displayed as the character they stand for. | |
+| REQ-VUE-2m9t A net name is shown as the author typed it: the escaped forms KiCad stores, such as `{slash}` for `/`, are displayed as the character they stand for. | M V1 |
 | [REQ-VUE-njcj] | |
 | [REQ-VUE-g46d] | |
 
@@ -1496,7 +1496,7 @@ KiCad 9 (format `20250114`), `complex_hierarchy` by KiCad 10 (format `20260306`)
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-anfm A schematic saved by KiCad 9, or by a development build that KiCad 10 opens, is read like a KiCad 10 schematic. | |
+| REQ-VUE-anfm A schematic saved by KiCad 9, or by a development build that KiCad 10 opens, is read like a KiCad 10 schematic. | M V1 |
 | [REQ-VUE-0cx8] | |
 
 ## Case: power flags placed on several nets
@@ -1507,7 +1507,7 @@ electrical rules check and never exports it as a net.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-7vg5 A `PWR_FLAG` symbol joins no blocks, does not count as a power net entering its block, and gives its name to no net. | |
+| REQ-VUE-7vg5 A `PWR_FLAG` symbol joins no blocks, does not count as a power net entering its block, and gives its name to no net. | M V1 |
 | [REQ-VUE-aajx] | |
 | [REQ-VUE-k2z4] | |
 | [REQ-VUE-w5w7] | |
@@ -1521,7 +1521,7 @@ through the sheet pin `VCC_PIC`, and `pic_sockets` holds only `GND` as a power s
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-qned A net whose label or sheet pin name starts with `VCC` or `VDD`, regardless of case, counts as a power net entering the block it reaches. | |
+| REQ-VUE-qned A net whose label or sheet pin name starts with `VCC` or `VDD`, regardless of case, counts as a power net entering the block it reaches. | M V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-z134] | |
