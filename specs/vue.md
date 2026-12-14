@@ -13,22 +13,22 @@ component one by one.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0jvk The tool opens a KiCad project as received, without KiCad being installed. | |
-| REQ-VUE-dhm0 For a single-sheet schematic, the view shows blocks, one per function of the board. | |
-| REQ-VUE-me43 Each component of the schematic belongs to a single block, and none is forgotten. | |
-| REQ-VUE-g46d A link connects two blocks when they share at least one net, and it carries the name of the signals that pass through it. | |
-| REQ-VUE-rcm5 Each block displays its number of components, and their list when it is selected. | |
-| REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | |
-| REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | |
-| REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | |
-| REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | |
-| REQ-VUE-j9t0 As long as it is not confirmed, a proposed grouping shows its blocks marked "Proposed". | |
-| REQ-VUE-ymes A grouping confirmed by the user is remembered from one opening to the next. | |
-| REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | |
-| REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | |
-| REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link carries the number of unnamed signals, next to the names of the others. | |
-| REQ-VUE-367c Selecting a link shows, for each unnamed signal, the pins it connects, by component reference and pin number. | |
-| REQ-VUE-180t The tool never invents a name for a signal that the author has not named. | |
+| REQ-VUE-0jvk The tool opens a KiCad project as received, without KiCad being installed. | M V1 |
+| REQ-VUE-dhm0 For a single-sheet schematic, the view shows blocks, one per function of the board. | M V1 |
+| REQ-VUE-me43 Each component of the schematic belongs to a single block, and none is forgotten. | M V1 |
+| REQ-VUE-g46d A link connects two blocks when they share at least one net, and it carries the name of the signals that pass through it. | M V1 |
+| REQ-VUE-rcm5 Each block displays its number of components, and their list when it is selected. | M V1 |
+| REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | W V1 |
+| REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | W V1 |
+| REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | W V1 |
+| REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | M V1 |
+| REQ-VUE-j9t0 As long as it is not confirmed, a proposed grouping shows its blocks marked "Proposed". | M V1 |
+| REQ-VUE-ymes A grouping confirmed by the user is remembered from one opening to the next. | S V1 |
+| REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | W V1 |
+| REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | W V1 |
+| REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link carries the number of unnamed signals, next to the names of the others. | M V1 |
+| REQ-VUE-367c Selecting a link shows, for each unnamed signal, the pins it connects, by component reference and pin number. | M V1 |
+| REQ-VUE-180t The tool never invents a name for a signal that the author has not named. | M V1 |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-r0jy] | |
 | [REQ-VUE-0dmc] | |
@@ -43,13 +43,13 @@ contains, then go back up.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-d8dv When the schematic is spread over sub-sheets, each sub-sheet of the root sheet becomes a block, named as the author named it. | |
-| REQ-VUE-r0jy Opening a block that contains sub-sheets shows a view of the same form, one block per sub-sheet: we go down one level. | |
-| REQ-VUE-0dmc The view always shows where we are (for example `Board › Power supply`) and lets us go back up one level. | |
-| REQ-VUE-vabx Components placed on the root sheet, outside any sub-sheet, form a separate block "Outside sub-sheets". | |
-| REQ-VUE-cvpj When the project has several root sheets, the top level of the view shows one block per root sheet, named as the author named it. | |
-| REQ-VUE-g8m3 The rules about the root sheet hold for each of them. | |
-| REQ-VUE-bsdg A block's number of components also counts those of all its sub-sheets. | |
+| REQ-VUE-d8dv When the schematic is spread over sub-sheets, each sub-sheet of the root sheet becomes a block, named as the author named it. | M V1 |
+| REQ-VUE-r0jy Opening a block that contains sub-sheets shows a view of the same form, one block per sub-sheet: we go down one level. | W V1 |
+| REQ-VUE-0dmc The view always shows where we are (for example `Board › Power supply`) and lets us go back up one level. | M V1 |
+| REQ-VUE-vabx Components placed on the root sheet, outside any sub-sheet, form a separate block "Outside sub-sheets". | M V1 |
+| REQ-VUE-cvpj When the project has several root sheets, the top level of the view shows one block per root sheet, named as the author named it. | W V1 |
+| REQ-VUE-g8m3 The rules about the root sheet hold for each of them. | W V1 |
+| REQ-VUE-bsdg A block's number of components also counts those of all its sub-sheets. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-g46d] | |
@@ -65,11 +65,11 @@ wants to see the board and know what is missing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-dmdd If a sub-sheet is missing, the tool still opens the project and shows everything else. | |
-| REQ-VUE-a44v The block of the missing sub-sheet appears, marked in plain words "Missing sub-sheet", with the name of the expected file. | |
-| REQ-VUE-4g6v The links from this block to the others remain displayed, based on the sheet pins drawn on the root sheet. | |
-| REQ-VUE-265b The missing block's number of components is displayed as "unknown", and the board's total is flagged incomplete. | |
-| REQ-VUE-9agn On opening, a message lists the missing files. | |
+| REQ-VUE-dmdd If a sub-sheet is missing, the tool still opens the project and shows everything else. | W V1 |
+| REQ-VUE-a44v The block of the missing sub-sheet appears, marked in plain words "Missing sub-sheet", with the name of the expected file. | W V1 |
+| REQ-VUE-4g6v The links from this block to the others remain displayed, based on the sheet pins drawn on the root sheet. | W V1 |
+| REQ-VUE-265b The missing block's number of components is displayed as "unknown", and the board's total is flagged incomplete. | W V1 |
+| REQ-VUE-9agn On opening, a message lists the missing files. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-g46d] | |
@@ -85,15 +85,15 @@ She wants the view to show her what was forgotten, without rereading each compon
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-e5ca A pin is connected when its net reaches at least one other pin, through wires, pins, labels or power symbols sharing its point. | |
-| REQ-VUE-bftj A component none of whose pins is connected is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins as no connect. | |
-| REQ-VUE-es47 A component only some of whose pins are connected, and another of whose pins is not connected without the author having marked it no connect, is flagged "Unconnected pin", with the number of pins concerned. | |
-| REQ-VUE-we3m Mounting holes, logos and fiducials are not components: they are neither counted, nor listed, nor flagged "Unconnected". | |
-| REQ-VUE-t608 Mounting holes and logos are not drawn in the view. | |
-| REQ-VUE-ke4h A block whose content is known and into which no net marked as power by the author enters is flagged "No power". | |
-| REQ-VUE-nq7r When no net of the board is marked as power, the "No power" check is not run: no block is flagged, and the flag summary says so in one line. | |
-| REQ-VUE-w79b Each flag says in words what is wrong, never by colour alone. | |
-| REQ-VUE-jsxp A summary lists all the flags of the board; choosing a line shows the block concerned. | |
+| REQ-VUE-e5ca A pin is connected when its net reaches at least one other pin, through wires, pins, labels or power symbols sharing its point. | M V1 |
+| REQ-VUE-bftj A component none of whose pins is connected is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins as no connect. | M V1 |
+| REQ-VUE-es47 A component only some of whose pins are connected, and another of whose pins is not connected without the author having marked it no connect, is flagged "Unconnected pin", with the number of pins concerned. | M V1 |
+| REQ-VUE-we3m Mounting holes, logos and fiducials are not components: they are neither counted, nor listed, nor flagged "Unconnected". | M V1 |
+| REQ-VUE-t608 Mounting holes and logos are not drawn in the view. | S V1 |
+| REQ-VUE-ke4h A block whose content is known and into which no net marked as power by the author enters is flagged "No power". | M V1 |
+| REQ-VUE-nq7r When no net of the board is marked as power, the "No power" check is not run: no block is flagged, and the flag summary says so in one line. | W V1 |
+| REQ-VUE-w79b Each flag says in words what is wrong, never by colour alone. | M V1 |
+| REQ-VUE-jsxp A summary lists all the flags of the board; choosing a line shows the block concerned. | M V1 |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
@@ -109,11 +109,11 @@ each board.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-srac The tool opens several KiCad projects of the same product together, and the highest view shows one block per board, named after its project. | |
-| REQ-VUE-4rek Opening a board's block shows the blocks of that board, as if it were opened alone. | |
-| REQ-VUE-kzwv A link connects two boards when a cable plugs a connector of one into a connector of the other, and it carries the name of the signals that pass through the cable. | |
-| REQ-VUE-j962 When the two boards name the same cable wire differently, the link shows both names. | |
-| REQ-VUE-gve9 When the folders do not say which connector is plugged into which, the tool asks the user to indicate it. | |
+| REQ-VUE-srac The tool opens several KiCad projects of the same product together, and the highest view shows one block per board, named after its project. | W V1 |
+| REQ-VUE-4rek Opening a board's block shows the blocks of that board, as if it were opened alone. | W V1 |
+| REQ-VUE-kzwv A link connects two boards when a cable plugs a connector of one into a connector of the other, and it carries the name of the signals that pass through the cable. | W V1 |
+| REQ-VUE-j962 When the two boards name the same cable wire differently, the link shows both names. | W V1 |
+| REQ-VUE-gve9 When the folders do not say which connector is plugged into which, the tool asks the user to indicate it. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-0dmc] | |
@@ -127,11 +127,11 @@ export that a reviewer understands without the tool, even printed.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-f0mg The displayed view can be exported as an image and as a PDF. | |
-| REQ-VUE-56e0 The export reproduces the displayed level, with the path (for example `Board › Power supply`) written as the title. | |
-| REQ-VUE-ksk5 The export carries the title block's title, the revision and the date entered by the author in KiCad, and the export date. | |
-| REQ-VUE-fmfg Flags remain legible in the export, including when printed in black and white. | |
-| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one level per page. | |
+| REQ-VUE-f0mg The displayed view can be exported as an image and as a PDF. | W V1 |
+| REQ-VUE-56e0 The export reproduces the displayed level, with the path (for example `Board › Power supply`) written as the title. | W V1 |
+| REQ-VUE-ksk5 The export carries the title block's title, the revision and the date entered by the author in KiCad, and the export date. | W V1 |
+| REQ-VUE-fmfg Flags remain legible in the export, including when printed in black and white. | W V1 |
+| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one level per page. | W V1 |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-w79b] | |
 
@@ -145,11 +145,11 @@ why and know what to do.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-p1ct When the project cannot be opened at all, the tool displays a full-page error message, in place of the view. | |
-| REQ-VUE-k231 The message states the reason in plain words, and it changes depending on the case: no KiCad project, project in the old KiCad 4 or 5 format, corrupted root sheet, root sheet not found. | |
-| REQ-VUE-y3jh The message names the folder or file at fault. | |
-| REQ-VUE-ysfg The message says what to do next: choose another folder, or ask the author for the file again. | |
-| REQ-VUE-4b6x When the root sheet is corrupted, no partial view is shown. | |
+| REQ-VUE-p1ct When the project cannot be opened at all, the tool displays a full-page error message, in place of the view. | W V1 |
+| REQ-VUE-k231 The message states the reason in plain words, and it changes depending on the case: no KiCad project, project in the old KiCad 4 or 5 format, corrupted root sheet, root sheet not found. | W V1 |
+| REQ-VUE-y3jh The message names the folder or file at fault. | W V1 |
+| REQ-VUE-ysfg The message says what to do next: choose another folder, or ask the author for the file again. | W V1 |
+| REQ-VUE-4b6x When the root sheet is corrupted, no partial view is shown. | W V1 |
 | [REQ-VUE-0jvk] | |
 
 ## Case: open a file saved by an unsupported KiCad version
@@ -162,11 +162,11 @@ know what is refused, why, and which versions work.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-bbhn The tool displays the list of KiCad versions it can read. | |
-| REQ-VUE-0cx8 The tool reads at least the files of the most recent KiCad version. | |
-| REQ-VUE-ntmy A sub-sheet from an unsupported version is refused: its block is marked "Unsupported KiCad version" with the file name, and the rest of the board is displayed. | |
-| REQ-VUE-1f7b When the root sheet comes from an unsupported version, the full-page error message gives that reason. | |
-| REQ-VUE-j88k Each refusal due to version gives the version found and the supported versions. | |
+| REQ-VUE-bbhn The tool displays the list of KiCad versions it can read. | W V1 |
+| REQ-VUE-0cx8 The tool reads at least the files of the most recent KiCad version. | M V1 |
+| REQ-VUE-ntmy A sub-sheet from an unsupported version is refused: its block is marked "Unsupported KiCad version" with the file name, and the rest of the board is displayed. | W V1 |
+| REQ-VUE-1f7b When the root sheet comes from an unsupported version, the full-page error message gives that reason. | W V1 |
+| REQ-VUE-j88k Each refusal due to version gives the version found and the supported versions. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-p1ct] | |
 | [REQ-VUE-y3jh] | |
@@ -181,11 +181,11 @@ is not, and know what to do.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-6bd9 A sub-sheet file that is present but unreadable is flagged as an error: its block is marked "Unreadable file" with the file name, and the rest of the board is displayed. | |
-| REQ-VUE-ay3m The number of components of an unreadable block is displayed as "unknown", and the board's total is flagged incomplete. | |
-| REQ-VUE-wj13 On opening, a message lists the unreadable files. | |
-| REQ-VUE-tqh8 When the root sheet is unreadable, the full-page error message gives that reason. | |
-| REQ-VUE-atn9 The message says that access to the file is denied and invites her to ask for access from the person who shared the folder. | |
+| REQ-VUE-6bd9 A sub-sheet file that is present but unreadable is flagged as an error: its block is marked "Unreadable file" with the file name, and the rest of the board is displayed. | W V1 |
+| REQ-VUE-ay3m The number of components of an unreadable block is displayed as "unknown", and the board's total is flagged incomplete. | W V1 |
+| REQ-VUE-wj13 On opening, a message lists the unreadable files. | W V1 |
+| REQ-VUE-tqh8 When the root sheet is unreadable, the full-page error message gives that reason. | W V1 |
+| REQ-VUE-atn9 The message says that access to the file is denied and invites her to ask for access from the person who shared the folder. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-p1ct] | |
 | [REQ-VUE-y3jh] | |
@@ -200,9 +200,9 @@ want a false alarm on this block, but she wants to know that it was not checked.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-4rdp A block whose sub-sheet is missing is excluded from the "No power" and "Unconnected" checks. | |
-| REQ-VUE-zx24 The same goes for an unreadable block or one from an unsupported KiCad version: any block with unknown content is excluded from the checks. | |
-| REQ-VUE-3wck The flag summary lists each unchecked block, with the reason. | |
+| REQ-VUE-4rdp A block whose sub-sheet is missing is excluded from the "No power" and "Unconnected" checks. | W V1 |
+| REQ-VUE-zx24 The same goes for an unreadable block or one from an unsupported KiCad version: any block with unknown content is excluded from the checks. | W V1 |
+| REQ-VUE-3wck The flag summary lists each unchecked block, with the reason. | W V1 |
 | [REQ-VUE-a44v] | |
 | [REQ-VUE-4g6v] | |
 | [REQ-VUE-jsxp] | |
@@ -218,9 +218,9 @@ as it is manufactured, and know that the two blocks are the same drawing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-5thg When two sub-sheets point to the same file, each becomes a block with its own components. These components count in the board's total as many times as the file is used. | |
-| REQ-VUE-vw3m In each block, the components carry the references of their copy. | |
-| REQ-VUE-1h6w Each block indicates that it reuses a shared file, with the file name and the names of the other blocks that use it. | |
+| REQ-VUE-5thg When two sub-sheets point to the same file, each becomes a block with its own components. These components count in the board's total as many times as the file is used. | M V1 |
+| REQ-VUE-vw3m In each block, the components carry the references of their copy. | M V1 |
+| REQ-VUE-1h6w Each block indicates that it reuses a shared file, with the file name and the names of the other blocks that use it. | S V1 |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
@@ -235,10 +235,10 @@ invent these values, and she wants the report to show that they are missing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gckg When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | |
-| REQ-VUE-j9qf When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | |
-| REQ-VUE-kzsf When the title block has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | |
-| REQ-VUE-5fq4 Each missing piece of title block information also appears in the view's flag summary. | |
+| REQ-VUE-gckg When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | W V1 |
+| REQ-VUE-j9qf When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | W V1 |
+| REQ-VUE-kzsf When the title block has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | W V1 |
+| REQ-VUE-5fq4 Each missing piece of title block information also appears in the view's flag summary. | C V1 |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-f0mg] | |
 | [REQ-VUE-fmfg] | |
@@ -253,10 +253,10 @@ each block apart, and know that the names are a problem.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-qk4w A sub-sheet without a name becomes a block that carries its file name, marked "Unnamed in KiCad". | |
-| REQ-VUE-k1nq When two sub-sheets of the same sheet have the same name, their two blocks are marked "Duplicate name" and each displays the name of their file. | |
-| REQ-VUE-xzj6 These two flags appear in the view's flag summary. | |
-| REQ-VUE-xhe5 In the path displayed at the top of the view, a block with no name or with a duplicate name is designated by its name followed by the name of its file. | |
+| REQ-VUE-qk4w A sub-sheet without a name becomes a block that carries its file name, marked "Unnamed in KiCad". | W V1 |
+| REQ-VUE-k1nq When two sub-sheets of the same sheet have the same name, their two blocks are marked "Duplicate name" and each displays the name of their file. | W V1 |
+| REQ-VUE-xzj6 These two flags appear in the view's flag summary. | W V1 |
+| REQ-VUE-xhe5 In the path displayed at the top of the view, a block with no name or with a duplicate name is designated by its name followed by the name of its file. | W V1 |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-jsxp] | |
@@ -270,13 +270,13 @@ the tool changing her choice for her.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-2gvj When the two connectors paired by the user do not have the same number of pins, the cable's link is marked "Different pin counts", with the number of pins of each. | |
-| REQ-VUE-4g6q A connector's shield pin does not count in the pin count comparison. | |
-| REQ-VUE-7efm When the cable carries a power net of one board onto the ground or onto another power net of the other board, the link is marked "Crossed power", with the name of both nets. | |
-| REQ-VUE-q7s6 The user can confirm that two power nets with different names on the two boards are the same supply; the link is then no longer marked "Crossed power", and her choice is remembered with the pairing. | |
-| REQ-VUE-s3w4 The tool never corrects on its own the pairing indicated by the user, but may propose one. | |
-| REQ-VUE-4d3m The user can change at any time the pairing she indicated. | |
-| REQ-VUE-g9jt These flags appear in the view's flag summary. | |
+| REQ-VUE-2gvj When the two connectors paired by the user do not have the same number of pins, the cable's link is marked "Different pin counts", with the number of pins of each. | W V1 |
+| REQ-VUE-4g6q A connector's shield pin does not count in the pin count comparison. | W V1 |
+| REQ-VUE-7efm When the cable carries a power net of one board onto the ground or onto another power net of the other board, the link is marked "Crossed power", with the name of both nets. | W V1 |
+| REQ-VUE-q7s6 The user can confirm that two power nets with different names on the two boards are the same supply; the link is then no longer marked "Crossed power", and her choice is remembered with the pairing. | W V1 |
+| REQ-VUE-s3w4 The tool never corrects on its own the pairing indicated by the user, but may propose one. | W V1 |
+| REQ-VUE-4d3m The user can change at any time the pairing she indicated. | W V1 |
+| REQ-VUE-g9jt These flags appear in the view's flag summary. | W V1 |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-j962] | |
@@ -292,15 +292,15 @@ drowned under power links.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-aajx Two blocks also share a net when they each carry a power symbol not marked local, or a global label, of the same name, even without a wire drawn between them. | |
-| REQ-VUE-xqb1 Power and ground are not drawn as links between blocks: each block displays the list of power nets it receives. | |
-| REQ-VUE-k2z4 A power symbol placed in a block counts as a power net entering that block. | |
-| REQ-VUE-37mg The tool does not look for which block produces a power net: a block that receives it is never flagged because no block produces it. | |
-| REQ-VUE-gsx5 Two nets whose names differ only by case are two different nets: "SDA" and "sda" do not connect two blocks. | |
-| REQ-VUE-601h On a single-sheet schematic, local labels of the same name also connect the blocks to each other. On different sheets, they do not connect them. | |
-| REQ-VUE-a5qe An invisible power pin connects the component to the power net of the same name, and counts as a power net entering its block. | |
-| REQ-VUE-ejb5 A label or a symbol whose connection point shares no point with a wire or a pin connects nothing. | |
-| REQ-VUE-86c2 When two nets differ only by case, they are flagged "Similar names" in the flag summary. | |
+| REQ-VUE-aajx Two blocks also share a net when they each carry a power symbol not marked local, or a global label, of the same name, even without a wire drawn between them. | M V1 |
+| REQ-VUE-xqb1 Power and ground are not drawn as links between blocks: each block displays the list of power nets it receives. | M V1 |
+| REQ-VUE-k2z4 A power symbol placed in a block counts as a power net entering that block. | M V1 |
+| REQ-VUE-37mg The tool does not look for which block produces a power net: a block that receives it is never flagged because no block produces it. | S V1 |
+| REQ-VUE-gsx5 Two nets whose names differ only by case are two different nets: "SDA" and "sda" do not connect two blocks. | W V1 |
+| REQ-VUE-601h On a single-sheet schematic, local labels of the same name also connect the blocks to each other. On different sheets, they do not connect them. | M V1 |
+| REQ-VUE-a5qe An invisible power pin connects the component to the power net of the same name, and counts as a power net entering its block. | W V1 |
+| REQ-VUE-ejb5 A label or a symbol whose connection point shares no point with a wire or a pin connects nothing. | W V1 |
+| REQ-VUE-86c2 When two nets differ only by case, they are flagged "Similar names" in the flag summary. | W V1 |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
 
@@ -314,12 +314,12 @@ will be mounted on the board.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-w5w7 A symbol whose reference starts with "#" (power symbol, power flag) is not a component: it is neither counted, nor listed, nor flagged. | |
-| REQ-VUE-0dc6 A symbol marked "Exclude from board" in KiCad is not a component: it is neither counted, nor listed, nor flagged. | |
-| REQ-VUE-040m A test point that is only a pad of the printed circuit board, with no mounted part, is neither counted nor listed. | |
-| REQ-VUE-q00t A test point that is a mounted part (pin, loop) is counted and listed as a component. | |
-| REQ-VUE-hhcy A test point that is a mounted part (pin, loop) is subject to the "Unconnected" check; a pad is not. | |
-| REQ-VUE-v5ya A test point whose footprint is not set is counted, and flagged "Test point without footprint" in the flag summary. | |
+| REQ-VUE-w5w7 A symbol whose reference starts with "#" (power symbol, power flag) is not a component: it is neither counted, nor listed, nor flagged. | M V1 |
+| REQ-VUE-0dc6 A symbol marked "Exclude from board" in KiCad is not a component: it is neither counted, nor listed, nor flagged. | W V1 |
+| REQ-VUE-040m A test point that is only a pad of the printed circuit board, with no mounted part, is neither counted nor listed. | W V1 |
+| REQ-VUE-q00t A test point that is a mounted part (pin, loop) is counted and listed as a component. | W V1 |
+| REQ-VUE-hhcy A test point that is a mounted part (pin, loop) is subject to the "Unconnected" check; a pad is not. | W V1 |
+| REQ-VUE-v5ya A test point whose footprint is not set is counted, and flagged "Test point without footprint" in the flag summary. | W V1 |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bftj] | |
@@ -334,10 +334,10 @@ She wants the component count to reflect the board, and to know where each unit 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-r431 A component whose units are spread over several blocks counts only once, in the board's total as well as in that of any block that contains several of its units. | |
-| REQ-VUE-5rrq This component belongs to the block that contains its lowest-numbered unit. | |
-| REQ-VUE-02j8 The other blocks where one of its units appears list it with the note "Unit of <reference>, counted in <block>", without counting it. | |
-| REQ-VUE-kckm Sharing a component does not create a link between two blocks. | |
+| REQ-VUE-r431 A component whose units are spread over several blocks counts only once, in the board's total as well as in that of any block that contains several of its units. | S V1 |
+| REQ-VUE-5rrq This component belongs to the block that contains its lowest-numbered unit. | W V1 |
+| REQ-VUE-02j8 The other blocks where one of its units appears list it with the note "Unit of <reference>, counted in <block>", without counting it. | W V1 |
+| REQ-VUE-kckm Sharing a component does not create a link between two blocks. | W V1 |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-bsdg] | |
@@ -352,10 +352,10 @@ which revision the export carries, and be alerted to the discrepancy.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1kz3 The export's title block title, revision and date come from the title block of the board's root sheet, whatever level is exported. | |
-| REQ-VUE-radn When a sub-sheet has a revision or a date different from those of the root sheet, it is flagged "Different title block" in the flag summary, with both values. | |
-| REQ-VUE-rmkr For a multi-board product, the export of the highest view carries the name, revision and date of each board. | |
-| REQ-VUE-1e2d A sub-sheet whose file serves several blocks is flagged "Different title block" only once, with the list of those blocks. | |
+| REQ-VUE-1kz3 The export's title block title, revision and date come from the title block of the board's root sheet, whatever level is exported. | W V1 |
+| REQ-VUE-radn When a sub-sheet has a revision or a date different from those of the root sheet, it is flagged "Different title block" in the flag summary, with both values. | C V1 |
+| REQ-VUE-rmkr For a multi-board product, the export of the highest view carries the name, revision and date of each board. | W V1 |
+| REQ-VUE-1e2d A sub-sheet whose file serves several blocks is flagged "Different title block" only once, with the list of those blocks. | C V1 |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-srac] | |
@@ -370,11 +370,11 @@ then exports the view. She does not want the suggestion to pass for an establish
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1yy0 When the tool asks which connector is plugged into which, it can present a proposed pairing, which the user confirms or changes. | |
-| REQ-VUE-bsvd As long as it is not confirmed, a proposed pairing is drawn marked "Proposed", distinct from a confirmed pairing. | |
-| REQ-VUE-htvy The tool never proposes a pairing that would be flagged "Crossed power". | |
-| REQ-VUE-2atr The export of a view that contains an unconfirmed pairing shows it with the note "Proposed, not confirmed". | |
-| REQ-VUE-kdt2 The tool only proposes a pairing between two connectors with the same number of pins that have at least one signal name in common. | |
+| REQ-VUE-1yy0 When the tool asks which connector is plugged into which, it can present a proposed pairing, which the user confirms or changes. | W V1 |
+| REQ-VUE-bsvd As long as it is not confirmed, a proposed pairing is drawn marked "Proposed", distinct from a confirmed pairing. | W V1 |
+| REQ-VUE-htvy The tool never proposes a pairing that would be flagged "Crossed power". | W V1 |
+| REQ-VUE-2atr The export of a view that contains an unconfirmed pairing shows it with the note "Proposed, not confirmed". | W V1 |
+| REQ-VUE-kdt2 The tool only proposes a pairing between two connectors with the same number of pins that have at least one signal name in common. | W V1 |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-s3w4] | |
 | [REQ-VUE-4d3m] | |
@@ -389,9 +389,9 @@ She still wants to see and export both boards, without the gap going unnoticed.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-zaey When the user closes the pairing question without answering and the tool proposed nothing, the boards are displayed without a cable link between them, with the note "Cable not specified". | |
-| REQ-VUE-k9zq "Cable not specified" appears in the flag summary, and choosing that line asks the pairing question again. | |
-| REQ-VUE-h9nv The export of a view where the cable is not specified carries the note "Cable not specified". | |
+| REQ-VUE-zaey When the user closes the pairing question without answering and the tool proposed nothing, the boards are displayed without a cable link between them, with the note "Cable not specified". | W V1 |
+| REQ-VUE-k9zq "Cable not specified" appears in the flag summary, and choosing that line asks the pairing question again. | W V1 |
+| REQ-VUE-h9nv The export of a view where the cable is not specified carries the note "Cable not specified". | W V1 |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-1yy0] | |
 | [REQ-VUE-4rek] | |
@@ -406,11 +406,11 @@ a colleague. The KiCad folders belong to the author: she must not modify them.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ex5f The tool never modifies the KiCad files of the projects it opens; the only file it writes in a project folder is the grouping file. | |
-| REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairings. | |
-| REQ-VUE-r619 A pairing proposed by the tool and never confirmed is not remembered. | |
-| REQ-VUE-qtq6 When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | |
-| REQ-VUE-8b95 The user can save the projects opened together and their pairing in a separate file, and pass it on to a colleague who gets the same view. | |
+| REQ-VUE-ex5f The tool never modifies the KiCad files of the projects it opens; the only file it writes in a project folder is the grouping file. | M V1 |
+| REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairings. | W V1 |
+| REQ-VUE-r619 A pairing proposed by the tool and never confirmed is not remembered. | W V1 |
+| REQ-VUE-qtq6 When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | W V1 |
+| REQ-VUE-8b95 The user can save the projects opened together and their pairing in a separate file, and pass it on to a colleague who gets the same view. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-gve9] | |
@@ -425,10 +425,10 @@ wants to see the rest of the board, know which file is the problem, and what to 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-7zcm A sub-sheet file that is present but corrupted (empty, cut off, or not a KiCad file) is flagged as an error: its block is marked "Corrupted file" with the file name, and the rest of the board is displayed. | |
-| REQ-VUE-tv60 The number of components of a corrupted block is displayed as "unknown", and the board's total is flagged incomplete. | |
-| REQ-VUE-26gt The opening message that lists unreadable files also lists corrupted files, each with its reason. | |
-| REQ-VUE-56y5 For a corrupted file, the message invites her to ask the author for the file again. | |
+| REQ-VUE-7zcm A sub-sheet file that is present but corrupted (empty, cut off, or not a KiCad file) is flagged as an error: its block is marked "Corrupted file" with the file name, and the rest of the board is displayed. | W V1 |
+| REQ-VUE-tv60 The number of components of a corrupted block is displayed as "unknown", and the board's total is flagged incomplete. | W V1 |
+| REQ-VUE-26gt The opening message that lists unreadable files also lists corrupted files, each with its reason. | W V1 |
+| REQ-VUE-56y5 For a corrupted file, the message invites her to ask the author for the file again. | W V1 |
 | [REQ-VUE-zx24] | |
 | [REQ-VUE-wj13] | |
 | [REQ-VUE-4b6x] | |
@@ -443,9 +443,9 @@ whether it is complete and whether what is known has been checked.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cp52 When a block contains a sub-sheet with unknown content, its number of components counts those that are known and is flagged incomplete. | |
-| REQ-VUE-7cpe This block remains subject to the "No power" and "Unconnected" checks for its known content; only the sub-sheet with unknown content is excluded from them. | |
-| REQ-VUE-8m37 This block carries, from the level above, the note of the number of its sub-sheets with unknown content. | |
+| REQ-VUE-cp52 When a block contains a sub-sheet with unknown content, its number of components counts those that are known and is flagged incomplete. | W V1 |
+| REQ-VUE-7cpe This block remains subject to the "No power" and "Unconnected" checks for its known content; only the sub-sheet with unknown content is excluded from them. | W V1 |
+| REQ-VUE-8m37 This block carries, from the level above, the note of the number of its sub-sheets with unknown content. | W V1 |
 | [REQ-VUE-bsdg] | |
 | [REQ-VUE-265b] | |
 | [REQ-VUE-zx24] | |
@@ -460,10 +460,10 @@ export to say which one she looked at.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gjkk When the opened folder contains several KiCad projects, the tool asks the user which to open, listing them by file name. | |
-| REQ-VUE-kse7 The tool never picks one on its own, even if only one is more recent. | |
-| REQ-VUE-ztdt The view and its exports name the project file that was opened. | |
-| REQ-VUE-jxts The user can then open the other projects of the folder together, if she wishes, like the boards of the same product. | |
+| REQ-VUE-gjkk When the opened folder contains several KiCad projects, the tool asks the user which to open, listing them by file name. | S V1 |
+| REQ-VUE-kse7 The tool never picks one on its own, even if only one is more recent. | S V1 |
+| REQ-VUE-ztdt The view and its exports name the project file that was opened. | S V1 |
+| REQ-VUE-jxts The user can then open the other projects of the folder together, if she wishes, like the boards of the same product. | W V1 |
 | [REQ-VUE-0jvk] | |
 | [REQ-VUE-srac] | |
 | [REQ-VUE-k231] | |
@@ -477,9 +477,9 @@ see these building blocks rather than a flat list of its components.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-8mh4 Opening the block of a sub-sheet that has no sub-sheet, but where the author created groups, shows one block per group, named after the group, or "Unnamed group" if it has no name. | |
-| REQ-VUE-yvxj In this block, the components that are in no group form a separate block "Ungrouped". | |
-| REQ-VUE-43pv A sub-sheet with neither sub-sheet nor group does not open onto other blocks: the tool does not propose a grouping there, and its component list is shown. | |
+| REQ-VUE-8mh4 Opening the block of a sub-sheet that has no sub-sheet, but where the author created groups, shows one block per group, named after the group, or "Unnamed group" if it has no name. | W V1 |
+| REQ-VUE-yvxj In this block, the components that are in no group form a separate block "Ungrouped". | W V1 |
+| REQ-VUE-43pv A sub-sheet with neither sub-sheet nor group does not open onto other blocks: the tool does not propose a grouping there, and its component list is shown. | M V1 |
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
@@ -493,10 +493,10 @@ the "Power supply" block and wants to know where these components are.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gjxq Opening the block of a sub-sheet that has sub-sheets also shows a block "Outside sub-sheets", with the components placed directly on it. | |
+| REQ-VUE-gjxq Opening the block of a sub-sheet that has sub-sheets also shows a block "Outside sub-sheets", with the components placed directly on it. | W V1 |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-r0jy] | |
-| REQ-VUE-mhzf At any level, an author's group made of components placed outside the sub-sheets becomes a block next to the sub-sheet blocks. "Outside sub-sheets" keeps only the components that are in no group. | |
+| REQ-VUE-mhzf At any level, an author's group made of components placed outside the sub-sheets becomes a block next to the sub-sheet blocks. "Outside sub-sheets" keeps only the components that are in no group. | W V1 |
 | [REQ-VUE-me43] | |
 
 ## Case: see a board where a group contains no component
@@ -507,7 +507,7 @@ only mounting holes. She wants to know whether these groups appear in the view.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-4n2g A group that contains neither a component nor a sub-sheet (only text, drawings, logos or mounting holes) does not become a block. | |
+| REQ-VUE-4n2g A group that contains neither a component nor a sub-sheet (only text, drawings, logos or mounting holes) does not become a block. | W V1 |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-we3m] | |
 
@@ -520,9 +520,9 @@ her grouping.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-aq7a When the schematic contains author groups created after a grouping was confirmed, the confirmed grouping stays in place, and the view offers to adopt the author's groups. | |
-| REQ-VUE-syv6 When the user adopts the author's groups, they form the blocks, and the confirmed grouping is kept aside, marked "Obsolete", and the user can still display it. | |
-| REQ-VUE-k7zc On this opening, the view states in one line how many groups the author created since the confirmation. | |
+| REQ-VUE-aq7a When the schematic contains author groups created after a grouping was confirmed, the confirmed grouping stays in place, and the view offers to adopt the author's groups. | W V1 |
+| REQ-VUE-syv6 When the user adopts the author's groups, they form the blocks, and the confirmed grouping is kept aside, marked "Obsolete", and the user can still display it. | W V1 |
+| REQ-VUE-k7zc On this opening, the view states in one line how many groups the author created since the confirmation. | W V1 |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ymes] | |
@@ -535,8 +535,8 @@ from components, to be sure that no real part disappears from the count.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vjse A symbol that has no pin and that the author excluded from the BOM is treated as a mounting hole, a logo or a fiducial. | |
-| REQ-VUE-ppe4 A component that has no pin but appears in the BOM is counted and listed, and is not flagged "Unconnected". | |
+| REQ-VUE-vjse A symbol that has no pin and that the author excluded from the BOM is treated as a mounting hole, a logo or a fiducial. | M V1 |
+| REQ-VUE-ppe4 A component that has no pin but appears in the BOM is counted and listed, and is not flagged "Unconnected". | W V1 |
 | [REQ-VUE-we3m] | |
 | [REQ-VUE-t608] | |
 | [REQ-VUE-040m] | |
@@ -563,9 +563,9 @@ really contains.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-z0dk A component marked "Do not populate" in KiCad is counted and listed, with the note "Do not populate". | |
-| REQ-VUE-ypht A component placed in a sub-sheet marked "Do not populate" is treated as if it were marked itself. | |
-| REQ-VUE-61ha A component located in an area that the author marked "Do not populate" is treated as if it were marked itself. | |
+| REQ-VUE-z0dk A component marked "Do not populate" in KiCad is counted and listed, with the note "Do not populate". | W V1 |
+| REQ-VUE-ypht A component placed in a sub-sheet marked "Do not populate" is treated as if it were marked itself. | W V1 |
+| REQ-VUE-61ha A component located in an area that the author marked "Do not populate" is treated as if it were marked itself. | W V1 |
 | [REQ-VUE-0dc6] | |
 
 ## Case: see a board where some components are not yet annotated
@@ -577,9 +577,9 @@ the block contains and which pin goes where.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-f8jz A component whose reference ends with "?" is counted and listed under that reference, with the note "Unannotated". | |
-| REQ-VUE-yqnm When components are not annotated, the flag summary says so, with their number. | |
-| REQ-VUE-rdph In a link's pin list, the pin of an unannotated component is designated by its reference, its value and its pin number, with the note "Unannotated". | |
+| REQ-VUE-f8jz A component whose reference ends with "?" is counted and listed under that reference, with the note "Unannotated". | W V1 |
+| REQ-VUE-yqnm When components are not annotated, the flag summary says so, with their number. | W V1 |
+| REQ-VUE-rdph In a link's pin list, the pin of an unannotated component is designated by its reference, its value and its pin number, with the note "Unannotated". | W V1 |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-367c] | |
 
@@ -591,8 +591,8 @@ the "Radio" block. She wants to know whether the board is consistent.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-f7yf Two components that carry the same reference and the same unit number are counted as two components. | |
-| REQ-VUE-n23n They are flagged "Duplicate reference", on their block and in the flag summary. | |
+| REQ-VUE-f7yf Two components that carry the same reference and the same unit number are counted as two components. | W V1 |
+| REQ-VUE-n23n They are flagged "Duplicate reference", on their block and in the flag summary. | W V1 |
 | [REQ-VUE-r431] | |
 
 ## Case: tell apart two components that carry the same reference
@@ -604,7 +604,7 @@ the other. When she selects this link, she wants to know which resistor it is.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hstk Wherever the view cites a duplicate reference, it accompanies it with the component's value and the name of its block. | |
+| REQ-VUE-hstk Wherever the view cites a duplicate reference, it accompanies it with the component's value and the name of its block. | W V1 |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-367c] | |
 
@@ -617,7 +617,7 @@ looking at.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-sv2k When a project file changes while the view is open, the view indicates it with "Project modified since opening", and the user reloads it when she decides. | |
+| REQ-VUE-sv2k When a project file changes while the view is open, the view indicates it with "Project modified since opening", and the user reloads it when she decides. | W V1 |
 | [REQ-VUE-ex5f] | |
 
 ## Case: reopen a board where the author added a component after a confirmed grouping
@@ -629,7 +629,7 @@ Monday work and know where the new component went.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ekz9 A component that appeared since the confirmation is placed in the block the tool proposes based on its connections, marked "Proposed" as long as the user has not confirmed it. | |
+| REQ-VUE-ekz9 A component that appeared since the confirmation is placed in the block the tool proposes based on its connections, marked "Proposed" as long as the user has not confirmed it. | W V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-j9t0] | |
 
@@ -643,8 +643,8 @@ She wants to see what has changed since her confirmation.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-mebh A component deleted since the confirmation disappears from its block, and the view states in one line the components removed since the confirmation. | |
-| REQ-VUE-pqyy A block of the confirmed grouping that no longer has any component disappears, and the view flags it. | |
+| REQ-VUE-mebh A component deleted since the confirmation disappears from its block, and the view states in one line the components removed since the confirmation. | W V1 |
+| REQ-VUE-pqyy A block of the confirmed grouping that no longer has any component disappears, and the view flags it. | W V1 |
 | [REQ-VUE-ymes] | |
 
 ## Case: reopen the same unchanged project
@@ -656,9 +656,9 @@ She wants yesterday's screenshot to still match what she sees.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-35yv Two openings of the same unchanged project propose the same grouping. | |
-| REQ-VUE-7xp9 Two openings of the same unchanged project place the blocks in the same spot. | |
-| REQ-VUE-99vm Two exports of the same unchanged project, at the same level, are identical, apart from the export date. | |
+| REQ-VUE-35yv Two openings of the same unchanged project propose the same grouping. | S V1 |
+| REQ-VUE-7xp9 Two openings of the same unchanged project place the blocks in the same spot. | S V1 |
+| REQ-VUE-99vm Two exports of the same unchanged project, at the same level, are identical, apart from the export date. | W V1 |
 | [REQ-VUE-saz9] | |
 
 ## Case: share a confirmed grouping with the team
@@ -670,7 +670,7 @@ same board the next day. She wants him to find her grouping.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-fvax A confirmed grouping is saved in a separate file, placed in the project folder, next to the KiCad files. | |
+| REQ-VUE-fvax A confirmed grouping is saved in a separate file, placed in the project folder, next to the KiCad files. | S V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-8b95] | |
@@ -684,7 +684,7 @@ the duration of her reading, and know that it will not be saved.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-x1b9 When the project folder is read-only, the grouping is confirmed for the duration of the opening only, marked "Not saved", and the view says why. | |
+| REQ-VUE-x1b9 When the project folder is read-only, the grouping is confirmed for the duration of the opening only, marked "Not saved", and the view says why. | W V1 |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ex5f] | |
 
@@ -697,7 +697,7 @@ his computer. He wants to get the same view without configuring anything.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-wxr6 The product file designates each board by its path from its own folder. | |
+| REQ-VUE-wxr6 The product file designates each board by its path from its own folder. | W V1 |
 | [REQ-VUE-8b95] | |
 
 ## Case: open a product file where a board cannot be found
@@ -709,9 +709,9 @@ indicated about the connectors.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-6frx When a board of the product file cannot be found, the tool opens the other boards, and the missing board's block is marked "Board not found", with the path that was searched. | |
-| REQ-VUE-evzz The number of components of the board that was not found is displayed as "unknown", and the product's total is flagged incomplete. | |
-| REQ-VUE-2av5 Pairings with the board that was not found are kept in the product file, and the view marks them "Unverified". | |
+| REQ-VUE-6frx When a board of the product file cannot be found, the tool opens the other boards, and the missing board's block is marked "Board not found", with the path that was searched. | W V1 |
+| REQ-VUE-evzz The number of components of the board that was not found is displayed as "unknown", and the product's total is flagged incomplete. | W V1 |
+| REQ-VUE-2av5 Pairings with the board that was not found are kept in the product file, and the view marks them "Unverified". | W V1 |
 | [REQ-VUE-srac] | |
 
 ## Case: go back on a grouping confirmed too early
@@ -723,8 +723,8 @@ her work without losing it, or start again from the initial proposal.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cq9g The user can cancel a confirmation: the grouping becomes "Proposed" again, with its adjustments, and the separate file no longer retains it. | |
-| REQ-VUE-sdzh The user can return to the tool's original proposal, which erases her adjustments. | |
+| REQ-VUE-cq9g The user can cancel a confirmation: the grouping becomes "Proposed" again, with its adjustments, and the separate file no longer retains it. | C V1 |
+| REQ-VUE-sdzh The user can return to the tool's original proposal, which erases her adjustments. | C V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-j9t0] | |
 | [REQ-VUE-fvax] | |
@@ -738,8 +738,8 @@ want to replace the pairing with another one: she wants to remove it.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-e91r The user can delete a pairing she indicated. | |
-| REQ-VUE-nz30 A deleted pairing is no longer remembered, neither from one opening to the next, nor in the product file. | |
+| REQ-VUE-e91r The user can delete a pairing she indicated. | W V1 |
+| REQ-VUE-nz30 A deleted pairing is no longer remembered, neither from one opening to the next, nor in the product file. | W V1 |
 | [REQ-VUE-4d3m] | |
 | [REQ-VUE-k78p] | |
 
@@ -751,7 +751,7 @@ connects them. She does not want to be told about a missing cable at every openi
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-2yec The user who deletes a pairing can indicate that no cable connects these boards. They are then displayed without a cable link, with the note "No cable", and nothing is flagged. | |
+| REQ-VUE-2yec The user who deletes a pairing can indicate that no cable connects these boards. They are then displayed without a cable link, with the note "No cable", and nothing is flagged. | W V1 |
 | [REQ-VUE-zaey] | |
 | [REQ-VUE-k9zq] | |
 | [REQ-VUE-h9nv] | |
@@ -764,8 +764,8 @@ She wants to know where to find this sub-sheet in the view.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-3sk4 A sub-sheet that the author placed in a group becomes a block inside the block of that group. | |
-| REQ-VUE-pv2f In this group's block, the components that are in neither a sub-sheet nor a sub-group form the block "Outside sub-groups". | |
+| REQ-VUE-3sk4 A sub-sheet that the author placed in a group becomes a block inside the block of that group. | W V1 |
+| REQ-VUE-pv2f In this group's block, the components that are in neither a sub-sheet nor a sub-group form the block "Outside sub-groups". | W V1 |
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-9pp9] | |
 | [REQ-VUE-4n2g] | |
@@ -778,7 +778,7 @@ sensor. She sees two blocks and wants to know which to open.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-2h63 When several groups carry the same name, each block is followed by the reference of the component with the lowest reference that it contains. | |
+| REQ-VUE-2h63 When several groups carry the same name, each block is followed by the reference of the component with the lowest reference that it contains. | W V1 |
 | [REQ-VUE-yq2s] | |
 
 ## Case: spot two groups with the same name
@@ -789,8 +789,8 @@ in her review remarks.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-pgyg Blocks of groups that carry the same name are flagged "Duplicate group name". | |
-| REQ-VUE-njde This flag appears in the view's flag summary. | |
+| REQ-VUE-pgyg Blocks of groups that carry the same name are flagged "Duplicate group name". | W V1 |
+| REQ-VUE-njde This flag appears in the view's flag summary. | W V1 |
 | [REQ-VUE-2h63] | |
 
 ## Case: spot a block that receives only ground
@@ -802,8 +802,8 @@ to show it to her.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ge2v A block that receives only ground is flagged "No power". | |
-| REQ-VUE-ttzp A power net is ground when its name starts with `GND` or `Earth`. | |
+| REQ-VUE-ge2v A block that receives only ground is flagged "No power". | M V1 |
+| REQ-VUE-ttzp A power net is ground when its name starts with `GND` or `Earth`. | M V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-7efm] | |
 | [REQ-VUE-xqb1] | |
@@ -818,7 +818,7 @@ is marked nowhere.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-znwq A net is a power net in every block it enters, as soon as a power symbol marks it somewhere on the board. | |
+| REQ-VUE-znwq A net is a power net in every block it enters, as soon as a power symbol marks it somewhere on the board. | W V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-aajx] | |
 
@@ -831,9 +831,9 @@ everything.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | |
-| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | |
-| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block. | |
+| REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | M V1 |
+| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | W V1 |
+| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block. | W V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
 
@@ -845,8 +845,8 @@ find each channel's filter, with its own components, without a false alarm.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-6zpk In a sub-sheet whose file is used several times, each copy has its own group blocks, with the components of that copy. | |
-| REQ-VUE-r7vh Groups of the same name that are in different copies of the same sub-sheet are not flagged "Duplicate group name". | |
+| REQ-VUE-6zpk In a sub-sheet whose file is used several times, each copy has its own group blocks, with the components of that copy. | W V1 |
+| REQ-VUE-r7vh Groups of the same name that are in different copies of the same sub-sheet are not flagged "Duplicate group name". | W V1 |
 | [REQ-VUE-5thg] | |
 | [REQ-VUE-vw3m] | |
 | [REQ-VUE-8mh4] | |
@@ -861,8 +861,8 @@ what it does.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-k7dx A design block placed from a library counts as a group created by the author. | |
-| REQ-VUE-dp5w When it has no name, its block takes the name of the design block in its library. | |
+| REQ-VUE-k7dx A design block placed from a library counts as a group created by the author. | W V1 |
+| REQ-VUE-dp5w When it has no name, its block takes the name of the design block in its library. | W V1 |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-8mh4] | |
 
@@ -875,7 +875,7 @@ it is.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-sdm2 The user chooses the displayed variant. Without a choice, the view shows the values without a variant. The displayed variant is named in the view and in the export. | |
+| REQ-VUE-sdm2 The user chooses the displayed variant. Without a choice, the view shows the values without a variant. The displayed variant is named in the view and in the export. | W V1 |
 | [REQ-VUE-z0dk] | |
 
 ## Case: know what a missing sub-sheet of a KiCad 6 project contained
@@ -887,7 +887,7 @@ tell the author.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-5xny When the root sheet still lists the components of a missing sub-sheet, this sub-sheet's block lists them with their reference and value, marked "From the root sheet", and gives their number instead of "unknown". The board's total remains flagged incomplete. | |
+| REQ-VUE-5xny When the root sheet still lists the components of a missing sub-sheet, this sub-sheet's block lists them with their reference and value, marked "From the root sheet", and gives their number instead of "unknown". The board's total remains flagged incomplete. | W V1 |
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-a44v] | |
 | [REQ-VUE-265b] | |
@@ -901,8 +901,8 @@ know that it was read anyway.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gmt0 When a file's format number matches no published KiCad version, the refusal speaks of "KiCad development version" and gives the version written in the file and the format number. | |
-| REQ-VUE-yjjw A file from a development version older than a supported version is read as that version, and marked "Development version". | |
+| REQ-VUE-gmt0 When a file's format number matches no published KiCad version, the refusal speaks of "KiCad development version" and gives the version written in the file and the format number. | W V1 |
+| REQ-VUE-yjjw A file from a development version older than a supported version is read as that version, and marked "Development version". | W V1 |
 | [REQ-VUE-ntmy] | |
 | [REQ-VUE-j88k] | |
 
@@ -914,8 +914,8 @@ anyway, without an infinite loop or components counted several times, and know w
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-p4dg A sub-sheet that contains itself, directly or through other sub-sheets, is opened only once. The block where the loop comes back is marked "Looping sub-sheet", with the file name, and the rest of the board is displayed. | |
-| REQ-VUE-45pe A "Looping sub-sheet" block is not counted in the board's total, the board's total is flagged incomplete, and the block is excluded from the checks. | |
+| REQ-VUE-p4dg A sub-sheet that contains itself, directly or through other sub-sheets, is opened only once. The block where the loop comes back is marked "Looping sub-sheet", with the file name, and the rest of the board is displayed. | W V1 |
+| REQ-VUE-45pe A "Looping sub-sheet" block is not counted in the board's total, the board's total is flagged incomplete, and the block is excluded from the checks. | W V1 |
 | [REQ-VUE-dmdd] | |
 | [REQ-VUE-zx24] | |
 
@@ -927,7 +927,7 @@ signal. She wants a legible link, then the detail of the eight wires when she ne
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-wjv5 The signals of a same bus appear on the link under the bus name, with their number. Selecting the link shows each of them. | |
+| REQ-VUE-wjv5 The signals of a same bus appear on the link under the bus name, with their number. Selecting the link shows each of them. | W V1 |
 | [REQ-VUE-g46d] | |
 
 ## Case: export a project with several root sheets
@@ -938,7 +938,7 @@ for her review and wants the export to say which revisions are involved, without
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-97qz When the project has several root sheets, the export of the highest view carries the title, revision and date of each one's title block. | |
+| REQ-VUE-97qz When the project has several root sheets, the export of the highest view carries the title, revision and date of each one's title block. | W V1 |
 | [REQ-VUE-cvpj] | |
 | [REQ-VUE-g8m3] | |
 | [REQ-VUE-ksk5] | |
@@ -953,7 +953,7 @@ the boards without having to guess where they are.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-57m5 The tool looks for KiCad projects in the opened folder and in all its sub-folders, and lists them by their path from that folder. | |
+| REQ-VUE-57m5 The tool looks for KiCad projects in the opened folder and in all its sub-folders, and lists them by their path from that folder. | W V1 |
 | [REQ-VUE-gjkk] | |
 | [REQ-VUE-k231] | |
 
@@ -966,7 +966,7 @@ She wants to see at a glance which blocks share it.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-3eqh A signal that connects more than two blocks is drawn as a point bearing its name, connected by a link to each of these blocks. | |
+| REQ-VUE-3eqh A signal that connects more than two blocks is drawn as a point bearing its name, connected by a link to each of these blocks. | S V1 |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-xqb1] | |
 
@@ -979,7 +979,7 @@ missing rather than hunt for unconnected pins she cannot find.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-fwa7 The pins of a unit that is never placed do not count for "Unconnected pin". The component is flagged "Unit not placed", with the number of each missing unit. | |
+| REQ-VUE-fwa7 The pins of a unit that is never placed do not count for "Unconnected pin". The component is flagged "Unit not placed", with the number of each missing unit. | W V1 |
 | [REQ-VUE-es47] | |
 
 ## Case: tell apart two groups of the same name by their smallest reference
@@ -991,7 +991,7 @@ would.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-b1kp References are compared in natural order: the letters in alphabetical order, then the number as a number (C5 before R2, R2 before R10). | |
+| REQ-VUE-b1kp References are compared in natural order: the letters in alphabetical order, then the number as a number (C5 before R2, R2 before R10). | W V1 |
 | [REQ-VUE-2h63] | |
 
 ## Case: read a block whose ground has a name the tool does not recognise
@@ -1003,7 +1003,7 @@ treat it as such from now on.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1ksf The user can indicate that a power net is ground. Her choice is saved with the grouping. Without a choice, the name rule for ground applies. | |
+| REQ-VUE-1ksf The user can indicate that a power net is ground. Her choice is saved with the grouping. Without a choice, the name rule for ground applies. | W V1 |
 | [REQ-VUE-ttzp] | |
 | [REQ-VUE-ge2v] | |
 
@@ -1015,7 +1015,7 @@ read as ground, while nets that differ only by case still stay separate.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vbkf Recognising ground by its name ignores case: "gnd" and "Gnd" start with `GND`. | |
+| REQ-VUE-vbkf Recognising ground by its name ignores case: "gnd" and "Gnd" start with `GND`. | W V1 |
 | [REQ-VUE-ttzp] | |
 | [REQ-VUE-gsx5] | |
 
@@ -1028,7 +1028,7 @@ connected.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-exrx A pin that the library declares of type no connect is treated as if the author had marked it no connect. | |
+| REQ-VUE-exrx A pin that the library declares of type no connect is treated as if the author had marked it no connect. | M V1 |
 | [REQ-VUE-es47] | |
 | [REQ-VUE-bftj] | |
 
@@ -1041,7 +1041,7 @@ she confirmed, not to disappear from one block and reappear as a new proposal.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yrcb A component is recognised from one opening to the next by its identifier in the KiCad file, not by its reference: a renumbered component stays in its confirmed block. | |
+| REQ-VUE-yrcb A component is recognised from one opening to the next by its identifier in the KiCad file, not by its reference: a renumbered component stays in its confirmed block. | C V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-ekz9] | |
 | [REQ-VUE-mebh] | |
@@ -1055,8 +1055,8 @@ the connection is broken rather than see a link that the schematic does not make
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-njcj No link passes through a sheet pin that has no hierarchical label of exactly the same name in its sub-sheet, nor through a hierarchical label that has no matching sheet pin. | |
-| REQ-VUE-ns00 The block of that sub-sheet is flagged "Unmatched sheet pin" or "Unmatched hierarchical label", with the name concerned. | |
+| REQ-VUE-njcj No link passes through a sheet pin that has no hierarchical label of exactly the same name in its sub-sheet, nor through a hierarchical label that has no matching sheet pin. | M V1 |
+| REQ-VUE-ns00 The block of that sub-sheet is flagged "Unmatched sheet pin" or "Unmatched hierarchical label", with the name concerned. | W V1 |
 | [REQ-VUE-g46d] | |
 
 ## Case: read which pin of a cable goes to which pin of the other board
@@ -1069,8 +1069,8 @@ link to show which signal meets which, and to know when that is only assumed.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-7ac1 By default, pin n of one connector goes with pin n of the other, and the cable link is marked "Assumed straight" as long as the user has not confirmed it. | |
-| REQ-VUE-zzfs The user can indicate, pin by pin, that the cable is crossed or remapped; her mapping is remembered with the pairing. | |
+| REQ-VUE-7ac1 By default, pin n of one connector goes with pin n of the other, and the cable link is marked "Assumed straight" as long as the user has not confirmed it. | W V1 |
+| REQ-VUE-zzfs The user can indicate, pin by pin, that the cable is crossed or remapped; her mapping is remembered with the pairing. | W V1 |
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-j962] | |
 | [REQ-VUE-gve9] | |
@@ -1084,7 +1084,7 @@ one, the same one at every opening, or nothing when it cannot tell.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-mvyx When several pairings meet the conditions for a proposal, the tool proposes the one whose connectors share the most signal names; on a tie, it proposes none and asks the question without a proposal. | |
+| REQ-VUE-mvyx When several pairings meet the conditions for a proposal, the tool proposes the one whose connectors share the most signal names; on a tie, it proposes none and asks the question without a proposal. | W V1 |
 | [REQ-VUE-kdt2] | |
 | [REQ-VUE-1yy0] | |
 
@@ -1095,7 +1095,7 @@ reopens the board and expects to find the same variant rather than the values wi
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1pny The displayed variant chosen by the user is remembered from one opening to the next, with the grouping. | |
+| REQ-VUE-1pny The displayed variant chosen by the user is remembered from one opening to the next, with the grouping. | W V1 |
 | [REQ-VUE-sdm2] | |
 | [REQ-VUE-fvax] | |
 
@@ -1107,7 +1107,7 @@ that variant.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-p97d When the remembered variant no longer exists in the project, the view shows the values without a variant and states "Variant no longer exists", with its name. | |
+| REQ-VUE-p97d When the remembered variant no longer exists in the project, the view shows the values without a variant and states "Variant no longer exists", with its name. | W V1 |
 | [REQ-VUE-sdm2] | |
 
 ## Case: two boards connected by several cables
@@ -1119,7 +1119,7 @@ not hide behind the serial one.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-6v7v Two boards can be connected by several cables: each connector pairing gives its own link, named after its two connectors. | |
+| REQ-VUE-6v7v Two boards can be connected by several cables: each connector pairing gives its own link, named after its two connectors. | W V1 |
 | [REQ-VUE-k78p] | |
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-e91r] | |
@@ -1134,8 +1134,8 @@ when a library names the shield in an unusual way.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-naa7 A connector pin is recognised as a shield when its number is `SH` or `MP`, or its name is `Shield`, `SH`, `Shell`, `MountPin`, `MP` or `PAD`, regardless of case. | |
-| REQ-VUE-3rx9 The user can mark a connector pin as a shield, or remove that mark; her choice is remembered with the pairing. | |
+| REQ-VUE-naa7 A connector pin is recognised as a shield when its number is `SH` or `MP`, or its name is `Shield`, `SH`, `Shell`, `MountPin`, `MP` or `PAD`, regardless of case. | W V1 |
+| REQ-VUE-3rx9 The user can mark a connector pin as a shield, or remove that mark; her choice is remembered with the pairing. | W V1 |
 | [REQ-VUE-4g6q] | |
 | [REQ-VUE-2gvj] | |
 
@@ -1147,7 +1147,7 @@ anyway and to know that something is missing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-fzn3 When the project file is corrupted and the root sheet is readable, the board is displayed and flagged "Corrupted project file"; information that only the project file holds is shown as unknown. | |
+| REQ-VUE-fzn3 When the project file is corrupted and the root sheet is readable, the board is displayed and flagged "Corrupted project file"; information that only the project file holds is shown as unknown. | W V1 |
 | [REQ-VUE-26gt] | |
 | [REQ-VUE-56y5] | |
 
@@ -1158,7 +1158,7 @@ that sub-sheet. The tool tells her the project changed; she reloads.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-8asb When the displayed level no longer exists after a reload, the view shows the closest level that still exists above it, with the note "Level no longer exists", with its path. | |
+| REQ-VUE-8asb When the displayed level no longer exists after a reload, the view shows the closest level that still exists above it, with the note "Level no longer exists", with its path. | W V1 |
 | [REQ-VUE-sv2k] | |
 
 ## Case: export a level with many blocks to PDF
@@ -1169,7 +1169,7 @@ in a size she can print.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-q33v The PDF export puts the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | |
+| REQ-VUE-q33v The PDF export puts the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | W V1 |
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-fmfg] | |
 
@@ -1181,7 +1181,7 @@ without losing the grouping saved the day before.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-sgs6 When saving the grouping or the product file fails, the confirmed choices stay in the open view, marked "Not saved" with the reason, and the file saved before is left unchanged. | |
+| REQ-VUE-sgs6 When saving the grouping or the product file fails, the confirmed choices stay in the open view, marked "Not saved" with the reason, and the file saved before is left unchanged. | W V1 |
 | [REQ-VUE-x1b9] | |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-8b95] | |
@@ -1194,7 +1194,7 @@ board, without having KiCad installed.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1kyv A grouping file that cannot be read is flagged "Unreadable grouping file"; the tool proposes the grouping again, and does not overwrite that file until the user confirms a new grouping. | |
+| REQ-VUE-1kyv A grouping file that cannot be read is flagged "Unreadable grouping file"; the tool proposes the grouping again, and does not overwrite that file until the user confirms a new grouping. | W V1 |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ymes] | |
 
@@ -1206,7 +1206,7 @@ must not confuse the author's group with the block the tool makes of the compone
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ebk7 When a group of the author carries the name of a block the tool creates ("Ungrouped"), both blocks are shown, and the author's block is followed by "(KiCad group)". | |
+| REQ-VUE-ebk7 When a group of the author carries the name of a block the tool creates ("Ungrouped"), both blocks are shown, and the author's block is followed by "(KiCad group)". | W V1 |
 | [REQ-VUE-wb0h] | |
 | [REQ-VUE-yq2s] | |
 
@@ -1218,7 +1218,7 @@ their names are duplicated, since they have none.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0p6s Groups without a name are not flagged "Duplicate group name"; each "Unnamed group" block is followed by the reference of the component with the lowest reference that it contains. | |
+| REQ-VUE-0p6s Groups without a name are not flagged "Duplicate group name"; each "Unnamed group" block is followed by the reference of the component with the lowest reference that it contains. | W V1 |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-2h63] | |
 | [REQ-VUE-pgyg] | |
@@ -1230,7 +1230,7 @@ called "main", in two different folders. She wants to know which board is which.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ztef When boards opened together have the same project name, each one is followed by the path of its folder. | |
+| REQ-VUE-ztef When boards opened together have the same project name, each one is followed by the path of its folder. | W V1 |
 | [REQ-VUE-ztdt] | |
 | [REQ-VUE-57m5] | |
 
@@ -1242,7 +1242,7 @@ title blocks disagree, without the tool guessing what a date written by hand mea
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ng7v Title block dates are compared as written: two dates written differently are different, even when they could mean the same day. | |
+| REQ-VUE-ng7v Title block dates are compared as written: two dates written differently are different, even when they could mean the same day. | C V1 |
 | [REQ-VUE-radn] | |
 | [REQ-VUE-ksk5] | |
 
@@ -1254,8 +1254,8 @@ first board and its cable links anyway, and to know why the second is missing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-4kvk When several boards are opened together and one of them cannot be opened at all, the other boards are displayed, and that board's block is marked "Board cannot be opened", with the reason. | |
-| REQ-VUE-x3an The number of components of a board that cannot be opened is displayed as "unknown", and the product's total is flagged incomplete; its pairings are kept and marked "Unverified". | |
+| REQ-VUE-4kvk When several boards are opened together and one of them cannot be opened at all, the other boards are displayed, and that board's block is marked "Board cannot be opened", with the reason. | W V1 |
+| REQ-VUE-x3an The number of components of a board that cannot be opened is displayed as "unknown", and the product's total is flagged incomplete; its pairings are kept and marked "Unverified". | W V1 |
 | [REQ-VUE-k231] | |
 | [REQ-VUE-6frx] | |
 | [REQ-VUE-2av5] | |
@@ -1268,8 +1268,8 @@ another computer, without the product file. Both need to know what each of them 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ygd3 What concerns a single board (grouping, displayed variant, ground choice) is saved in the grouping file, in the project folder, and a colleague who has the folder finds it. | |
-| REQ-VUE-2w29 What concerns several boards opened together (pairings, cable mapping, shield marks, same supply) is remembered on the user's own computer, and a colleague only finds it through the product file. | |
+| REQ-VUE-ygd3 What concerns a single board (grouping, displayed variant, ground choice) is saved in the grouping file, in the project folder, and a colleague who has the folder finds it. | S V1 |
+| REQ-VUE-2w29 What concerns several boards opened together (pairings, cable mapping, shield marks, same supply) is remembered on the user's own computer, and a colleague only finds it through the product file. | W V1 |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-k78p] | |
@@ -1283,7 +1283,7 @@ small blocks that belong together.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-m5qy On a proposed or confirmed grouping, the user can move a component to another block, create a block, rename a block, merge two blocks, and delete an empty block. | |
+| REQ-VUE-m5qy On a proposed or confirmed grouping, the user can move a component to another block, create a block, rename a block, merge two blocks, and delete an empty block. | S V1 |
 | [REQ-VUE-cq9g] | |
 | [REQ-VUE-sdzh] | |
 | [REQ-VUE-ysd7] | |
@@ -1297,8 +1297,8 @@ connectors offered for a cable, and a way to fix the tool's guess.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-tyst A component is a connector when the default reference of its library symbol starts with `J` or `P`, unless its placed reference starts with `JP`. | |
-| REQ-VUE-6mnp The user can mark a component as a connector, or remove that mark; her choice is remembered with the pairing. | |
+| REQ-VUE-tyst A component is a connector when the default reference of its library symbol starts with `J` or `P`, unless its placed reference starts with `JP`. | W V1 |
+| REQ-VUE-6mnp The user can mark a component as a connector, or remove that mark; her choice is remembered with the pairing. | W V1 |
 | [REQ-VUE-kzwv] | |
 | [REQ-VUE-gve9] | |
 | [REQ-VUE-kdt2] | |
@@ -1314,7 +1314,7 @@ emptied.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-w273 When the author has added sub-sheets since a grouping was confirmed, the confirmed grouping stays in place, the view states in one line how many sub-sheets were added and how many components are no longer found, and it offers to propose a grouping again. | |
+| REQ-VUE-w273 When the author has added sub-sheets since a grouping was confirmed, the confirmed grouping stays in place, the view states in one line how many sub-sheets were added and how many components are no longer found, and it offers to propose a grouping again. | W V1 |
 | [REQ-VUE-yrcb] | |
 | [REQ-VUE-mebh] | |
 | [REQ-VUE-aq7a] | |
@@ -1327,7 +1327,7 @@ folder. She saves her grouping and needs to know whose version is kept.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-g4j4 When the grouping file was changed on disk since the opening, saving does not overwrite it: the view says so, and the user chooses either to reload that file, losing her unsaved changes, or to replace it with her grouping. | |
+| REQ-VUE-g4j4 When the grouping file was changed on disk since the opening, saving does not overwrite it: the view says so, and the user chooses either to reload that file, losing her unsaved changes, or to replace it with her grouping. | W V1 |
 | [REQ-VUE-sgs6] | |
 | [REQ-VUE-1kyv] | |
 | [REQ-VUE-sv2k] | |
@@ -1354,7 +1354,7 @@ and never invents a signal name. She wants to tell the blocks apart before renam
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-x8qv A proposed block is named after the reference and value of its component with the most pins, for example "U3 · ATmega328P", until the user renames it. | |
+| REQ-VUE-x8qv A proposed block is named after the reference and value of its component with the most pins, for example "U3 · ATmega328P", until the user renames it. | M V1 |
 | [REQ-VUE-180t] | |
 | [REQ-VUE-m5qy] | |
 | [REQ-VUE-2h63] | |
@@ -1367,7 +1367,7 @@ sub-sheets" and wants to know what she will find there.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ke63 The block "Outside sub-sheets" does not open onto proposed blocks: its component list is shown, as for a sub-sheet with neither sub-sheet nor group. | |
+| REQ-VUE-ke63 The block "Outside sub-sheets" does not open onto proposed blocks: its component list is shown, as for a sub-sheet with neither sub-sheet nor group. | M V1 |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-gjxq] | |
 | [REQ-VUE-43pv] | |
@@ -1380,7 +1380,7 @@ wire `PWR_EN` without a junction dot. She wants the view to connect what KiCad c
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-jgn6 Two wires are connected only where an end of one meets an end of the other, or where a junction dot joins them; wires that merely cross, or a wire end resting on the middle of another wire without a junction dot, connect nothing. | |
+| REQ-VUE-jgn6 Two wires are connected only where an end of one meets an end of the other, or where a junction dot joins them; wires that merely cross, or a wire end resting on the middle of another wire without a junction dot, connect nothing. | M V1 |
 | [REQ-VUE-e5ca] | |
 | [REQ-VUE-ejb5] | |
 
@@ -1391,7 +1391,7 @@ and has no KiCad installed. She confirms a grouping on each and wants to find ea
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-5s82 Each project has its own grouping, even when two projects share a folder: confirming or changing the grouping of one leaves the other's unchanged. | |
+| REQ-VUE-5s82 Each project has its own grouping, even when two projects share a folder: confirming or changing the grouping of one leaves the other's unchanged. | S V1 |
 | [REQ-VUE-ygd3] | |
 | [REQ-VUE-ex5f] | |
 
@@ -1403,7 +1403,7 @@ as ground, then closes the tool.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yt7w A variant or ground choice is saved even when no grouping is confirmed, and is found again at the next opening. | |
+| REQ-VUE-yt7w A variant or ground choice is saved even when no grouping is confirmed, and is found again at the next opening. | W V1 |
 | [REQ-VUE-ygd3] | |
 | [REQ-VUE-1pny] | |
 | [REQ-VUE-1ksf] | |
@@ -1416,7 +1416,7 @@ three blocks share it, without the tool making up a name.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-fanq An unnamed signal that connects more than two blocks is drawn as a point marked "Unnamed signal", connected by a link to each of these blocks. | |
+| REQ-VUE-fanq An unnamed signal that connects more than two blocks is drawn as a point marked "Unnamed signal", connected by a link to each of these blocks. | S V1 |
 | [REQ-VUE-3eqh] | |
 | [REQ-VUE-dea6] | |
 | [REQ-VUE-180t] | |
@@ -1429,7 +1429,7 @@ not to a power net. She wants warnings only on the blocks that stand for a funct
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hyrv The blocks the tool creates ("Ungrouped", "Outside sub-sheets", "Outside sub-groups", "Power only") are never flagged "No power". | |
+| REQ-VUE-hyrv The blocks the tool creates ("Ungrouped", "Outside sub-sheets", "Outside sub-groups", "Power only") are never flagged "No power". | C V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
