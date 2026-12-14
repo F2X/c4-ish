@@ -535,7 +535,7 @@ from components, to be sure that no real part disappears from the count.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vjse A symbol that has no pin and that the author excluded from the BOM is treated as a mounting hole, a logo or a fiducial. | M V1 |
+| REQ-VUE-vjse A symbol that the author excluded from the BOM, and that has no pin or whose pins are all marked no connect, is treated as a mounting hole, a logo or a fiducial. | M V1 |
 | REQ-VUE-ppe4 A component that has no pin but appears in the BOM is counted and listed, and is not flagged "Unconnected". | W V1 |
 | [REQ-VUE-we3m] | |
 | [REQ-VUE-t608] | |
@@ -1462,3 +1462,39 @@ root sheet through the sheet pin `VCC_PIC`.
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-njcj] | |
 | [REQ-VUE-xqb1] | |
+
+## Case: mounting holes drawn with one pin
+
+An electronics engineer opens the KiCad demo `ecc83` without having KiCad installed. Its four
+mounting holes `P5` to `P8` each have one pin marked no connect, are excluded from the BOM, and use a
+mounting hole footprint; in `ecc83-pp_v2` their value reads `CONN_1`.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-vjse] | |
+| [REQ-VUE-we3m] | |
+| [REQ-VUE-bftj] | |
+| [REQ-VUE-w5w7] | |
+
+## Case: a net name written with an escaped slash
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. On the
+root sheet the label reads `VPP/MCLR`, which KiCad stores as `VPP{slash}MCLR`; the same net reaches
+the sub-sheet `pic_sockets` through the sheet pin `VPP-MCLR`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-2m9t A net name is shown as the author typed it: the escaped forms KiCad stores, such as `{slash}` for `/`, are displayed as the character they stand for. | |
+| [REQ-VUE-njcj] | |
+| [REQ-VUE-g46d] | |
+
+## Case: open a schematic saved by KiCad 9 or a development build
+
+An electronics engineer opens the KiCad demos without having KiCad installed. `ecc83` was saved by
+KiCad 9 (format `20250114`), `complex_hierarchy` by KiCad 10 (format `20260306`), and
+`pic_programmer` by a development build between the two (format `20260101`), which KiCad 10 opens.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-anfm A schematic saved by KiCad 9, or by a development build that KiCad 10 opens, is read like a KiCad 10 schematic. | |
+| [REQ-VUE-0cx8] | |
