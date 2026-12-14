@@ -1747,3 +1747,34 @@ An electronics engineer has opened the KiCad demo `ecc83-pp`; its blocks text ho
 |---|---|
 | REQ-VUE-zthj A block renamed in the text is shown with its new name, and its links stay attached to it. | |
 | [REQ-VUE-x8qv] | |
+
+## Case: a reference in the text that names no component
+
+An electronics engineer has opened the KiCad demo `pic_programmer`; its blocks text is in the project
+folder. In the text, she adds `R99` to a block, but the schematic has no component `R99`. She saves and
+reopens the project.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | |
+
+## Case: one component named in two blocks of the text
+
+An electronics engineer has opened the KiCad demo `ecc83-pp`; she has split its components into two
+blocks in the text, `Ampli` and `Power`, and named the capacitor `C1` in both. She saves and reopens the
+project.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-63gz A component named in two blocks of the text is shown in the first of them in the text, with the warning "In two blocks", naming the component and both blocks. | |
+| [REQ-VUE-me43] | |
+
+## Case: editing the text while the view is open
+
+An electronics engineer has opened the KiCad demo `ecc83-pp` and keeps the view open. In her editor,
+she renames the block `U1 · ECC83` to `Ampli` in the blocks text and saves.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-nyj8 When the blocks text is saved while the view is open, the view shows the change without the project being reopened. | |
+| [REQ-VUE-zthj] | |
