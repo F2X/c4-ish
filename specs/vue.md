@@ -22,9 +22,9 @@ component one by one.
 | REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | W V1 |
 | REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | W V1 |
 | REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | W V1 |
-| REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | M V1 |
+| REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool drafts blocks based on the connections, which the user corrects in the blocks text. | M V1 |
 | REQ-VUE-j9t0 A block marked "Proposed" in the text is shown marked "Proposed"; the mark goes when the user removes it from the text. | M V1 |
-| REQ-VUE-ymes A grouping confirmed by the user is remembered from one opening to the next. | S V1 |
+| REQ-VUE-ymes The blocks text is read at each opening: the user's corrections are found again from one opening to the next. | S V1 |
 | REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | W V1 |
 | REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | W V1 |
 | REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link carries the number of unnamed signals, next to the names of the others. | M V1 |
@@ -618,7 +618,7 @@ looking at.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-sv2k When a project file changes while the view is open, the view indicates it with "Project modified since opening", and the user reloads it when she decides. | W V1 |
+| REQ-VUE-sv2k When a KiCad file of the project changes while the view is open, the view indicates it with "Project modified since opening", and the user reloads it when she decides. | W V1 |
 | [REQ-VUE-ex5f] | |
 
 ## Case: reopen a board where the author added a component after a confirmed grouping
@@ -644,8 +644,8 @@ She wants to see what has changed since her confirmation.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-mebh A component deleted since the confirmation disappears from its block, and the view states in one line the components removed since the confirmation. | W V1 |
-| REQ-VUE-pqyy A block of the confirmed grouping that no longer has any component disappears, and the view flags it. | W V1 |
+| REQ-VUE-mebh A component deleted since the previous opening disappears from its block, and the view states in one line the components removed since the previous opening. | W V1 |
+| REQ-VUE-pqyy A block of the blocks text that has lost all its components since the previous opening disappears, and the view flags it. | W V1 |
 | [REQ-VUE-ymes] | |
 
 ## Case: reopen the same unchanged project
@@ -657,7 +657,7 @@ She wants yesterday's screenshot to still match what she sees.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-35yv Two openings of the same unchanged project propose the same grouping. | S V1 |
+| REQ-VUE-35yv Two openings of the same unchanged project that has no blocks text draft the same blocks. | S V1 |
 | REQ-VUE-7xp9 Two openings of the same unchanged project place the blocks in the same spot. | S V1 |
 | REQ-VUE-99vm Two exports of the same unchanged project, at the same level, are identical, apart from the export date. | W V1 |
 | [REQ-VUE-saz9] | |
@@ -1004,7 +1004,7 @@ treat it as such from now on.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1ksf The user can indicate that a power net is ground. Her choice is saved with the grouping. Without a choice, the name rule for ground applies. | W V1 |
+| REQ-VUE-1ksf The user can indicate in the blocks text that a power net is ground. Without a choice, the name rule for ground applies. | W V1 |
 | [REQ-VUE-ttzp] | |
 | [REQ-VUE-ge2v] | |
 
@@ -1195,7 +1195,7 @@ board, without having KiCad installed.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1kyv A grouping file that cannot be read is flagged "Unreadable grouping file"; the tool proposes the grouping again, and does not overwrite that file until the user confirms a new grouping. | W V1 |
+| REQ-VUE-1kyv A blocks text that cannot be read is flagged "Unreadable blocks text"; the tool shows the draft and never overwrites that text. | W V1 |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ymes] | |
 
@@ -1269,7 +1269,7 @@ another computer, without the product file. Both need to know what each of them 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ygd3 What concerns a single board (grouping, displayed variant, ground choice) is saved in the grouping file, in the project folder, and a colleague who has the folder finds it. | S V1 |
+| REQ-VUE-ygd3 What concerns a single board (blocks, displayed variant, ground choice) is kept in the blocks text, in the project folder, and a colleague who has the folder finds it. | S V1 |
 | REQ-VUE-2w29 What concerns several boards opened together (pairings, cable mapping, shield marks, same supply) is remembered on the user's own computer, and a colleague only finds it through the product file. | W V1 |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-fvax] | |
@@ -1404,7 +1404,7 @@ as ground, then closes the tool.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yt7w A variant or ground choice is saved even when no grouping is confirmed, and is found again at the next opening. | W V1 |
+| REQ-VUE-yt7w A variant or ground choice written in the blocks text is found again at the next opening, even when no block has been corrected. | W V1 |
 | [REQ-VUE-ygd3] | |
 | [REQ-VUE-1pny] | |
 | [REQ-VUE-1ksf] | |
@@ -1721,7 +1721,7 @@ drafts one block, `U1 · ECC83`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-rr3p At the first opening of a project, the tool writes the drafted blocks as text in the project folder, each block marked "Proposed"; from then on the text belongs to the user. | |
+| REQ-VUE-rr3p At the first opening of a project, the tool writes the drafted blocks as text in the project folder, each block marked "Proposed"; from then on the text belongs to the user, and the tool never rewrites it. | |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-j9t0] | |
 | [REQ-VUE-ex5f] | |
@@ -1756,7 +1756,7 @@ reopens the project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic, and no component renumbered since the previous opening, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | |
+| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic, and no component renumbered since the text named it, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | |
 
 ## Case: one component named in two blocks of the text
 
@@ -1811,7 +1811,7 @@ text still names `R14`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-nf7g When a component named in the blocks text has been renumbered in the schematic since the previous opening, it stays in the block that names its former reference, the text is not changed, and the warning "Renumbered in the schematic" names the former and the new reference. | |
+| REQ-VUE-nf7g When a component named in the blocks text has been renumbered in the schematic, it stays in the block that names its former reference until the text names its new reference; the text is not changed, and the warning "Renumbered in the schematic", naming the former and the new reference, is shown at each opening until then. | |
 | [REQ-VUE-yrcb] | |
 | [REQ-VUE-cqcv] | |
 | [REQ-VUE-rr3p] | |
