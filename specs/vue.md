@@ -1406,3 +1406,16 @@ as ground, then closes the tool.
 | [REQ-VUE-ygd3] | |
 | [REQ-VUE-1pny] | |
 | [REQ-VUE-1ksf] | |
+
+## Case: an unnamed signal shared by three blocks
+
+An electronics engineer opens a board, without having KiCad installed. One net without any label
+touches `R4` in the block "Sensor", `U2` in "Radio" and `U5` in "Memory". She wants to see that the
+three blocks share it, without the tool making up a name.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-fanq An unnamed signal that connects more than two blocks is drawn as a point marked "Unnamed signal", connected by a link to each of these blocks. | |
+| [REQ-VUE-3eqh] | |
+| [REQ-VUE-dea6] | |
+| [REQ-VUE-180t] | |
