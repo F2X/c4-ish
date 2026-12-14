@@ -1662,7 +1662,7 @@ on the sheet.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-wcq0 A power net enters a proposed block when a pin of one of its components is on that net, wherever the power symbol is drawn. | |
+| REQ-VUE-wcq0 A power net enters a proposed block when a pin of one of its components is on that net, wherever the power symbol is drawn. | M V1 |
 | [REQ-VUE-k2z4] | |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-w5w7] | |
@@ -1674,7 +1674,7 @@ jumper `JP1` is excluded from the BOM, but its pin 1 is wired to `VCC` and its p
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ra4a A symbol excluded from the BOM whose pins are wired is a component: it is counted, listed and checked like the others. | |
+| REQ-VUE-ra4a A symbol excluded from the BOM whose pins are wired is a component: it is counted, listed and checked like the others. | M V1 |
 | [REQ-VUE-vjse] | |
 | [REQ-VUE-rcm5] | |
 
@@ -1685,7 +1685,7 @@ component has at least one signal connection, so no component is connected only 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-841f A block the tool creates ("Ungrouped", "Power only") is not shown when it would hold no component. | |
+| REQ-VUE-841f A block the tool creates ("Ungrouped", "Power only") is not shown when it would hold no component. | S V1 |
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
 
@@ -1697,7 +1697,7 @@ root sheet holds 10 components and the sub-sheet file `ampli_ht` (29 components)
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-rd74 The top level shows the board's total number of components next to the project name (`complex_hierarchy`: 68). | |
+| REQ-VUE-rd74 The top level shows the board's total number of components next to the project name (`complex_hierarchy`: 68). | S V1 |
 | [REQ-VUE-5thg] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-41ey] | |
@@ -1710,5 +1710,5 @@ without choosing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-qjb2 When the user closes the "which project?" question without choosing, no project is opened and the tool stays as it was before the folder was chosen. | |
+| REQ-VUE-qjb2 When the user closes the "which project?" question without choosing, no project is opened and the tool stays as it was before the folder was chosen. | S V1 |
 | [REQ-VUE-gjkk] | |
