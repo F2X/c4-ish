@@ -1419,3 +1419,17 @@ three blocks share it, without the tool making up a name.
 | [REQ-VUE-3eqh] | |
 | [REQ-VUE-dea6] | |
 | [REQ-VUE-180t] | |
+
+## Case: a catch-all block with no power net
+
+An electronics engineer checks a board's wiring without having KiCad installed. The block
+"Ungrouped" that the tool made holds only the fuse `F1` and the connector `J2`, wired to signals and
+not to a power net. She wants warnings only on the blocks that stand for a function of the board.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-hyrv The blocks the tool creates ("Ungrouped", "Outside sub-sheets", "Outside sub-groups", "Power only") are never flagged "No power". | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-296b] | |
+| [REQ-VUE-ysd7] | |
+| [REQ-VUE-vabx] | |
