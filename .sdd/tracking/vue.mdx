@@ -763,12 +763,7 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-| Case | Decision | Choice | Reason | Situation | Result |
-|---|---|---|---|---|---|
-| C112 | Rule [REQ-VUE-41ey] (top level named after the project file) | ok | The title block is not unique: `ecc83-pp` and `ecc83-pp_v2` share "ECC Push-Pull". | Two `ecc83` projects opened one after the other. | Breadcrumbs `ecc83-pp` and `ecc83-pp_v2`. |
-| C112 | Citation [REQ-VUE-0dmc] | ok | The breadcrumb needs that name. | — | — |
-| C113 | Rule [REQ-VUE-vcpb] (a net continues through a sheet pin) | ok | Otherwise every pin of `pic_sockets` wired only to a hierarchical label reads as unconnected. | `DATA-RB7` in `pic_sockets`, partner pin on the root sheet. | No "Unconnected pin" on that pin. |
-| C113 | Citations [REQ-VUE-e5ca], [REQ-VUE-njcj], [REQ-VUE-es47] | ok | Connected pin; name match at the sheet pin; the flag the rule avoids. | — | — |
+None (checkpoints 15 and 16 confirmed by the PM).
 
 ## Open questions
 
@@ -786,7 +781,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 16 (C112, C113) — `ok`, or the corrections only.
+Your move: V1 priorities of the 6 new rules (all proposed M) — `ok`, or `ok sauf <rule> S · <rule> W`.
 
 ## Gap evaluation no. 6 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
@@ -803,7 +798,7 @@ Fresh subagent, spec, writing rules and the 3 demos only. 17 gaps (bounds 2, emp
 | G5 | Root labels `VPP{slash}MCLR` and `VPP/MCLR` | One net or two? Unverified | → PM |
 | G6, G7, G9–G16 | Ties, totals, read-only folder, unconfirmed edits, outside-set project, no sheet pin, order, first layout, undo, point tolerance | — | Not shown |
 
-Conflicts → PM: [REQ-VUE-ke63] settled (PM K A, reworded); [REQ-VUE-xqb1] kept (PM K B); version conflict settled (PM K A: anfm marks development files, gmt0 only for newer formats). G1, G5 investigated (kicad-label-midwire-facts.md: a label on a wire interior connects, a pin does not; `VPP{slash}MCLR` and `VPP/MCLR` are one net). G1 settled (PM K A). C109 (with G5), C110, C111 done in balanced; checkpoint 15 confirmed. C112, C113 done in balanced; checkpoint 16. Next: V1 priorities of the 6 new rules.
+Conflicts → PM: [REQ-VUE-ke63] settled (PM K A, reworded); [REQ-VUE-xqb1] kept (PM K B); version conflict settled (PM K A: anfm marks development files, gmt0 only for newer formats). G1, G5 investigated (kicad-label-midwire-facts.md: a label on a wire interior connects, a pin does not; `VPP{slash}MCLR` and `VPP/MCLR` are one net). G1 settled (PM K A). C109 (with G5), C110, C111 done in balanced; checkpoint 15 confirmed. C112, C113 done in balanced; checkpoint 16 confirmed. V1 priorities proposed: 6dzb, wtcj, j4hy, 296e, 41ey, vcpb all M.
 
 ## Gap evaluation no. 5 (sdd-gaps, 2026-12-14, after C96 and the projection)
 
