@@ -20,7 +20,7 @@ component one by one.
 | REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | |
 | REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | |
 | REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | |
-| REQ-VUE-saz9 When the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | |
+| REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | |
 | REQ-VUE-j9t0 As long as it is not confirmed, a proposed grouping shows its blocks marked "Proposed". | |
 | REQ-VUE-ymes A grouping confirmed by the user is remembered from one opening to the next. | |
 | REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | |
