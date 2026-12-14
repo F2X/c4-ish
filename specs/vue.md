@@ -18,6 +18,7 @@ component one by one.
 | REQ-VUE-me43 Each component of the schematic belongs to a single block, and none is forgotten. | M V1 |
 | REQ-VUE-g46d A link connects two blocks when they share at least one net, and it carries the name of the signals that pass through it. | M V1 |
 | REQ-VUE-rcm5 Each block displays its number of components, and their list when it is selected. | M V1 |
+| [REQ-VUE-b1kp] | |
 | REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | W V1 |
 | REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | W V1 |
 | REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | W V1 |
@@ -991,7 +992,7 @@ would.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-b1kp References are compared in natural order: the letters in alphabetical order, then the number as a number (C5 before R2, R2 before R10). | W V1 |
+| REQ-VUE-b1kp References are compared in natural order: the letters in alphabetical order, then the number as a number (C5 before R2, R2 before R10). | S V1 |
 | [REQ-VUE-2h63] | |
 
 ## Case: read a block whose ground has a name the tool does not recognise
