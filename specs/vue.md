@@ -1841,7 +1841,7 @@ included, and opens the project for the first time.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yqsr A user who has never saved the blocks text of a project sees no "New" or "Changed in the schematic" mark on it. | S V1 |
+| REQ-VUE-yqsr A project whose blocks text has never been saved shows no "New" or "Changed in the schematic" mark. | S V1 |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
 | [REQ-VUE-rr3p] | |

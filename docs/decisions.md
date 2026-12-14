@@ -153,6 +153,6 @@ Facts:
 
 Consequences:
 
-- [REQ-VUE-yqsr] ("A user who has never saved the blocks text of a project sees no mark") no longer matches: the marks belong to the folder. Rewording waits for the PM.
+- [REQ-VUE-yqsr] reworded by the PM on 2026-12-14, since the marks belong to the folder: "A project whose blocks text has never been saved shows no "New" or "Changed in the schematic" mark."
 - The tool writes only in `.c4-ish/`, never the blocks text ([REQ-VUE-rr3p] holds).
 - Gap for the next gap evaluation: a blocks text saved while the command is not running is only noticed at the next opening; the schematic of that moment becomes the reference, and the schematic changes made in between are not marked.
