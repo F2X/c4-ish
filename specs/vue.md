@@ -1788,7 +1788,7 @@ She reopens the project; her text does not name `R22`.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "Ungrouped"; the tool does not add it to the text. | |
-| REQ-VUE-a40w When a component has been added to the schematic since the previous opening, it is marked "New", and the blocks it connects to are marked "Changed in the schematic". | |
+| REQ-VUE-a40w When a component has been added to the schematic since the user last saved the blocks text, it is marked "New", and the blocks it connects to are marked "Changed in the schematic"; the marks stay at each opening until the user next saves the blocks text. | |
 | [REQ-VUE-rr3p] | |
 | [REQ-VUE-me43] | |
 
@@ -1800,7 +1800,7 @@ project; her text still names `R14`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1vgf When a component named in the blocks text has been removed from the schematic since the previous opening, the block that named it is marked "Changed in the schematic". | |
+| REQ-VUE-1vgf When a component named in the blocks text has been removed from the schematic since the user last saved the blocks text, the block that named it is marked "Changed in the schematic" until the user next saves the blocks text. | |
 | [REQ-VUE-cqcv] | |
 
 ## Case: the author renumbers a component the user had placed
@@ -1831,3 +1831,28 @@ project.
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-ke63] | |
+
+## Case: schematic changes seen over several openings and by a colleague
+
+An electronics engineer has corrected and saved the blocks text of the KiCad demo `pic_programmer`. On
+Tuesday the author adds the resistor `R22` in KiCad. On Wednesday she opens the project, closes it, and
+opens it again without touching the text. The same Wednesday, a colleague clones the folder, blocks text
+included, and opens the project for the first time.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-yqsr A user who has never saved the blocks text of a project sees no "New" or "Changed in the schematic" mark on it. | |
+| [REQ-VUE-a40w] | |
+| [REQ-VUE-1vgf] | |
+| [REQ-VUE-rr3p] | |
+
+## Case: a partly unreadable blocks text
+
+An electronics engineer edits the blocks text of the KiCad demo `ecc83-pp`: she leaves a block without a
+name and misspells the mark "Proposed" as `Proposd` on another block. She saves and reopens the project.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-cjbn A part of the blocks text that the tool cannot read is ignored and pointed out with the warning "Unreadable line" and its line number; the rest of the text still applies. | |
+| [REQ-VUE-1kyv] | |
+| [REQ-VUE-cqcv] | |

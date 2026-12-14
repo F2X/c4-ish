@@ -129,10 +129,10 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C131 · The author deletes `R14`, which the user had moved |
 | ✅ Done (PM: K A) (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R23` while the user's text names `R14` |
 | ✅ Done (PM: K A) (gap G1, evaluation no. 9, auto-accepted) | C133 · `pic_programmer`: the user moves `R14` (root) into the sheet block `pic_sockets`, or renames `pic_sockets` in the text |
-| ▶️ Current (stopped for the PM: [REQ-VUE-a40w], [REQ-VUE-1vgf]) (gap G2, evaluation no. 9, auto-accepted) | C134 · A colleague clones the folder with the blocks text already in it and has never opened the project: what is "since the previous opening" for him? |
-| ▶️ Current (stopped for the PM: [REQ-VUE-a40w], [REQ-VUE-1vgf]) (gap G3, evaluation no. 9, auto-accepted) | C135 · `R22` added on Tuesday; she opens on Wednesday, then again: when do "New" and "Changed in the schematic" go? |
-| ⏳ To do (gap G4, evaluation no. 9, auto-accepted) | C136 · The author swaps the numbers of `R14` and `R20`, both named in the text |
-| ⏳ To do (gap G5, evaluation no. 9, auto-accepted) | C137 · Part of the text is invalid (a block without a name, `Proposd`, an empty file) |
+| ✅ Done (PM: K B) (gap G2, evaluation no. 9, auto-accepted) | C134 · A colleague clones the folder with the blocks text already in it and has never opened the project: what is "since the previous opening" for him? |
+| ✅ Done (PM: K B) (gap G3, evaluation no. 9, auto-accepted) | C135 · `R22` added on Tuesday; she opens on Wednesday, then again: when do "New" and "Changed in the schematic" go? |
+| ▶️ Current (stopped for the PM: rests on the To verify of C132) (gap G4, evaluation no. 9, auto-accepted) | C136 · The author swaps the numbers of `R14` and `R20`, both named in the text |
+| ✅ Done (balanced) (gap G5, evaluation no. 9, auto-accepted) | C137 · Part of the text is invalid (a block without a name, `Proposd`, an empty file) |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -800,7 +800,11 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-None (checkpoints 21, 22 and 23 confirmed by the PM). Candidate cases C124–C132 all done.
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| C137 | Rule [REQ-VUE-cjbn] (unreadable part ignored, line pointed out, rest applies) | ok | Same logic as [REQ-VUE-cqcv]: one slip must not throw away the rest; [REQ-VUE-1kyv] keeps the case of a wholly unreadable text. | `ecc83-pp`: a block without a name, `Proposd`. | "Unreadable line" with its number for each; the other blocks shown. |
+
+Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare with "the previous opening", while [REQ-VUE-a40w] and [REQ-VUE-1vgf] now compare with the user's last save of the blocks text (C134/C135, PM K B).
 
 ## Open questions
 
@@ -819,7 +823,7 @@ None (checkpoints 21, 22 and 23 confirmed by the PM). Candidate cases C124–C13
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: C134 + C135, the reference point of the change marks — `K A`, `K B` or `K C`.
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: C136 (swapped references) rests on the renumbering fact — `enquête`, `de côté` (with your reason) or `K C`.
 
 ## Gap evaluation no. 9 (sdd-gaps, 2026-12-14, V1 scope after the new intent: blocks kept as text)
 
