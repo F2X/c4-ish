@@ -24,3 +24,25 @@ Consequences:
 
 - The language service (reading KiCad files and the blocks text, computing blocks, links and warnings) is a unit of its own, used by the page today and by an editor extension, a static build, exports or an AI-assistant server later (the spec's `Projection:` line).
 - The command needs read and write access to the project folder; a read-only folder at first opening is gap G7 of evaluation no. 9 (not shown).
+
+## D2 · Language and stack · 2026-12-14 · decided (PM: A)
+
+Decision: **A**, TypeScript for every unit: the language service, the local command and the page.
+
+| Option | Summary | Verdict |
+|---|---|---|
+| A | TypeScript everywhere | Chosen |
+| B | Language service in Rust, page in TypeScript | Rejected: two languages, and a bridge (one binary per platform, or WASM) for the editor extension and the AI-assistant server |
+| C | Rust compiled to WASM inside a TypeScript shell | Rejected: two languages plus a WASM toolchain to reuse 259 lines |
+
+Facts:
+
+| Fact | Source |
+|---|---|
+| The KiCad S-expression reader of forged is `crates/forged-interop-kicad/src/sexpr.rs`, 259 lines, importing only `std`; only `board.rs` depends on `forged-board` and `forged-kernel` | `~/perso/forged`, read on 2026-12-14 |
+| LikeC4, its VS Code extension and its MCP server are TypeScript | D1 facts (LikeC4 README) |
+
+Consequences:
+
+- The S-expression reader is ported from `sexpr.rs` to TypeScript, with its error cases.
+- How the user installs the command (through Node, or as a standalone binary) is a decision of its own: D3.
