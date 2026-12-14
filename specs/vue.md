@@ -1688,3 +1688,27 @@ component has at least one signal connection, so no component is connected only 
 | REQ-VUE-841f A block the tool creates ("Ungrouped", "Power only") is not shown when it would hold no component. | |
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
+
+## Case: the total of a board with a reused sub-sheet
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` without having KiCad installed. The
+root sheet holds 10 components and the sub-sheet file `ampli_ht` (29 components) is used twice, as
+`ampli_ht_vertical` and `ampli_ht_horizontal`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-rd74 The top level shows the board's total number of components next to the project name (`complex_hierarchy`: 68). | |
+| [REQ-VUE-5thg] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-41ey] | |
+
+## Case: no project chosen in a folder with two projects
+
+An electronics engineer opens the folder of the KiCad demo `ecc83` without having KiCad installed.
+The tool asks which project to open, `ecc83-pp` or `ecc83-pp_v2`, and she closes the question
+without choosing.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-qjb2 When the user closes the "which project?" question without choosing, no project is opened and the tool stays as it was before the folder was chosen. | |
+| [REQ-VUE-gjkk] | |
