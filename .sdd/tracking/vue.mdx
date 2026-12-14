@@ -765,7 +765,24 @@ None.
 
 ## The PM's move
 
-Your move: `fin` (spec V1 done), or `trous` (gap evaluation no. 6 on the V1 scope).
+Your move: conflict [REQ-VUE-ke63] on pic_programmer (about 50 components in one flat block) — `K A`, `K B` or `K ?`.
+
+## Gap evaluation no. 6 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
+
+Fresh subagent, spec, writing rules and the 3 demos only. 17 gaps (bounds 2, empty or missing values 2, duplicates 5, order and concurrency 3, rights and roles 1, dates and time zones 0, volumes 1, cancellations and rollbacks 2, errors 1), 3 conflicts, 5 out of scope. Balanced: budget 5.
+
+| Gap | Theme | Question | Status |
+|---|---|---|---|
+| G2 | Three names for one net (`VPP{slash}MCLR`, sheet pin and hierarchical label `VPP-MCLR`) | Which name does the link carry? | ⏳ To do (gap G2, evaluation no. 6, auto-accepted) · C109 |
+| G3 | Pins shared by the units of `U2` (74LS125) | Is a shared pin counted once? | ⏳ To do (gap G3, evaluation no. 6, auto-accepted) · C110 |
+| G4 | Multi-unit `U1` in an `ecc83` proposal | Whole component in one block? | ⏳ To do (gap G4, evaluation no. 6, auto-accepted) · C111 |
+| G8 | Name of the top level | Project file name, title, or fixed word? | ⏳ To do (gap G8, evaluation no. 6, auto-accepted) · C112 |
+| G17 | Pin reaching its partner only through a sheet pin | Connected? | ⏳ To do (gap G17, evaluation no. 6, auto-accepted) · C113 |
+| G1 | Label on the interior of a wire (19 of 25 in `pic_sockets`) | Does it connect? Rests on an unverified KiCad fact | → PM |
+| G5 | Root labels `VPP{slash}MCLR` and `VPP/MCLR` | One net or two? Unverified | → PM |
+| G6, G7, G9–G16 | Ties, totals, read-only folder, unconfirmed edits, outside-set project, no sheet pin, order, first layout, undo, point tolerance | — | Not shown |
+
+Conflicts → PM: [REQ-VUE-ke63]/[REQ-VUE-43pv] on `pic_programmer` (about 50 components in one flat "Outside sub-sheets", view of 2 blocks and 1 link); [REQ-VUE-xqb1] on `complex_hierarchy` (3 blocks, 0 links); [REQ-VUE-gmt0]/[REQ-VUE-yjjw] (W V1) against [REQ-VUE-anfm] (M V1) on format 20260101.
 
 ## Gap evaluation no. 5 (sdd-gaps, 2026-12-14, after C96 and the projection)
 
