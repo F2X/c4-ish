@@ -1498,3 +1498,16 @@ KiCad 9 (format `20250114`), `complex_hierarchy` by KiCad 10 (format `20260306`)
 |---|---|
 | REQ-VUE-anfm A schematic saved by KiCad 9, or by a development build that KiCad 10 opens, is read like a KiCad 10 schematic. | |
 | [REQ-VUE-0cx8] | |
+
+## Case: power flags placed on several nets
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. The
+author placed a `PWR_FLAG` symbol on `GND` and another on `VPP`; KiCad uses it only for its
+electrical rules check and never exports it as a net.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-7vg5 A `PWR_FLAG` symbol joins no blocks, does not count as a power net entering its block, and gives its name to no net. | |
+| [REQ-VUE-aajx] | |
+| [REQ-VUE-k2z4] | |
+| [REQ-VUE-w5w7] | |
