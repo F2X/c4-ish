@@ -1458,7 +1458,7 @@ root sheet through the sheet pin `VCC_PIC`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-z134 A net that enters a sub-sheet through a sheet pin counts as a power net entering that block when, on the parent sheet, it carries a power symbol. | M V1 |
+| REQ-VUE-z134 A net that enters a sub-sheet through a sheet pin counts as a power net entering that block when, on the parent sheet, it carries a power symbol. | W V1 |
 | [REQ-VUE-k2z4] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-njcj] | |
