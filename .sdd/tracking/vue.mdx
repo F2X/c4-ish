@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. Next: the 18 in-scope gaps not shown, the MVP phase, or end of exploration.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 rests on an unverified fact → PM. 13 low gaps not shown.
 
 ## The intention
 
@@ -109,6 +109,10 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (auto) (gap G6, evaluation no. 4, auto-accepted) | C89 · Which edits can the user make on a proposed or confirmed grouping (move, rename, create, split, merge, delete a block)? |
 | ✅ Done (auto) (gap G1, evaluation no. 4, after investigation) | C90 · Which components count as connectors for cable pairing? Facts: kicad-connector-id-facts (default Reference prefix J/P covers 100 % of official connectors; library name alone wrongly includes 8 test points; free prefixes in third-party libs). |
 | ✅ Covered by the connection conflict (PM: K A) (gap G22, evaluation no. 4, after investigation) | C91 · Does a pin touching another pin, with no wire, count as connected? Facts: kicad-pin-touch-facts (yes: KiCad connects everything sharing a point; 60 pin-on-pin points in 23 of 99 real files). |
+| ⏳ To do (gap G5, evaluation no. 4, auto-accepted) | C92 · The grouping file changed on disk since opening (a colleague pulled a 7-block version while the view holds 5 confirmed blocks): does her save overwrite it, merge, or warn? |
+| ⏳ To do (gap G7, evaluation no. 4, auto-accepted) | C93 · Is there a target for the number or size of proposed blocks (a 300-component sheet gives 1 block or 150 blocks of 2)? |
+| ⏳ To do (gap G8, evaluation no. 4, auto-accepted) | C94 · How is a proposed block named, since the tool cannot know its function and must not invent a signal name? |
+| ⏳ To do (gap G24, evaluation no. 4, auto-accepted) | C95 · Is a grouping proposed for the "Outside sub-sheets" block (3 sub-sheets and 40 loose components on the root sheet)? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -458,7 +462,7 @@ Accepted (with anchor), cited and refused.
 
 ## Auto-accepted, not reviewed
 
-None. C69–C90 confirmed by the PM (checkpoints 1 to 9).
+Gaps G5, G7, G8, G24 (evaluation no. 4) accepted as candidate cases C92–C95.
 
 ## Open questions
 
@@ -476,7 +480,7 @@ None.
 
 ## The PM's move
 
-Your move: `trous` (next 5 in-scope gaps), `MVP` or `fin`.
+Your move: G25 (sub-sheets added after confirmation, rests on an unverified fact) — `enquête`, `de côté` or `K B`.
 
 ## Gap evaluation no. 4 (sdd-gaps, 2026-12-12, after C86 and the 4 conflicts)
 
@@ -490,7 +494,9 @@ Fresh subagent, spec and writing rules only. 31 gaps (bounds 9, empty or missing
 | G1 | Cables and pins | Which components count as connectors for pairing? | PM: investigation (kicad-connector-id-facts) → C90 |
 | G22 | Reading connections | Pin touching pin without a wire: connected? | PM: investigation (kicad-pin-touch-facts) → C91 |
 | G3, G16, G17, G18, G30 | Several boards | Connector in two pairings; remove a board; variant per board or product; power marking across a cable; same folder twice | Not shown |
-| G5, G7, G8, G9, G24, G25 | Grouping proposal and edits | Grouping file changed on disk; block count target; proposed block names; unconnected component; proposal outside sub-sheets; sub-sheets added after confirmation | Not shown |
+| G9 | Grouping proposal and edits | Unconnected component in a proposal | Not shown |
+| G5, G7, G8, G24 | Grouping proposal | Grouping file changed on disk; block count target; proposed block names; proposal outside sub-sheets | Accepted (auto) as C92–C95 |
+| G25 | Grouping after restructuring | Sub-sheets added after confirmation. To verify: does KiCad keep a symbol's identifier when it moves to another sheet? | PM |
 | G19, G20, G21 | Cables and pins | Power onto a signal; pin n for alphanumeric numbers; unequal connectors' extra pins | Not shown |
 | G28, G31 | Reading connections | Sheet files outside the folder or different case; local labels inside a sub-sheet | Not shown |
 | G10, G11, G12, G13, G14, G15, G23, G26, G27, G29 | Volumes, export, missing values | Empty block; very large level; 200 signals on a link; flag flood; export failure; project choice dismissed; identical lowest reference; file events; export date format; empty reference | Not shown |
