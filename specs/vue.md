@@ -83,8 +83,9 @@ She wants the view to show her what was forgotten, without rereading each compon
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-bftj A component none of whose pins is connected to a wire is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins as no connect. | |
-| REQ-VUE-es47 A component only some of whose pins are connected to a wire, and another of whose pins is connected to no wire without the author having marked it no connect, is flagged "Unconnected pin", with the number of pins concerned. | |
+| REQ-VUE-e5ca A pin is connected when its end shares a point with a wire, another pin, a label or a power symbol. | |
+| REQ-VUE-bftj A component none of whose pins is connected is flagged "Unconnected", on its block and in the block's list, unless the author marked all its pins as no connect. | |
+| REQ-VUE-es47 A component only some of whose pins are connected, and another of whose pins is not connected without the author having marked it no connect, is flagged "Unconnected pin", with the number of pins concerned. | |
 | REQ-VUE-we3m Mounting holes, logos and fiducials are not components: they are neither counted, nor listed, nor flagged "Unconnected". | |
 | REQ-VUE-t608 Mounting holes and logos are not drawn in the view. | |
 | REQ-VUE-ke4h A block whose content is known and into which no net marked as power by the author enters is flagged "No power". | |
@@ -190,7 +191,7 @@ is not, and know what to do.
 ## Case: check the wiring of a board where a block has unknown content
 
 Before manufacturing, an electronics engineer checks the wiring of a board without having
-KiCad installed: the tool flags components connected to no wire and blocks into which no
+KiCad installed: the tool flags components connected to nothing and blocks into which no
 power net enters. The schematic is organised in nested sheets, and a sub-sheet is missing
 from the folder: of the corresponding block, only the sheet pins are known. She does not
 want a false alarm on this block, but she wants to know that it was not checked.
@@ -296,7 +297,7 @@ drowned under power links.
 | REQ-VUE-gsx5 Two nets whose names differ only by case are two different nets: "SDA" and "sda" do not connect two blocks. | |
 | REQ-VUE-601h On a single-sheet schematic, local labels of the same name also connect the blocks to each other. On different sheets, they do not connect them. | |
 | REQ-VUE-a5qe An invisible power pin connects the component to the power net of the same name, and counts as a power net entering its block. | |
-| REQ-VUE-ejb5 A label or a symbol that touches no wire connects nothing. | |
+| REQ-VUE-ejb5 A label or a symbol whose connection point shares no point with a wire or a pin connects nothing. | |
 | REQ-VUE-86c2 When two nets differ only by case, they are flagged "Similar names" in the flag summary. | |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
@@ -1242,3 +1243,45 @@ title blocks disagree, without the tool guessing what a date written by hand mea
 | REQ-VUE-ng7v Title block dates are compared as written: two dates written differently are different, even when they could mean the same day. | |
 | [REQ-VUE-radn] | |
 | [REQ-VUE-ksk5] | |
+
+## Case: one board of a product cannot be opened
+
+An electronics engineer opens two boards of the same product together, without having KiCad
+installed. The first opens normally; the root sheet of the second is corrupted. She wants to see the
+first board and its cable links anyway, and to know why the second is missing.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-4kvk When several boards are opened together and one of them cannot be opened at all, the other boards are displayed, and that board's block is marked "Board cannot be opened", with the reason. | |
+| REQ-VUE-x3an The number of components of a board that cannot be opened is displayed as "unknown", and the product's total is flagged incomplete; its pairings are kept and marked "Unverified". | |
+| [REQ-VUE-k231] | |
+| [REQ-VUE-6frx] | |
+| [REQ-VUE-2av5] | |
+
+## Case: a colleague opens the same boards without the product file
+
+An electronics engineer opened two boards together, paired their connectors, marked a shield pin and
+a crossed cable, all without having KiCad installed. A colleague opens the same two boards on
+another computer, without the product file. Both need to know what each of them will find.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ygd3 What concerns a single board (grouping, displayed variant, ground choice) is saved in the grouping file, in the project folder, and a colleague who has the folder finds it. | |
+| REQ-VUE-2w29 What concerns several boards opened together (pairings, cable mapping, shield marks, same supply) is remembered on the user's own computer, and a colleague only finds it through the product file. | |
+| [REQ-VUE-ex5f] | |
+| [REQ-VUE-fvax] | |
+| [REQ-VUE-k78p] | |
+| [REQ-VUE-8b95] | |
+
+## Case: adjust a proposed or confirmed grouping
+
+An electronics engineer looks at the grouping the tool proposed, without having KiCad installed. A
+block mixes the sensor and its filter; she wants to split it in two, name both halves, and merge two
+small blocks that belong together.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-m5qy On a proposed or confirmed grouping, the user can move a component to another block, create a block, rename a block, merge two blocks, and delete an empty block. | |
+| [REQ-VUE-cq9g] | |
+| [REQ-VUE-sdzh] | |
+| [REQ-VUE-ysd7] | |

@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; G1 investigated → C90. G22 investigated → C91.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 done in auto; checkpoint 8. Next: C90.
 
 ## The intention
 
@@ -104,11 +104,11 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C84 · Two unnamed groups: flagged as duplicate names? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C85 · Two boards opened together with the same project name: how are they told apart? |
 | ✅ Done (auto) (gap, evaluation no. 3, auto-accepted) | C86 · Title block date compared as a date or as free text? |
-| ⏳ To do (gap G2, evaluation no. 4, auto-accepted) | C87 · One board of several cannot be opened at all (corrupted root sheet): whole product refused, or that board marked and the others shown? |
-| ⏳ To do (gap G4, evaluation no. 4, auto-accepted) | C88 · Where are remembered openings, pairings, shield marks and ground choices stored, and does a colleague see them without the product file? |
-| ⏳ To do (gap G6, evaluation no. 4, auto-accepted) | C89 · Which edits can the user make on a proposed or confirmed grouping (move, rename, create, split, merge, delete a block)? |
+| ✅ Done (auto) (gap G2, evaluation no. 4, auto-accepted) | C87 · One board of several cannot be opened at all (corrupted root sheet): whole product refused, or that board marked and the others shown? |
+| ✅ Done (auto) (gap G4, evaluation no. 4, auto-accepted) | C88 · Where are remembered openings, pairings, shield marks and ground choices stored, and does a colleague see them without the product file? |
+| ✅ Done (auto) (gap G6, evaluation no. 4, auto-accepted) | C89 · Which edits can the user make on a proposed or confirmed grouping (move, rename, create, split, merge, delete a block)? |
 | ⏳ To do (gap G1, evaluation no. 4, after investigation) | C90 · Which components count as connectors for cable pairing? Facts: kicad-connector-id-facts (default Reference prefix J/P covers 100 % of official connectors; library name alone wrongly includes 8 test points; free prefixes in third-party libs). |
-| ⏳ To do (gap G22, evaluation no. 4, after investigation) | C91 · Does a pin touching another pin, with no wire, count as connected? Facts: kicad-pin-touch-facts (yes: KiCad connects everything sharing a point; 60 pin-on-pin points in 23 of 99 real files). |
+| ✅ Covered by the connection conflict (PM: K A) (gap G22, evaluation no. 4, after investigation) | C91 · Does a pin touching another pin, with no wire, count as connected? Facts: kicad-pin-touch-facts (yes: KiCad connects everything sharing a point; 60 pin-on-pin points in 23 of 99 real files). |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -441,18 +441,31 @@ Accepted (with anchor), cited and refused.
 | ✅ Accepted (conflict 2) | [REQ-VUE-q7s6] | User confirms two power names are the same supply; no "Crossed power", remembered. [REQ-VUE-7efm] kept. | — |
 | ✅ Reworded (conflict 3) | [REQ-VUE-45pe] | Looping block not counted; total now flagged incomplete. | — |
 | ✅ Reworded (conflict 4) | [REQ-VUE-ex5f] | Never modifies KiCad files; only writes the grouping file in the project folder. [REQ-VUE-fvax] kept. | — |
+| ✅ Accepted (connection conflict) | [REQ-VUE-e5ca] | A pin is connected when its end shares a point with a wire, a pin, a label or a power symbol. | — |
+| ✅ Reworded (connection conflict) | [REQ-VUE-bftj], [REQ-VUE-es47], [REQ-VUE-ejb5] | "connected to a wire" → "connected"; ejb5: shares no point with a wire or a pin. | — |
+| ✅ Auto-accepted (C87) | [REQ-VUE-4kvk], [REQ-VUE-x3an] | One board cannot be opened: others shown, block marked, total incomplete, pairings Unverified. | — |
+| ✅ Auto-cited (C87) | [REQ-VUE-k231], [REQ-VUE-6frx], [REQ-VUE-2av5] | Reason; board not found; pairings Unverified | — |
+| ✅ Auto-accepted (C88) | [REQ-VUE-ygd3], [REQ-VUE-2w29] | Single-board choices in the grouping file; multi-board choices on the user's computer, shared via the product file. | — |
+| ✅ Auto-cited (C88) | [REQ-VUE-ex5f], [REQ-VUE-fvax], [REQ-VUE-k78p], [REQ-VUE-8b95] | Only the grouping file in the project folder; remembered pairings; product file | — |
+| ✅ Auto-accepted (C89) | [REQ-VUE-m5qy] | Grouping edits: move, create, rename, merge, delete an empty block. | — |
+| ✅ Auto-cited (C89) | [REQ-VUE-cq9g], [REQ-VUE-sdzh], [REQ-VUE-ysd7] | Cancel confirmation; back to proposal; move power-only components | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
 ## Auto-accepted, not reviewed
 
-| Gap | Choice | Reason | Example |
-|---|---|---|---|
-| G2 → C87 | accepted as candidate case | High impact: decides whether a multi-board product opens at all. | Léa opens "main" and "radio" together; the root sheet of "radio" is corrupted. |
-| G4 → C88 | accepted as candidate case | High impact: four rules say "remembered" without saying where. | A colleague opens the same two boards without the product file. |
-| G6 → C89 | accepted as candidate case | High impact: the grouping cases assume edits that no rule lists. | Léa wants to split a confirmed block in two. |
-| G1 → C90 | accepted as candidate case (after PM's investigation) | Measured fact now available; the case decides the rule. | `JP1`, a 2-pin solder jumper, next to `J1`, a USB connector. |
-| G22 → C91 | accepted as candidate case (after PM's investigation) | Measured: KiCad connects pins sharing a point, common in real files. | A regulator pin touching an inductor pin with no wire. |
+Gap evaluation no. 4: G2, G4, G6, G1, G22 accepted as C87–C91 (shown to the PM 2026-12-12).
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| C87 | Rule [REQ-VUE-4kvk] (one board unopenable: the others shown, its block marked) | ok | Same treatment as a board not found; refusing the whole product would hide what reads fine. | Léa opens "main" and "radio" together; the root sheet of "radio" is corrupted. | She sees "main" and a "radio" block marked "Board cannot be opened: corrupted root sheet". |
+| C87 | Rule [REQ-VUE-x3an] (its count unknown, total incomplete, pairings "Unverified") | ok | Mirrors [REQ-VUE-evzz] and [REQ-VUE-2av5] for a board not found. | Same product; `J1` of "main" was paired with `J4` of "radio". | "radio: unknown", product total "(incomplete)", the `J1`–`J4` link marked "Unverified". |
+| C87 | Citations [REQ-VUE-k231] (reason in plain words), [REQ-VUE-6frx] (board not found), [REQ-VUE-2av5] (pairings kept, Unverified) | ok | Same wording of reasons as for a single board. | "radio" is in the old KiCad 5 format instead. | The block says "Board cannot be opened: old KiCad 4 or 5 format". |
+| C88 | Rule [REQ-VUE-ygd3] (single-board choices in the grouping file) | ok | [REQ-VUE-ex5f] allows only the grouping file in the project folder; variant and ground already travel with it. | Léa chose the "High-end" variant and marked `AGND` as ground; a colleague clones the board's folder. | The colleague sees the same grouping, variant and ground. |
+| C88 | Rule [REQ-VUE-2w29] (multi-board choices on her computer; shared through the product file) | ok | A pairing belongs to no single board folder; writing it in one of them would pick a side. | Léa paired `J1`–`J4`, marked `SH` as shield and a crossed cable; the colleague opens both boards without the product file. | The colleague is asked the pairing question; once Léa sends the product file, the colleague gets her pairing, marks and mapping. |
+| C88 | Citations [REQ-VUE-ex5f], [REQ-VUE-fvax], [REQ-VUE-k78p], [REQ-VUE-8b95] | ok | They frame where each choice can live. | Léa reopens the two boards the next day on her computer. | Her pairing and marks are there. |
+| C89 | Rule [REQ-VUE-m5qy] (move, create, rename, merge, delete an empty block) | ok | Splitting is create + move; these five cover the cases the grouping rules assume. | The proposal puts the sensor `U3` and its filter `R7`, `C9` in one block. | She creates "Filter", moves `R7` and `C9` into it, renames the first block "Sensor". |
+| C89 | Citations [REQ-VUE-cq9g] (cancel a confirmation), [REQ-VUE-sdzh] (back to the original proposal), [REQ-VUE-ysd7] (move power-only components) | ok | The edits are the "adjustments" these rules already mention. | She regrets her edits. | Back to the original proposal erases them. |
 
 ## Open questions
 
@@ -470,7 +483,7 @@ None.
 
 ## The PM's move
 
-Your move: G22 — `enquête`, `ok` (candidate case, fact checked when played) or `écarté <reason>`.
+Your move: checkpoint 8 (C87, C88, C89) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 4 (sdd-gaps, 2026-12-12, after C86 and the 4 conflicts)
 
@@ -489,7 +502,7 @@ Fresh subagent, spec and writing rules only. 31 gaps (bounds 9, empty or missing
 | G28, G31 | Reading connections | Sheet files outside the folder or different case; local labels inside a sub-sheet | Not shown |
 | G10, G11, G12, G13, G14, G15, G23, G26, G27, G29 | Volumes, export, missing values | Empty block; very large level; 200 signals on a link; flag flood; export failure; project choice dismissed; identical lowest reference; file events; export date format; empty reference | Not shown |
 
-Conflicts (not acted on): [REQ-VUE-ejb5] vs [REQ-VUE-bftj] (power symbol directly on a pin; now measured: KiCad connects it, 730 points in 58 of 99 files, so ejb5, bftj, es47 are wrong as worded); [REQ-VUE-ttzp] (AGND, PGND, VSS not ground); [REQ-VUE-aq7a] (one new author group obsoletes the whole grouping); [REQ-VUE-naa7] (signal pin named PAD); [REQ-VUE-7efm] (power onto a signal).
+Conflicts (not acted on): [REQ-VUE-ejb5] vs [REQ-VUE-bftj] (SETTLED, PM K A: definition + rewording) (power symbol directly on a pin; measured: KiCad connects it, 730 points in 58 of 99 files, so ejb5, bftj, es47 are wrong as worded); [REQ-VUE-ttzp] (AGND, PGND, VSS not ground); [REQ-VUE-aq7a] (one new author group obsoletes the whole grouping); [REQ-VUE-naa7] (signal pin named PAD); [REQ-VUE-7efm] (power onto a signal).
 
 Out of scope: PCB layout and ERC checks; cable part number; editing KiCad files; search and keyboard navigation; message language.
 
