@@ -519,9 +519,9 @@ her grouping.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-aq7a When the schematic contains author groups although a grouping had been confirmed, it is the author's groups that form the blocks. | |
-| REQ-VUE-syv6 The confirmed grouping is then kept aside, marked "Obsolete", and the user can still display it. | |
-| REQ-VUE-k7zc On this opening, the view states in one line that the author's groups replace the confirmed grouping. | |
+| REQ-VUE-aq7a When the schematic contains author groups created after a grouping was confirmed, the confirmed grouping stays in place, and the view offers to adopt the author's groups. | |
+| REQ-VUE-syv6 When the user adopts the author's groups, they form the blocks, and the confirmed grouping is kept aside, marked "Obsolete", and the user can still display it. | |
+| REQ-VUE-k7zc On this opening, the view states in one line how many groups the author created since the confirmation. | |
 | [REQ-VUE-yq2s] | |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ymes] | |
