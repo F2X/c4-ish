@@ -1448,3 +1448,17 @@ symbol other than `GND`. The tool proposes three blocks.
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-k2z4] | |
 | [REQ-VUE-37mg] | |
+
+## Case: a sub-sheet powered through a sheet pin
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. The
+sub-sheet `pic_sockets` holds only `GND` and `PWR_FLAG` as power symbols; its supply comes from the
+root sheet through the sheet pin `VCC_PIC`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-z134 A net that enters a sub-sheet through a sheet pin counts as a power net entering that block when, on the parent sheet, it carries a power symbol. | |
+| [REQ-VUE-k2z4] | |
+| [REQ-VUE-ge2v] | |
+| [REQ-VUE-njcj] | |
+| [REQ-VUE-xqb1] | |
