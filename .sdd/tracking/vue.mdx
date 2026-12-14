@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 investigated (kicad-uuid-move-facts) → C96 (PM: K A). C92–C94 confirmed (checkpoint 10). C95 confirmed (checkpoint 11). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93). Next: gap evaluation no. 5 (projection now filters out multi-board gaps), MVP phase, or end. 13 low gaps not shown.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 investigated (kicad-uuid-move-facts) → C96 (PM: K A). C92–C94 confirmed (checkpoint 10). C95 confirmed (checkpoint 11). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93). PM: trous. Evaluation no. 5: 41 gaps; G1, G16, G13, G6, G10 accepted (balanced) as C97–C101; conflicts saz9 and e5ca → PM; ttzp not reopened. Next: conflict saz9, then e5ca, then C97. 13 low gaps not shown.
 
 ## The intention
 
@@ -114,6 +114,11 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ✅ Done (balanced) (gap G8, evaluation no. 4, auto-accepted) | C94 · How is a proposed block named, since the tool cannot know its function and must not invent a signal name? |
 | ✅ Done (balanced) (gap G24, evaluation no. 4, auto-accepted) | C95 · Is a grouping proposed for the "Outside sub-sheets" block (3 sub-sheets and 40 loose components on the root sheet)? |
 | ✅ Done (PM: K A) (gap G25, evaluation no. 4, after investigation) | C96 · Sub-sheets added after a confirmation. Facts: kicad-uuid-move-facts (cut-paste gives a new identifier and a new reference by default; only drag-and-drop onto a sheet keeps them). |
+| ⏳ To do (gap G1, evaluation no. 5, auto-accepted) | C97 · Wire geometry: a crossing without a junction, a wire end on the middle of another wire. Facts: kicad-pin-touch-facts row 12 (no connection without a junction). |
+| ⏳ To do (gap G16, evaluation no. 5, auto-accepted) | C98 · Two projects in one folder, each with a confirmed grouping: one grouping file per project or per folder? |
+| ⏳ To do (gap G13, evaluation no. 5, auto-accepted) | C99 · Only a variant or a ground choice, nothing to confirm: is a grouping file written? |
+| ⏳ To do (gap G6, evaluation no. 5, auto-accepted) | C100 · Are tool-made blocks ("Ungrouped", "Outside sub-sheets", "Power only") subject to the "No power" check? |
+| ⏳ To do (gap G10, evaluation no. 5, auto-accepted) | C101 · An unnamed net joining three blocks: how is its point drawn and labelled without inventing a name? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -473,7 +478,7 @@ Accepted (with anchor), cited and refused.
 
 ## Auto-accepted, not reviewed
 
-None. C92–C95 confirmed by the PM (checkpoints 10 and 11).
+Evaluation no. 5: gaps G1, G16, G13, G6, G10 accepted as candidate cases C97–C101.
 
 ## Open questions
 
@@ -491,7 +496,24 @@ None.
 
 ## The PM's move
 
-Your move: `trous` (evaluation no. 5), `MVP` or `fin`.
+Your move: conflict [REQ-VUE-saz9] (proposal not scoped to single sheets) — `K A`, `K B` or `K ?`.
+
+## Gap evaluation no. 5 (sdd-gaps, 2026-12-14, after C96 and the projection)
+
+Fresh subagent, spec and writing rules only. 41 gaps (bounds 6, empty or missing values 8, duplicates 7, order and concurrency 3, rights and roles 2, dates and time zones 1, volumes 4, cancellations and rollbacks 5, errors 5), 3 conflicts, 8 out of scope (6 projection). Balanced: budget 5.
+
+| Gap | Theme | Question | Status |
+|---|---|---|---|
+| G1, G16, G13, G6, G10 | Connections and grouping file | Wire crossing; grouping file per project; file without grouping; checks on tool-made blocks; unnamed net across three blocks | Accepted (balanced) as C97–C101 |
+| G2, G3, G4, G12 | Counting and marks | Excluded from BOM only; test-point pad vs part; DNP area extent; PWR_FLAG | Not shown |
+| G7, G8, G9, G11, G14, G15 | Missing values and names | Lone schematic; placeholder title fields; empty sub-sheet fields; empty block; interfaces (I2C, SPI); net with several labels | Not shown |
+| G17–G21 | Duplicates | Local labels between groups of a sub-sheet; name ties; same lowest reference; rename to an existing name; global labels across root sheets | Not shown |
+| G22–G31 | Order, rights, dates, volumes | Export from an outdated view; reload with unsaved edits; list order; permissions; export date; large project; long signal lists; PDF legibility; folder scan | Not shown |
+| G32–G41 | Rollbacks and errors | Undo; restore an obsolete grouping; propose again; cancel a second confirmation; un-mark ground; one bad symbol; missing library symbol; sheet path outside the folder; export failure; newer grouping file | Not shown |
+
+Conflicts: [REQ-VUE-saz9] (not scoped: reads as proposing a grouping in a sub-sheet, where [REQ-VUE-43pv] and [REQ-VUE-ke63] say none) → PM; [REQ-VUE-e5ca] (a pin on a dangling wire stub counts as connected, hiding a wiring oversight) → PM; [REQ-VUE-ttzp] (AGND not ground) → already settled by measurement (kicad-ground-names-facts: AGND in 0 of 99 files), not reopened.
+
+Out of scope, projection: Y-cable; cable across three boards; same folder twice in a product; concurrent edits of the product file; product file paths across OSes; other project types. Out of scope: schematic vs PCB cross-check; message translation.
 
 ## Gap evaluation no. 4 (sdd-gaps, 2026-12-12, after C86 and the 4 conflicts)
 
