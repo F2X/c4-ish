@@ -1609,7 +1609,7 @@ the schematic is either wired to another pin or marked no connect by the author,
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ed3b When a check ran and found nothing, the flag summary says so in one line for that check, for example "Unconnected pin: none found". | |
+| REQ-VUE-ed3b When a check ran and found nothing, the flag summary says so in one line for that check, for example "Unconnected pin: none found". | M V1 |
 | [REQ-VUE-jsxp] | |
 | [REQ-VUE-nq7r] | |
 
@@ -1620,7 +1620,7 @@ proposed block holds only the resistors `R15` and `R16`, two pins each.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gakw When several components of a proposed block share the highest pin count, the block is named after the one whose reference comes first (`R15` before `R16`). | |
+| REQ-VUE-gakw When several components of a proposed block share the highest pin count, the block is named after the one whose reference comes first (`R15` before `R16`). | S V1 |
 | [REQ-VUE-x8qv] | |
 | [REQ-VUE-35yv] | |
 | [REQ-VUE-b1kp] | |
@@ -1633,7 +1633,7 @@ share only `GND`, `+12V`, `HT` and `-VAA`, and no signal.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yydd When the blocks of a level share no signal, only power, the level says "No signal between these blocks". | |
+| REQ-VUE-yydd When the blocks of a level share no signal, only power, the level says "No signal between these blocks". | S V1 |
 | [REQ-VUE-xqb1] | |
 | [REQ-VUE-g46d] | |
 
@@ -1645,7 +1645,7 @@ confirming.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gnsj Changes made to a grouping that is not confirmed are lost on closing; before closing, the tool says "Unconfirmed changes will be lost" and lets the user confirm them. | |
+| REQ-VUE-gnsj Changes made to a grouping that is not confirmed are lost on closing; before closing, the tool says "Unconfirmed changes will be lost" and lets the user confirm them. | S V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-m5qy] | |
 | [REQ-VUE-35yv] | |
