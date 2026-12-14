@@ -1,6 +1,6 @@
 # Visualization
 
-Intent: As an electronics engineer, I want an architecture model of an existing KiCad project, generated from its files and organised in functional blocks and the interfaces between them, viewable without KiCad or any other CAD tool, so that I can understand how the design works and document it for design verification. Reproducing every schematic element is not a goal.
+Intent: As an electronics engineer, I want the functional-block architecture of an existing KiCad project, drafted from its design files and then completed and corrected by me, with the blocks and the interfaces between them kept as text I can read, edit and version alongside the design, and viewable without KiCad or any other CAD tool, so that the architecture I document for design verification stays faithful to the design as it evolves. Reproducing every schematic element is not a goal.
 Projection: opening several KiCad projects together, supporting other types of projects, and a view built from the board layout (PCB) rather than from the schematic.
 MVP intent (V1): An electronics engineer opens one of the KiCad projects of a fixed test set (the KiCad demos complex_hierarchy, ecc83 and pic_programmer) and sees its blocks, the links between them and its wiring warnings, without having KiCad installed; any schematic structure absent from this set is left out, as are several projects opened together and other types of projects.
 
