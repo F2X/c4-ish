@@ -95,3 +95,41 @@ Consequences:
 - Selecting a link ([REQ-VUE-367c], [REQ-VUE-wtcj]) is handled by the page's own SVG.
 - A point for a signal shared by more than two blocks ([REQ-VUE-3eqh], [REQ-VUE-fanq]) is a Graphviz node.
 - The DOT built for placement is also the base of a DOT export (spec `Projection:` line).
+
+## D5 · Syntax of the blocks text · 2026-12-14 · decided (PM: A, after an enquête on M)
+
+Decision: **A**, a line-based syntax of our own: a line `block "<name>"`, optionally followed by `proposed`, then lines of KiCad references. Each line is read on its own.
+
+```text
+# c4-ish blocks · pic_programmer
+block "U3 · PIC16F877" proposed
+  U3 C4 C5 X1
+block "Power"
+  U1 C1 C2 D1
+```
+
+(Example values are illustrative, not taken from the test set.)
+
+| Option | Summary | Verdict |
+|---|---|---|
+| A | Line-based syntax of our own | Chosen |
+| B | LikeC4 syntax | Rejected: braces, C4 element kinds, no pins or nets in its model |
+| M | A valid LikeC4 file written one element per line | Rejected after the enquête: a 5-line `specification` header, `= part` after every reference, and a forgotten brace silently re-nests the following blocks in LikeC4 |
+| C | YAML | Rejected: no shorter or clearer than A; its behaviour on an indentation error was not measured |
+
+Facts (enquête on M, `likec4` 1.61.1, run on 2026-12-14):
+
+| Test | Result |
+|---|---|
+| Identifiers `U3`, `R15` as nested elements | `likec4 validate`: valid |
+| References on one line separated by `;` | Refused: `Expecting token of type '}' but found ';'` |
+| References on one line separated by spaces (`U3 = part C4 = part R15 = part`) | Valid; `export json` gives `pic.U3 pic.C4 pic.R15` and the tag `proposed` |
+| A `}` forgotten before the next block | `validate` fails at the end of file, but `export json` exits 0 and nests the next block inside the unclosed one (`pic.power.U1`) |
+| A model with no `views` section | A default `index` view exists |
+
+Consequences:
+
+- [REQ-VUE-cjbn] (an unreadable line is ignored with its line number) holds line by line.
+- The `proposed` mark carries [REQ-VUE-j9t0]; renaming a block is editing its quoted name ([REQ-VUE-zthj]).
+- Interoperability with LikeC4 goes through an export (spec `Projection:` line), not through the file.
+- What the text named when the user last saved it ([REQ-VUE-a40w], [REQ-VUE-1vgf], [REQ-VUE-8g3w]) cannot live in the text, which the tool never rewrites ([REQ-VUE-rr3p]): D6.
