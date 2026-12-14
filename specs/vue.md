@@ -1649,3 +1649,5 @@ confirming.
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-m5qy] | |
 | [REQ-VUE-35yv] | |
+
+Dismissed: confirming a grouping while the project is shown as modified — rests on [REQ-VUE-sv2k], out of V1.
