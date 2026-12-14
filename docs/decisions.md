@@ -68,3 +68,30 @@ To verify: whether the electronics engineers who receive a KiCad folder have Nod
 Consequences:
 
 - V1 is opened on the three KiCad demos of the test set by the PM, through `npx`.
+
+## D4 · How the page places and draws blocks and links · 2026-12-14 · decided (PM: A)
+
+Decision: **A**, Graphviz compiled to WASM (`@hpcc-js/wasm-graphviz`) computes the placement; the page draws its own SVG from it.
+
+| Option | Summary | Verdict |
+|---|---|---|
+| A | Graphviz WASM for placement, own SVG | Chosen |
+| B | `elkjs` for placement, own SVG | Rejected for V1: its ports (pins on block edges) are not needed, EPL-2.0 or GPL-3.0, 8.2 MB |
+| C | Generate a LikeC4 model and embed `@likec4/diagram` | Rejected: React 19, Mantine, xyflow, xstate; its C4 model has no pins or nets, so link selection must be rebuilt anyway |
+| D | Mermaid | Rejected: little control over clicking a link, 20+ dependencies |
+
+Facts:
+
+| Fact | Source |
+|---|---|
+| `@hpcc-js/wasm-graphviz` 1.32.1: Apache-2.0, no dependency, 2.2 MB unpacked | `npm view`, run on 2026-12-14 |
+| `elkjs` 0.12.2: EPL-2.0 OR GPL-3.0-or-later, 8.2 MB unpacked | `npm view`, run on 2026-12-14 |
+| `@likec4/layouts` 1.61.1 depends on `@hpcc-js/wasm-graphviz`; `@likec4/diagram` 1.61.1 depends on React 19, Mantine, xyflow and xstate | `npm view`, run on 2026-12-14 |
+
+To verify: two openings of the same unchanged project place the blocks in the same spot with Graphviz ([REQ-VUE-7xp9], S V1). Not measured; it does not separate the options, and it is the first placement test.
+
+Consequences:
+
+- Selecting a link ([REQ-VUE-367c], [REQ-VUE-wtcj]) is handled by the page's own SVG.
+- A point for a signal shared by more than two blocks ([REQ-VUE-3eqh], [REQ-VUE-fanq]) is a Graphviz node.
+- The DOT built for placement is also the base of a DOT export (spec `Projection:` line).
