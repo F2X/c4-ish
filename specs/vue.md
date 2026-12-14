@@ -24,7 +24,7 @@ component one by one.
 | REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | W V1 |
 | REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool drafts blocks based on the connections, which the user corrects in the blocks text. | M V1 |
 | REQ-VUE-j9t0 A block marked "Proposed" in the text is shown marked "Proposed"; the mark goes when the user removes it from the text. | M V1 |
-| REQ-VUE-ymes The blocks text is read at each opening: the user's corrections are found again from one opening to the next. | S V1 |
+| REQ-VUE-ymes The blocks text is read at each opening: the user's corrections are found again from one opening to the next. | M V1 |
 | REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | W V1 |
 | REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | W V1 |
 | REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link carries the number of unnamed signals, next to the names of the others. | M V1 |
@@ -644,8 +644,8 @@ She wants to see what has changed since her confirmation.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-mebh A component deleted since the previous opening disappears from its block, and the view states in one line the components removed since the previous opening. | W V1 |
-| REQ-VUE-pqyy A block of the blocks text that has lost all its components since the previous opening disappears, and the view flags it. | W V1 |
+| REQ-VUE-mebh A component deleted since the user last saved the blocks text disappears from its block, and the view states in one line the components removed since then. | W V1 |
+| REQ-VUE-pqyy A block of the blocks text that has lost all its components since the user last saved the blocks text disappears, and the view flags it. | W V1 |
 | [REQ-VUE-ymes] | |
 
 ## Case: reopen the same unchanged project
@@ -724,8 +724,8 @@ her work without losing it, or start again from the initial proposal.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cq9g The user can cancel a confirmation: the grouping becomes "Proposed" again, with its adjustments, and the separate file no longer retains it. | C V1 |
-| REQ-VUE-sdzh The user can return to the tool's original proposal, which erases her adjustments. | C V1 |
+| REQ-VUE-cq9g The user can cancel a confirmation: the grouping becomes "Proposed" again, with its adjustments, and the separate file no longer retains it. | W V1 |
+| REQ-VUE-sdzh The user can return to the tool's original proposal, which erases her adjustments. | W V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-j9t0] | |
 | [REQ-VUE-fvax] | |
@@ -1284,7 +1284,7 @@ small blocks that belong together.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-m5qy On a proposed or confirmed grouping, the user can move a component to another block, create a block, rename a block, merge two blocks, and delete an empty block. | S V1 |
+| REQ-VUE-m5qy On a proposed or confirmed grouping, the user can move a component to another block, create a block, rename a block, merge two blocks, and delete an empty block. | W V1 |
 | [REQ-VUE-cq9g] | |
 | [REQ-VUE-sdzh] | |
 | [REQ-VUE-ysd7] | |
@@ -1646,7 +1646,7 @@ confirming.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gnsj Changes made to a grouping that is not confirmed are lost on closing; before closing, the tool says "Unconfirmed changes will be lost" and lets the user confirm them. | S V1 |
+| REQ-VUE-gnsj Changes made to a grouping that is not confirmed are lost on closing; before closing, the tool says "Unconfirmed changes will be lost" and lets the user confirm them. | W V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-m5qy] | |
 | [REQ-VUE-35yv] | |
@@ -1721,7 +1721,7 @@ drafts one block, `U1 · ECC83`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-rr3p At the first opening of a project, the tool writes the drafted blocks as text in the project folder, each block marked "Proposed"; from then on the text belongs to the user, and the tool never rewrites it. | |
+| REQ-VUE-rr3p At the first opening of a project, the tool writes the drafted blocks as text in the project folder, each block marked "Proposed"; from then on the text belongs to the user, and the tool never rewrites it. | M V1 |
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-j9t0] | |
 | [REQ-VUE-ex5f] | |
@@ -1734,8 +1734,8 @@ the project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-df84 A component moved from one block to another in the text is shown in its new block at the next opening. | |
-| REQ-VUE-j70k Editing a block in the text leaves its "Proposed" mark in place; only the user removes it. | |
+| REQ-VUE-df84 A component moved from one block to another in the text is shown in its new block at the next opening. | M V1 |
+| REQ-VUE-j70k Editing a block in the text leaves its "Proposed" mark in place; only the user removes it. | S V1 |
 | [REQ-VUE-ymes] | |
 
 ## Case: rename a block in the text
@@ -1745,7 +1745,7 @@ An electronics engineer has opened the KiCad demo `ecc83-pp`; its blocks text ho
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-zthj A block renamed in the text is shown with its new name, and its links stay attached to it. | |
+| REQ-VUE-zthj A block renamed in the text is shown with its new name, and its links stay attached to it. | S V1 |
 | [REQ-VUE-x8qv] | |
 
 ## Case: a reference in the text that names no component
@@ -1756,7 +1756,7 @@ reopens the project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic, and no component renumbered since the text named it, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | |
+| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic, and no component renumbered since the text named it, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | S V1 |
 
 ## Case: one component named in two blocks of the text
 
@@ -1766,7 +1766,7 @@ project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-63gz A component named in two blocks of the text is shown in the first of them in the text, with the warning "In two blocks", naming the component and both blocks. | |
+| REQ-VUE-63gz A component named in two blocks of the text is shown in the first of them in the text, with the warning "In two blocks", naming the component and both blocks. | C V1 |
 | [REQ-VUE-me43] | |
 
 ## Case: editing the text while the view is open
@@ -1776,7 +1776,7 @@ she renames the block `U1 · ECC83` to `Ampli` in the blocks text and saves.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-nyj8 When the blocks text is saved while the view is open, the view shows the change without the project being reopened. | |
+| REQ-VUE-nyj8 When the blocks text is saved while the view is open, the view shows the change without the project being reopened. | C V1 |
 | [REQ-VUE-zthj] | |
 
 ## Case: the author adds a component after the user's corrections
@@ -1787,8 +1787,8 @@ She reopens the project; her text does not name `R22`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "Ungrouped"; the tool does not add it to the text. | |
-| REQ-VUE-a40w When a component has been added to the schematic since the user last saved the blocks text, it is marked "New", and the blocks it connects to are marked "Changed in the schematic"; the marks stay at each opening until the user next saves the blocks text. | |
+| REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "Ungrouped"; the tool does not add it to the text. | M V1 |
+| REQ-VUE-a40w When a component has been added to the schematic since the user last saved the blocks text, it is marked "New", and the blocks it connects to are marked "Changed in the schematic"; the marks stay at each opening until the user next saves the blocks text. | M V1 |
 | [REQ-VUE-rr3p] | |
 | [REQ-VUE-me43] | |
 
@@ -1800,7 +1800,7 @@ project; her text still names `R14`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1vgf When a component named in the blocks text has been removed from the schematic since the user last saved the blocks text, the block that named it is marked "Changed in the schematic" until the user next saves the blocks text. | |
+| REQ-VUE-1vgf When a component named in the blocks text has been removed from the schematic since the user last saved the blocks text, the block that named it is marked "Changed in the schematic" until the user next saves the blocks text. | M V1 |
 | [REQ-VUE-cqcv] | |
 
 ## Case: the author renumbers a component the user had placed
@@ -1811,7 +1811,7 @@ text still names `R14`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-nf7g When a component named in the blocks text has been renumbered in the schematic, it stays in the block that names its former reference until the text names its new reference; the text is not changed, and the warning "Renumbered in the schematic", naming the former and the new reference, is shown at each opening until then. | |
+| REQ-VUE-nf7g When a component named in the blocks text has been renumbered in the schematic, it stays in the block that names its former reference until the text names its new reference; the text is not changed, and the warning "Renumbered in the schematic", naming the former and the new reference, is shown at each opening until then. | S V1 |
 | [REQ-VUE-yrcb] | |
 | [REQ-VUE-cqcv] | |
 | [REQ-VUE-rr3p] | |
@@ -1827,7 +1827,7 @@ project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-9k6v A block that comes from a sheet follows the schematic: moving a component into or out of it, or renaming it, in the blocks text is ignored with the warning "Sheet block: follows the schematic"; only the blocks drafted by the tool are corrected in the text. | |
+| REQ-VUE-9k6v A block that comes from a sheet follows the schematic: moving a component into or out of it, or renaming it, in the blocks text is ignored with the warning "Sheet block: follows the schematic"; only the blocks drafted by the tool are corrected in the text. | M V1 |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-ke63] | |
@@ -1841,7 +1841,7 @@ included, and opens the project for the first time.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yqsr A user who has never saved the blocks text of a project sees no "New" or "Changed in the schematic" mark on it. | |
+| REQ-VUE-yqsr A user who has never saved the blocks text of a project sees no "New" or "Changed in the schematic" mark on it. | S V1 |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
 | [REQ-VUE-rr3p] | |
@@ -1853,7 +1853,7 @@ name and misspells the mark "Proposed" as `Proposd` on another block. She saves 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cjbn A part of the blocks text that the tool cannot read is ignored and pointed out with the warning "Unreadable line" and its line number; the rest of the text still applies. | |
+| REQ-VUE-cjbn A part of the blocks text that the tool cannot read is ignored and pointed out with the warning "Unreadable line" and its line number; the rest of the text still applies. | S V1 |
 | [REQ-VUE-1kyv] | |
 | [REQ-VUE-cqcv] | |
 
@@ -1866,7 +1866,7 @@ reopens the project; her text is unchanged.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-8g3w The references of the blocks text designate the components that carried them when the user last saved the text: after two components swap references, each stays in the block that named it, both are marked "Renumbered in the schematic", and the text is not changed. | |
+| REQ-VUE-8g3w The references of the blocks text designate the components that carried them when the user last saved the text: after two components swap references, each stays in the block that named it, both are marked "Renumbered in the schematic", and the text is not changed. | C V1 |
 | [REQ-VUE-nf7g] | |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-rr3p] | |
