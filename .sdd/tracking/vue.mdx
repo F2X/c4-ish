@@ -786,7 +786,7 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 |---|---|---|---|---|---|
 | C119 | Rule [REQ-VUE-wcq0] (power enters a proposed block through a pin) | ok | A proposed block has no area on the sheet, so [REQ-VUE-k2z4] (symbol placed in the block) cannot apply to it. | `pic_programmer`: block {`D9`, `R14`}, `R14` pin 1 on `VCC`. | The block is not flagged "No power". |
 | C119 | Citations [REQ-VUE-k2z4], [REQ-VUE-ke4h], [REQ-VUE-w5w7] | ok | The rule it complements; the flag it avoids; power symbols are not components. | — | — |
-| C120 | Rule [REQ-VUE-ra4a] (BOM-excluded symbol with wired pins is a component) | ok | [REQ-VUE-vjse] sets aside only symbols with no wired pin; `JP1` is a real jumper. | `JP1`: in_bom no, pins on `VCC` and `VCC_PIC`. | "Outside sub-sheets" counts `JP1`, 50 components. |
+| C120 | Rule [REQ-VUE-ra4a] (BOM-excluded symbol with wired pins is a component) | ok | [REQ-VUE-vjse] sets aside only symbols with no wired pin; `JP1` is a real jumper. | `JP1`: in_bom no, pins on `VCC` and `VCC_PIC`. | "Outside sub-sheets" counts and lists `JP1`. |
 | C120 | Citations [REQ-VUE-vjse], [REQ-VUE-rcm5] | ok | Mounting holes; component count and list. | — | — |
 | C121 | Rule [REQ-VUE-841f] (empty tool-made block not shown) | ok | An empty "Ungrouped (0)" adds a block with nothing to read. | `ecc83-pp`: no power-only component. | No "Ungrouped" block. |
 | C121 | Citations [REQ-VUE-296b], [REQ-VUE-ysd7] | ok | The blocks it hides when empty. | — | — |
