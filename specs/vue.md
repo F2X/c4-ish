@@ -1042,7 +1042,7 @@ she confirmed, not to disappear from one block and reappear as a new proposal.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-yrcb A component is recognised from one opening to the next by its identifier in the KiCad file, not by its reference: a renumbered component stays in its confirmed block. | C V1 |
+| REQ-VUE-yrcb A component is recognised from one opening to the next even when the author has renumbered it: it stays in its confirmed block. | C V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-ekz9] | |
 | [REQ-VUE-mebh] | |
