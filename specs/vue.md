@@ -1368,7 +1368,7 @@ sub-sheets" and wants to know what she will find there.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ke63 When the user opens the block "Outside sub-sheets", the tool proposes a grouping of its components based on the connections, marked "Proposed", which the user confirms or changes. | M V1 |
+| REQ-VUE-ke63 When the user opens the block "Outside sub-sheets", the tool proposes a grouping of its components based on the connections, marked "Proposed", which the user corrects in the blocks text. | M V1 |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-gjxq] | |
 | [REQ-VUE-43pv] | |
@@ -1817,3 +1817,17 @@ text still names `R14`.
 | [REQ-VUE-rr3p] | |
 
 To verify: KiCad keeps a component's identity when it is renumbered (re-annotated) in place; the facts read so far only cover moving a component between sheets.
+
+## Case: a sheet block in the blocks text
+
+An electronics engineer has opened the KiCad demo `pic_programmer`: a root sheet and one sub-sheet,
+`pic_sockets`, which holds 5 components. In the blocks text, she moves the resistor `R14`, placed on the
+root sheet, into the block `pic_sockets`, and renames that block `Sockets`. She saves and reopens the
+project.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-9k6v A block that comes from a sheet follows the schematic: moving a component into or out of it, or renaming it, in the blocks text is ignored with the warning "Sheet block: follows the schematic"; only the blocks drafted by the tool are corrected in the text. | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-vabx] | |
+| [REQ-VUE-ke63] | |
