@@ -1434,3 +1434,17 @@ not to a power net. She wants warnings only on the blocks that stand for a funct
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
 | [REQ-VUE-vabx] | |
+
+## Case: a board whose author marked no power but ground
+
+An electronics engineer opens the KiCad demo `ecc83`, a valve preamplifier, without having KiCad
+installed. Its supplies arrive through the connectors `P1` to `P4`, and the author placed no power
+symbol other than `GND`. The tool proposes three blocks.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-jb6x When the author marked no net as power other than ground, no block is flagged "No power", and the summary states in one line that the author marked no power, so the "No power" check was not made. | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-ge2v] | |
+| [REQ-VUE-k2z4] | |
+| [REQ-VUE-37mg] | |
