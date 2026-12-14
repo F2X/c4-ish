@@ -1511,3 +1511,18 @@ electrical rules check and never exports it as a net.
 | [REQ-VUE-aajx] | |
 | [REQ-VUE-k2z4] | |
 | [REQ-VUE-w5w7] | |
+
+## Case: a sub-sheet fed by a switched supply rail
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. On the
+root sheet the transistor `Q3`, with `R21` and `JP1`, switches the supply of the chip to program onto
+the net labelled `VCC_PIC`, which carries no power symbol; it enters the sub-sheet `pic_sockets`
+through the sheet pin `VCC_PIC`, and `pic_sockets` holds only `GND` as a power symbol.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-qned A net whose label or sheet pin name starts with `VCC` or `VDD`, regardless of case, counts as a power net entering the block it reaches. | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-ge2v] | |
+| [REQ-VUE-z134] | |
+| [REQ-VUE-ttzp] | |
