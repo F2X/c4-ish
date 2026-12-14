@@ -1782,8 +1782,8 @@ she renames the block `U1 · ECC83` to `Ampli` in the blocks text and saves.
 ## Case: the author adds a component after the user's corrections
 
 An electronics engineer has corrected the blocks text of the KiCad demo `pic_programmer`. Later, the
-author adds a resistor `R15` to the schematic in KiCad and connects it to the nets of one of her blocks.
-She reopens the project; her text does not name `R15`.
+author adds a resistor `R22` to the schematic in KiCad and connects it to the nets of one of her blocks.
+She reopens the project; her text does not name `R22`.
 
 | Rule | Priority |
 |---|---|
@@ -1806,7 +1806,7 @@ project; her text still names `R14`.
 ## Case: the author renumbers a component the user had placed
 
 An electronics engineer has placed the resistor `R14` in the block `Power` in the blocks text of the
-KiCad demo `pic_programmer`. Later, the author renumbers it `R20` in KiCad. She reopens the project; her
+KiCad demo `pic_programmer`. Later, the author renumbers it `R23` in KiCad. She reopens the project; her
 text still names `R14`.
 
 | Rule | Priority |

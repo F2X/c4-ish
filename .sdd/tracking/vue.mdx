@@ -125,9 +125,14 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C127 · The user types `R99`, a component absent from the schematic |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C128 · The user puts `C1` in two blocks |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C129 · The user edits the text while the view is open |
-| ✅ Done (balanced) (new MVP intent, 2026-12-14) | C130 · The author adds `R15` in KiCad after the user's correction |
+| ✅ Done (balanced) (new MVP intent, 2026-12-14) | C130 · The author adds `R22` in KiCad after the user's correction |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C131 · The author deletes `R14`, which the user had moved |
-| ✅ Done (PM: K A) (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R20` while the user's text names `R14` |
+| ✅ Done (PM: K A) (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R23` while the user's text names `R14` |
+| ⏳ To do (gap G1, evaluation no. 9, auto-accepted) | C133 · `pic_programmer`: the user moves `R14` (root) into the sheet block `pic_sockets`, or renames `pic_sockets` in the text |
+| ⏳ To do (gap G2, evaluation no. 9, auto-accepted) | C134 · A colleague clones the folder with the blocks text already in it and has never opened the project: what is "since the previous opening" for him? |
+| ⏳ To do (gap G3, evaluation no. 9, auto-accepted) | C135 · `R22` added on Tuesday; she opens on Wednesday, then again: when do "New" and "Changed in the schematic" go? |
+| ⏳ To do (gap G4, evaluation no. 9, auto-accepted) | C136 · The author swaps the numbers of `R14` and `R20`, both named in the text |
+| ⏳ To do (gap G5, evaluation no. 9, auto-accepted) | C137 · Part of the text is invalid (a block without a name, `Proposd`, an empty file) |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -814,7 +819,22 @@ None (checkpoints 21, 22 and 23 confirmed by the PM). Candidate cases C124–C13
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: `trous` (gap evaluation no. 9 on the text and schematic changes), `mvp` (V1 priorities, including the 11 mouse-based rules), or `enquête` (verify the renumbering fact first).
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: conflicts K1–K8 of evaluation no. 9 — `ok`, or the exceptions only (`ok sauf K3 B`).
+
+## Gap evaluation no. 9 (sdd-gaps, 2026-12-14, V1 scope after the new intent: blocks kept as text)
+
+Fresh subagent, spec, writing rules and the 3 demos only (kicad-cli netlists on copies). 12 gaps (bounds 3, empty or missing values 1, duplicates 2, order and concurrency 1, rights and roles 2, dates and time zones 0, volumes 1, cancellations and rollbacks 1, errors 1), 8 conflicts, 5 out of scope. Measured: `R15`, `R16`, `R20`, `R21` already exist in `pic_programmer` (max R21), so the case texts of C130 (`R15` → `R22`) and C132 (`R20` → `R23`) were corrected; the fixtures folder is read-only.
+
+| Gap | Theme | Question | Status |
+|---|---|---|---|
+| G1 | Sheet-derived blocks in the text (`pic_sockets`) | Does the text hold them, can a component cross a sheet boundary? | ⏳ To do · C133 |
+| G2 | Colleague who never opened the project | Whose "previous opening"? | ⏳ To do · C134 |
+| G3 | Lifetime of "New", "Changed in the schematic" | When does a mark go? | ⏳ To do · C135 |
+| G4 | Two references swapped (`R14` ↔ `R20`) | What does the text mean, how is she told? | ⏳ To do · C136 |
+| G5 | Partly invalid text | Ignore the part or refuse the text? | ⏳ To do · C137 |
+| G6–G12 | Same block name twice or "Ungrouped"; read-only folder at first opening; empty block written by hand; component back after deletion; units in the text; volume of marks; reference spelling | — | Not shown |
+
+Conflicts → PM (K1–K8): pending.
 
 ## Gap evaluation no. 8 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
