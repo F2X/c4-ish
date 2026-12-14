@@ -406,7 +406,7 @@ a colleague. The KiCad folders belong to the author: she must not modify them.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ex5f The tool never modifies the KiCad files of the projects it opens; the only file it writes in a project folder is the grouping file. | M V1 |
+| REQ-VUE-ex5f The tool never modifies the KiCad files of the projects it opens; the only file it writes in a project folder is the grouping file of each project. | M V1 |
 | REQ-VUE-k78p The tool remembers, from one opening to the next, the projects opened together and the confirmed cable pairings. | W V1 |
 | REQ-VUE-r619 A pairing proposed by the tool and never confirmed is not remembered. | W V1 |
 | REQ-VUE-qtq6 When a project has changed since (connector gone, different pin count), the remembered pairing is kept and flagged "Pairing to review". | W V1 |
@@ -1600,3 +1600,39 @@ the pin it talks to is on the root sheet, wired to the sheet pin `DATA-RB7`.
 | [REQ-VUE-e5ca] | |
 | [REQ-VUE-njcj] | |
 | [REQ-VUE-es47] | |
+
+## Case: a check that finds nothing
+
+An electronics engineer opens the KiCad demo `ecc83-pp` without having KiCad installed. Every pin of
+the schematic is either wired to another pin or marked no connect by the author, so the
+"Unconnected pin" check finds nothing.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ed3b When a check ran and found nothing, the flag summary says so in one line for that check, for example "Unconnected pin: none found". | |
+| [REQ-VUE-jsxp] | |
+| [REQ-VUE-nq7r] | |
+
+## Case: two components with the same number of pins
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. A
+proposed block holds only the resistors `R15` and `R16`, two pins each.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-gakw When several components of a proposed block share the highest pin count, the block is named after the one whose reference comes first (`R15` before `R16`). | |
+| [REQ-VUE-x8qv] | |
+| [REQ-VUE-35yv] | |
+| [REQ-VUE-b1kp] | |
+
+## Case: blocks that share only power
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` without having KiCad installed. The
+top level shows the root and the two sub-sheets `ampli_ht_vertical` and `ampli_ht_horizontal`; they
+share only `GND`, `+12V`, `HT` and `-VAA`, and no signal.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-yydd When the blocks of a level share no signal, only power, the level says "No signal between these blocks". | |
+| [REQ-VUE-xqb1] | |
+| [REQ-VUE-g46d] | |
