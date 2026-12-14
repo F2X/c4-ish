@@ -800,10 +800,7 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-| Case | Decision | Choice | Reason | Situation | Result |
-|---|---|---|---|---|---|
-| C137 | Rule [REQ-VUE-cjbn] (unreadable part ignored, line pointed out, rest applies) | ok | Same logic as [REQ-VUE-cqcv]: one slip must not throw away the rest; [REQ-VUE-1kyv] keeps the case of a wholly unreadable text. | `ecc83-pp`: a block without a name, `Proposd`. | "Unreadable line" with its number for each; the other blocks shown. |
-| C136 | Rule [REQ-VUE-8g3w] (references read against the last save of the text; a swap keeps each component in its block, both marked "Renumbered in the schematic") | ok | Same reference point as [REQ-VUE-a40w] (PM K B); without it, [REQ-VUE-nf7g] would let a swap move both parts silently. | `pic_programmer`: `R14` (Power) and `R20` (Sensor) swap numbers. | Each stays in its block, both flagged. |
+None (checkpoint 24 confirmed by the PM: C136, C137). Candidate cases of evaluation no. 9 all done.
 
 Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare with "the previous opening", while [REQ-VUE-a40w] and [REQ-VUE-1vgf] now compare with the user's last save of the blocks text (C134/C135, PM K B).
 
@@ -824,7 +821,20 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: checkpoint 24 (C136, C137) — `ok`, or the exceptions; then the MVP priority pass.
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: MVP priority pass no. 2 — `ok`, or the exceptions only (`ok sauf nyj8 S`).
+
+## MVP priority pass no. 2 (proposed 2026-12-14, after the new MVP intent)
+
+| Rule | Proposed | Reason |
+|---|---|---|
+| [REQ-VUE-rr3p], [REQ-VUE-df84], [REQ-VUE-w3a8], [REQ-VUE-a40w], [REQ-VUE-1vgf], [REQ-VUE-9k6v] | M V1 | Correct by editing the text, find the corrections, changed blocks pointed out (MVP intent) |
+| [REQ-VUE-ymes] | S → M V1 | "finds their corrections when they reopen the project" |
+| [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-cqcv], [REQ-VUE-nf7g], [REQ-VUE-yqsr], [REQ-VUE-cjbn] | S V1 | Keep a slip from breaking the view |
+| [REQ-VUE-63gz], [REQ-VUE-nyj8], [REQ-VUE-8g3w] | C V1 | Rare on the 3 demos, or not needed (reopening suffices) |
+| [REQ-VUE-m5qy], [REQ-VUE-gnsj] (S), [REQ-VUE-cq9g], [REQ-VUE-sdzh] (C) | → W V1 | Mouse correction left out of V1 (K5) |
+| [REQ-VUE-mebh], [REQ-VUE-pqyy] | W V1, reworded to "since the user last saved the blocks text" | Same reference point as [REQ-VUE-a40w] (PM K B) |
+
+Status: proposed, waiting for the PM.
 
 ## Gap evaluation no. 9 (sdd-gaps, 2026-12-14, V1 scope after the new intent: blocks kept as text)
 
