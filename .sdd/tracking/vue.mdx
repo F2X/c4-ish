@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 investigated (kicad-uuid-move-facts) → C96 (PM: K A). C92–C94 confirmed (checkpoint 10). C95 confirmed (checkpoint 11). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93). PM: trous. Evaluation no. 5: 41 gaps; G1, G16, G13, G6, G10 accepted (balanced) as C97–C101; conflicts saz9 and e5ca → PM; ttzp not reopened. Conflict saz9 settled (PM: K A, scoped to single-sheet). Conflict e5ca settled (PM: K A, connected = net reaches another pin). C97–C99 confirmed (checkpoint 12). C101 done in balanced. C100 settled (PM: K A). C101 confirmed (checkpoint 13). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93); 36 gaps of evaluation no. 5 not shown. PM: MVP. MVP phase: intent for V1 accepted (4 KiCad demos, no extrapolation); target V1 set. Projection widened by the PM: a view built from the PCB. kit-dev-coldfire-xilinx_5213 (PCB only) moved to the projection (PM); V1 = 3 demos. Next: measure which structures each demo holds, then propose a priority for each rule. 13 low gaps not shown.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 investigated (kicad-uuid-move-facts) → C96 (PM: K A). C92–C94 confirmed (checkpoint 10). C95 confirmed (checkpoint 11). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93). PM: trous. Evaluation no. 5: 41 gaps; G1, G16, G13, G6, G10 accepted (balanced) as C97–C101; conflicts saz9 and e5ca → PM; ttzp not reopened. Conflict saz9 settled (PM: K A, scoped to single-sheet). Conflict e5ca settled (PM: K A, connected = net reaches another pin). C97–C99 confirmed (checkpoint 12). C101 done in balanced. C100 settled (PM: K A). C101 confirmed (checkpoint 13). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93); 36 gaps of evaluation no. 5 not shown. PM: MVP. MVP phase: intent for V1 accepted (4 KiCad demos, no extrapolation); target V1 set. Projection widened by the PM: a view built from the PCB. kit-dev-coldfire-xilinx_5213 (PCB only) moved to the projection (PM); V1 = 3 demos. Corpus measured; priorities proposed (see MVP V1 section); 5 gaps raised, back to exploration after this pass. 13 low gaps not shown.
 
 ## The intention
 
@@ -488,6 +488,249 @@ Accepted (with anchor), cited and refused.
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
+## MVP V1 — proposed priorities (not written, waiting for the PM)
+
+Corpus measured on the 3 demos (4 projects). Counts: M 39 · S 16 · C 8 · W 171.
+
+| R | Anchor | Case | Rule | Proposed | Reason |
+|---|---|---|---|---|---|
+| R1 | 0jvk | understand a small board at a glance | Ouvrir un projet KiCad tel que reçu, sans KiCad installé. | M | Besoin de base sur les 4 projets. |
+| R2 | dhm0 | understand a small board at a glance | Une feuille unique donne des blocs, un par fonction. | M | ecc83 : feuille unique, 0 groupe. |
+| R3 | me43 | understand a small board at a glance | Chaque composant appartient à un seul bloc, aucun oublié. | M | Comptes exacts : 68, 15, 63 composants. |
+| R4 | g46d | understand a small board at a glance | Deux blocs sont liés s'ils partagent un net ; le lien porte les noms. | M | pic_programmer : 4 broches de feuille ; ecc83 : blocs proposés. |
+| R5 | rcm5 | understand a small board at a glance | Chaque bloc affiche son nombre de composants, la liste à la sélection. | M | Les 4 projets ont des composants à lister. |
+| R9 | saz9 | understand a small board at a glance | Sans groupe d'auteur, proposer un regroupement par connexions, à confirmer. | M | ecc83 : 15 composants, 0 groupe, aucune sous-feuille. |
+| R10 | j9t0 | understand a small board at a glance | Tant que non confirmé, les blocs proposés portent « Proposed ». | M | ecc83 : seul cas de proposition. |
+| R14 | dea6 | understand a small board at a glance | Net sans étiquette d'auteur entre deux blocs : signal sans nom, compté sur le lien. | M | ecc83 : 0 étiquette, tous les liens sans nom. |
+| R15 | 367c | understand a small board at a glance | Sélectionner un lien montre, par signal sans nom, composant et broche. | M | ecc83 : 0 étiquette, tous les liens sans nom. |
+| R16 | 180t | understand a small board at a glance | Jamais de nom inventé pour un signal que l'auteur n'a pas nommé. | M | ecc83 : 0 étiquette ; pic : net VCC_PIC racine sans étiquette. |
+| R17 | d8dv | drill down into a schematic spread ove… | Chaque sous-feuille de la racine devient un bloc, nommé par l'auteur. | M | complex_hierarchy : 2 sous-feuilles ; pic_programmer : 1. |
+| R19 | 0dmc | drill down into a schematic spread ove… | La vue montre le chemin courant et permet de remonter d'un niveau. | M | Racine puis sous-feuille dans complex_hierarchy et pic_programmer. |
+| R20 | vabx | drill down into a schematic spread ove… | Les composants posés sur la racine forment « Outside sub-sheets ». | M | complex_hierarchy : 10 composants racine ; pic_programmer : 56. |
+| R29 | e5ca | spot wiring oversights | Une broche est connectée si son net atteint une autre broche. | M | Base des alertes ; 197 fils et 47 jonctions dans pic. |
+| R30 | bftj | spot wiring oversights | Composant sans broche connectée : « Unconnected », sauf toutes broches NC. | M | ecc83 : 4 trous dont la broche unique est NC. |
+| R31 | es47 | spot wiring oversights | Broche non connectée sans marque NC : « Unconnected pin » avec le nombre. | M | pic : 77 marques NC, 7 composants à NC partiels. |
+| R32 | we3m | spot wiring oversights | Trous, logos, fiducials ne sont ni comptés, ni listés, ni signalés. | M | pic : 6 trous sans broche ; ecc83 : 4 trous. |
+| R34 | ke4h | spot wiring oversights | Bloc connu sans net d'alimentation marqué par l'auteur : « No power ». | M | ecc83 : GND seul ; pic_sockets : GND seul. |
+| R36 | w79b | spot wiring oversights | Chaque alerte dit en mots ce qui ne va pas, jamais par la couleur seule. | M | Contrainte sur toute alerte affichée. |
+| R37 | jsxp | spot wiring oversights | Un récapitulatif liste les alertes ; choisir une ligne montre le bloc. | M | Seul endroit où lire les alertes de câblage. |
+| R54 | 0cx8 | open a file saved by an unsupported Ki… | Lire au moins les fichiers de la version KiCad la plus récente. | M | Formats 9.0 (ecc83) et 10.0 (complex, pic) à lire. |
+| R66 | 5thg | see a board where two blocks reuse the… | Deux sous-feuilles sur le même fichier : deux blocs, composants comptés deux fois. | M | complex_hierarchy : ampli_ht.kicad_sch utilisé 2 fois. |
+| R67 | vw3m | see a board where two blocks reuse the… | Chaque bloc montre les références de sa propre copie. | M | complex_hierarchy : 46 symboles sur 46 ont 2 références (RV201 |
+| R84 | aajx | see a board whose blocks are connected… | Symboles d'alim non locaux ou labels globaux de même nom relient les blocs. | M | complex_hierarchy : seul lien = GND, +12V, HT ; 0 label local. |
+| R85 | xqb1 | see a board whose blocks are connected… | L'alim n'est pas un lien : chaque bloc liste les nets d'alim reçus. | M | complex_hierarchy : 0 broche de feuille, liens = alim seule. |
+| R86 | k2z4 | see a board whose blocks are connected… | Un symbole d'alim posé dans un bloc compte comme alim entrante. | M | Les 4 projets : GND, VCC, VPP, HT, -VAA. |
+| R89 | 601h | see a board whose blocks are connected… | Labels locaux : relient les blocs d'une feuille, jamais entre feuilles. | M | complex_hierarchy : 2 copies aux mêmes labels ; pic : noms communs. |
+| R93 | w5w7 | count the components of a board that a… | Symboles « # » (alim, flag) ne sont pas des composants. | M | Les 4 projets : 49, 9, 8, 58 symboles « # ». |
+| R133 | 43pv | open a sub-sheet whose components the … | Sous-feuille sans sous-feuille ni groupe : pas de proposition, liste des composants. | M | complex_hierarchy : ampli_ht ; pic_programmer : pic_sockets. |
+| R140 | vjse | know by what criterion the tool recogn… | Symbole sans broche exclu de la BOM : trou, logo ou fiducial. | M | pic : 6 trous sans broche ; ecc83 : 1 broche. |
+| R174 | ge2v | spot a block that receives only ground | Un bloc qui ne reçoit que de la masse est signalé « No power ». | M | ecc83 : GND seul ; pic_sockets : GND seul. |
+| R175 | ttzp | spot a block that receives only ground | Une masse est un net dont le nom commence par GND ou Earth. | M | GND dans les 4 projets, 0 Earth. |
+| R177 | vzy6 | receive a grouping proposal on a sheet… | La proposition ignore les nets d'alim et la masse. | M | ecc83 : GND relie 7 symboles, sinon un seul bloc. |
+| R198 | exrx | open a board whose component has pins … | Broche de type « no connect » en bibliothèque traitée comme NC. | M | complex_hierarchy : U102 broche 1, sans marque NC. |
+| R200 | njcj | open a sub-sheet whose sheet pin no lo… | Lien par broche de feuille seulement si le label hiérarchique porte le même nom. | M | pic_programmer : 4 broches de feuille, noms identiques. |
+| R228 | x8qv | name the blocks of a proposal | Bloc proposé nommé d'après le composant aux plus de broches. | M | ecc83 : blocs proposés sans nom d'auteur. |
+| R229 | ke63 | open the block of components placed ou… | « Outside sub-sheets » ne s'ouvre pas sur des blocs proposés : liste affichée. | M | pic_programmer : 56 composants racine ; complex_hierarchy : 10. |
+| R230 | jgn6 | wires that cross without a junction | Deux fils ne se connectent qu'aux extrémités ou par jonction ; un croisement non. | M | Croisements sans jonction : 1, 1, 1, 17. |
+| R11 | ymes | understand a small board at a glance | Un regroupement confirmé est mémorisé d'une ouverture à l'autre. | S | Contournement : proposition déterministe (R155), ecc83 seul concerné. |
+| R33 | t608 | spot wiring oversights | Trous et logos ne sont pas dessinés dans la vue. | S | Présents (pic 6) ; contournement : non listés suffit. |
+| R68 | 1h6w | see a board where two blocks reuse the… | Chaque bloc indique le fichier partagé et les autres blocs qui l'utilisent. | S | complex_hierarchy : confort, le bloc reste lisible sans. |
+| R87 | 37mg | see a board whose blocks are connected… | Aucun bloc n'est signalé faute de producteur de son alim. | S | ecc83 : GND seul sans source ; contournement : ne pas tester. |
+| R99 | r431 | see a board where a component has its … | Composant multi-unités réparti sur plusieurs blocs compté une fois. | S | U201, U1, U2 présents mais toutes unités sur une feuille. |
+| R115 | ex5f | reopen a product whose cable connectio… | Les fichiers KiCad ne sont jamais modifiés ; seul le fichier de regroupement est écrit. | M | Invariant : ne jamais abîmer le projet de l'utilisatrice. |
+| R127 | gjkk | open a folder that contains several Ki… | Dossier à plusieurs projets : demander lequel ouvrir, par nom de fichier. | S | ecc83 : 2 projets ; contournement : ouvrir le .kicad_pro. |
+| R128 | kse7 | open a folder that contains several Ki… | L'outil ne choisit jamais seul, même si un projet est plus récent. | S | ecc83 : v1 et v2 ; lié au choix du projet. |
+| R129 | ztdt | open a folder that contains several Ki… | La vue et ses exports nomment le fichier de projet ouvert. | S | ecc83 : distinguer ecc83-pp de ecc83-pp_v2. |
+| R155 | 35yv | reopen the same unchanged project | Deux ouvertures du même projet proposent le même regroupement. | S | ecc83 : base du contournement de R11. |
+| R156 | 7xp9 | reopen the same unchanged project | Deux ouvertures placent les blocs au même endroit. | S | Confort visuel, vaut sur les 4 projets. |
+| R158 | fvax | share a confirmed grouping with the team | Le regroupement confirmé est un fichier à côté des fichiers KiCad. | S | ecc83 seul concerné ; suit R11. |
+| R193 | 3eqh | read a signal shared by many blocks | Signal sur plus de deux blocs : point nommé relié à chaque bloc. | S | ecc83 : 4 nets à 3 composants ; selon la proposition. |
+| R221 | ygd3 | a colleague opens the same boards with… | Regroupement, variante, choix de masse d'une carte vont dans le fichier du dossier. | S | ecc83 : seul le regroupement existe ; suit R158. |
+| R223 | m5qy | adjust a proposed or confirmed grouping | Déplacer, créer, renommer, fusionner, supprimer des blocs d'un regroupement. | S | ecc83 : contournement, la proposition suffit à lire. |
+| R231 | 5s82 | two projects in the same folder, each … | Chaque projet a son regroupement, même à deux dans un dossier. | S | ecc83 : ecc83-pp et ecc83-pp_v2 dans un dossier. |
+| R233 | fanq | an unnamed signal shared by three blocks | Signal sans nom sur plus de deux blocs : point « Unnamed signal ». | S | ecc83 : 0 étiquette, 4 nets à 3 composants. |
+| R72 | 5fq4 | export the view of a board whose title… | Chaque info de cartouche manquante apparaît au récapitulatif. | C | complex_hierarchy : racine sans révision ; pas du câblage. |
+| R104 | radn | export a board whose sheets do not hav… | Sous-feuille à révision ou date différente : « Different title block ». | C | complex_hierarchy et pic : révisions différentes ; pas du câblage. |
+| R106 | 1e2d | export a board whose sheets do not hav… | Fichier partagé à cartouche différent : une seule alerte avec la liste. | C | complex_hierarchy : ampli_ht rev 1 contre racine sans révision. |
+| R164 | cq9g | go back on a grouping confirmed too ea… | Annuler une confirmation : regroupement à nouveau « Proposed ». | C | Confort après R9 ; ecc83 seul concerné. |
+| R165 | sdzh | go back on a grouping confirmed too ea… | Revenir à la proposition d'origine, ce qui efface les ajustements. | C | Confort après R223 ; ecc83 seul concerné. |
+| R199 | yrcb | reopen a board after the author renumb… | Composant reconnu par son identifiant KiCad, pas sa référence. | C | Suit R11 ; ecc83 seul concerné. |
+| R218 | ng7v | title block dates written in two formats | Dates de cartouche comparées telles qu'écrites. | C | pic : formats de dates différents entre racine et sockets. |
+| R234 | hyrv | a catch-all block with no power net | Blocs créés par l'outil jamais signalés « No power ». | C | Fourre-tout présents, tous déjà alimentés (pic, complex). |
+| R6 | yq2s | understand a small board at a glance | Chaque groupe d'auteur devient un bloc nommé d'après lui. | W | Absent des 3 demos : 0 groupe. |
+| R7 | wb0h | understand a small board at a glance | Les composants hors groupe forment le bloc « Ungrouped ». | W | Absent des 3 demos : 0 groupe. |
+| R8 | ngn8 | understand a small board at a glance | Composant dans deux groupes non imbriqués : « Ungrouped » et signalé. | W | Absent des 3 demos : 0 groupe. |
+| R12 | pccw | understand a small board at a glance | Un groupe contenant des groupes devient un bloc qui s'ouvre sur ses sous-groupes. | W | Absent des 3 demos : 0 groupe. |
+| R13 | 9pp9 | understand a small board at a glance | Composants hors sous-groupes : bloc « Outside sub-groups ». | W | Absent des 3 demos : 0 groupe. |
+| R18 | r0jy | drill down into a schematic spread ove… | Ouvrir un bloc contenant des sous-feuilles descend d'un niveau. | W | Absent des 3 demos : aucune sous-feuille imbriquée. |
+| R21 | cvpj | drill down into a schematic spread ove… | Plusieurs feuilles racines : un bloc par racine au niveau haut. | W | Absent des 3 demos : une seule racine par projet. |
+| R22 | g8m3 | drill down into a schematic spread ove… | Les règles de la racine valent pour chaque racine. | W | Absent des 3 demos : une seule racine par projet. |
+| R23 | bsdg | drill down into a schematic spread ove… | Le nombre de composants d'un bloc inclut ses sous-feuilles. | W | Absent des 3 demos : aucune sous-feuille imbriquée. |
+| R24 | dmdd | open a folder where a sub-sheet is mis… | Sous-feuille manquante : le projet s'ouvre quand même. | W | Absent des 3 demos : tous les fichiers présents. |
+| R25 | a44v | open a folder where a sub-sheet is mis… | Bloc de sous-feuille manquante marqué « Missing sub-sheet » avec le fichier attendu. | W | Absent des 3 demos : tous les fichiers présents. |
+| R26 | 4g6v | open a folder where a sub-sheet is mis… | Les liens d'un bloc manquant restent affichés d'après les broches de feuille. | W | Absent des 3 demos : tous les fichiers présents. |
+| R27 | 265b | open a folder where a sub-sheet is mis… | Composants d'un bloc manquant « unknown », total marqué incomplet. | W | Absent des 3 demos : tous les fichiers présents. |
+| R28 | 9agn | open a folder where a sub-sheet is mis… | Un message d'ouverture liste les fichiers manquants. | W | Absent des 3 demos : tous les fichiers présents. |
+| R35 | nq7r | spot wiring oversights | Aucun net d'alimentation sur la carte : contrôle « No power » non exécuté. | W | Absent des 3 demos : GND présent partout. |
+| R38 | srac | see a product made of two boards conne… | Plusieurs projets d'un produit : un bloc par carte. | W | W, pas maintenant : la projection en a besoin. |
+| R39 | 4rek | see a product made of two boards conne… | Ouvrir le bloc d'une carte montre ses blocs comme seule. | W | W, pas maintenant : la projection en a besoin. |
+| R40 | kzwv | see a product made of two boards conne… | Un câble reliant deux connecteurs lie deux cartes, avec les noms de signaux. | W | W, pas maintenant : la projection en a besoin. |
+| R41 | j962 | see a product made of two boards conne… | Si les cartes nomment un fil différemment, le lien montre les deux noms. | W | W, pas maintenant : la projection en a besoin. |
+| R42 | gve9 | see a product made of two boards conne… | Sans info de branchement, l'outil demande quel connecteur va sur quel autre. | W | W, pas maintenant : la projection en a besoin. |
+| R43 | f0mg | export the view for a design review re… | La vue affichée s'exporte en image et en PDF. | W | Hors intention MVP : export. |
+| R44 | 56e0 | export the view for a design review re… | L'export reproduit le niveau affiché, chemin en titre. | W | Hors intention MVP : export. |
+| R45 | ksk5 | export the view for a design review re… | L'export porte titre, révision, date du cartouche et date d'export. | W | Hors intention MVP : export. |
+| R46 | fmfg | export the view for a design review re… | Les alertes restent lisibles dans l'export, même en noir et blanc. | W | Hors intention MVP : export. |
+| R47 | vf46 | export the view for a design review re… | Un PDF unique peut contenir tous les niveaux, un par page. | W | Hors intention MVP : export. |
+| R48 | p1ct | open a folder that does not open at all | Projet impossible à ouvrir : message d'erreur pleine page. | W | Absent des 3 demos : les 4 projets s'ouvrent. |
+| R49 | k231 | open a folder that does not open at all | Le message donne la raison en clair selon le cas. | W | Absent des 3 demos : les 4 projets s'ouvrent. |
+| R50 | y3jh | open a folder that does not open at all | Le message nomme le dossier ou fichier fautif. | W | Absent des 3 demos : les 4 projets s'ouvrent. |
+| R51 | ysfg | open a folder that does not open at all | Le message dit quoi faire ensuite. | W | Absent des 3 demos : les 4 projets s'ouvrent. |
+| R52 | 4b6x | open a folder that does not open at all | Racine corrompue : aucune vue partielle. | W | Absent des 3 demos : aucune racine corrompue. |
+| R53 | bbhn | open a file saved by an unsupported Ki… | L'outil affiche la liste des versions KiCad qu'il sait lire. | W | Absent des 3 demos : aucune version refusée. |
+| R55 | ntmy | open a file saved by an unsupported Ki… | Sous-feuille de version non supportée refusée, bloc « Unsupported KiCad version ». | W | Absent des 3 demos : aucune version refusée. |
+| R56 | 1f7b | open a file saved by an unsupported Ki… | Racine de version non supportée : message pleine page. | W | Absent des 3 demos : aucune version refusée. |
+| R57 | j88k | open a file saved by an unsupported Ki… | Tout refus de version donne la version trouvée et celles supportées. | W | Absent des 3 demos : aucune version refusée. |
+| R58 | 6bd9 | open a board with a file that is unrea… | Sous-feuille illisible : bloc « Unreadable file », reste affiché. | W | Absent des 3 demos : aucun fichier illisible. |
+| R59 | ay3m | open a board with a file that is unrea… | Bloc illisible : composants « unknown », total incomplet. | W | Absent des 3 demos : aucun fichier illisible. |
+| R60 | wj13 | open a board with a file that is unrea… | Un message d'ouverture liste les fichiers illisibles. | W | Absent des 3 demos : aucun fichier illisible. |
+| R61 | tqh8 | open a board with a file that is unrea… | Racine illisible : message pleine page. | W | Absent des 3 demos : aucun fichier illisible. |
+| R62 | atn9 | open a board with a file that is unrea… | Le message indique l'accès refusé et invite à demander l'accès. | W | Absent des 3 demos : aucun fichier illisible. |
+| R63 | 4rdp | check the wiring of a board where a bl… | Bloc de sous-feuille manquante exclu des contrôles. | W | Absent des 3 demos : aucun bloc au contenu inconnu. |
+| R64 | zx24 | check the wiring of a board where a bl… | Tout bloc au contenu inconnu est exclu des contrôles. | W | Absent des 3 demos : aucun bloc au contenu inconnu. |
+| R65 | 3wck | check the wiring of a board where a bl… | Le récapitulatif liste chaque bloc non contrôlé avec sa raison. | W | Absent des 3 demos : aucun bloc au contenu inconnu. |
+| R69 | gckg | export the view of a board whose title… | Cartouche sans révision : export vide et « Revision not set in KiCad ». | W | Hors intention MVP : export (racine complex sans révision). |
+| R70 | j9qf | export the view of a board whose title… | Cartouche sans date : export vide et « Date not set in KiCad ». | W | Hors intention MVP : export. |
+| R71 | kzsf | export the view of a board whose title… | Cartouche sans titre : export vide et « Title not set in KiCad ». | W | Hors intention MVP : export. |
+| R73 | qk4w | see a board whose sub-sheets have no n… | Sous-feuille sans nom : bloc au nom du fichier, « Unnamed in KiCad ». | W | Absent des 3 demos : 0 sous-feuille sans nom. |
+| R74 | k1nq | see a board whose sub-sheets have no n… | Deux sous-feuilles de même nom : « Duplicate name » et nom du fichier. | W | Absent des 3 demos : noms distincts (vertical, horizontal). |
+| R75 | xzj6 | see a board whose sub-sheets have no n… | Ces deux alertes figurent au récapitulatif. | W | Absent des 3 demos : aucun nom manquant ni doublon. |
+| R76 | xhe5 | see a board whose sub-sheets have no n… | Dans le chemin, nom absent ou doublon suivi du nom de fichier. | W | Absent des 3 demos : aucun nom manquant ni doublon. |
+| R77 | 2gvj | see a product where the user indicated… | Connecteurs appariés de nombres de broches différents : « Different pin counts ». | W | W, pas maintenant : la projection en a besoin. |
+| R78 | 4g6q | see a product where the user indicated… | La broche de blindage ne compte pas dans la comparaison. | W | W, pas maintenant : la projection en a besoin. |
+| R79 | 7efm | see a product where the user indicated… | Alim d'une carte sur masse de l'autre : « Crossed power ». | W | W, pas maintenant : la projection en a besoin. |
+| R80 | q7s6 | see a product where the user indicated… | L'utilisateur confirme que deux alims de noms différents sont la même. | W | W, pas maintenant : la projection en a besoin. |
+| R81 | s3w4 | see a product where the user indicated… | L'outil ne corrige jamais l'appariement de l'utilisateur. | W | W, pas maintenant : la projection en a besoin. |
+| R82 | 4d3m | see a product where the user indicated… | L'utilisateur peut changer son appariement à tout moment. | W | W, pas maintenant : la projection en a besoin. |
+| R83 | g9jt | see a product where the user indicated… | Ces alertes figurent au récapitulatif. | W | W, pas maintenant : la projection en a besoin. |
+| R88 | gsx5 | see a board whose blocks are connected… | « SDA » et « sda » sont deux nets distincts. | W | Absent des 3 demos : aucun nom ne diffère par la casse. |
+| R90 | a5qe | see a board whose blocks are connected… | Broche d'alim invisible : net du même nom, alim entrante. | W | Absent des 3 demos : 0 broche d'alim cachée sur composant. |
+| R91 | ejb5 | see a board whose blocks are connected… | Label ou symbole sans point commun avec fil ou broche ne connecte rien. | W | Absent des 3 demos : 0 label flottant mesuré. |
+| R92 | 86c2 | see a board whose blocks are connected… | Nets aux noms différant par la casse : « Similar names ». | W | Absent des 3 demos : aucun nom ne diffère par la casse. |
+| R94 | 0dc6 | count the components of a board that a… | Symbole « Exclude from board » non composant. | W | Absent des 3 demos : 0 symbole exclu de la carte. |
+| R95 | 040m | count the components of a board that a… | Point de test pastille seule : ni compté ni listé. | W | Absent des 3 demos : aucun point de test. |
+| R96 | q00t | count the components of a board that a… | Point de test monté (pin, boucle) : compté et listé. | W | Absent des 3 demos : aucun point de test. |
+| R97 | hhcy | count the components of a board that a… | Point de test monté soumis au contrôle « Unconnected ». | W | Absent des 3 demos : aucun point de test. |
+| R98 | v5ya | count the components of a board that a… | Point de test sans empreinte : « Test point without footprint ». | W | Absent des 3 demos : aucun point de test. |
+| R100 | 5rrq | see a board where a component has its … | Il appartient au bloc de son unité de plus petit numéro. | W | Absent des 3 demos : aucune répartition entre blocs. |
+| R101 | 02j8 | see a board where a component has its … | Les autres blocs le listent « Unit of … » sans le compter. | W | Absent des 3 demos : aucune répartition entre blocs. |
+| R102 | kckm | see a board where a component has its … | Partager un composant ne crée pas de lien entre blocs. | W | Absent des 3 demos : aucune répartition entre blocs. |
+| R103 | 1kz3 | export a board whose sheets do not hav… | Titre, révision, date d'export viennent du cartouche de la racine. | W | Hors intention MVP : export. |
+| R105 | rmkr | export a board whose sheets do not hav… | Export multi-cartes : nom, révision, date de chaque carte. | W | W, pas maintenant : la projection en a besoin. |
+| R107 | 1yy0 | see a product whose cable pairing was … | L'outil peut proposer un appariement de connecteurs à confirmer. | W | W, pas maintenant : la projection en a besoin. |
+| R108 | bsvd | see a product whose cable pairing was … | Appariement proposé dessiné « Proposed », distinct du confirmé. | W | W, pas maintenant : la projection en a besoin. |
+| R109 | htvy | see a product whose cable pairing was … | Jamais de proposition qui donnerait « Crossed power ». | W | W, pas maintenant : la projection en a besoin. |
+| R110 | 2atr | see a product whose cable pairing was … | Export : appariement non confirmé noté « Proposed, not confirmed ». | W | W, pas maintenant : la projection en a besoin. |
+| R111 | kdt2 | see a product whose cable pairing was … | Proposer seulement des connecteurs de même nombre de broches et signaux communs. | W | W, pas maintenant : la projection en a besoin. |
+| R112 | zaey | see a product whose cable connection n… | Question fermée sans réponse : cartes sans lien, « Cable not specified ». | W | W, pas maintenant : la projection en a besoin. |
+| R113 | k9zq | see a product whose cable connection n… | « Cable not specified » au récapitulatif ; la ligne repose la question. | W | W, pas maintenant : la projection en a besoin. |
+| R114 | h9nv | see a product whose cable connection n… | L'export porte la note « Cable not specified ». | W | W, pas maintenant : la projection en a besoin. |
+| R116 | k78p | reopen a product whose cable connectio… | Projets ouverts ensemble et appariements confirmés mémorisés. | W | W, pas maintenant : la projection en a besoin. |
+| R117 | r619 | reopen a product whose cable connectio… | Un appariement proposé et jamais confirmé n'est pas mémorisé. | W | W, pas maintenant : la projection en a besoin. |
+| R118 | qtq6 | reopen a product whose cable connectio… | Projet modifié depuis : appariement conservé, « Pairing to review ». | W | W, pas maintenant : la projection en a besoin. |
+| R119 | 8b95 | reopen a product whose cable connectio… | Enregistrer projets et appariements dans un fichier partageable. | W | W, pas maintenant : la projection en a besoin. |
+| R120 | 7zcm | open a board where a sub-sheet file is… | Sous-feuille corrompue : bloc « Corrupted file », le reste s'affiche. | W | Absent des 3 demos : aucun fichier corrompu. |
+| R121 | tv60 | open a board where a sub-sheet file is… | Bloc corrompu : composants « unknown », total incomplet. | W | Absent des 3 demos : aucun fichier corrompu. |
+| R122 | 26gt | open a board where a sub-sheet file is… | Le message d'ouverture liste aussi les fichiers corrompus. | W | Absent des 3 demos : aucun fichier corrompu. |
+| R123 | 56y5 | open a board where a sub-sheet file is… | Pour un fichier corrompu, inviter à le redemander à l'auteur. | W | Absent des 3 demos : aucun fichier corrompu. |
+| R124 | cp52 | see a block where only one of the sub-… | Bloc avec une sous-feuille inconnue : compte partiel marqué incomplet. | W | Absent des 3 demos : aucun contenu inconnu. |
+| R125 | 7cpe | see a block where only one of the sub-… | Ce bloc reste contrôlé pour son contenu connu. | W | Absent des 3 demos : aucun contenu inconnu. |
+| R126 | 8m37 | see a block where only one of the sub-… | Le bloc indique le nombre de ses sous-feuilles inconnues. | W | Absent des 3 demos : aucun contenu inconnu. |
+| R130 | jxts | open a folder that contains several Ki… | Ouvrir ensuite les autres projets du dossier ensemble. | W | W, pas maintenant : la projection en a besoin. |
+| R131 | 8mh4 | open a sub-sheet whose components the … | Sous-feuille sans sous-feuille mais à groupes : un bloc par groupe. | W | Absent des 3 demos : 0 groupe. |
+| R132 | yvxj | open a sub-sheet whose components the … | Dans ce bloc, composants hors groupe : « Ungrouped ». | W | Absent des 3 demos : 0 groupe. |
+| R134 | gjxq | open a sub-sheet that has sub-sheets a… | Sous-feuille avec sous-feuilles montre aussi « Outside sub-sheets ». | W | Absent des 3 demos : aucune sous-feuille imbriquée. |
+| R135 | mhzf | open a sub-sheet that has sub-sheets a… | Groupe de composants hors sous-feuilles : bloc à côté des sous-feuilles. | W | Absent des 3 demos : 0 groupe. |
+| R136 | 4n2g | see a board where a group contains no … | Groupe sans composant ni sous-feuille : pas de bloc. | W | Absent des 3 demos : 0 groupe. |
+| R137 | aq7a | reopen a board where the author create… | Groupes créés après confirmation : regroupement gardé, adoption proposée. | W | Absent des 3 demos : 0 groupe ; réouverture hors MVP. |
+| R138 | syv6 | reopen a board where the author create… | Adopter les groupes d'auteur : ancien regroupement « Obsolete ». | W | Absent des 3 demos : 0 groupe ; réouverture hors MVP. |
+| R139 | k7zc | reopen a board where the author create… | La vue indique combien de groupes sont apparus depuis. | W | Absent des 3 demos : 0 groupe ; réouverture hors MVP. |
+| R141 | ppe4 | know by what criterion the tool recogn… | Composant sans broche présent en BOM : compté, pas « Unconnected ». | W | Absent des 3 demos : tout symbole sans broche est hors BOM. |
+| R142 | z0dk | see a board where a component is marke… | Composant « Do not populate » compté et noté. | W | Absent des 3 demos : 0 DNP. |
+| R143 | ypht | see a board where a component is marke… | Composant d'une sous-feuille DNP traité comme DNP. | W | Absent des 3 demos : 0 DNP. |
+| R144 | 61ha | see a board where a component is marke… | Composant dans une zone DNP traité comme DNP. | W | Absent des 3 demos : 0 zone de règle. |
+| R145 | f8jz | see a board where some components are … | Référence finissant par « ? » : « Unannotated ». | W | Absent des 3 demos : 0 composant non annoté. |
+| R146 | yqnm | see a board where some components are … | Composants non annotés : le récapitulatif donne leur nombre. | W | Absent des 3 demos : 0 composant non annoté. |
+| R147 | rdph | see a board where some components are … | Broche non annotée désignée par référence, valeur, numéro. | W | Absent des 3 demos : 0 composant non annoté. |
+| R148 | f7yf | see a board where two components carry… | Même référence et même unité : deux composants. | W | Absent des 3 demos : 0 doublon de référence. |
+| R149 | n23n | see a board where two components carry… | Ils sont signalés « Duplicate reference ». | W | Absent des 3 demos : 0 doublon de référence. |
+| R150 | hstk | tell apart two components that carry t… | Une référence en double est citée avec valeur et bloc. | W | Absent des 3 demos : 0 doublon de référence. |
+| R151 | sv2k | see a board that the author modifies w… | Fichier modifié pendant la lecture : « Project modified since opening ». | W | Hors intention MVP : lecture seule des démos. |
+| R152 | ekz9 | reopen a board where the author added … | Composant ajouté après confirmation : placé et marqué « Proposed ». | W | Hors intention MVP : réouverture après modification. |
+| R153 | mebh | reopen a board where the author delete… | Composant supprimé après confirmation : retiré, une ligne l'indique. | W | Hors intention MVP : réouverture après modification. |
+| R154 | pqyy | reopen a board where the author delete… | Bloc vidé disparaît et la vue le signale. | W | Hors intention MVP : réouverture après modification. |
+| R157 | 99vm | reopen the same unchanged project | Deux exports du même projet sont identiques hors date. | W | Hors intention MVP : export. |
+| R159 | x1b9 | confirm a grouping from a read-only fo… | Dossier en lecture seule : confirmation le temps de l'ouverture, « Not saved ». | W | Absent des 3 demos : aucun dossier en lecture seule. |
+| R160 | wxr6 | open at a colleague's a multi-board pr… | Le fichier produit désigne chaque carte par chemin relatif. | W | W, pas maintenant : la projection en a besoin. |
+| R161 | 6frx | open a product file where a board cann… | Carte introuvable : bloc « Board not found », autres cartes ouvertes. | W | W, pas maintenant : la projection en a besoin. |
+| R162 | evzz | open a product file where a board cann… | Carte introuvable : composants « unknown », total incomplet. | W | W, pas maintenant : la projection en a besoin. |
+| R163 | 2av5 | open a product file where a board cann… | Appariements avec la carte introuvable gardés, « Unverified ». | W | W, pas maintenant : la projection en a besoin. |
+| R166 | e91r | delete a pairing indicated by mistake | L'utilisateur peut supprimer un appariement indiqué. | W | W, pas maintenant : la projection en a besoin. |
+| R167 | nz30 | delete a pairing indicated by mistake | Un appariement supprimé n'est plus mémorisé. | W | W, pas maintenant : la projection en a besoin. |
+| R168 | 2yec | indicate that no cable connects two bo… | Indiquer qu'aucun câble ne relie deux cartes : « No cable ». | W | W, pas maintenant : la projection en a besoin. |
+| R169 | 3sk4 | find a sub-sheet that the author place… | Sous-feuille placée dans un groupe : bloc dans le bloc du groupe. | W | Absent des 3 demos : 0 groupe. |
+| R170 | pv2f | find a sub-sheet that the author place… | Dans ce groupe, composants hors sous-feuille et sous-groupe : « Outside sub-groups ». | W | Absent des 3 demos : 0 groupe. |
+| R171 | 2h63 | tell apart two groups with the same name | Groupes de même nom : bloc suivi de la plus petite référence. | W | Absent des 3 demos : 0 groupe. |
+| R172 | pgyg | spot two groups with the same name | Groupes de même nom : « Duplicate group name ». | W | Absent des 3 demos : 0 groupe. |
+| R173 | njde | spot two groups with the same name | Cette alerte figure au récapitulatif. | W | Absent des 3 demos : 0 groupe. |
+| R176 | znwq | check the power of a block connected b… | Un net est d'alim dans tout bloc où il entre, dès qu'un symbole le marque. | W | Absent des 3 demos : 0 label global. |
+| R178 | 296b | receive a grouping proposal on a sheet… | Composant relié seulement à alim ou masse : « Ungrouped » de la proposition. | W | Absent des 3 demos : 0 composant relié qu'à l'alim. |
+| R179 | ysd7 | receive a grouping proposal on a sheet… | Dans « Ungrouped », ces composants vont sous « Power only (n) ». | W | Absent des 3 demos : 0 composant relié qu'à l'alim. |
+| R180 | 6zpk | see the groups of a sub-sheet used twice | Sous-feuille réutilisée : chaque copie a ses blocs de groupes. | W | Absent des 3 demos : 0 groupe. |
+| R181 | r7vh | see the groups of a sub-sheet used twice | Groupes de même nom dans deux copies : pas « Duplicate group name ». | W | Absent des 3 demos : 0 groupe. |
+| R182 | k7dx | see a design block placed from a library | Un bloc de conception de bibliothèque compte comme un groupe d'auteur. | W | Absent des 3 demos : 0 bloc de conception. |
+| R183 | dp5w | see a design block placed from a library | Sans nom, il prend le nom du bloc de conception. | W | Absent des 3 demos : 0 bloc de conception. |
+| R184 | sdm2 | review a specific version of a board w… | L'utilisateur choisit la variante affichée, nommée dans la vue. | W | Absent des 3 demos : variants vide dans les .kicad_pro. |
+| R185 | 5xny | know what a missing sub-sheet of a KiC… | Sous-feuille manquante listée par la racine : composants « From the root sheet ». | W | Absent des 3 demos : aucune sous-feuille manquante. |
+| R186 | gmt0 | open a board saved by a development ve… | Format de version de développement : refus « KiCad development version ». | W | Absent des 3 demos : aucun format de dev établi. |
+| R187 | yjjw | open a board saved by a development ve… | Fichier de dev plus ancien qu'une version supportée lu, « Development version ». | W | Absent des 3 demos : aucun format de dev établi. |
+| R188 | p4dg | open a board where a sub-sheet contain… | Sous-feuille qui se contient : ouverte une fois, « Looping sub-sheet ». | W | Absent des 3 demos : aucune boucle de feuilles. |
+| R189 | 45pe | open a board where a sub-sheet contain… | Un bloc en boucle n'est pas compté et exclu des contrôles. | W | Absent des 3 demos : aucune boucle de feuilles. |
+| R190 | wjv5 | read a link that carries a bus | Les signaux d'un bus apparaissent sous le nom du bus. | W | Absent des 3 demos : 0 bus. |
+| R191 | 97qz | export a project with several root she… | Export multi-racines : titre, révision, date de chaque racine. | W | Absent des 3 demos : une seule racine par projet. |
+| R192 | 57m5 | open a folder whose KiCad projects sit… | Chercher les projets dans le dossier et ses sous-dossiers. | W | Absent des 3 demos : aucun projet en sous-dossier. |
+| R194 | fwa7 | open a board where a multi-unit compon… | Unité jamais posée : « Unit not placed », broches non comptées. | W | Absent des 3 demos : toutes unités posées (2/2, 3/3, 4/4). |
+| R195 | b1kp | tell apart two groups of the same name… | Références comparées en ordre naturel : C5 avant R2, R2 avant R10. | W | Absent des 3 demos : sert aux groupes homonymes, 0 groupe. |
+| R196 | 1ksf | read a block whose ground has a name t… | L'utilisateur indique qu'un net d'alim est une masse, mémorisé. | W | Absent des 3 demos : toutes les masses se nomment GND. |
+| R197 | vbkf | recognise a ground written in lower case | La reconnaissance de la masse ignore la casse. | W | Absent des 3 demos : aucun « gnd » minuscule. |
+| R201 | ns00 | open a sub-sheet whose sheet pin no lo… | Sous-feuille signalée « Unmatched sheet pin » ou « Unmatched hierarchical label ». | W | Absent des 3 demos : 4 broches sur 4 appariées. |
+| R202 | 7ac1 | read which pin of a cable goes to whic… | Par défaut broche n à broche n, « Assumed straight ». | W | W, pas maintenant : la projection en a besoin. |
+| R203 | zzfs | read which pin of a cable goes to whic… | Câble croisé ou remappé indiqué broche par broche, mémorisé. | W | W, pas maintenant : la projection en a besoin. |
+| R204 | mvyx | two boards where several connector pai… | Plusieurs appariements possibles : proposer celui aux signaux les plus communs. | W | W, pas maintenant : la projection en a besoin. |
+| R205 | 1pny | reopen a board on the variant chosen t… | La variante choisie est mémorisée avec le regroupement. | W | Absent des 3 demos : aucune variante définie. |
+| R206 | p97d | reopen a board whose remembered varian… | Variante mémorisée supprimée : « Variant no longer exists ». | W | Absent des 3 demos : aucune variante définie. |
+| R207 | 6v7v | two boards connected by several cables | Deux cartes reliées par plusieurs câbles : un lien par appariement. | W | W, pas maintenant : la projection en a besoin. |
+| R208 | naa7 | recognise the shield pin of a connector | Une broche de connecteur est un blindage selon son numéro ou nom. | W | W, pas maintenant : la projection en a besoin. |
+| R209 | 3rx9 | recognise the shield pin of a connector | L'utilisateur marque ou démarque une broche de blindage. | W | W, pas maintenant : la projection en a besoin. |
+| R210 | fzn3 | open a board whose project file is cor… | Fichier projet corrompu : carte affichée, « Corrupted project file ». | W | Absent des 3 demos : aucun .kicad_pro corrompu. |
+| R211 | 8asb | reload a view whose displayed level no… | Niveau affiché disparu au rechargement : niveau supérieur, « Level no longer exists ». | W | Hors intention MVP : rechargement après modification. |
+| R212 | q33v | export a level with many blocks to PDF | Export PDF d'un niveau sur une page A4 ou A3. | W | Hors intention MVP : export. |
+| R213 | sgs6 | saving the grouping fails | Échec d'enregistrement : choix gardés, « Not saved » avec la raison. | W | Hors intention MVP : échec d'écriture. |
+| R214 | 1kyv | open a grouping file left broken by tw… | Fichier de regroupement illisible : « Unreadable grouping file ». | W | Hors intention MVP : fichier produit par l'outil. |
+| R215 | ebk7 | an author's group named like the tool'… | Groupe d'auteur nommé « Ungrouped » : « (KiCad group) » ajouté. | W | Absent des 3 demos : 0 groupe. |
+| R216 | 0p6s | several groups without a name | Groupes sans nom : pas de doublon, suivis de la plus petite référence. | W | Absent des 3 demos : 0 groupe. |
+| R217 | ztef | two boards with the same project name | Cartes de même nom de projet : chemin du dossier ajouté. | W | W, pas maintenant : la projection en a besoin. |
+| R219 | 4kvk | one board of a product cannot be opened | Une carte impossible à ouvrir : « Board cannot be opened ». | W | W, pas maintenant : la projection en a besoin. |
+| R220 | x3an | one board of a product cannot be opened | Cette carte : composants « unknown », appariements « Unverified ». | W | W, pas maintenant : la projection en a besoin. |
+| R222 | 2w29 | a colleague opens the same boards with… | Appariements et câbles mémorisés sur l'ordinateur de l'utilisateur. | W | W, pas maintenant : la projection en a besoin. |
+| R224 | tyst | tell a connector from a solder jumper | Connecteur si la référence de bibliothèque commence par J ou P. | W | W, pas maintenant : la projection en a besoin. |
+| R225 | 6mnp | tell a connector from a solder jumper | L'utilisateur marque ou démarque un connecteur, mémorisé. | W | W, pas maintenant : la projection en a besoin. |
+| R226 | w273 | reopen a board where the author moved … | Sous-feuilles ajoutées après confirmation : une ligne et nouvelle proposition. | W | Hors intention MVP : réouverture après modification. |
+| R227 | g4j4 | save a grouping that a colleague chang… | Fichier de regroupement modifié sur disque : choisir recharger ou remplacer. | W | Hors intention MVP : édition concurrente. |
+| R232 | yt7w | keep a variant choice on a board that … | Choix de variante ou de masse enregistré sans regroupement confirmé. | W | Absent des 3 demos : aucune variante, aucun choix de masse. |
+
+Gaps raised by the measurement, back to exploration after this pass: (1) ecc83 proposed blocks and pic_sockets get only GND, so [REQ-VUE-ke4h]/[REQ-VUE-ge2v] flag them "No power"; (2) ecc83 mounting holes have 1 NC pin, outside [REQ-VUE-vjse]; (3) PWR_FLAG is a power symbol that must not name a net; (4) label "VPP{slash}MCLR" vs sheet pin "VPP-MCLR"; (5) [REQ-VUE-0cx8] "most recent version" does not cover ecc83 (KiCad 9).
+
 ## Auto-accepted, not reviewed
 
 None. C97–C101 confirmed by the PM (checkpoints 12 and 13).
@@ -508,7 +751,7 @@ None.
 
 ## The PM's move
 
-Your move: none yet — corpus measurement running; the priority table follows.
+Your move: MVP V1 priorities — `ok`, or the exceptions only (`ok sauf R3 S · R7 W`).
 
 ## Gap evaluation no. 5 (sdd-gaps, 2026-12-14, after C96 and the projection)
 
