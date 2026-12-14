@@ -1,6 +1,7 @@
 # Visualization
 
 Intent: As an electronics engineer, I want an architecture model of an existing KiCad project, generated from its files and organised in functional blocks and the interfaces between them, viewable without KiCad or any other CAD tool, so that I can understand how the design works and document it for design verification. Reproducing every schematic element is not a goal.
+Projection: opening several KiCad projects together, and supporting other types of projects.
 
 ## Case: understand a small board at a glance
 
