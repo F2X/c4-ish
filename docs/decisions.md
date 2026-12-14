@@ -156,3 +156,33 @@ Consequences:
 - [REQ-VUE-yqsr] reworded by the PM on 2026-12-14, since the marks belong to the folder: "A project whose blocks text has never been saved shows no "New" or "Changed in the schematic" mark."
 - The tool writes only in `.c4-ish/`, never the blocks text ([REQ-VUE-rr3p] holds).
 - Gap for the next gap evaluation: a blocks text saved while the command is not running is only noticed at the next opening; the schematic of that moment becomes the reference, and the schematic changes made in between are not marked.
+
+## D7 · Code layout and test set · 2026-12-14 · decided (PM: A)
+
+Decision: **A**, one npm package with three folders, tests run by `node:test` on the TypeScript sources, and the three KiCad demos of the test set copied into the repository.
+
+```text
+src/language/   S-expression reader, blocks text, blocks, links, warnings (no I/O)
+src/command/    project folder, watching saves, .c4-ish/, server
+src/page/       SVG, link selection
+test/fixtures/  complex_hierarchy, ecc83, pic_programmer (KiCad 10.0) + CC BY-SA 4.0 licence
+```
+
+| Option | Summary | Verdict |
+|---|---|---|
+| A | One package, three folders, `node:test` | Chosen |
+| B | A workspace of packages from the start | Rejected: three `package.json` for one consumer; split when the editor extension, the second consumer, arrives |
+| — | Demos downloaded during the tests | Rejected: tests would need the network, and the demos could change unnoticed |
+
+Facts:
+
+| Fact | Source |
+|---|---|
+| Node `v22.24.0` runs a `.ts` file directly (type stripping, no flag) | Probe file run on 2026-12-14 |
+| The KiCad demos are licensed CC BY-SA 4.0 ("All the demo files provided in demos/*") | `LICENSE.README` of the KiCad repository, branches `master` and `10.0`, read on 2026-12-14 |
+
+Consequences:
+
+- `src/language/` imports nothing from `src/command/` or `src/page/`, and does no file or network access: it is the unit D1 keeps separate.
+- The fixtures are taken fresh from the KiCad `10.0` branch, never from earlier work copies, with the licence and the source commit noted next to them.
+- Acceptance tests carry the anchors of the rules they illustrate in their titles.
