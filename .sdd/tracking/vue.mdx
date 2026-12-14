@@ -503,17 +503,17 @@ Accepted (with anchor), cited and refused.
 | ✅ Kept (conflict xqb1, evaluation no. 6, PM K B) | [REQ-VUE-xqb1] | complex_hierarchy shows 3 blocks and 0 links: faithful, power listed per block. | M V1 |
 | ✅ Reworded (version conflict, evaluation no. 6, PM K A) | [REQ-VUE-anfm] | Development-build file read and marked "Development version". | M V1 |
 | ✅ Reworded (version conflict, evaluation no. 6, PM K A) | [REQ-VUE-gmt0] | Refusal only for formats newer than the most recent supported version. | W V1 |
-| ✅ Accepted (G1, PM K A) | [REQ-VUE-6dzb] | A label on the middle of a wire connects; a pin there does not (kicad-label-midwire-facts). | — (priority pending) |
+| ✅ Accepted (G1, PM K A) | [REQ-VUE-6dzb] | A label on the middle of a wire connects; a pin there does not (kicad-label-midwire-facts). | M V1 |
 | ✅ Cited (G1) | [REQ-VUE-jgn6], [REQ-VUE-e5ca], [REQ-VUE-180t] | Wire ends; connected pin; no invented name | — |
-| ✅ Auto-accepted (C109) | [REQ-VUE-wtcj] | Several names across a sheet pin: the link shows the sheet pin name, others on selection. | — (priority pending) |
+| ✅ Auto-accepted (C109) | [REQ-VUE-wtcj] | Several names across a sheet pin: the link shows the sheet pin name, others on selection. | M V1 |
 | ✅ Auto-cited (C109) | [REQ-VUE-g46d], [REQ-VUE-njcj], [REQ-VUE-2m9t] | Link names; sheet pin match; escaped names | — |
-| ✅ Auto-accepted (C110) | [REQ-VUE-j4hy] | A pin repeated on each unit is one pin. | — (priority pending) |
+| ✅ Auto-accepted (C110) | [REQ-VUE-j4hy] | A pin repeated on each unit is one pin. | M V1 |
 | ✅ Auto-cited (C110) | [REQ-VUE-es47], [REQ-VUE-e5ca] | Unconnected pin; connected pin | — |
-| ✅ Auto-accepted (C111) | [REQ-VUE-296e] | A proposal keeps all units of a component in one block. | — (priority pending) |
+| ✅ Auto-accepted (C111) | [REQ-VUE-296e] | A proposal keeps all units of a component in one block. | M V1 |
 | ✅ Auto-cited (C111) | [REQ-VUE-me43], [REQ-VUE-r431], [REQ-VUE-saz9] | One block per component; units spread; proposal | — |
-| ✅ Auto-accepted (C112) | [REQ-VUE-41ey] | Top level named after the project file. | — (priority pending) |
+| ✅ Auto-accepted (C112) | [REQ-VUE-41ey] | Top level named after the project file. | M V1 |
 | ✅ Auto-cited (C112) | [REQ-VUE-0dmc] | Breadcrumb | — |
-| ✅ Auto-accepted (C113) | [REQ-VUE-vcpb] | A net continues through a sheet pin: a pin reaching its partner this way is connected. | — (priority pending) |
+| ✅ Auto-accepted (C113) | [REQ-VUE-vcpb] | A net continues through a sheet pin: a pin reaching its partner this way is connected. | M V1 |
 | ✅ Auto-cited (C113) | [REQ-VUE-e5ca], [REQ-VUE-njcj], [REQ-VUE-es47] | Connected pin; sheet pin match; unconnected flag | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
@@ -781,7 +781,7 @@ None.
 
 ## The PM's move
 
-Your move: V1 priorities of the 6 new rules (all proposed M) — `ok`, or `ok sauf <rule> S · <rule> W`.
+Your move: `fin` (spec V1 done), or `trous` (gap evaluation no. 7 on the V1 scope).
 
 ## Gap evaluation no. 6 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
@@ -798,7 +798,7 @@ Fresh subagent, spec, writing rules and the 3 demos only. 17 gaps (bounds 2, emp
 | G5 | Root labels `VPP{slash}MCLR` and `VPP/MCLR` | One net or two? Unverified | → PM |
 | G6, G7, G9–G16 | Ties, totals, read-only folder, unconfirmed edits, outside-set project, no sheet pin, order, first layout, undo, point tolerance | — | Not shown |
 
-Conflicts → PM: [REQ-VUE-ke63] settled (PM K A, reworded); [REQ-VUE-xqb1] kept (PM K B); version conflict settled (PM K A: anfm marks development files, gmt0 only for newer formats). G1, G5 investigated (kicad-label-midwire-facts.md: a label on a wire interior connects, a pin does not; `VPP{slash}MCLR` and `VPP/MCLR` are one net). G1 settled (PM K A). C109 (with G5), C110, C111 done in balanced; checkpoint 15 confirmed. C112, C113 done in balanced; checkpoint 16 confirmed. V1 priorities proposed: 6dzb, wtcj, j4hy, 296e, 41ey, vcpb all M.
+Conflicts → PM: [REQ-VUE-ke63] settled (PM K A, reworded); [REQ-VUE-xqb1] kept (PM K B); version conflict settled (PM K A: anfm marks development files, gmt0 only for newer formats). G1, G5 investigated (kicad-label-midwire-facts.md: a label on a wire interior connects, a pin does not; `VPP{slash}MCLR` and `VPP/MCLR` are one net). G1 settled (PM K A). C109 (with G5), C110, C111 done in balanced; checkpoint 15 confirmed. C112, C113 done in balanced; checkpoint 16 confirmed. V1 priorities accepted (PM ok): 6dzb, wtcj, j4hy, 296e, 41ey, vcpb M V1.
 
 ## Gap evaluation no. 5 (sdd-gaps, 2026-12-14, after C96 and the projection)
 

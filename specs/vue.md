@@ -1535,7 +1535,7 @@ label names that wire; a resistor pin also rests on the middle of another wire, 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-6dzb A label whose connection point lies on the middle of a wire connects to that wire; a pin whose end lies on the middle of a wire does not. | |
+| REQ-VUE-6dzb A label whose connection point lies on the middle of a wire connects to that wire; a pin whose end lies on the middle of a wire does not. | M V1 |
 | [REQ-VUE-jgn6] | |
 | [REQ-VUE-e5ca] | |
 | [REQ-VUE-180t] | |
@@ -1548,7 +1548,7 @@ hierarchical label `VPP-MCLR`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-wtcj When a net that crosses a sheet pin carries several names, the link shows the sheet pin's name once, and selecting the link lists the other names. | |
+| REQ-VUE-wtcj When a net that crosses a sheet pin carries several names, the link shows the sheet pin's name once, and selecting the link lists the other names. | M V1 |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-njcj] | |
 | [REQ-VUE-2m9t] | |
@@ -1561,7 +1561,7 @@ placed unit, and they are wired on one unit only.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-j4hy A pin that a multi-unit component repeats on each of its units is one pin: it is counted once, and it is connected when any of its occurrences is. | |
+| REQ-VUE-j4hy A pin that a multi-unit component repeats on each of its units is one pin: it is counted once, and it is connected when any of its occurrences is. | M V1 |
 | [REQ-VUE-es47] | |
 | [REQ-VUE-e5ca] | |
 
@@ -1572,7 +1572,7 @@ triode, has its three units on the single sheet, and the tool proposes a groupin
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-296e A proposed grouping keeps all the units of a component in the same block. | |
+| REQ-VUE-296e A proposed grouping keeps all the units of a component in the same block. | M V1 |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-r431] | |
 | [REQ-VUE-saz9] | |
@@ -1585,7 +1585,7 @@ An electronics engineer opens, one after the other, the two projects of the KiCa
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-41ey The top level of the view is named after the project file, without its extension (`ecc83-pp`, `ecc83-pp_v2`). | |
+| REQ-VUE-41ey The top level of the view is named after the project file, without its extension (`ecc83-pp`, `ecc83-pp_v2`). | M V1 |
 | [REQ-VUE-0dmc] | |
 
 ## Case: a pin whose partner is on the parent sheet
@@ -1596,7 +1596,7 @@ the pin it talks to is on the root sheet, wired to the sheet pin `DATA-RB7`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vcpb A net continues through a sheet pin into the sub-sheet's hierarchical label of the same name: a pin that reaches another pin only this way is connected. | |
+| REQ-VUE-vcpb A net continues through a sheet pin into the sub-sheet's hierarchical label of the same name: a pin that reaches another pin only this way is connected. | M V1 |
 | [REQ-VUE-e5ca] | |
 | [REQ-VUE-njcj] | |
 | [REQ-VUE-es47] | |
