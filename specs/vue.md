@@ -901,7 +901,7 @@ know that it was read anyway.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gmt0 When a file's format number matches no published KiCad version, the refusal speaks of "KiCad development version" and gives the version written in the file and the format number. | W V1 |
+| REQ-VUE-gmt0 When a file's format number is newer than the most recent supported KiCad version and matches no published version, the refusal speaks of "KiCad development version" and gives the version written in the file and the format number. | W V1 |
 | REQ-VUE-yjjw A file from a development version older than a supported version is read as that version, and marked "Development version". | W V1 |
 | [REQ-VUE-ntmy] | |
 | [REQ-VUE-j88k] | |
@@ -1496,7 +1496,7 @@ KiCad 9 (format `20250114`), `complex_hierarchy` by KiCad 10 (format `20260306`)
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-anfm A schematic saved by KiCad 9, or by a development build that KiCad 10 opens, is read like a KiCad 10 schematic. | M V1 |
+| REQ-VUE-anfm A schematic saved by KiCad 9, or by a development build that KiCad 10 opens, is read like a KiCad 10 schematic; a file from a development build is marked "Development version". | M V1 |
 | [REQ-VUE-0cx8] | |
 
 ## Case: power flags placed on several nets
