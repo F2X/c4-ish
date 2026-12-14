@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 investigated (kicad-uuid-move-facts) → C96 (PM: K A). C92–C94 confirmed (checkpoint 10). C95 confirmed (checkpoint 11). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93). PM: trous. Evaluation no. 5: 41 gaps; G1, G16, G13, G6, G10 accepted (balanced) as C97–C101; conflicts saz9 and e5ca → PM; ttzp not reopened. Conflict saz9 settled (PM: K A, scoped to single-sheet). Conflict e5ca settled (PM: K A, connected = net reaches another pin). C97–C99 confirmed (checkpoint 12). C101 done in balanced. C100 settled (PM: K A). All candidate cases played; checkpoint 13 (C101). 13 low gaps not shown.
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Conflict [REQ-VUE-aq7a] settled (PM: K A, aq7a/syv6/k7zc reworded). All in-scope conflicts of evaluation no. 4 settled. PM: trous. The 5 in-scope medium gaps taken: G5, G7, G8, G24 accepted (auto) as C92–C95; G25 investigated (kicad-uuid-move-facts) → C96 (PM: K A). C92–C94 confirmed (checkpoint 10). C95 confirmed (checkpoint 11). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93). PM: trous. Evaluation no. 5: 41 gaps; G1, G16, G13, G6, G10 accepted (balanced) as C97–C101; conflicts saz9 and e5ca → PM; ttzp not reopened. Conflict saz9 settled (PM: K A, scoped to single-sheet). Conflict e5ca settled (PM: K A, connected = net reaches another pin). C97–C99 confirmed (checkpoint 12). C101 done in balanced. C100 settled (PM: K A). C101 confirmed (checkpoint 13). All candidate cases played; 0 `To verify:`, 1 `Question:` (C93); 36 gaps of evaluation no. 5 not shown. Next: 5 more gaps, MVP phase, or end. 13 low gaps not shown.
 
 ## The intention
 
@@ -490,12 +490,7 @@ Accepted (with anchor), cited and refused.
 
 ## Auto-accepted, not reviewed
 
-C97–C99 confirmed by the PM (checkpoint 12).
-
-| Case | Decision | Choice | Reason | Situation | Result |
-|---|---|---|---|---|---|
-| C101 | Rule [REQ-VUE-fanq] (unnamed signal across 3+ blocks drawn as a point marked "Unnamed signal") | ok | [REQ-VUE-3eqh] assumes a name, [REQ-VUE-180t] forbids inventing one. | One unlabelled net touches `R4` (Sensor), `U2` (Radio), `U5` (Memory). | A point "Unnamed signal" with three links, to Sensor, Radio and Memory. |
-| C101 | Citations [REQ-VUE-3eqh] (point for a signal across 3+ blocks), [REQ-VUE-dea6] (unnamed signals counted on a link), [REQ-VUE-180t] (no invented name) | ok | They frame the drawing. | Two unlabelled nets join only Sensor and Radio. | The Sensor–Radio link reads "2 unnamed signals". |
+None. C97–C101 confirmed by the PM (checkpoints 12 and 13).
 
 ## Open questions
 
@@ -513,7 +508,7 @@ None.
 
 ## The PM's move
 
-Your move: checkpoint 13 (C101) — `ok`, or the corrections only.
+Your move: `trous` (next 5 gaps of evaluation no. 5), `MVP` or `fin`.
 
 ## Gap evaluation no. 5 (sdd-gaps, 2026-12-14, after C96 and the projection)
 
