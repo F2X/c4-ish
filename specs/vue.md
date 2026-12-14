@@ -2,7 +2,7 @@
 
 Intent: As an electronics engineer, I want the functional-block architecture of an existing KiCad project, drafted from its design files and then completed and corrected by me, with the blocks and the interfaces between them kept as text I can read, edit and version alongside the design, and viewable without KiCad or any other CAD tool, so that the architecture I document for design verification stays faithful to the design as it evolves. Reproducing every schematic element is not a goal.
 Projection: opening several KiCad projects together, supporting other types of projects, and a view built from the board layout (PCB) rather than from the schematic.
-MVP intent (V1): An electronics engineer opens one of the KiCad projects of a fixed test set (the KiCad demos complex_hierarchy, ecc83 and pic_programmer) and sees its blocks, the links between them and its wiring warnings, without having KiCad installed; any schematic structure absent from this set is left out, as are several projects opened together and other types of projects.
+MVP intent (V1): An electronics engineer opens one of the KiCad projects of a fixed test set (the KiCad demos complex_hierarchy, ecc83 and pic_programmer) without having KiCad installed, sees its blocks, the links between them and its wiring warnings, corrects the blocks by editing the text by hand and finds their corrections when they reopen the project; when the schematic files of that project change, their corrections are kept and the blocks the change affects are pointed out to them. Correcting blocks with the mouse, any schematic structure absent from this set, several projects opened together and other types of projects are left out.
 
 ## Case: understand a small board at a glance
 
