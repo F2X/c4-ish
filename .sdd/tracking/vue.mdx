@@ -119,10 +119,10 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (gap G13, evaluation no. 5, auto-accepted) | C99 · Only a variant or a ground choice, nothing to confirm: is a grouping file written? |
 | ✅ Done (PM: K A) (gap G6, evaluation no. 5, auto-accepted) | C100 · Are tool-made blocks ("Ungrouped", "Outside sub-sheets", "Power only") subject to the "No power" check? |
 | ✅ Done (balanced) (gap G10, evaluation no. 5, auto-accepted) | C101 · An unnamed net joining three blocks: how is its point drawn and labelled without inventing a name? |
-| ▶️ Current (stopped for the PM: rewrites [REQ-VUE-fvax]) (new MVP intent, 2026-12-14) | C124 · First opening of `ecc83-pp`: the blocks text does not exist yet. What does the user find in the folder? |
-| ⏳ To do (new MVP intent, 2026-12-14) | C125 · In `pic_programmer`, the user moves `R14` to another block in the text and reopens the project |
-| ⏳ To do (new MVP intent, 2026-12-14) | C126 · The user renames the block `U1 · ECC83` to `Ampli` in the text |
-| ⏳ To do (new MVP intent, 2026-12-14) | C127 · The user types `R99`, a component absent from the schematic |
+| ✅ Done (PM: K A) (new MVP intent, 2026-12-14) | C124 · First opening of `ecc83-pp`: the blocks text does not exist yet. What does the user find in the folder? |
+| ✅ Done (balanced) (new MVP intent, 2026-12-14) | C125 · In `pic_programmer`, the user moves `R14` to another block in the text and reopens the project |
+| ✅ Done (balanced) (new MVP intent, 2026-12-14) | C126 · The user renames the block `U1 · ECC83` to `Ampli` in the text |
+| ▶️ Next (new MVP intent, 2026-12-14) | C127 · The user types `R99`, a component absent from the schematic |
 | ⏳ To do (new MVP intent, 2026-12-14) | C128 · The user puts `C1` in two blocks |
 | ⏳ To do (new MVP intent, 2026-12-14) | C129 · The user edits the text while the view is open |
 | ⏳ To do (new MVP intent, 2026-12-14) | C130 · The author adds `R15` in KiCad after the user's correction |
@@ -795,7 +795,12 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-None (checkpoints 19 and 20 confirmed by the PM). V1 priorities accepted (PM ok): wcq0 M, ra4a M, 841f S, rd74 S, qjb2 S.
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| C125 | Rule [REQ-VUE-df84] (a move in the text shows at the next opening) | ok | The MVP intent: she corrects by editing the text and finds it on reopening. | `pic_programmer`, `R14` moved in the text. | `R14` shown in its new block. |
+| C125 | Rule [REQ-VUE-j70k] (editing leaves "Proposed" in place) | ok | Only the user says a block is settled; an edit is not a settlement. | She moves `R14` into a "Proposed" block. | The block stays "Proposed". |
+| C126 | Rule [REQ-VUE-zthj] (a rename keeps the links) | ok | A rename changes no connection. | `U1 · ECC83` renamed `Ampli`. | `Ampli` shown, links unchanged. |
+| C125, C126 | Citations [REQ-VUE-ymes], [REQ-VUE-x8qv] | ok | Kept across openings; name until renamed. | — | — |
 
 ## Open questions
 
@@ -814,7 +819,7 @@ None.
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: C124, conflict with [REQ-VUE-fvax] — `K A`, `K B` or `K C`.
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: checkpoint 21 (C125, C126) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 8 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 

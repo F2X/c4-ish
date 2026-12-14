@@ -23,7 +23,7 @@ component one by one.
 | REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | W V1 |
 | REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | W V1 |
 | REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool proposes a grouping based on the connections, which the user confirms or changes. | M V1 |
-| REQ-VUE-j9t0 As long as it is not confirmed, a proposed grouping shows its blocks marked "Proposed". | M V1 |
+| REQ-VUE-j9t0 A block marked "Proposed" in the text is shown marked "Proposed"; the mark goes when the user removes it from the text. | M V1 |
 | REQ-VUE-ymes A grouping confirmed by the user is remembered from one opening to the next. | S V1 |
 | REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | W V1 |
 | REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | W V1 |
@@ -671,7 +671,7 @@ same board the next day. She wants him to find her grouping.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-fvax A confirmed grouping is saved in a separate file, placed in the project folder, next to the KiCad files. | S V1 |
+| REQ-VUE-fvax The blocks of a project are saved as text in a separate file, placed in the project folder, next to the KiCad files. | S V1 |
 | [REQ-VUE-ymes] | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-8b95] | |
@@ -1712,3 +1712,38 @@ without choosing.
 |---|---|
 | REQ-VUE-qjb2 When the user closes the "which project?" question without choosing, no project is opened and the tool stays as it was before the folder was chosen. | S V1 |
 | [REQ-VUE-gjkk] | |
+
+## Case: first opening of a project that has no blocks text yet
+
+An electronics engineer opens the folder of the KiCad demo `ecc83-pp` without having KiCad installed.
+Nobody has opened this project with the tool before: there is no blocks text in the folder. The tool
+drafts one block, `U1 · ECC83`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-rr3p At the first opening of a project, the tool writes the drafted blocks as text in the project folder, each block marked "Proposed"; from then on the text belongs to the user. | |
+| [REQ-VUE-fvax] | |
+| [REQ-VUE-j9t0] | |
+| [REQ-VUE-ex5f] | |
+
+## Case: move a component to another block in the text
+
+An electronics engineer has opened the KiCad demo `pic_programmer`; its blocks text is in the project
+folder. In the text, she moves the resistor `R14` from its block to another block, saves, and reopens
+the project.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-df84 A component moved from one block to another in the text is shown in its new block at the next opening. | |
+| REQ-VUE-j70k Editing a block in the text leaves its "Proposed" mark in place; only the user removes it. | |
+| [REQ-VUE-ymes] | |
+
+## Case: rename a block in the text
+
+An electronics engineer has opened the KiCad demo `ecc83-pp`; its blocks text holds the block
+`U1 · ECC83`. In the text, she renames it `Ampli` and reopens the project.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-zthj A block renamed in the text is shown with its new name, and its links stay attached to it. | |
+| [REQ-VUE-x8qv] | |
