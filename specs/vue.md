@@ -1367,7 +1367,7 @@ sub-sheets" and wants to know what she will find there.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ke63 The block "Outside sub-sheets" does not open onto proposed blocks: its component list is shown, as for a sub-sheet with neither sub-sheet nor group. | M V1 |
+| REQ-VUE-ke63 When the user opens the block "Outside sub-sheets", the tool proposes a grouping of its components based on the connections, marked "Proposed", which the user confirms or changes. | M V1 |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-gjxq] | |
 | [REQ-VUE-43pv] | |
