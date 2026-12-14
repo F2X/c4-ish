@@ -1576,3 +1576,27 @@ triode, has its three units on the single sheet, and the tool proposes a groupin
 | [REQ-VUE-me43] | |
 | [REQ-VUE-r431] | |
 | [REQ-VUE-saz9] | |
+
+## Case: two projects with the same title
+
+An electronics engineer opens, one after the other, the two projects of the KiCad demo `ecc83`,
+`ecc83-pp` and `ecc83-pp_v2`, without having KiCad installed. Both schematics carry the same title,
+"ECC Push-Pull", revision 0.1.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-41ey The top level of the view is named after the project file, without its extension (`ecc83-pp`, `ecc83-pp_v2`). | |
+| [REQ-VUE-0dmc] | |
+
+## Case: a pin whose partner is on the parent sheet
+
+An electronics engineer checks the wiring of the KiCad demo `pic_programmer` without having KiCad
+installed. In the sub-sheet `pic_sockets`, a pin is wired only to the hierarchical label `DATA-RB7`;
+the pin it talks to is on the root sheet, wired to the sheet pin `DATA-RB7`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-vcpb A net continues through a sheet pin into the sub-sheet's hierarchical label of the same name: a pin that reaches another pin only this way is connected. | |
+| [REQ-VUE-e5ca] | |
+| [REQ-VUE-njcj] | |
+| [REQ-VUE-es47] | |
