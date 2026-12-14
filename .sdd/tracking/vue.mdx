@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Next: conflict [REQ-VUE-ttzp], then [REQ-VUE-aq7a].
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; Connection conflict ([REQ-VUE-ejb5], [REQ-VUE-bftj], [REQ-VUE-es47]) settled (PM: K A); C91 covered by it. C87–C89 confirmed (checkpoint 8). C90 confirmed (checkpoint 9). Signal "answers open more than they close" raised; PM: carry on, cases restricted to the initial intent (one KiCad project). Projection written (PM's words): several KiCad projects together, other types of projects. Accepted multi-board rules kept unchanged. Out of scope, projection: conflicts [REQ-VUE-naa7] and [REQ-VUE-7efm]; gaps G3, G16, G17, G18, G19, G20, G21, G30. Conflict [REQ-VUE-ttzp] settled (PM: K B, kept as is) after investigation (kicad-ground-names-facts: 0 missed ground, 0 false positive on 99 schematics; VSS/VEE drawn as supplies; ISLAND covered by [REQ-VUE-1ksf]). Next: conflict [REQ-VUE-aq7a].
 
 ## The intention
 
@@ -451,6 +451,7 @@ Accepted (with anchor), cited and refused.
 | ✅ Auto-cited (C89) | [REQ-VUE-cq9g], [REQ-VUE-sdzh], [REQ-VUE-ysd7] | Cancel confirmation; back to proposal; move power-only components | — |
 | ✅ Auto-accepted (C90) | [REQ-VUE-tyst], [REQ-VUE-6mnp] | Connector = default reference J/P, not placed JP; user can mark or unmark. | — |
 | ✅ Auto-cited (C90) | [REQ-VUE-kzwv], [REQ-VUE-gve9], [REQ-VUE-kdt2], [REQ-VUE-2gvj] | Cable link; pairing question; proposal conditions; pin counts | — |
+| ✅ Kept (conflict ttzp, PM K B) | [REQ-VUE-ttzp] | Ground = name starts with GND or Earth; measured right on 99 schematics. | — |
 | ✅ Accepted (C27 Q1) | [REQ-VUE-gjxq] | Sub-sheet with sub-sheets: "Outside sub-sheets" block at each level. | — |
 | ✅ Accepted (C27 Q2) | [REQ-VUE-mhzf] | Groups outside sub-sheets: blocks alongside the sub-sheets. | — |
 
@@ -474,7 +475,7 @@ None.
 
 ## The PM's move
 
-Your move: conflict [REQ-VUE-ttzp] (AGND, PGND, VSS not ground) — `enquête`, `de côté` or `K B`.
+Your move: conflict [REQ-VUE-aq7a] (one new author group replaces the whole confirmed grouping) — `K A`, `K B` or `K ?`.
 
 ## Gap evaluation no. 4 (sdd-gaps, 2026-12-12, after C86 and the 4 conflicts)
 
