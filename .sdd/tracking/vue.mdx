@@ -125,9 +125,9 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C127 · The user types `R99`, a component absent from the schematic |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C128 · The user puts `C1` in two blocks |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C129 · The user edits the text while the view is open |
-| ▶️ Next (new MVP intent, 2026-12-14) | C130 · The author adds `R15` in KiCad after the user's correction |
-| ⏳ To do (new MVP intent, 2026-12-14) | C131 · The author deletes `R14`, which the user had moved |
-| ⏳ To do (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R20` while the user's text names `R14` |
+| ✅ Done (balanced) (new MVP intent, 2026-12-14) | C130 · The author adds `R15` in KiCad after the user's correction |
+| ✅ Done (balanced) (new MVP intent, 2026-12-14) | C131 · The author deletes `R14`, which the user had moved |
+| ▶️ Current (stopped for the PM: [REQ-VUE-cqcv] vs [REQ-VUE-yrcb]) (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R20` while the user's text names `R14` |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -797,10 +797,9 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 | Case | Decision | Choice | Reason | Situation | Result |
 |---|---|---|---|---|---|
-| C127 | Rule [REQ-VUE-cqcv] (unknown reference ignored and pointed out) | ok | One typo must not throw away the rest of her corrections. | `R99` added to a block of `pic_programmer`. | "Not in the schematic: R99 (block …)"; other corrections shown. |
-| C128 | Rule [REQ-VUE-63gz] (first block wins, warning) | ok | Keeps [REQ-VUE-me43] true (one block per component) and shows her the slip. | `C1` in `Ampli` and `Power`. | `C1` in `Ampli`, warning "In two blocks: C1 — Ampli, Power". |
-| C129 | Rule [REQ-VUE-nyj8] (view follows a save) | ok | She edits in her editor and checks the view side by side. | `U1 · ECC83` renamed `Ampli`, saved, view open. | The view shows `Ampli` without reopening. |
-| C128, C129 | Citations [REQ-VUE-me43], [REQ-VUE-zthj] | ok | One block per component; a rename keeps the links. | — | — |
+| C130 | Rule [REQ-VUE-w3a8] (component in no block of the text goes to "Ungrouped", text untouched) | ok | [REQ-VUE-rr3p]: the text belongs to the user; [REQ-VUE-me43]: none is forgotten. | `R15` added in KiCad. | `R15` in "Ungrouped"; the text does not change. |
+| C130 | Rule [REQ-VUE-a40w] ("New" and "Changed in the schematic") | ok | The MVP intent: the blocks the change affects are pointed out. | `R15` connected to the nets of one of her blocks. | `R15` "New"; that block "Changed in the schematic". |
+| C131 | Rule [REQ-VUE-1vgf] (block that named a removed component is marked) | ok | Same MVP intent; [REQ-VUE-cqcv] already ignores and points out the reference. | `R14` deleted in KiCad, still in her text. | "Not in the schematic: R14"; its block "Changed in the schematic". |
 
 ## Open questions
 
@@ -819,7 +818,7 @@ None.
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: checkpoint 22 (C127, C128, C129) — `ok`, or the corrections only.
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: C132, conflict [REQ-VUE-cqcv] vs [REQ-VUE-yrcb] — `K A`, `K B` or `K C`; checkpoint 23 (C130, C131) follows.
 
 ## Gap evaluation no. 8 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 

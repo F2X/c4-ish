@@ -1778,3 +1778,27 @@ she renames the block `U1 · ECC83` to `Ampli` in the blocks text and saves.
 |---|---|
 | REQ-VUE-nyj8 When the blocks text is saved while the view is open, the view shows the change without the project being reopened. | |
 | [REQ-VUE-zthj] | |
+
+## Case: the author adds a component after the user's corrections
+
+An electronics engineer has corrected the blocks text of the KiCad demo `pic_programmer`. Later, the
+author adds a resistor `R15` to the schematic in KiCad and connects it to the nets of one of her blocks.
+She reopens the project; her text does not name `R15`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "Ungrouped"; the tool does not add it to the text. | |
+| REQ-VUE-a40w When a component has been added to the schematic since the previous opening, it is marked "New", and the blocks it connects to are marked "Changed in the schematic". | |
+| [REQ-VUE-rr3p] | |
+| [REQ-VUE-me43] | |
+
+## Case: the author deletes a component the user had moved
+
+An electronics engineer has moved the resistor `R14` to another block in the blocks text of the KiCad
+demo `pic_programmer`. Later, the author deletes `R14` from the schematic in KiCad. She reopens the
+project; her text still names `R14`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1vgf When a component named in the blocks text has been removed from the schematic since the previous opening, the block that named it is marked "Changed in the schematic". | |
+| [REQ-VUE-cqcv] | |
