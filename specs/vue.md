@@ -1756,7 +1756,7 @@ reopens the project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | |
+| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic, and no component renumbered since the previous opening, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | |
 
 ## Case: one component named in two blocks of the text
 
@@ -1802,3 +1802,18 @@ project; her text still names `R14`.
 |---|---|
 | REQ-VUE-1vgf When a component named in the blocks text has been removed from the schematic since the previous opening, the block that named it is marked "Changed in the schematic". | |
 | [REQ-VUE-cqcv] | |
+
+## Case: the author renumbers a component the user had placed
+
+An electronics engineer has placed the resistor `R14` in the block `Power` in the blocks text of the
+KiCad demo `pic_programmer`. Later, the author renumbers it `R20` in KiCad. She reopens the project; her
+text still names `R14`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-nf7g When a component named in the blocks text has been renumbered in the schematic since the previous opening, it stays in the block that names its former reference, the text is not changed, and the warning "Renumbered in the schematic" names the former and the new reference. | |
+| [REQ-VUE-yrcb] | |
+| [REQ-VUE-cqcv] | |
+| [REQ-VUE-rr3p] | |
+
+To verify: KiCad keeps a component's identity when it is renumbered (re-annotated) in place; the facts read so far only cover moving a component between sheets.

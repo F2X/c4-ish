@@ -127,7 +127,7 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C129 · The user edits the text while the view is open |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C130 · The author adds `R15` in KiCad after the user's correction |
 | ✅ Done (balanced) (new MVP intent, 2026-12-14) | C131 · The author deletes `R14`, which the user had moved |
-| ▶️ Current (stopped for the PM: [REQ-VUE-cqcv] vs [REQ-VUE-yrcb]) (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R20` while the user's text names `R14` |
+| ✅ Done (PM: K A) (new MVP intent, 2026-12-14) | C132 · The author renumbers `R14` to `R20` while the user's text names `R14` |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -807,7 +807,7 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## To verify
 
-None.
+- C132: KiCad keeps a component\'s identity when it is renumbered in place (backs [REQ-VUE-yrcb] and the C132 rule).
 
 ## Maturity signal
 
@@ -818,7 +818,7 @@ None.
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: C132, conflict [REQ-VUE-cqcv] vs [REQ-VUE-yrcb] — `K A`, `K B` or `K C`; checkpoint 23 (C130, C131) follows.
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). Your move: checkpoint 23 (C130, C131) — `ok`, or the corrections only.
 
 ## Gap evaluation no. 8 (sdd-gaps, 2026-12-14, V1 scope: the 3 demos)
 
