@@ -1526,3 +1526,53 @@ through the sheet pin `VCC_PIC`, and `pic_sockets` holds only `GND` as a power s
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-z134] | |
 | [REQ-VUE-ttzp] | |
+
+## Case: a label placed on the middle of a wire
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. On the
+root sheet the label `VPP_ON` sits on the middle of a wire, not on one of its ends, and no other
+label names that wire; a resistor pin also rests on the middle of another wire, without a junction.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-6dzb A label whose connection point lies on the middle of a wire connects to that wire; a pin whose end lies on the middle of a wire does not. | |
+| [REQ-VUE-jgn6] | |
+| [REQ-VUE-e5ca] | |
+| [REQ-VUE-180t] | |
+
+## Case: one net with several names across a sheet pin
+
+An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. One net
+carries the root labels `VPP/MCLR` (twice), the sheet pin `VPP-MCLR` and, inside `pic_sockets`, the
+hierarchical label `VPP-MCLR`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-wtcj When a net that crosses a sheet pin carries several names, the link shows the sheet pin's name once, and selecting the link lists the other names. | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-njcj] | |
+| [REQ-VUE-2m9t] | |
+
+## Case: pins shared by the units of a component
+
+An electronics engineer checks the wiring of the KiCad demo `pic_programmer` without having KiCad
+installed. `U2`, a 74LS125 with four units, repeats its supply pins 7 (GND) and 14 (VCC) on each
+placed unit, and they are wired on one unit only.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-j4hy A pin that a multi-unit component repeats on each of its units is one pin: it is counted once, and it is connected when any of its occurrences is. | |
+| [REQ-VUE-es47] | |
+| [REQ-VUE-e5ca] | |
+
+## Case: a multi-unit component in a proposed grouping
+
+An electronics engineer opens the KiCad demo `ecc83` without having KiCad installed. `U1`, a double
+triode, has its three units on the single sheet, and the tool proposes a grouping by connections.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-296e A proposed grouping keeps all the units of a component in the same block. | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-r431] | |
+| [REQ-VUE-saz9] | |
