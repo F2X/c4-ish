@@ -133,3 +133,26 @@ Consequences:
 - The `proposed` mark carries [REQ-VUE-j9t0]; renaming a block is editing its quoted name ([REQ-VUE-zthj]).
 - Interoperability with LikeC4 goes through an export (spec `Projection:` line), not through the file.
 - What the text named when the user last saved it ([REQ-VUE-a40w], [REQ-VUE-1vgf], [REQ-VUE-8g3w]) cannot live in the text, which the tool never rewrites ([REQ-VUE-rr3p]): D6.
+
+## D6 · Where the state at the last save of the blocks text is kept · 2026-12-14 · decided (PM: A)
+
+Decision: **A**, a state folder `.c4-ish/` in the project folder, next to the blocks text, written by the tool each time it sees the blocks text saved. It holds the components of the schematic at that moment, each with its reference and its KiCad identity (uuid). It travels with the folder: a colleague who has the folder sees the same marks.
+
+| Option | Summary | Verdict |
+|---|---|---|
+| A | State folder in the project folder, as LikeC4 does | Chosen |
+| B | Per-user cache outside the project folder | Rejected: the marks belong to the folder, not to the user |
+| C | A machine section inside the blocks text | Rejected: the tool would rewrite the text ([REQ-VUE-rr3p], M V1) |
+| D | The folder's git history | Rejected: a received KiCad folder is not always a git repository |
+
+Facts:
+
+| Fact | Source |
+|---|---|
+| LikeC4 keeps its manual layouts in the project folder: `getManualLayoutsOutDir` resolves `config.manualLayouts.outDir` against the folder, default `.likec4`, one `${viewId}.likec4.snap` file per view; the page shows `outdated-manual-layout-warning` and `likec4 validate` reports layout drifts when the model changed since | `likec4` 1.61.1 `dist/chunks/node.mjs`, read on 2026-12-14 |
+
+Consequences:
+
+- [REQ-VUE-yqsr] ("A user who has never saved the blocks text of a project sees no mark") no longer matches: the marks belong to the folder. Rewording waits for the PM.
+- The tool writes only in `.c4-ish/`, never the blocks text ([REQ-VUE-rr3p] holds).
+- Gap for the next gap evaluation: a blocks text saved while the command is not running is only noticed at the next opening; the schematic of that moment becomes the reference, and the schematic changes made in between are not marked.
