@@ -6,7 +6,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; G1 investigated → C90. G22 to the PM (unverified fact).
+Exploration in auto mode: the 14 not-shown gaps of evaluation no. 3 accepted as C73–C86. Checkpoint 3 confirmed. C73 done (PM). C74, C76, C79 confirmed (checkpoint 4). C80–C82 confirmed (checkpoint 5). C83–C85 confirmed (checkpoint 6). C86 confirmed (checkpoint 7). All candidate cases done. Conflicts from evaluation no. 3: conflict 1 ([REQ-VUE-296b]) settled (PM: K B); conflict 2 ([REQ-VUE-7efm]) settled (PM: K B); conflict 3 ([REQ-VUE-45pe]) settled (PM: K A, reworded); conflict 4 ([REQ-VUE-ex5f] vs [REQ-VUE-fvax]) settled (PM: K A, ex5f reworded). Gap evaluation no. 4: G2, G4, G6 auto-accepted as C87–C89; G1 investigated → C90. G22 investigated → C91.
 
 ## The intention
 
@@ -108,6 +108,7 @@ Intention — validated on 2026-12-10; ⚠️ in the singular, whereas [REQ-VUE-
 | ⏳ To do (gap G4, evaluation no. 4, auto-accepted) | C88 · Where are remembered openings, pairings, shield marks and ground choices stored, and does a colleague see them without the product file? |
 | ⏳ To do (gap G6, evaluation no. 4, auto-accepted) | C89 · Which edits can the user make on a proposed or confirmed grouping (move, rename, create, split, merge, delete a block)? |
 | ⏳ To do (gap G1, evaluation no. 4, after investigation) | C90 · Which components count as connectors for cable pairing? Facts: kicad-connector-id-facts (default Reference prefix J/P covers 100 % of official connectors; library name alone wrongly includes 8 test points; free prefixes in third-party libs). |
+| ⏳ To do (gap G22, evaluation no. 4, after investigation) | C91 · Does a pin touching another pin, with no wire, count as connected? Facts: kicad-pin-touch-facts (yes: KiCad connects everything sharing a point; 60 pin-on-pin points in 23 of 99 real files). |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -451,6 +452,7 @@ Accepted (with anchor), cited and refused.
 | G4 → C88 | accepted as candidate case | High impact: four rules say "remembered" without saying where. | A colleague opens the same two boards without the product file. |
 | G6 → C89 | accepted as candidate case | High impact: the grouping cases assume edits that no rule lists. | Léa wants to split a confirmed block in two. |
 | G1 → C90 | accepted as candidate case (after PM's investigation) | Measured fact now available; the case decides the rule. | `JP1`, a 2-pin solder jumper, next to `J1`, a USB connector. |
+| G22 → C91 | accepted as candidate case (after PM's investigation) | Measured: KiCad connects pins sharing a point, common in real files. | A regulator pin touching an inductor pin with no wire. |
 
 ## Open questions
 
@@ -480,14 +482,14 @@ Fresh subagent, spec and writing rules only. 31 gaps (bounds 9, empty or missing
 | G4 | Several boards | Where remembered choices are stored; colleague without product file? | Auto-accepted → C88 |
 | G6 | Grouping edits | Which edits on a grouping? | Auto-accepted → C89 |
 | G1 | Cables and pins | Which components count as connectors for pairing? | PM: investigation (kicad-connector-id-facts) → C90 |
-| G22 | Reading connections | Pin touching pin without a wire: connected? | To the PM after G1 (rests on: KiCad connects touching pin ends) |
+| G22 | Reading connections | Pin touching pin without a wire: connected? | PM: investigation (kicad-pin-touch-facts) → C91 |
 | G3, G16, G17, G18, G30 | Several boards | Connector in two pairings; remove a board; variant per board or product; power marking across a cable; same folder twice | Not shown |
 | G5, G7, G8, G9, G24, G25 | Grouping proposal and edits | Grouping file changed on disk; block count target; proposed block names; unconnected component; proposal outside sub-sheets; sub-sheets added after confirmation | Not shown |
 | G19, G20, G21 | Cables and pins | Power onto a signal; pin n for alphanumeric numbers; unequal connectors' extra pins | Not shown |
 | G28, G31 | Reading connections | Sheet files outside the folder or different case; local labels inside a sub-sheet | Not shown |
 | G10, G11, G12, G13, G14, G15, G23, G26, G27, G29 | Volumes, export, missing values | Empty block; very large level; 200 signals on a link; flag flood; export failure; project choice dismissed; identical lowest reference; file events; export date format; empty reference | Not shown |
 
-Conflicts (not acted on): [REQ-VUE-ejb5] vs [REQ-VUE-bftj] (power symbol directly on a pin); [REQ-VUE-ttzp] (AGND, PGND, VSS not ground); [REQ-VUE-aq7a] (one new author group obsoletes the whole grouping); [REQ-VUE-naa7] (signal pin named PAD); [REQ-VUE-7efm] (power onto a signal).
+Conflicts (not acted on): [REQ-VUE-ejb5] vs [REQ-VUE-bftj] (power symbol directly on a pin; now measured: KiCad connects it, 730 points in 58 of 99 files, so ejb5, bftj, es47 are wrong as worded); [REQ-VUE-ttzp] (AGND, PGND, VSS not ground); [REQ-VUE-aq7a] (one new author group obsoletes the whole grouping); [REQ-VUE-naa7] (signal pin named PAD); [REQ-VUE-7efm] (power onto a signal).
 
 Out of scope: PCB layout and ERC checks; cable part number; editing KiCad files; search and keyboard navigation; message language.
 
