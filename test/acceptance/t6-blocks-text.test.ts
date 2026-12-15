@@ -93,5 +93,14 @@ describe('correct the blocks in the text', () => {
     assert.equal(await readFile(blocksFile(folder), 'utf8'), text);
     assert.doesNotMatch(text, /\bR22\b/);
   });
-  it.todo("should ignore both edits with the warning \"Sheet block\" when the text of pic_programmer moves R14 into pic_sockets and renames it Sockets · REQ-VUE-9k6v");
+  it("should ignore both edits with the warning \"Sheet block\" when the text of pic_programmer moves R14 into pic_sockets and renames it Sockets · REQ-VUE-9k6v", async () => {
+    const { folder } = await correctedPicProgrammer((draft) => `${withoutReference(draft, 'R14')}block "Sockets"\n  C6 C7 P2 P3 U1 U5 U6 R14\n`);
+
+    const board = await startProject(folder);
+
+    const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
+    assert.equal(board.root.blocks.some((block) => block.name === 'Sockets'), false);
+    assert.deepEqual(sockets?.components.map((component) => component.reference).sort(), ['C6', 'C7', 'P2', 'P3', 'U1', 'U5', 'U6']);
+    assert.deepEqual(board.textWarnings, ['Sheet block: follows the schematic (block "Sockets" of the text ignored)']);
+  });
 });
