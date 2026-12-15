@@ -45,7 +45,14 @@ describe('see the links between blocks', () => {
 
     assert.ok(sockets?.powerNets.includes('GND'));
   });
-  it.todo("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj");
+  it("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+
+    assert.equal(link?.signals.filter((name) => name.startsWith('VPP')).join(), 'VPP-MCLR');
+    assert.deepEqual(link.selection.find((signal) => signal.name === 'VPP-MCLR')?.otherNames, ['VPP/MCLR']);
+  });
   it.todo("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t");
   it("should join no blocks, count as no power net entering its block and name no net when pic_programmer has a PWR_FLAG on GND and another on VPP · REQ-VUE-7vg5", async () => {
     const board = await openProject(fixture('pic_programmer'));
