@@ -45,5 +45,13 @@ describe('see what the schematic changed', () => {
     assert.deepEqual([newComponents(again), changedBlocks(again)], [['R22'], ['D9 · GREEN-LED']]);
     assert.deepEqual([newComponents(afterSave), changedBlocks(afterSave)], [[], []]);
   });
-  it.todo("should mark the block that named R14 \"Changed in the schematic\" when the author deleted R14 from pic_programmer while the text still names it and the project is reopened · REQ-VUE-1vgf");
+  it("should mark the block that named R14 \"Changed in the schematic\" when the author deleted R14 from pic_programmer while the text still names it and the project is reopened · REQ-VUE-1vgf", async () => {
+    const folder = await savedPicProgrammer((text) => text.replace('  R14 D9', '  D9').replace('block "U4 · LT1373" proposed', 'block "U4 · LT1373" proposed\n  R14'));
+    await removeSymbol(folder, SHEET, 'R14');
+
+    const board = await startProject(folder);
+
+    assert.deepEqual(changedBlocks(board), ['U4 · LT1373']);
+    assert.deepEqual(newComponents(board), []);
+  });
 });
