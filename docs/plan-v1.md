@@ -1,0 +1,45 @@
+# Plan: V1
+
+Spec: specs/vue.md
+
+## T1 · Open a project and see its sheet blocks
+
+Demo: The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up.
+Depends on: none
+Delivers: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f]
+
+## T2 · See the links between blocks
+
+Demo: The links between blocks carry the names of their signals and the count of unnamed signals, and each block lists the power nets it receives.
+Depends on: T1
+Delivers: [REQ-VUE-g46d], [REQ-VUE-dea6], [REQ-VUE-367c], [REQ-VUE-180t], [REQ-VUE-e5ca], [REQ-VUE-jgn6], [REQ-VUE-6dzb], [REQ-VUE-vcpb], [REQ-VUE-njcj], [REQ-VUE-aajx], [REQ-VUE-601h], [REQ-VUE-xqb1], [REQ-VUE-k2z4], [REQ-VUE-wtcj], [REQ-VUE-2m9t], [REQ-VUE-7vg5], [REQ-VUE-qned]
+
+## T3 · See reused sub-sheets and multi-unit parts
+
+Demo: On complex_hierarchy, a sub-sheet used twice gives two blocks with the references of their copy, and a multi-unit component counts once.
+Depends on: T2
+Delivers: [REQ-VUE-5thg], [REQ-VUE-vw3m], [REQ-VUE-j4hy]
+
+## T4 · Spot wiring oversights
+
+Demo: The flag summary lists the wiring warnings in words, and says "none found" for a check that found nothing.
+Depends on: T2
+Delivers: [REQ-VUE-bftj], [REQ-VUE-es47], [REQ-VUE-we3m], [REQ-VUE-vjse], [REQ-VUE-exrx], [REQ-VUE-ra4a], [REQ-VUE-ke4h], [REQ-VUE-ge2v], [REQ-VUE-ttzp], [REQ-VUE-jb6x], [REQ-VUE-w79b], [REQ-VUE-jsxp], [REQ-VUE-ed3b]
+
+## T5 · Receive a proposed grouping
+
+Demo: ecc83 opens on proposed blocks marked "Proposed", with an "Ungrouped" block and its "Power only (n)" group.
+Depends on: T2
+Delivers: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0]
+
+## T6 · Correct the blocks in the text
+
+Demo: The engineer corrects the blocks in the blocks text and finds the corrections when the project is reopened.
+Depends on: T5
+Delivers: [REQ-VUE-rr3p], [REQ-VUE-ymes], [REQ-VUE-df84], [REQ-VUE-w3a8], [REQ-VUE-9k6v]
+
+## T7 · See what the schematic changed
+
+Demo: After the schematic changes, the new components are marked "New" and the blocks concerned "Changed in the schematic".
+Depends on: T6
+Delivers: [REQ-VUE-a40w], [REQ-VUE-1vgf]

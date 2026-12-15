@@ -2,7 +2,7 @@ Mode: balanced
 
 # c4-ish — functional spec "View": tracking page
 
-Tracking page derived from `specs/vue.md` (the spec remains the source of truth). Updated: 2026-12-14.
+Tracking page derived from `specs/vue.md` (the spec remains the source of truth). Updated: 2026-12-15.
 
 ## Current phase
 
@@ -135,6 +135,20 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (gap G5, evaluation no. 9, auto-accepted) | C137 · Part of the text is invalid (a block without a name, `Proposd`, an empty file) |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
+
+## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
+
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). Current slice: **T1**. S and C rules are not attached yet.
+
+| Slice | Name | Demo | Delivers | Depends on |
+|---|---|---|---|---|
+| T1 (⏳ current) | Open a project and see its sheet blocks | The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up. | 11: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f] | none |
+| T2 | See the links between blocks | The links between blocks carry the names of their signals and the count of unnamed signals, and each block lists the power nets it receives. | 17: [REQ-VUE-g46d], [REQ-VUE-dea6], [REQ-VUE-367c], [REQ-VUE-180t], [REQ-VUE-e5ca], [REQ-VUE-jgn6], [REQ-VUE-6dzb], [REQ-VUE-vcpb], [REQ-VUE-njcj], [REQ-VUE-aajx], [REQ-VUE-601h], [REQ-VUE-xqb1], [REQ-VUE-k2z4], [REQ-VUE-wtcj], [REQ-VUE-2m9t], [REQ-VUE-7vg5], [REQ-VUE-qned] | T1 |
+| T3 | See reused sub-sheets and multi-unit parts | On complex_hierarchy, a sub-sheet used twice gives two blocks with the references of their copy, and a multi-unit component counts once. | 3: [REQ-VUE-5thg], [REQ-VUE-vw3m], [REQ-VUE-j4hy] | T2 |
+| T4 | Spot wiring oversights | The flag summary lists the wiring warnings in words, and says "none found" for a check that found nothing. | 13: [REQ-VUE-bftj], [REQ-VUE-es47], [REQ-VUE-we3m], [REQ-VUE-vjse], [REQ-VUE-exrx], [REQ-VUE-ra4a], [REQ-VUE-ke4h], [REQ-VUE-ge2v], [REQ-VUE-ttzp], [REQ-VUE-jb6x], [REQ-VUE-w79b], [REQ-VUE-jsxp], [REQ-VUE-ed3b] | T2 |
+| T5 | Receive a proposed grouping | ecc83 opens on proposed blocks marked "Proposed", with an "Ungrouped" block and its "Power only (n)" group. | 11: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0] | T2 |
+| T6 | Correct the blocks in the text | The engineer corrects the blocks in the blocks text and finds the corrections when the project is reopened. | 5: [REQ-VUE-rr3p], [REQ-VUE-ymes], [REQ-VUE-df84], [REQ-VUE-w3a8], [REQ-VUE-9k6v] | T5 |
+| T7 | See what the schematic changed | After the schematic changes, the new components are marked "New" and the blocks concerned "Changed in the schematic". | 2: [REQ-VUE-a40w], [REQ-VUE-1vgf] | T6 |
 
 ## Rules
 
@@ -821,7 +835,7 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). V1 spec closed again by the PM (`fin`, 2026-12-14): M 62 · S 26 · C 9 · W 173, none without priority. Your move: start implementation (test list for V1 first).
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). V1 spec closed again by the PM (`fin`, 2026-12-14): M 62 · S 26 · C 9 · W 173, none without priority. Implementation plan V1 accepted by the PM (`ok`, 2026-12-15): 7 slices in `docs/plan-v1.md`. Your move: test list for slice T1.
 
 ## MVP priority pass no. 2 (proposed 2026-12-14, after the new MVP intent)
 
