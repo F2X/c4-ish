@@ -18,9 +18,16 @@ export interface PlacedSymbol {
   readonly instances: readonly SymbolInstance[];
 }
 
+export interface Note {
+  readonly text: string;
+  readonly at: readonly [number, number];
+}
+
 export interface Schematic {
   readonly format: number;
   readonly uuid: string;
+  readonly title: string;
+  readonly notes: readonly Note[];
   readonly sheets: readonly SheetSymbol[];
   readonly symbols: readonly PlacedSymbol[];
 }
@@ -71,12 +78,28 @@ function readSymbol(symbol: SexprList): PlacedSymbol {
   return { uuid: valueOf(childNamed(symbol, 'uuid')) ?? '', value: property(symbol, 'Value') ?? '', isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no', instances: readInstances(symbol) };
 }
 
+export function numbers(list: SexprList | undefined): number[] {
+  return (list?.items.slice(1) ?? []).flatMap((item) => (item.kind === 'atom' ? [Number(item.raw)] : []));
+}
+
+function readNote(note: SexprList): Note {
+  const [x = 0, y = 0] = numbers(childNamed(note, 'at'));
+  return { text: required(valueOf(note), 'note text'), at: [x, y] };
+}
+
+function readTitle(root: SexprList): string {
+  const titleBlock = childNamed(root, 'title_block');
+  return (titleBlock && valueOf(childNamed(titleBlock, 'title')))?.trim() ?? '';
+}
+
 export function readSchematic(source: string): Schematic {
   const root = parseSexpr(source)[0];
   if (!isList(root) || headOf(root) !== 'kicad_sch') throw new Error('Not a KiCad schematic');
   return {
     format: Number(required(valueOf(childNamed(root, 'version')), 'version')),
     uuid: required(valueOf(childNamed(root, 'uuid')), 'uuid'),
+    title: readTitle(root),
+    notes: [...childrenNamed(root, 'text'), ...childrenNamed(root, 'text_box')].map(readNote),
     sheets: childrenNamed(root, 'sheet').map(readSheet),
     symbols: childrenNamed(root, 'symbol').map(readSymbol),
   };

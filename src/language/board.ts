@@ -1,5 +1,6 @@
 import { type TextBlock, readBlocksText } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
+import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type Schematic, readSchematic } from './schematic.ts';
 
 export interface Component {
@@ -28,6 +29,7 @@ export interface Block {
   readonly powerNets: readonly string[];
   readonly groundNets: readonly string[];
   readonly flags: readonly Flag[];
+  readonly notes: readonly string[];
   readonly isProposed?: boolean;
   readonly isChangedInSchematic?: boolean;
   readonly powerOnly?: readonly Component[];
@@ -54,10 +56,12 @@ export interface Supply {
 }
 
 export interface Level {
+  readonly title: string;
   readonly path: readonly string[];
   readonly blocks: readonly Block[];
   readonly links: readonly Link[];
   readonly supplies: readonly Supply[];
+  readonly sheetNotes: readonly string[];
 }
 
 export interface SummaryLine {
@@ -223,8 +227,11 @@ class SheetReader {
   readonly #nets: readonly Net[];
   readonly #circuit: Circuit;
 
-  constructor(sources: ReadonlyMap<string, string>, circuit: Circuit) {
+  readonly #title: string;
+
+  constructor(sources: ReadonlyMap<string, string>, circuit: Circuit, name: string, rootFileName: string) {
     this.#sources = sources;
+    this.#title = this.schematic(rootFileName).title || name;
     this.#circuit = circuit;
     this.#nets = circuit.nets;
     this.isPowerMarked = circuit.nets.some((net) => {
@@ -298,7 +305,23 @@ class SheetReader {
     const powerNets = powerNetsOf(components, this.#nets);
     const receivesNoPower = this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
     const blockFlags: Flag[] = receivesNoPower ? [{ check: 'No power', text: `No power: no power net enters ${name}` }, ...flags] : flags;
-    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, ...(inside ? { inside } : {}) };
+    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], ...(inside ? { inside } : {}) };
+  }
+
+  #placeNotes(schematic: Schematic, instancePath: string, blocks: readonly Block[]): PlacedNotes {
+    return placeNotes(schematic.notes, this.#circuit.partsOfSheet.get(instancePath) ?? [], blocks);
+  }
+
+  #levelOf(path: readonly string[], blocks: readonly Block[], sheetNotes: readonly string[]): Level {
+    return { title: this.#title, path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks), sheetNotes };
+  }
+
+  #sheetBlock(name: string, schematic: Schematic, instancePath: string, path: readonly string[]): Block {
+    const inside = this.level(schematic, instancePath, path);
+    const block = this.block(name, this.allComponents(schematic, instancePath), inside);
+    if (inside.blocks.length > 0) return block;
+    const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
+    return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
   }
 
   #supplies(blocks: readonly Block[]): Supply[] {
@@ -338,7 +361,9 @@ class SheetReader {
     return anchors.map((anchor) => members.filter((member) => owner.get(member.reference) === anchor.reference));
   }
 
-  proposal(components: readonly Component[], path: readonly string[], text?: readonly TextBlock[], sheetNames: readonly string[] = []): Level {
+  proposal(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
+    const components = this.ownComponents(schematic, instancePath);
+    const sheetNames = schematic.sheets.map((sheet) => sheet.name);
     const references = new Set(components.map((component) => component.reference));
     const parent = new Map([...references].map((reference) => [reference, reference]));
     const root = (reference: string): string => {
@@ -393,30 +418,27 @@ class SheetReader {
           : {}),
         ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
       }));
-    return { path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks) };
+    const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, blocks);
+    return this.#levelOf(path, blocks.map((block, index) => ({ ...block, notes: onHolders[index] ?? [] })), sheetNotes);
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
-    const sheetBlocks: Block[] = schematic.sheets.map((sheet) => {
-      const sheetSchematic = this.schematic(sheet.fileName);
-      const sheetPath = `${instancePath}/${sheet.uuid}`;
-      return this.block(sheet.name, this.allComponents(sheetSchematic, sheetPath), this.level(sheetSchematic, sheetPath, [...path, sheet.name]));
-    });
-    if (sheetBlocks.length === 0) return { path, blocks: [], links: [], supplies: [] };
+    const sheetBlocks = schematic.sheets.map((sheet) => this.#sheetBlock(sheet.name, this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`, [...path, sheet.name]));
+    if (sheetBlocks.length === 0) return this.#levelOf(path, [], []);
     const outside = this.ownComponents(schematic, instancePath);
-    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS], text, schematic.sheets.map((sheet) => sheet.name)))] : sheetBlocks;
-    return { path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks) };
+    if (outside.length === 0) return this.#levelOf(path, sheetBlocks, this.#placeNotes(schematic, instancePath, []).sheetNotes);
+    return this.#levelOf(path, [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(schematic, instancePath, [...path, OUTSIDE_SUB_SHEETS], text))], []);
   }
 }
 
 export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: readonly SavedComponent[]): Board {
-  const reader = new SheetReader(sources, readCircuit(rootFileName, sources));
+  const reader = new SheetReader(sources, readCircuit(rootFileName, sources), name, rootFileName);
   const schematic = reader.schematic(rootFileName);
   reader.allComponents(schematic, `/${schematic.uuid}`);
   reader.compareWith(saved);
   const text = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
-  const root = sheets.blocks.length > 0 ? sheets : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), sheets.path, text);
+  const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
   return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, inventory: reader.inventory };
 }

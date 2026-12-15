@@ -1,6 +1,6 @@
 import { type SexprList, headOf, parseSexpr } from './sexpr.ts';
 import { displayedNetName } from './net-name.ts';
-import { childNamed, childrenNamed, isList, property, required, valueOf } from './schematic.ts';
+import { childNamed, childrenNamed, isList, numbers, property, required, valueOf } from './schematic.ts';
 
 export type NetNameKind = 'label' | 'sheet-pin' | 'power' | 'hidden-power';
 
@@ -27,10 +27,16 @@ export interface SymbolState {
   readonly pins: readonly PinState[];
 }
 
+export interface PlacedPart {
+  readonly reference: string;
+  readonly points: readonly (readonly [number, number])[];
+}
+
 export interface Circuit {
   readonly nets: readonly Net[];
   readonly powerOutputPins: ReadonlySet<string>;
   readonly symbols: ReadonlyMap<string, SymbolState>;
+  readonly partsOfSheet: ReadonlyMap<string, readonly PlacedPart[]>;
 }
 
 interface Point {
@@ -41,10 +47,6 @@ interface Point {
 const SCALE = 10_000;
 const toPoint = (x: number, y: number): Point => ({ x: Math.round(x * SCALE), y: Math.round(y * SCALE) });
 const keyOf = (point: Point) => `${point.x},${point.y}`;
-
-function numbers(list: SexprList | undefined): number[] {
-  return (list?.items.slice(1) ?? []).flatMap((item) => (item.kind === 'atom' ? [Number(item.raw)] : []));
-}
 
 function atOf(list: SexprList): { point: Point; angle: number } {
   const [x = 0, y = 0, angle = 0] = numbers(childNamed(list, 'at'));
@@ -134,6 +136,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   const pinNodes = new Set<string>();
   const powerOutputPins = new Set<string>();
   const noConnectNodes = new Set<string>();
+  const partsOfSheet = new Map<string, PlacedPart[]>();
   const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
   const nameAt = (node: string, kind: NetNameKind, name: string, instancePath: string) => names.push({ node, name: { kind, name, instancePath } });
@@ -155,6 +158,8 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
     const node = (kind: string, id: string) => `${instancePath}|${kind}|${id}`;
     const pointNode = (point: Point) => node('point', keyOf(point));
     const segments: [Point, Point, string][] = [];
+    const parts: PlacedPart[] = [];
+    partsOfSheet.set(instancePath, parts);
 
     childrenNamed(root, 'wire').forEach((wire, index) => {
       const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (childNamed(wire, 'pts') ? childrenNamed(childNamed(wire, 'pts')!, 'xy') : []).flatMap((xy) => numbers(xy));
@@ -205,9 +210,14 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
         .find((path) => valueOf(path) === instancePath);
       const referenceName = reference ? valueOf(childNamed(reference, 'reference')) : undefined;
       if (!referenceName) continue;
-      for (const pin of definition.pins) {
-        if ((pin.unit !== 0 && pin.unit !== unit) || (pin.bodyStyle !== 0 && pin.bodyStyle !== bodyStyle)) continue;
-        const point = placePin(pin, symbol);
+      const pins = definition.pins
+        .filter((pin) => (pin.unit === 0 || pin.unit === unit) && (pin.bodyStyle === 0 || pin.bodyStyle === bodyStyle))
+        .map((pin) => ({ pin, point: placePin(pin, symbol) }));
+      if (!referenceName.startsWith('#')) {
+        const points = pins.length > 0 ? pins.map(({ point }) => point) : [atOf(symbol).point];
+        parts.push({ reference: referenceName, points: points.map((point) => [point.x / SCALE, point.y / SCALE]) });
+      }
+      for (const { pin, point } of pins) {
         if (definition.isPower && pin.isPowerInput) {
           const value = required(property(symbol, 'Value'), 'power value');
           union.union(pointNode(point), definition.isLocalPower ? node('local-power', value) : `global|${value}`);
@@ -266,6 +276,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   }
   return {
     powerOutputPins,
+    partsOfSheet,
     nets: [...groups.values()].filter((group) => group.pins.length > 0).map((group) => ({ pins: group.pins.sort(), names: group.names })),
     symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()] }])),
   };
