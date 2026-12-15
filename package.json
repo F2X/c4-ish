@@ -18,5 +18,8 @@
   "devDependencies": {
     "@types/node": "~22.20.8",
     "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "@hpcc-js/wasm-graphviz": "1.32.1"
   }
 }
