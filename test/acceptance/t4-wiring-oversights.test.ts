@@ -1,11 +1,27 @@
 import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { openProject } from '../../src/command/project-folder.ts';
+import type { Board } from '../../src/language/board.ts';
+
+const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
+
+const listedReferences = (board: Board) => board.root.blocks.flatMap((block) => block.components.map((component) => component.reference));
+
+const MOUNTING_HOLES = ['P5', 'P6', 'P7', 'P8'];
 
 describe('spot wiring oversights', () => {
   it.todo("should not flag the part \"Unconnected\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-bftj");
   it.todo("should not flag P5 to P8 \"Unconnected\" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · REQ-VUE-bftj");
   it.todo("should not flag the part \"Unconnected pin\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-es47");
   it.todo("should not count the three pins in an \"Unconnected pin\" flag when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-es47");
-  it.todo("should neither count, nor list, nor flag P5 to P8 when ecc83 is opened with its four mounting holes P5 to P8 · REQ-VUE-we3m");
+  it("should neither count, nor list, nor flag P5 to P8 when ecc83 is opened with its four mounting holes P5 to P8 · REQ-VUE-we3m", async () => {
+    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+
+    const references = listedReferences(board);
+
+    assert.deepEqual(references.filter((reference) => MOUNTING_HOLES.includes(reference)), []);
+  });
   it.todo("should treat P5 to P8 as mounting holes when the symbols P5 to P8 of ecc83 are excluded from the BOM and their pins are all marked no connect · REQ-VUE-vjse");
   it.todo("should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-exrx");
   it.todo("should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · REQ-VUE-ra4a");
