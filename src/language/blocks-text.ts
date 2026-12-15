@@ -20,7 +20,7 @@ export function readBlocksText(text: string): TextBlock[] {
 }
 
 export function draftBlocksText(board: Board): string {
-  const blocks = board.root.blocks.flatMap((block) => [
+  const blocks = (board.proposal?.blocks ?? []).flatMap((block) => [
     `block "${block.name}"${block.isProposed ? ' proposed' : ''}`,
     `  ${block.components.map((component) => component.reference).join(' ')}`,
   ]);

@@ -57,6 +57,7 @@ export interface Board {
   readonly format: number;
   readonly marks: readonly string[];
   readonly root: Level;
+  readonly proposal?: Level;
   readonly summary: readonly SummaryLine[];
 }
 
@@ -301,7 +302,7 @@ class SheetReader {
     return { path, blocks, links: linksBetween(blocks, this.#nets) };
   }
 
-  level(schematic: Schematic, instancePath: string, path: readonly string[]): Level {
+  level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
     const sheetBlocks: Block[] = schematic.sheets.map((sheet) => {
       const sheetSchematic = this.schematic(sheet.fileName);
       const sheetPath = `${instancePath}/${sheet.uuid}`;
@@ -309,7 +310,7 @@ class SheetReader {
     });
     if (sheetBlocks.length === 0) return { path, blocks: [], links: [] };
     const outside = this.ownComponents(schematic, instancePath);
-    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS]))] : sheetBlocks;
+    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS], text))] : sheetBlocks;
     return { path, blocks, links: linksBetween(blocks, this.#nets) };
   }
 }
@@ -317,9 +318,11 @@ class SheetReader {
 export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string): Board {
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources));
   const schematic = reader.schematic(rootFileName);
-  const root = reader.level(schematic, `/${schematic.uuid}`, [name]);
-  const level = root.blocks.length > 0 ? root : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), root.path, blocksText === undefined ? undefined : readBlocksText(blocksText));
-  return { name, format: schematic.format, marks: formatMarks(schematic.format), root: level, summary: summaryOf(level, reader.isPowerMarked) };
+  const text = blocksText === undefined ? undefined : readBlocksText(blocksText);
+  const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
+  const root = sheets.blocks.length > 0 ? sheets : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), sheets.path, text);
+  const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
+  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked) };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
