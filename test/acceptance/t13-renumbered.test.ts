@@ -42,7 +42,8 @@ describe('T13 · keep a renumbered component in its block', () => {
     await editText(folder, (text) => text.replace('R14', 'R23'));
     const corrected = await startProject(folder);
 
-    assert.deepEqual([first, second, corrected].map((board) => board.textWarnings.length), [1, 1, 0]);
+    const warning = 'Renumbered in the schematic: R14 is now R23, on "Power"';
+    assert.deepEqual([first, second, corrected].map((board) => board.textWarnings), [[warning], [warning], []]);
     assert.deepEqual(referencesOf(corrected, 'Power'), ['D9', 'R23']);
   });
 

@@ -1,18 +1,13 @@
-import { type TextBlock, readBlocksText } from './blocks-text.ts';
+import { readBlocksText } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
+import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
 import { type Schematic, readSchematic } from './schematic.ts';
 
 export interface Component {
   readonly reference: string;
   readonly value: string;
   readonly isNew?: boolean;
-}
-
-export interface SavedComponent {
-  readonly reference: string;
-  readonly value?: string;
-  readonly identities: readonly string[];
 }
 
 export type Check = 'Unconnected' | 'Unconnected pin' | 'No power';
@@ -220,7 +215,7 @@ export function linksBetween(blocks: readonly Pick<Block, 'name' | 'components'>
   return [...links.values()];
 }
 
-function groupsOfText(components: readonly Component[], text: readonly TextBlock[], isSheetEdit: (block: TextBlock) => boolean, warnings: string[]): Group[] {
+function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[]): Group[] {
   const byName = new Map(components.map((component) => [component.reference, component]));
   const placed = new Map<string, string>();
   const editable = text.filter((block) => {
@@ -230,16 +225,17 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
     return false;
   });
   const groups = editable.map((block): Group => {
-    const members = block.references.flatMap((reference) => {
+    const members = block.references.flatMap(({ written, current: reference = '' }) => {
       const component = byName.get(reference);
       const first = placed.get(reference);
-      if (!component) warnings.push(`Not in the schematic: ${reference} on "${block.name}"`);
+      if (!component) warnings.push(`Not in the schematic: ${written} on "${block.name}"`);
       else if (first !== undefined && first !== block.name) warnings.push(`In two blocks: ${reference} on "${first}" and "${block.name}", shown in "${first}"`);
       if (!component || first !== undefined) return [];
       placed.set(reference, block.name);
+      if (reference !== written) warnings.push(`Renumbered in the schematic: ${written} is now ${reference}, on "${block.name}"`);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references, supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }) };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === UNGROUPED);
@@ -365,7 +361,7 @@ class SheetReader {
     return { title: this.#title, path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks), sheetNotes };
   }
 
-  #sheetBlock(name: string, schematic: Schematic, instancePath: string, path: readonly string[], text: readonly TextBlock[]): Block {
+  #sheetBlock(name: string, schematic: Schematic, instancePath: string, path: readonly string[], text: readonly DesignatedBlock[]): Block {
     const inside = this.level(schematic, instancePath, path, text);
     const components = this.allComponents(schematic, instancePath);
     const changes = this.#changes();
@@ -440,7 +436,7 @@ class SheetReader {
     return anchors.map((anchor) => members.filter((member) => owner.get(member.reference) === anchor.reference));
   }
 
-  proposal(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
+  proposal(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly DesignatedBlock[]): Level {
     const components = this.ownComponents(schematic, instancePath);
     const sheetNames = schematic.sheets.map((sheet) => sheet.name);
     const references = new Set(components.map((component) => component.reference));
@@ -477,8 +473,8 @@ class SheetReader {
       }),
       { name: UNGROUPED, isProposed: true, members: components.filter((component) => !onSignal.has(component.reference)) },
     ];
-    const isSheetEdit = (block: TextBlock) =>
-      sheetNames.includes(block.name) || block.references.some((reference) => !references.has(reference) && this.#circuit.symbols.has(reference));
+    const isSheetEdit = (block: DesignatedBlock) =>
+      sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
     const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings) : drafted;
     this.#declareSupplies(groups);
     const changes = this.#changes();
@@ -511,7 +507,7 @@ class SheetReader {
     return this.#levelOf(path, blocks.map((block, index) => ({ ...block, notes: onHolders[index] ?? [] })), sheetNotes);
   }
 
-  level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
+  level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly DesignatedBlock[]): Level {
     const sheetBlocks = schematic.sheets.map((sheet) => this.#sheetBlock(sheet.name, this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`, [...path, sheet.name], text ?? []));
     if (sheetBlocks.length === 0) return this.#levelOf(path, [], []);
     const outside = this.ownComponents(schematic, instancePath);
@@ -520,13 +516,13 @@ class SheetReader {
   }
 }
 
-export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: readonly SavedComponent[]): Board {
+export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: SavedText): Board {
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources), name, rootFileName);
   const schematic = reader.schematic(rootFileName);
   reader.allComponents(schematic, `/${schematic.uuid}`);
-  reader.compareWith(saved);
+  if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
-  const text = read?.blocks;
+  const text = read && designate(read.blocks, reader.inventory, saved);
   reader.textWarnings.push(...(read?.warnings ?? []));
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
