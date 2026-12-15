@@ -1,5 +1,5 @@
 import type { PlacedLevel } from '../command/layout.ts';
-import type { Block, Board, Level, Link } from '../language/board.ts';
+import type { Board, Level, Link } from '../language/board.ts';
 
 interface View {
   readonly board: Board;
@@ -69,16 +69,6 @@ function asButton(target: Element, label: string, action: () => void): void {
 
 const linkKey = (link: Link) => link.blocks.join('\u0000');
 
-function blockLines(block: Block): string[] {
-  const lines = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
-  if (block.isProposed) lines.push('Proposed');
-  if (block.isChangedInSchematic) lines.push('✏️ Changed in the schematic');
-  const newCount = block.components.filter((component) => component.isNew).length;
-  if (newCount > 0) lines.push(`🆕 ${newCount} New`);
-  if (block.flags.length > 0) lines.push(`⚠️ ${block.flags.length} warning${block.flags.length === 1 ? '' : 's'}`);
-  return lines;
-}
-
 const pathOf = (points: readonly (readonly [number, number])[]) =>
   points.map(([x, y], index) => `${index === 0 ? 'M' : (index - 1) % 3 === 0 ? 'C' : ''}${x},${y}`).join(' ');
 
@@ -145,9 +135,9 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     const title = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
     title.textContent = canOpen ? `${block.name} ›` : block.name;
     group.append(title);
-    blockLines(block).forEach((line, index) => {
-      const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: 'block-line', 'text-anchor': 'middle' });
-      text.textContent = line;
+    placedBlock.lines.forEach((line, index) => {
+      const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: line.isNote ? 'block-line is-note' : 'block-line', 'text-anchor': 'middle' });
+      text.textContent = line.text;
       group.append(text);
     });
     const tooltip = svg('title', {});
@@ -216,13 +206,27 @@ function blockDetails(level: Level): HTMLElement {
     const power = [...new Set([...block.powerNets, ...block.groundNets])];
     if (power.length > 0) list.append(element('li', `Power nets: ${power.join(', ')}`, 'power'));
     for (const flag of block.flags) list.append(element('li', `${FLAG_MARKS[flag.check] ?? '⚠️'} ${flag.text}`, 'flag'));
+    for (const note of block.notes) list.append(element('li', `📝 Note: ${note}`, 'note'));
     details.append(list);
     panel.append(details);
   }
   return panel;
 }
 
-function notes(level: Level): HTMLElement {
+function sheetNotes(level: Level): HTMLElement | undefined {
+  const texts = [
+    ...level.sheetNotes,
+    ...level.blocks.flatMap((block) => (block.inside?.blocks.length === 0 ? block.inside.sheetNotes.map((note) => `${block.name}: ${note}`) : [])),
+  ];
+  if (texts.length === 0) return undefined;
+  const panel = element('section', undefined, 'panel');
+  const list = element('ul');
+  for (const text of texts) list.append(element('li', `📝 ${text}`, 'note'));
+  panel.append(element('h2', 'Sheet notes'), list);
+  return panel;
+}
+
+function checks(level: Level): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Checks'));
   const list = element('ul');
@@ -252,7 +256,7 @@ function render(): void {
   const placed = view.levels.find((candidate) => keyOf(candidate.path) === keyOf(level.path));
   const main = element('main');
   const header = element('header');
-  header.append(element('h1', view.board.name), breadcrumb(level));
+  header.append(element('h1', level.title), breadcrumb(level));
   if (projectNames.length > 1) header.append(projectPicker());
   if (level.path.length > 1) {
     const up = element('button', '‹ Up', 'up');
@@ -267,10 +271,13 @@ function render(): void {
   const side = element('aside');
   const selection = selectionPanel(level);
   if (selection) side.append(selection);
-  side.append(notes(level), blockDetails(level));
+  side.append(checks(level));
+  const loose = sheetNotes(level);
+  if (loose) side.append(loose);
+  side.append(blockDetails(level));
   main.append(side);
   document.body.replaceChildren(main);
-  document.title = `${view.board.name} · c4-ish`;
+  document.title = `${level.title} · c4-ish`;
 }
 
 function projectPicker(): HTMLElement {

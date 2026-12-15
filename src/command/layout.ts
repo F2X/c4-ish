@@ -1,8 +1,14 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import type { Board, Level, Link } from '../language/board.ts';
+import type { Block, Board, Level, Link } from '../language/board.ts';
+
+export interface BlockLine {
+  readonly text: string;
+  readonly isNote: boolean;
+}
 
 export interface PlacedBlock {
   readonly name: string;
+  readonly lines: readonly BlockLine[];
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -40,8 +46,35 @@ interface GraphvizJson {
 }
 
 const POINTS_PER_INCH = 72;
-const BLOCK_HEIGHT = 76;
-const blockWidth = (name: string) => Math.max(170, name.length * 8 + 40);
+const MINIMUM_HEIGHT = 76;
+const NAME_HEIGHT = 34;
+const LINE_HEIGHT = 14;
+const NOTE_WIDTH = 34;
+
+function wrapped(text: string): string[] {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/)) {
+    const last = lines.at(-1);
+    if (last === undefined || last.length + word.length >= NOTE_WIDTH) lines.push(word);
+    else lines[lines.length - 1] = `${last} ${word}`;
+  }
+  return lines;
+}
+
+const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, isNote: true }));
+
+function blockLines(block: Block): BlockLine[] {
+  const statuses = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
+  if (block.isProposed) statuses.push('Proposed');
+  if (block.isChangedInSchematic) statuses.push('✏️ Changed in the schematic');
+  const newCount = block.components.filter((component) => component.isNew).length;
+  if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
+  if (block.flags.length > 0) statuses.push(`⚠️ ${block.flags.length} warning${block.flags.length === 1 ? '' : 's'}`);
+  return [...statuses.map((text) => ({ text, isNote: false })), ...block.notes.flatMap(noteLines)];
+}
+
+const blockWidth = (block: Block) => Math.max(170, block.name.length * 8 + 40, ...blockLines(block).map((line) => line.text.length * 6.5 + 20));
+const blockHeight = (block: Block) => Math.max(MINIMUM_HEIGHT, NAME_HEIGHT + blockLines(block).length * LINE_HEIGHT);
 
 function linkLabel(link: Link): string {
   const names = link.signals.slice(0, 3).join(', ');
@@ -55,7 +88,7 @@ const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((blo
 function dotOf(level: Level): string {
   const index = new Map(level.blocks.map((block, position) => [block.name, position]));
   const nodes = level.blocks.map(
-    (block, position) => `  b${position} [width=${blockWidth(block.name) / POINTS_PER_INCH}, height=${BLOCK_HEIGHT / POINTS_PER_INCH}];`,
+    (block, position) => `  b${position} [width=${blockWidth(block) / POINTS_PER_INCH}, height=${blockHeight(block) / POINTS_PER_INCH}];`,
   );
   const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])} [label=${JSON.stringify(linkLabel(link))}];`);
   const supplies = level.supplies.flatMap((supply) =>
@@ -87,7 +120,8 @@ function place(graphviz: Graphviz, level: Level): PlacedLevel {
   const flip = ([x, y]: [number, number]): [number, number] => [x, height - y];
   const blocks = (json.objects ?? []).map((object): PlacedBlock => {
     const [x, y] = flip(pair(object.pos));
-    return { name: level.blocks[object._gvid]!.name, x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+    const block = level.blocks[object._gvid]!;
+    return { name: block.name, lines: blockLines(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
   });
   const edges = json.edges ?? [];
   const links = edges.slice(0, level.links.length).map(
