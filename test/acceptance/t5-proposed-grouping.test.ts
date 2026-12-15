@@ -155,6 +155,16 @@ describe('receive a proposed grouping', () => {
     assert.equal(board.root.blocks.find((block) => block.name === 'Outside sub-sheets')?.components.length, 40);
     assert.deepEqual(outside.blocks.map((block) => [block.name, block.isProposed]), [['U1 · MCU', true], ['U2 · LDO', true]]);
   });
-  it.todo("should show U1 · ECC83 marked \"Proposed\" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · REQ-VUE-j9t0");
+  it("should show U1 · ECC83 marked \"Proposed\" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · REQ-VUE-j9t0", async () => {
+    const folder = fixture('ecc83');
+    const first = await openProject(folder, 'ecc83-pp');
+    const text = draftBlocksText(first);
+
+    const reopened = await openProject(folder, 'ecc83-pp', text.replace('block "U1 · ECC83" proposed', 'block "U1 · ECC83"'));
+
+    assert.deepEqual(first.root.blocks.map((block) => [block.name, block.isProposed]), [['U1 · ECC83', true]]);
+    assert.ok(text.split('\n').includes('block "U1 · ECC83" proposed'));
+    assert.deepEqual(reopened.root.blocks.map((block) => [block.name, block.isProposed]), [['U1 · ECC83', false]]);
+  });
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
 });
