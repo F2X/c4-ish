@@ -81,7 +81,14 @@ describe('spot wiring oversights', () => {
     assert.ok(references.length > 0);
     assert.deepEqual(references.filter((reference) => MOUNTING_HOLES.includes(reference)), []);
   });
-  it.todo("should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-exrx");
+  it("should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-exrx", async () => {
+    const board = await integratedCircuitBoard();
+
+    const flags = flagsOf(board);
+
+    assert.ok(listedReferences(board).includes('U1'));
+    assert.deepEqual(flags, []);
+  });
   it("should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · REQ-VUE-ra4a", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
