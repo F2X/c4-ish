@@ -1,8 +1,21 @@
 import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { openProject } from '../../src/command/project-folder.ts';
+
+const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
 describe('T1 · open a project and see its sheet blocks', () => {
   it.todo("should show the blocks of each project of the fixed test set when it is opened on a machine without KiCad · REQ-VUE-0jvk");
-  it.todo("should read the schematic when it was saved by KiCad 10 (complex_hierarchy, format 20260306) · REQ-VUE-0cx8");
+  it("should read the schematic when it was saved by KiCad 10 (complex_hierarchy, format 20260306) · REQ-VUE-0cx8", async () => {
+    const folder = fixture('complex_hierarchy');
+
+    const board = await openProject(folder);
+
+    assert.equal(board.format, 20260306);
+    assert.deepEqual(board.marks, []);
+    assert.ok(board.root.blocks.length > 0);
+  });
   it.todo("should read the schematic like a KiCad 10 one, with no mark, when it was saved by KiCad 9 (ecc83, format 20250114) · REQ-VUE-anfm");
   it.todo("should read the schematic and mark it \"Development version\" when it was saved by a development build that KiCad 10 opens (pic_programmer, format 20260101) · REQ-VUE-anfm");
   it.todo("should name the top level ecc83-pp then ecc83-pp_v2 when the two projects of ecc83, both titled \"ECC Push-Pull\", are opened one after the other · REQ-VUE-41ey");
