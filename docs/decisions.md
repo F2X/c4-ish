@@ -112,6 +112,8 @@ block "Power"
 
 Added on 2026-12-15 (PM `ok`): under a block, a line `supplies <net>` declares that the block is the source of that power net ([REQ-VUE-ygs9]). Several nets are separated by spaces.
 
+Added on 2026-12-15 (PM `ok pour tout`): a line that cannot be read is ignored and pointed out, never read as references ([REQ-VUE-cjbn]). An unreadable block line closes the previous block, so the components below it go to "Ungrouped". `Proposed` is read as `proposed`.
+
 Added on 2026-12-15 (PM `ok`): under a block, a line `role <sentence>` states what the block is for ([REQ-VUE-2v14]). Several `role` lines are read as one sentence. For a block that comes from a sheet, a `block "<sheet name>"` holding only its role is accepted.
 
 | Option | Summary | Verdict |
