@@ -1,9 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
+
+async function referencesInFiles(folder: string, fileNames: string[]): Promise<string[]> {
+  const sources = await Promise.all(fileNames.map((fileName) => readFile(`${fixture(folder)}/${fileName}`, 'utf8')));
+  return [...new Set(sources.flatMap((source) => [...source.matchAll(/\(reference "([^"]+)"\)/g)].map((match) => match[1]!)))];
+}
 
 describe('T1', () => {
   it.todo("should show the blocks of each project of the fixed test set when it is opened on a machine without KiCad · REQ-VUE-0jvk");
@@ -64,7 +70,16 @@ describe('T1', () => {
     assert.equal(sockets?.components.length, 7);
     assert.deepEqual(sockets.components.map((component) => component.reference).sort(), ['C6', 'C7', 'P2', 'P3', 'U1', 'U5', 'U6']);
   });
-  it.todo("should show each component of the schematic in exactly one block when pic_programmer is opened · REQ-VUE-me43");
+  it("should show each component of the schematic in exactly one block when pic_programmer is opened · REQ-VUE-me43", async () => {
+    const folder = fixture('pic_programmer');
+    const inFiles = await referencesInFiles('pic_programmer', ['pic_programmer.kicad_sch', 'pic_sockets.kicad_sch']);
+
+    const board = await openProject(folder);
+
+    const shown = board.root.blocks.flatMap((block) => block.components.map((component) => component.reference));
+    assert.equal(new Set(shown).size, shown.length);
+    assert.deepEqual(shown.sort(), inFiles.filter((reference) => !reference.startsWith('#')).sort());
+  });
   it.todo("should neither count nor list the PWR_FLAG symbols when pic_programmer, which has PWR_FLAG on GND and on VPP, is opened · REQ-VUE-w5w7");
   it.todo("should leave the KiCad files byte-identical and create only the blocks text and its state folder when ecc83-pp is opened for the first time · REQ-VUE-ex5f");
 });
