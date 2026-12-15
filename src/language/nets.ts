@@ -39,6 +39,7 @@ export interface Circuit {
   readonly powerFlagNets: readonly Net[];
   readonly symbols: ReadonlyMap<string, SymbolState>;
   readonly partsOfSheet: ReadonlyMap<string, readonly PlacedPart[]>;
+  readonly unannotatedReferences: ReadonlyMap<string, string>;
 }
 
 interface Point {
@@ -73,6 +74,22 @@ class UnionFind {
 }
 
 const POWER_FLAG = /(^|:)PWR_FLAG$/;
+
+class UnannotatedReferences {
+  readonly ofSymbol = new Map<string, string>();
+  readonly #packages = new Map<string, { readonly libraryName: string; readonly units: Set<number>; readonly reference: string }[]>();
+
+  nameOf(written: string, libraryName: string, unit: number, identity: string): string {
+    if (!written.endsWith('?') || written.startsWith('#')) return written;
+    const packages = this.#packages.get(written) ?? [];
+    this.#packages.set(written, packages);
+    let found = packages.find((candidate) => candidate.libraryName === libraryName && !candidate.units.has(unit));
+    if (!found) packages.push((found = { libraryName, units: new Set(), reference: packages.length === 0 ? written : `${written}#${packages.length + 1}` }));
+    found.units.add(unit);
+    this.ofSymbol.set(identity, found.reference);
+    return found.reference;
+  }
+}
 
 interface LibraryPin {
   readonly x: number;
@@ -143,6 +160,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   const noConnectNodes = new Set<string>();
   const powerFlagNodes = new Set<string>();
   const partsOfSheet = new Map<string, PlacedPart[]>();
+  const unannotated = new UnannotatedReferences();
   const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
   const nameAt = (node: string, kind: NetNameKind, name: string, instancePath: string) => names.push({ node, name: { kind, name, instancePath } });
@@ -214,8 +232,9 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
       const reference = (instance ? childrenNamed(instance, 'project') : [])
         .flatMap((project) => childrenNamed(project, 'path'))
         .find((path) => valueOf(path) === instancePath);
-      const referenceName = reference ? valueOf(childNamed(reference, 'reference')) : undefined;
-      if (!referenceName) continue;
+      const written = reference ? valueOf(childNamed(reference, 'reference')) : undefined;
+      if (!written) continue;
+      const referenceName = unannotated.nameOf(written, libraryName, unit, `${instancePath}/${valueOf(childNamed(symbol, 'uuid')) ?? ''}`);
       const pins = definition.pins
         .filter((pin) => (pin.unit === 0 || pin.unit === unit) && (pin.bodyStyle === 0 || pin.bodyStyle === bodyStyle))
         .map((pin) => ({ pin, point: placePin(pin, symbol) }));
@@ -288,6 +307,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
     powerOutputPins,
     powerFlagNets: [...new Set([...powerFlagNodes].flatMap((node) => netOfGroup.get(groupOf(node)) ?? []))],
     partsOfSheet,
+    unannotatedReferences: unannotated.ofSymbol,
     nets: [...netOfGroup.values()],
     symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()] }])),
   };

@@ -2,7 +2,7 @@ import { readBlocksText } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
-import { type Schematic, readSchematic } from './schematic.ts';
+import { type Schematic, type SheetSymbol, readSchematic } from './schematic.ts';
 
 export interface Component {
   readonly reference: string;
@@ -32,7 +32,13 @@ export interface Block {
   readonly isProposed?: boolean;
   readonly isChangedInSchematic?: boolean;
   readonly powerOnly?: readonly Component[];
+  readonly sharedFile?: SharedFile;
   readonly inside?: Level;
+}
+
+export interface SharedFile {
+  readonly name: string;
+  readonly otherBlocks: readonly string[];
 }
 
 export interface Signal {
@@ -74,6 +80,7 @@ export interface SummaryLine {
 export interface Board {
   readonly name: string;
   readonly format: number;
+  readonly componentCount: number;
   readonly marks: readonly string[];
   readonly root: Level;
   readonly proposal?: Level;
@@ -273,6 +280,7 @@ class SheetReader {
   readonly #declared: DeclaredSupply[] = [];
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
+  readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly label: string }[]>();
   #saved: readonly SavedComponent[] | undefined;
 
   compareWith(saved: readonly SavedComponent[] | undefined): void {
@@ -315,24 +323,41 @@ class SheetReader {
     const byReference = new Map<string, Component>();
     for (const symbol of schematic.symbols) {
       const instance = symbol.instances.find((candidate) => candidate.path === instancePath);
-      if (instance && this.#isComponent(instance.reference, symbol.isInBom)) {
-        byReference.set(instance.reference, { reference: instance.reference, value: symbol.value });
-        this.#values.set(instance.reference, symbol.value);
-        const identity = `${instancePath}/${symbol.uuid}`;
-        const known = this.#identities.get(instance.reference) ?? [];
-        if (!known.includes(identity)) this.#identities.set(instance.reference, [...known, identity]);
+      if (!instance) continue;
+      const identity = `${instancePath}/${symbol.uuid}`;
+      const reference = this.#circuit.unannotatedReferences.get(identity) ?? instance.reference;
+      if (this.#isComponent(reference, symbol.isInBom)) {
+        byReference.set(reference, { reference, value: symbol.value });
+        this.#values.set(reference, symbol.value);
+        const known = this.#identities.get(reference) ?? [];
+        if (!known.includes(identity)) this.#identities.set(reference, [...known, identity]);
       }
     }
     return [...byReference.values()];
   }
 
   allComponents(schematic: Schematic, instancePath: string): Component[] {
-    return [
+    const components = [
       ...this.ownComponents(schematic, instancePath),
       ...schematic.sheets.flatMap((sheet) =>
         this.allComponents(this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`),
       ),
     ];
+    return [...new Map(components.map((component) => [component.reference, component])).values()];
+  }
+
+  locateSheets(schematic: Schematic, instancePath: string, names: readonly string[] = []): void {
+    for (const sheet of schematic.sheets) {
+      const sheetPath = `${instancePath}/${sheet.uuid}`;
+      const sheetNames = [...names, sheet.name];
+      this.#usesOfFile.set(sheet.fileName, [...(this.#usesOfFile.get(sheet.fileName) ?? []), { sheetPath, label: sheetNames.join(' › ') }]);
+      this.locateSheets(this.schematic(sheet.fileName), sheetPath, sheetNames);
+    }
+  }
+
+  #sharedFile(fileName: string, sheetPath: string): { sharedFile?: SharedFile } {
+    const otherBlocks = (this.#usesOfFile.get(fileName) ?? []).filter((use) => use.sheetPath !== sheetPath).map((use) => use.label);
+    return otherBlocks.length === 0 ? {} : { sharedFile: { name: fileName, otherBlocks } };
   }
 
   block(name: string, components: readonly Component[], inside?: Level): Block {
@@ -361,13 +386,14 @@ class SheetReader {
     return { title: this.#title, path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks), sheetNotes };
   }
 
-  #sheetBlock(name: string, schematic: Schematic, instancePath: string, path: readonly string[], text: readonly DesignatedBlock[]): Block {
+  #sheetBlock({ name, fileName }: SheetSymbol, instancePath: string, path: readonly string[], text: readonly DesignatedBlock[]): Block {
+    const schematic = this.schematic(fileName);
     const inside = this.level(schematic, instancePath, path, text);
     const components = this.allComponents(schematic, instancePath);
     const changes = this.#changes();
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
     const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
-    const block = { ...this.block(name, components, inside), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)) };
+    const block = { ...this.block(name, components, inside), ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -508,7 +534,7 @@ class SheetReader {
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly DesignatedBlock[]): Level {
-    const sheetBlocks = schematic.sheets.map((sheet) => this.#sheetBlock(sheet.name, this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`, [...path, sheet.name], text ?? []));
+    const sheetBlocks = schematic.sheets.map((sheet) => this.#sheetBlock(sheet, `${instancePath}/${sheet.uuid}`, [...path, sheet.name], text ?? []));
     if (sheetBlocks.length === 0) return this.#levelOf(path, [], []);
     const outside = this.ownComponents(schematic, instancePath);
     if (outside.length === 0) return this.#levelOf(path, sheetBlocks, this.#placeNotes(schematic, instancePath, []).sheetNotes);
@@ -519,7 +545,8 @@ class SheetReader {
 export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: SavedText): Board {
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources), name, rootFileName);
   const schematic = reader.schematic(rootFileName);
-  reader.allComponents(schematic, `/${schematic.uuid}`);
+  const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
+  reader.locateSheets(schematic, `/${schematic.uuid}`);
   if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const text = read && designate(read.blocks, reader.inventory, saved);
@@ -527,7 +554,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
-  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, unknownSources: reader.unknownSources, inventory: reader.inventory };
+  return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, unknownSources: reader.unknownSources, inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

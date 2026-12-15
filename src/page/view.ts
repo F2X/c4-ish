@@ -162,6 +162,7 @@ function breadcrumb(level: Level): HTMLElement {
     if (index > 0) nav.append(element('span', ' › ', 'separator'));
     if (index === level.path.length - 1) {
       nav.append(element('strong', name));
+      if (index === 0) nav.append(` · ${view.board.componentCount} component${view.board.componentCount === 1 ? '' : 's'}`);
       return;
     }
     const button = element('button', name, 'crumb');
@@ -200,6 +201,7 @@ function blockDetails(level: Level): HTMLElement {
     details.append(summary);
     const list = element('ul');
     if (block.role !== undefined) list.append(element('li', `Role: ${block.role}${block.isRoleToReread ? ' · 🔁 To re-read' : ''}`));
+    if (block.sharedFile) list.append(element('li', `♻️ Shared file: ${block.sharedFile.name}, also used by ${block.sharedFile.otherBlocks.join(', ')}`));
     for (const component of block.components) {
       list.append(element('li', `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`));
     }

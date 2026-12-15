@@ -72,6 +72,11 @@ function roleLines(block: Block): BlockLine[] {
   ];
 }
 
+function sharedFileLines({ sharedFile }: Block): BlockLine[] {
+  if (!sharedFile) return [];
+  return [`♻️ Shared file ${sharedFile.name}`, ...wrapped(`also used by ${sharedFile.otherBlocks.join(', ')}`)].map((text) => ({ text, kind: 'status' }));
+}
+
 function blockLines(block: Block): BlockLine[] {
   const statuses = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
   if (block.isProposed) statuses.push('Proposed');
@@ -82,7 +87,7 @@ function blockLines(block: Block): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...roleLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...block.notes.flatMap(noteLines)];
+  return [...roleLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines)];
 }
 
 const blockWidth = (block: Block) => Math.max(170, block.name.length * 8 + 40, ...blockLines(block).map((line) => line.text.length * 6.5 + 20));
