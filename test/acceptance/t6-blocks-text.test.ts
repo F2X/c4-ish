@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 
-describe("T6 · correct the blocks in the text", () => {
+describe('T6', () => {
   it.todo("should write the drafted blocks as text in the project folder, each marked \"Proposed\" when ecc83-pp is opened for the first time with no blocks text · REQ-VUE-rr3p");
   it.todo("should leave the blocks text unchanged when the author adds R22 to pic_programmer and the project is reopened · REQ-VUE-rr3p");
   it.todo("should leave R14 in the blocks text when the author renumbers R14 to R23 in pic_programmer and the project is reopened · REQ-VUE-rr3p");

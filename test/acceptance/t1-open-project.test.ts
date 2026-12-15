@@ -5,7 +5,7 @@ import { openProject } from '../../src/command/project-folder.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
-describe('T1 · open a project and see its sheet blocks', () => {
+describe('T1', () => {
   it.todo("should show the blocks of each project of the fixed test set when it is opened on a machine without KiCad · REQ-VUE-0jvk");
   it("should read the schematic when it was saved by KiCad 10 (complex_hierarchy, format 20260306) · REQ-VUE-0cx8", async () => {
     const folder = fixture('complex_hierarchy');

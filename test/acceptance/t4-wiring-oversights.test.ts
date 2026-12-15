@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 
-describe("T4 · spot wiring oversights", () => {
+describe('T4', () => {
   it.todo("should not flag the part \"Unconnected\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-bftj");
   it.todo("should not flag P5 to P8 \"Unconnected\" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · REQ-VUE-bftj");
   it.todo("should not flag the part \"Unconnected pin\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-es47");
