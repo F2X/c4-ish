@@ -44,7 +44,15 @@ describe('see the links between blocks', () => {
   it.todo("should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · REQ-VUE-6dzb");
   it.todo("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb");
   it.todo("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj");
-  it.todo("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx");
+  it("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx", async () => {
+    const board = await openProject(fixture('complex_hierarchy'));
+
+    const vertical = board.root.blocks.find((block) => block.name === 'ampli_ht_vertical');
+    const horizontal = board.root.blocks.find((block) => block.name === 'ampli_ht_horizontal');
+
+    assert.ok(vertical?.powerNets.includes('+12V'));
+    assert.ok(horizontal?.powerNets.includes('+12V'));
+  });
   it.todo("should connect the blocks on a single sheet and not across two sheets when two blocks carry a local label of the same name · REQ-VUE-601h");
   it("should draw no link for GND, +12V, HT and -VAA and list them as power nets of each block when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy share only those nets · REQ-VUE-xqb1", async () => {
     const board = await openProject(fixture('complex_hierarchy'));
