@@ -21,6 +21,8 @@ export interface Block {
   readonly powerNets: readonly string[];
   readonly groundNets: readonly string[];
   readonly flags: readonly Flag[];
+  readonly isProposed?: boolean;
+  readonly powerOnly?: readonly Component[];
   readonly inside?: Level;
 }
 
@@ -79,6 +81,9 @@ function summaryOf(root: Level, isPowerMarked: boolean): SummaryLine[] {
 }
 
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';
+export const UNGROUPED = 'Ungrouped';
+
+const byReference = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
 const KICAD_9_FORMAT = 20250114;
 const KICAD_10_FORMAT = 20260306;
@@ -221,6 +226,46 @@ class SheetReader {
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, ...(inside ? { inside } : {}) };
   }
 
+  #pinCount(reference: string): number {
+    return this.#circuit.symbols.get(reference)?.pins.length ?? 0;
+  }
+
+  proposal(components: readonly Component[], path: readonly string[]): Level {
+    const references = new Set(components.map((component) => component.reference));
+    const parent = new Map([...references].map((reference) => [reference, reference]));
+    const root = (reference: string): string => {
+      const above = parent.get(reference)!;
+      return above === reference ? reference : root(above);
+    };
+    const onSignal = new Set<string>();
+    const onPower = new Set<string>();
+    for (const net of this.#nets) {
+      const touched = [...new Set(net.pins.map(referenceOfPin).filter((reference) => references.has(reference)))];
+      if (powerName(net) !== undefined) {
+        touched.forEach((reference) => onPower.add(reference));
+        continue;
+      }
+      if (net.pins.length < 2) continue;
+      touched.forEach((reference) => onSignal.add(reference));
+      for (const reference of touched.slice(1)) parent.set(root(reference), root(touched[0]!));
+    }
+    const clusters = new Map<string, Component[]>();
+    for (const component of components) {
+      if (!onSignal.has(component.reference)) continue;
+      const key = root(component.reference);
+      clusters.set(key, [...(clusters.get(key) ?? []), component]);
+    }
+    const proposed = [...clusters.values()].map((members) => {
+      const [head] = [...members].sort((first, second) => this.#pinCount(second.reference) - this.#pinCount(first.reference) || byReference(first.reference, second.reference));
+      return { ...this.block(`${head!.reference} · ${head!.value}`, members), isProposed: true };
+    });
+    const ungrouped = components.filter((component) => !onSignal.has(component.reference));
+    const blocks: Block[] = ungrouped.length > 0
+      ? [...proposed, { ...this.block(UNGROUPED, ungrouped), isProposed: true, powerOnly: ungrouped.filter((component) => onPower.has(component.reference)) }]
+      : proposed;
+    return { path, blocks, links: linksBetween(blocks, this.#nets) };
+  }
+
   level(schematic: Schematic, instancePath: string, path: readonly string[]): Level {
     const sheetBlocks: Block[] = schematic.sheets.map((sheet) => {
       const sheetSchematic = this.schematic(sheet.fileName);
@@ -238,8 +283,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources));
   const schematic = reader.schematic(rootFileName);
   const root = reader.level(schematic, `/${schematic.uuid}`, [name]);
-  const blocks = root.blocks.length > 0 ? root.blocks : [reader.block(OUTSIDE_SUB_SHEETS, reader.ownComponents(schematic, `/${schematic.uuid}`))];
-  const level = { path: root.path, blocks, links: root.links };
+  const level = root.blocks.length > 0 ? root : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), root.path);
   return { name, format: schematic.format, marks: formatMarks(schematic.format), root: level, summary: summaryOf(level, reader.isPowerMarked) };
 }
 
