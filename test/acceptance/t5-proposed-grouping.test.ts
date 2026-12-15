@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import type { Level } from '../../src/language/board.ts';
+import { type Level, powerOnlyLabel } from '../../src/language/board.ts';
+import { draftBlocksText } from '../../src/language/blocks-text.ts';
 import { type Position, type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 
 const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', name);
@@ -103,7 +104,19 @@ describe('receive a proposed grouping', () => {
 
     assert.deepEqual(ungrouped, ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']);
   });
-  it.todo("should gather those components under \"Power only (n)\" in \"Ungrouped\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7");
+  it("should gather those components under \"Power only (n)\" in \"Ungrouped\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7", async () => {
+    const folder = await writeProject('board', groundedSheet());
+    const first = await openProject(folder);
+    const lines = draftBlocksText(first).split('\n');
+    lines.splice(lines.indexOf('block "Q1 · BC547" proposed') + 1, 0, '  R1');
+    const moved = lines.map((line) => (line.trim().startsWith('R1 ') ? line.replace('R1 ', '') : line)).join('\n');
+
+    const reopened = await openProject(folder, undefined, moved);
+
+    assert.equal(powerOnlyLabel(first.root.blocks.find((block) => block.name === 'Ungrouped')!), 'Power only (6)');
+    assert.ok(referencesOf(reopened.root, 'Q1 · BC547').includes('R1'));
+    assert.equal(powerOnlyLabel(reopened.root.blocks.find((block) => block.name === 'Ungrouped')!), 'Power only (5)');
+  });
   it.todo("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e");
   it.todo("should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · REQ-VUE-wcq0");
   it.todo("should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · REQ-VUE-43pv");
