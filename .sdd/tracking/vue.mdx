@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded, the plan is complete. 26 S and 9 C rules are in no slice and have no acceptance test; checked on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; next: slices for them. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); next: the test list of T12. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -168,7 +168,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T11 done, the plan is complete. No current slice. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T11 done. Current slice: **T12**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
@@ -363,8 +363,14 @@ File: `test/acceptance/t11-power-needed.test.ts`. A ground pin is recognised by 
 | T9 (✅ done) | Declare where a supply comes from | `VPP` goes from "Unknown source" to an arrow marked "Declared" once the engineer declares it on the block of `U4`. | 5: [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-6c0s], [REQ-VUE-etha], [REQ-VUE-m08q] | T6 |
 | T10 (✅ done) | Say what a block is for | The sentence the engineer wrote for a block is shown under its name, and is marked "To re-read" when the block changes in the schematic. | 3: [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020] | T7 |
 | T11 (✅ done) | Warn about power only where it is needed | The block of the serial connector `J1` shows "No power" as an information and no longer as a warning. | 1: [REQ-VUE-s9nj] | T4 |
+| T12 (⏳ current) | Be told about mistakes in the blocks text | A misspelt mark, an unknown reference such as `R99` and a component named in two blocks each give a warning, and the rest of the text still applies. | 3: [REQ-VUE-cjbn], [REQ-VUE-cqcv], [REQ-VUE-63gz] | T6 |
+| T13 | Keep a renumbered component in its block | After the author renumbers `R14` to `R23`, the component stays in the block the engineer chose, with a warning naming both references. | 3: [REQ-VUE-nf7g], [REQ-VUE-yrcb], [REQ-VUE-8g3w] | T7, T12 |
+| T14 | Count the board and see what is reused | complex_hierarchy shows 68 components next to its name, and its two `ampli_ht` blocks each say they are drawn from the same file. | 3: [REQ-VUE-rd74], [REQ-VUE-r431], [REQ-VUE-1h6w] | T3 |
+| T15 | Read a signal shared by many blocks | A signal shared by three blocks is drawn as one named point linked to each of them, and a level whose blocks share only power says so. | 3: [REQ-VUE-3eqh], [REQ-VUE-fanq], [REQ-VUE-yydd] | T2 |
+| T16 | Compare title blocks and quiet tool-made blocks | On pic_programmer, the flag summary says that `pic_sockets` carries revision 3 while the root sheet carries revision 2. | 5: [REQ-VUE-5fq4], [REQ-VUE-radn], [REQ-VUE-1e2d], [REQ-VUE-ng7v], [REQ-VUE-hyrv] | T11 |
+| T17 | Find the same view again | The engineer reopens an unchanged project and finds the same blocks in the same place. | 18: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-VUE-35yv], [REQ-VUE-7xp9], [REQ-VUE-fvax], [REQ-VUE-b1kp], [REQ-VUE-ygd3], [REQ-VUE-5s82], [REQ-VUE-gakw], [REQ-VUE-841f], [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-yqsr], [REQ-VUE-nyj8], [REQ-VUE-gjkk], [REQ-VUE-qjb2] | T7, T9 |
 
-## Check of the 35 S and C rules in no slice (2026-12-15)
+## Check of the 35 S and C rules, before slices T12–T17 (2026-12-15)
 
 Measured on copies of the 3 demo folders (4 projects), on small hand-built schematics where no demo shows the case, and in the browser for the page. No rule and no code changed. None of these rules has an acceptance test yet.
 
@@ -386,8 +392,8 @@ Measured on copies of the 3 demo folders (4 projects), on small hand-built schem
 | [REQ-VUE-zthj] | S V1 | ✅ Followed | A renamed block of `pic_programmer` keeps its link to `J1 · DB9-FEMAL` |
 | [REQ-VUE-yqsr] | S V1 | ✅ Followed | R22 added before any save of the text: no mark |
 | [REQ-VUE-nyj8] | C V1 | ✅ Followed | Block renamed in the text while the page was open: new name shown, page not reloaded |
-| [REQ-VUE-gjkk] | S V1 | ❓ Followed in command-line form, PM to decide | The command lists both projects and asks to run it again with one; it does not wait for an answer |
-| [REQ-VUE-qjb2] | S V1 | ❓ Followed in command-line form, PM to decide | Nothing is opened or written, since there is no question to close |
+| [REQ-VUE-gjkk] | S V1 | ✅ Followed, command-line form accepted by the PM | The command lists both projects and asks to run it again with one; it does not wait for an answer |
+| [REQ-VUE-qjb2] | S V1 | ✅ Followed, command-line form accepted by the PM | Nothing is opened or written, since there is no question to close |
 | [REQ-VUE-r431] | S V1 | ⚠️ Partly followed | Units in separate blocks count once, but a block with two nested sub-sheets lists U1 twice (hand-built); the board total is not shown |
 | [REQ-VUE-cqcv] | S V1 | ⚠️ Partly followed | R99 ignored and the rest applies, without any warning |
 | [REQ-VUE-63gz] | C V1 | ⚠️ Partly followed | C1 stays in the first block, without any warning |
@@ -1099,7 +1105,9 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Accept the verdicts on the 35 S and C rules and the six lots proposed for them, then they become slices.
+Validate the typo-proof reading of the blocks text and the test list of T12.
+
+Verdicts on the 35 S and C rules and the six lots answered by the PM on 2026-12-15 (`ok pour tout`): slices T12–T17, and the command-line form accepted for [REQ-VUE-gjkk] and [REQ-VUE-qjb2].
 
 Test list of T11 answered by the PM on 2026-12-15 (`ok pour tout`): the 3 tests accepted, proposals included, and the ground pin recognised by its wire.
 

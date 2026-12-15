@@ -67,3 +67,39 @@ Delivers: [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020]
 Demo: The block of the serial connector `J1` shows "No power" as an information and no longer as a warning.
 Depends on: T4
 Delivers: [REQ-VUE-s9nj]
+
+## T12 · Be told about mistakes in the blocks text
+
+Demo: A misspelt mark, an unknown reference such as `R99` and a component named in two blocks each give a warning, and the rest of the text still applies.
+Depends on: T6
+Delivers: [REQ-VUE-cjbn], [REQ-VUE-cqcv], [REQ-VUE-63gz]
+
+## T13 · Keep a renumbered component in its block
+
+Demo: After the author renumbers `R14` to `R23`, the component stays in the block the engineer chose, with a warning naming both references.
+Depends on: T7, T12
+Delivers: [REQ-VUE-nf7g], [REQ-VUE-yrcb], [REQ-VUE-8g3w]
+
+## T14 · Count the board and see what is reused
+
+Demo: complex_hierarchy shows 68 components next to its name, and its two `ampli_ht` blocks each say they are drawn from the same file.
+Depends on: T3
+Delivers: [REQ-VUE-rd74], [REQ-VUE-r431], [REQ-VUE-1h6w]
+
+## T15 · Read a signal shared by many blocks
+
+Demo: A signal shared by three blocks is drawn as one named point linked to each of them, and a level whose blocks share only power says so.
+Depends on: T2
+Delivers: [REQ-VUE-3eqh], [REQ-VUE-fanq], [REQ-VUE-yydd]
+
+## T16 · Compare title blocks and quiet tool-made blocks
+
+Demo: On pic_programmer, the flag summary says that `pic_sockets` carries revision 3 while the root sheet carries revision 2.
+Depends on: T11
+Delivers: [REQ-VUE-5fq4], [REQ-VUE-radn], [REQ-VUE-1e2d], [REQ-VUE-ng7v], [REQ-VUE-hyrv]
+
+## T17 · Find the same view again
+
+Demo: The engineer reopens an unchanged project and finds the same blocks in the same place.
+Depends on: T7, T9
+Delivers: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-VUE-35yv], [REQ-VUE-7xp9], [REQ-VUE-fvax], [REQ-VUE-b1kp], [REQ-VUE-ygd3], [REQ-VUE-5s82], [REQ-VUE-gakw], [REQ-VUE-841f], [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-yqsr], [REQ-VUE-nyj8], [REQ-VUE-gjkk], [REQ-VUE-qjb2]

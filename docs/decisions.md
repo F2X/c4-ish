@@ -210,3 +210,7 @@ Consequences:
 - The static page shows the schematic and the blocks text as they are when it is written; it is not refreshed, and it shows no "New" or "Changed in the schematic" mark unless the state folder `.c4-ish/` already holds a saved state.
 - `npm run demo-page` writes `build/demos.html` (ignored by git), one page holding the demos of the test set, with a project picker; it is the page used to check the rendering.
 - This is the "static build" that D1 listed as later.
+
+## D10 · Asking which project to open · 2026-12-15 · decided (PM: `ok pour tout`)
+
+Decision: in the command, "asking" which project to open ([REQ-VUE-gjkk]) is listing the projects of the folder and stopping; the user runs the command again with a project name. Opening nothing and writing nothing is what closing the question means ([REQ-VUE-qjb2]).
