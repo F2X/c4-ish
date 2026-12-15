@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
 import { goUp, openBlock, pathLabel } from '../../src/language/board.ts';
@@ -13,7 +13,16 @@ async function referencesInFiles(folder: string, fileNames: string[]): Promise<s
 }
 
 describe('T1', () => {
-  it.todo("should show the blocks of each project of the fixed test set when it is opened on a machine without KiCad · REQ-VUE-0jvk");
+  it("should show the blocks of each project of the fixed test set when it is opened on a machine without KiCad · REQ-VUE-0jvk", async () => {
+    const projects = [['complex_hierarchy', 'complex_hierarchy'], ['ecc83', 'ecc83-pp'], ['ecc83', 'ecc83-pp_v2'], ['pic_programmer', 'pic_programmer']] as const;
+
+    const boards = await Promise.all(projects.map(([folder, name]) => openProject(fixture(folder), name)));
+
+    for (const board of boards) assert.ok(board.root.blocks.some((block) => block.components.length > 0), board.name);
+    const sourceFiles = (await readdir(new URL('../../src', import.meta.url), { recursive: true })).filter((file) => file.endsWith('.ts'));
+    const sources = await Promise.all(sourceFiles.map((file) => readFile(new URL(`../../src/${file}`, import.meta.url), 'utf8')));
+    assert.deepEqual(sources.filter((source) => /child_process|kicad-cli/.test(source)), []);
+  });
   it("should read the schematic when it was saved by KiCad 10 (complex_hierarchy, format 20260306) · REQ-VUE-0cx8", async () => {
     const folder = fixture('complex_hierarchy');
 
