@@ -7,7 +7,7 @@ export type Position = readonly [number, number];
 export interface SheetDraft {
   readonly title?: string;
   readonly notes?: readonly { readonly text: string; readonly at: Position }[];
-  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q'; readonly value?: string }[];
+  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q' | 'POWERED' | 'GROUNDED'; readonly value?: string }[];
   readonly powers?: readonly { readonly name: string; readonly at: Position }[];
   readonly noConnects?: readonly Position[];
   readonly wires?: readonly (readonly [number, number, number, number])[];
@@ -37,6 +37,14 @@ const LIBRARY = `(symbol "test:R"
         (pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
         (pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))
         (pin passive line (at 5.08 0 180) (length 1.27) (name "~") (number "3"))))
+    (symbol "test:POWERED"
+      (symbol "POWERED_1_1"
+        (pin power_in line (at 0 3.81 270) (length 1.27) (name "VDD") (number "1"))
+        (pin power_in line (at 0 -3.81 90) (length 1.27) (name "VSS") (number "2"))))
+    (symbol "test:GROUNDED"
+      (symbol "GROUNDED_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "OUT") (number "1"))
+        (pin power_in line (at 0 -3.81 90) (length 1.27) (name "VSS") (number "2"))))
     (symbol "test:PWR" (power)
       (symbol "PWR_0_1"
         (pin power_in line (at 0 0 90) (length 0) (hide yes) (name "~") (number "1"))))`;
