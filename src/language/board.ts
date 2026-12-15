@@ -103,6 +103,7 @@ interface Group {
   readonly named?: readonly string[];
 }
 
+const ANCHOR_PINS = 4;
 const inReferenceOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
 const KICAD_9_FORMAT = 20250114;
@@ -297,6 +298,25 @@ class SheetReader {
     return this.#circuit.symbols.get(reference)?.pins.length ?? 0;
   }
 
+  #aroundAnchors(members: readonly Component[], neighbours: ReadonlyMap<string, ReadonlySet<string>>, byWeight: (first: Component, second: Component) => number): Component[][] {
+    const anchors = members.filter((member) => this.#pinCount(member.reference) >= ANCHOR_PINS).sort(byWeight);
+    if (anchors.length < 2) return [[...members]];
+    const owner = new Map(anchors.map((anchor) => [anchor.reference, anchor.reference]));
+    let frontier = anchors.map((anchor) => anchor.reference);
+    while (frontier.length > 0) {
+      const next: string[] = [];
+      for (const reference of frontier) {
+        for (const neighbour of [...(neighbours.get(reference) ?? [])].sort(inReferenceOrder)) {
+          if (owner.has(neighbour)) continue;
+          owner.set(neighbour, owner.get(reference)!);
+          next.push(neighbour);
+        }
+      }
+      frontier = next;
+    }
+    return anchors.map((anchor) => members.filter((member) => owner.get(member.reference) === anchor.reference));
+  }
+
   proposal(components: readonly Component[], path: readonly string[], text?: readonly TextBlock[], sheetNames: readonly string[] = []): Level {
     const references = new Set(components.map((component) => component.reference));
     const parent = new Map([...references].map((reference) => [reference, reference]));
@@ -306,6 +326,7 @@ class SheetReader {
     };
     const onSignal = new Set<string>();
     const onPower = new Set<string>();
+    const neighbours = new Map<string, Set<string>>();
     for (const net of this.#nets) {
       const touched = [...new Set(net.pins.map(referenceOfPin).filter((reference) => references.has(reference)))];
       if (powerName(net) !== undefined) {
@@ -314,6 +335,7 @@ class SheetReader {
       }
       if (net.pins.length < 2) continue;
       touched.forEach((reference) => onSignal.add(reference));
+      for (const reference of touched) neighbours.set(reference, new Set([...(neighbours.get(reference) ?? []), ...touched.filter((other) => other !== reference)]));
       for (const reference of touched.slice(1)) parent.set(root(reference), root(touched[0]!));
     }
     const clusters = new Map<string, Component[]>();
@@ -322,9 +344,10 @@ class SheetReader {
       const key = root(component.reference);
       clusters.set(key, [...(clusters.get(key) ?? []), component]);
     }
+    const byWeight = (first: Component, second: Component) => this.#pinCount(second.reference) - this.#pinCount(first.reference) || inReferenceOrder(first.reference, second.reference);
     const drafted: Group[] = [
-      ...[...clusters.values()].map((members): Group => {
-        const [head] = [...members].sort((first, second) => this.#pinCount(second.reference) - this.#pinCount(first.reference) || inReferenceOrder(first.reference, second.reference));
+      ...[...clusters.values()].flatMap((members) => this.#aroundAnchors(members, neighbours, byWeight)).map((members): Group => {
+        const [head] = [...members].sort(byWeight);
         return { name: `${head!.reference} · ${head!.value}`, isProposed: true, members };
       }),
       { name: UNGROUPED, isProposed: true, members: components.filter((component) => !onSignal.has(component.reference)) },
