@@ -46,7 +46,14 @@ describe('T1', () => {
 
     assert.ok(board.root.blocks.some((block) => block.name === 'pic_sockets'));
   });
-  it.todo("should show R14 in the block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx");
+  it("should show R14 in the block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx", async () => {
+    const folder = fixture('pic_programmer');
+
+    const board = await openProject(folder);
+
+    const outside = board.root.blocks.find((block) => block.name === 'Outside sub-sheets');
+    assert.ok(outside?.components.some((component) => component.reference === 'R14'));
+  });
   it.todo("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc");
   it.todo("should display 5 and list its 5 components when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5");
   it.todo("should show each component of the schematic in exactly one block when pic_programmer is opened · REQ-VUE-me43");
