@@ -30,7 +30,13 @@ describe('see the links between blocks', () => {
   it.todo("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c");
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
   it.todo("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t");
-  it.todo("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca");
+  it("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca", async () => {
+    const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
+
+    const supply = ['U2.7', 'U2.14'].map((pin) => nets.find((net) => net.pins.includes(pin)));
+
+    for (const net of supply) assert.ok((net?.pins.length ?? 0) > 1, net?.pins.join());
+  });
   it.todo("should connect nothing when the wires SDA and 3V3 cross without a junction dot · REQ-VUE-jgn6");
   it.todo("should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · REQ-VUE-jgn6");
   it("should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · REQ-VUE-6dzb", async () => {

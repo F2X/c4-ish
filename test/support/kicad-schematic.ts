@@ -1,0 +1,59 @@
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+export type Position = readonly [number, number];
+
+export interface SheetDraft {
+  readonly components?: readonly { readonly reference: string; readonly at: Position }[];
+  readonly wires?: readonly (readonly [number, number, number, number])[];
+  readonly junctions?: readonly Position[];
+  readonly labels?: readonly { readonly name: string; readonly at: Position; readonly kind?: 'label' | 'global_label' | 'hierarchical_label' }[];
+  readonly sheets?: readonly SubSheetDraft[];
+}
+
+export interface SubSheetDraft {
+  readonly name: string;
+  readonly pins?: readonly { readonly name: string; readonly at: Position }[];
+  readonly content: SheetDraft;
+}
+
+const TWO_PIN_SYMBOL = `(symbol "test:R"
+      (symbol "R_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
+        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))))`;
+
+let uuidCounter = 0;
+const nextUuid = () => `00000000-0000-4000-8000-${String((uuidCounter += 1)).padStart(12, '0')}`;
+
+function sheetSource(draft: SheetDraft, uuid: string, instancePath: string, project: string, files: Map<string, string>): string {
+  const lines: string[] = [`(kicad_sch (version 20260306) (generator "test") (uuid "${uuid}")`, `  (lib_symbols ${TWO_PIN_SYMBOL})`];
+  for (const component of draft.components ?? []) {
+    lines.push(`  (symbol (lib_id "test:R") (at ${component.at[0]} ${component.at[1]} 0) (unit 1) (uuid "${nextUuid()}")
+    (property "Reference" "${component.reference}") (property "Value" "R")
+    (instances (project "${project}" (path "${instancePath}" (reference "${component.reference}") (unit 1)))))`);
+  }
+  for (const [x1, y1, x2, y2] of draft.wires ?? []) lines.push(`  (wire (pts (xy ${x1} ${y1}) (xy ${x2} ${y2})) (uuid "${nextUuid()}"))`);
+  for (const [x, y] of draft.junctions ?? []) lines.push(`  (junction (at ${x} ${y}) (uuid "${nextUuid()}"))`);
+  for (const label of draft.labels ?? []) lines.push(`  (${label.kind ?? 'label'} "${label.name}" (at ${label.at[0]} ${label.at[1]} 0) (uuid "${nextUuid()}"))`);
+  for (const sheet of draft.sheets ?? []) {
+    const sheetUuid = nextUuid();
+    const fileName = `${sheet.name}.kicad_sch`;
+    const pins = (sheet.pins ?? []).map((pin) => `(pin "${pin.name}" input (at ${pin.at[0]} ${pin.at[1]} 0) (uuid "${nextUuid()}"))`).join(' ');
+    lines.push(`  (sheet (at 0 0) (size 10 10) (uuid "${sheetUuid}")
+    (property "Sheetname" "${sheet.name}") (property "Sheetfile" "${fileName}") ${pins})`);
+    files.set(fileName, sheetSource(sheet.content, nextUuid(), `${instancePath}/${sheetUuid}`, project, files));
+  }
+  lines.push(')');
+  return lines.join('\n');
+}
+
+export async function writeProject(project: string, root: SheetDraft): Promise<string> {
+  const folder = await mkdtemp(join(tmpdir(), 'c4-ish-'));
+  const files = new Map<string, string>();
+  const rootUuid = nextUuid();
+  files.set(`${project}.kicad_sch`, sheetSource(root, rootUuid, `/${rootUuid}`, project, files));
+  files.set(`${project}.kicad_pro`, '{}');
+  await Promise.all([...files].map(([file, source]) => writeFile(join(folder, file), source)));
+  return folder;
+}
