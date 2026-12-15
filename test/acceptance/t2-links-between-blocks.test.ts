@@ -5,6 +5,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openProject } from '../../src/command/project-folder.ts';
 import { readNets } from '../../src/language/nets.ts';
+import { linksBetween } from '../../src/language/board.ts';
+import { writeProject } from '../support/kicad-schematic.ts';
 import type { Level } from '../../src/language/board.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
@@ -14,6 +16,26 @@ const netsOf = async (folder: string, rootFileName: string) => {
   const sources = new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(fixture(folder), file), 'utf8')] as const)));
   return readNets(rootFileName, sources);
 };
+
+const unnamedNetBoard = async () => {
+  const folder = await writeProject('board', {
+    components: [
+      { reference: 'R4', at: [10, 10] },
+      { reference: 'U2', at: [20, 10] },
+      { reference: 'U5', at: [30, 10] },
+    ],
+    wires: [
+      [10, 6.19, 20, 6.19],
+      [20, 6.19, 30, 6.19],
+    ],
+  });
+  const files = await readdir(folder);
+  const sources = new Map(await Promise.all(files.filter((file) => file.endsWith('.kicad_sch')).map(async (file) => [file, await readFile(join(folder, file), 'utf8')] as const)));
+  return readNets('board.kicad_sch', sources);
+};
+
+const block = (name: string, reference: string) => ({ name, components: [{ reference, value: 'R' }], powerNets: [] });
+const sensorRadioMemory = [block('Sensor', 'R4'), block('Radio', 'U2'), block('Memory', 'U5')];
 
 const linkBetween = (level: Level, first: string, second: string) =>
   level.links.find((link) => link.blocks.includes(first) && link.blocks.includes(second));
@@ -26,7 +48,17 @@ describe('see the links between blocks', () => {
 
     assert.ok(link?.signals.includes('DATA-RB7'));
   });
-  it.todo("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-dea6");
+  it("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-dea6", async () => {
+    const nets = await unnamedNetBoard();
+
+    const links = linksBetween(sensorRadioMemory, nets);
+
+    assert.equal(links.length, 3);
+    for (const link of links) {
+      assert.equal(link.unnamedSignals, 1, link.blocks.join());
+      assert.deepEqual(link.signals, []);
+    }
+  });
   it.todo("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c");
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
   it.todo("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t");
