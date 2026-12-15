@@ -98,7 +98,13 @@ describe('spot wiring oversights', () => {
   });
   it.todo("should flag the USB block \"No power\" when its 5 V arrives through a global label and is marked as power nowhere on the board · REQ-VUE-ke4h");
   it.todo("should flag the block \"No power\" when the sensor block receives only ground · REQ-VUE-ge2v");
-  it.todo("should treat GND as ground when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-ttzp");
+  it("should treat GND as ground when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-ttzp", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
+
+    assert.deepEqual(sockets?.groundNets, ['GND']);
+  });
   it.todo("should flag no block \"No power\" and state in one line that the author marked no power when the author of ecc83 marked no power net other than GND · REQ-VUE-jb6x");
   it.todo("should say in words what is wrong when a flag of ecc83 is read in the summary · REQ-VUE-w79b");
   it.todo("should list all the flags and show the block concerned when a line is chosen when the flag summary of pic_programmer is opened · REQ-VUE-jsxp");
