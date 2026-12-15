@@ -31,7 +31,7 @@ export interface Block {
   readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
   readonly isChangedInSchematic?: boolean;
-  readonly powerOnly?: readonly Component[];
+  readonly powerOnly: readonly Component[];
   readonly sharedFile?: SharedFile;
   readonly inside?: Level;
 }
@@ -121,8 +121,6 @@ function summaryOf(root: Level, isPowerMarked: boolean): SummaryLine[] {
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';
 export const UNGROUPED = 'Ungrouped';
 const MADE_BY_THE_TOOL: readonly string[] = [OUTSIDE_SUB_SHEETS, UNGROUPED];
-
-export const powerOnlyLabel = (block: Block) => `Power only (${block.powerOnly?.length ?? 0})`;
 
 interface Group {
   readonly name: string;
@@ -404,7 +402,7 @@ class SheetReader {
     const powerNets = powerNetsOf(components, this.#nets);
     const receivesNoPower = !MADE_BY_THE_TOOL.includes(name) && this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
     const blockFlags: Flag[] = receivesNoPower ? [this.#noPowerFlag(name, components), ...flags] : flags;
-    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], ...(inside ? { inside } : {}) };
+    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], ...(inside ? { inside } : {}) };
   }
 
   #noPowerFlag(name: string, components: readonly Component[]): Flag {
@@ -570,7 +568,7 @@ class SheetReader {
           isProposed: group.isProposed,
           ...(isChanged ? { isChangedInSchematic: true } : {}),
           ...roleOf(group.role, isStale),
-          ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
+          powerOnly: group.name === UNGROUPED ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
         };
       });
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, blocks);

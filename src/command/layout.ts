@@ -88,6 +88,7 @@ function sharedFileLines({ sharedFile }: Block): BlockLine[] {
 
 function blockLines(block: Block): BlockLine[] {
   const statuses = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
+  if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
   if (block.isChangedInSchematic) statuses.push('✏️ Changed in the schematic');
   const newCount = block.components.filter((component) => component.isNew).length;
