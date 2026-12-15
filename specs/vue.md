@@ -1886,3 +1886,38 @@ reopens the project; her text is unchanged.
 | [REQ-VUE-nf7g] | |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-rr3p] | |
+
+## Case: read what the author wrote on the schematic
+
+An electronics engineer who has never seen the board opens the KiCad demo `pic_programmer`. The author
+filled in the title of the title block, the drawing's identification frame, and placed text notes next to
+the parts they describe: "VPP (13V) power" beside the converter `U4`, "8 to 15V" beside the input
+connector `P1`, and "Mounting holes" beside the mounting holes, which are not components of any block. She wants to
+understand what the board and its blocks are for from the author's own words.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-31mg The view shows, at every level, the title written in the title block of the board's root sheet; when that title is empty, it shows the project name in its place. | |
+| REQ-VUE-0tmj Each text note the author placed on a sheet is shown, word for word, on the block that holds the component nearest to the note. | |
+| REQ-VUE-0y5h A note is listed under "Sheet notes", and not on a block, when the part nearest to it belongs to no block, or when the nearest component of another block is less than twice as far from it. | |
+| REQ-VUE-15qt A note placed on a sheet used several times is shown for each block made from that sheet. | |
+| [REQ-VUE-5fq4] | |
+
+## Case: say what a block is for
+
+An electronics engineer has corrected the blocks text of the KiCad demo `pic_programmer`. The block of the
+converter `U4` is named, but nothing says what it does on the board. She writes one sentence for it, its
+role, in the blocks text and saves. Later, the author changes the value of the resistor `R16`, which
+belongs to that block. A colleague receives the folder and opens the project: they want to know what the
+block is for, and whether the sentence can still be trusted.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-2v14 The user can write, in the blocks text, one sentence stating the role of a block drafted by the tool; the view shows it under the name of the block. | |
+| REQ-VUE-q4tb The tool never writes a role itself: a block without a role sentence shows none, and is not flagged for it. | |
+| REQ-VUE-9020 When a block that has a role sentence is marked "Changed in the schematic", or when the value of one of its components has changed since the user last saved the blocks text, the sentence is marked "To re-read" until the user next saves the blocks text. | |
+| [REQ-VUE-a40w] | |
+| [REQ-VUE-1vgf] | |
+| [REQ-VUE-rr3p] | |
+
+Question: Can the user also write a role sentence for a block that comes from a sheet, which otherwise follows the schematic and is not corrected in the blocks text?
