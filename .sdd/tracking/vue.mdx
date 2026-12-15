@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); T12 to T16 are coded; next: the test list of T17. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); T12 to T17 are coded: the plan is finished. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -168,7 +168,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T16 done. Current slice: **T17**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T17 done, no slice left in the plan. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
@@ -253,7 +253,7 @@ File: `test/acceptance/t4-wiring-oversights.test.ts`.
 
 ### T5 · receive a proposed grouping — acceptance tests
 
-File: `test/acceptance/t5-proposed-grouping.test.ts`.
+File: `test/acceptance/t5-proposed-grouping.test.ts`. Reopened on 2026-12-15: "Power only (n)" was computed but never shown, and A56 only read the computed text. A56, A156 and A157 now read the drawn lines; the list in the "Blocks" panel was checked in the browser, no automated test covers it.
 
 | Test | Title | State |
 |---|---|---|
@@ -263,6 +263,8 @@ File: `test/acceptance/t5-proposed-grouping.test.ts`.
 | A54 | should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · [REQ-VUE-vzy6] | ✅ Passing |
 | A55 | should place each component connected only to power nets or ground in "Ungrouped" when the tool proposes a grouping on a sheet of 30 components that all touch ground · [REQ-VUE-296b] | ✅ Passing |
 | A56 | should gather those components under "Power only (n)" in "Ungrouped" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · [REQ-VUE-ysd7] | ✅ Passing |
+| A156 | should draw "Power only (3)" on the "Ungrouped" block when the user opens "Outside sub-sheets" of pic_programmer, where C1, C3 and JP1 touch only power nets or ground · [REQ-VUE-ysd7] | ✅ Passing |
+| A157 | should draw no "Power only" line when the "Ungrouped" block of pic_programmer holds only R14, which is on a signal · [REQ-VUE-ysd7] | ✅ Passing |
 | A57 | should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · [REQ-VUE-296e] | ✅ Passing |
 | A58 | should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · [REQ-VUE-wcq0] | ✅ Passing |
 | A59 | should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · [REQ-VUE-43pv] | ✅ Passing |
@@ -423,13 +425,38 @@ File: `test/acceptance/t16-title-blocks.test.ts`. A129, A130, A132 and A134–A1
 | A136 | should not flag "Ungrouped" "No power" when it holds only F1 and J2, wired to signals · [REQ-VUE-hyrv] | ✅ Passing |
 | A137 | should still flag "No power" on the block Fuse of the engineer when it holds only F1 and J2, wired to signals · [REQ-VUE-hyrv] | ✅ Passing |
 
+### T17 · find the same view again — acceptance tests
+
+File: `test/acceptance/t17-same-view.test.ts`. Tests only: all 18 passed on arrival. Six deliberate faults in a copy of the code made the tests of [REQ-VUE-nyj8], [REQ-VUE-b1kp], [REQ-VUE-841f], [REQ-VUE-gjkk], [REQ-VUE-yqsr] and [REQ-VUE-j70k], among others, fail. A152 reads the data given to the page; the name on screen was checked in the browser on the served page.
+
+| Test | Title | State |
+|---|---|---|
+| A138 | should draft the same blocks when pic_programmer, which has no blocks text, is opened twice unchanged · [REQ-VUE-35yv] | ✅ Passing |
+| A139 | should place the blocks in the same spot when pic_programmer is opened twice unchanged · [REQ-VUE-7xp9] | ✅ Passing |
+| A140 | should save the blocks as pic_programmer.blocks next to the KiCad files when pic_programmer is opened for the first time · [REQ-VUE-fvax] | ✅ Passing |
+| A141 | should show the block "Power" to a colleague when they open a copy of the folder where the user named it · [REQ-VUE-ygd3] | ✅ Passing |
+| A142 | should leave the blocks of ecc83-pp_v2 unchanged when the user changes the blocks of ecc83-pp in the same folder · [REQ-VUE-5s82] | ✅ Passing |
+| A143 | should keep both blocks "Proposed" when the user moves R14 from D9 · GREEN-LED to U4 · LT1373 in the text · [REQ-VUE-j70k] | ✅ Passing |
+| A144 | should show the new name and keep the link to J1 · DB9-FEMAL when the user renames U2 · 74HC125 to "Level shifter" in the text · [REQ-VUE-zthj] | ✅ Passing |
+| A145 | should mark nothing "New" nor "Changed in the schematic" when R22 is added to pic_programmer before the user ever saved the blocks text · [REQ-VUE-yqsr] | ✅ Passing |
+| A146 | should send the new block name to the open view when the blocks text of ecc83-pp is saved · [REQ-VUE-nyj8] | ✅ Passing |
+| A147 | should name the blocks after C5, then R2 when C5, R2 and R10 tie on the number of pins, then R2 and R10 alone · [REQ-VUE-b1kp] | ✅ Passing |
+| A148 | should name the block after R15 when R15 and R16 share its highest pin count · [REQ-VUE-gakw] | ✅ Passing |
+| A149 | should show no "Ungrouped" block when every component of ecc83-pp is in a proposed block · [REQ-VUE-841f] | ✅ Passing |
+| A150 | should leave the mounting holes P5 to P8 out of the view when ecc83-pp is opened · [REQ-VUE-t608] | ✅ Passing |
+| A151 | should leave U4 · LT1373 without any flag when it receives VPP, which no block of pic_programmer produces · [REQ-VUE-37mg] | ✅ Passing |
+| A152 | should name ecc83-pp in the served view and in the exported page when ecc83-pp is the project opened · [REQ-VUE-ztdt] | ✅ Passing |
+| A153 | should list ecc83-pp and ecc83-pp_v2 and ask to name one when the ecc83 folder is opened without a project · [REQ-VUE-gjkk] | ✅ Passing |
+| A154 | should pick neither project when ecc83-pp_v2 is more recent than ecc83-pp and the ecc83 folder is opened without a project · [REQ-VUE-kse7] | ✅ Passing |
+| A155 | should open and write nothing when the user does not run the command again after the list of the two ecc83 projects · [REQ-VUE-qjb2] | ✅ Passing |
+
 | Slice | Name | Demo | Delivers | Depends on |
 |---|---|---|---|---|
 | T1 (✅ done) | Open a project and see its sheet blocks | The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up. | 11: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f] | none |
 | T2 (✅ done) | See the links between blocks | The links between blocks carry the names of their signals and the count of unnamed signals, and each block lists the power nets it receives. | 17: [REQ-VUE-g46d], [REQ-VUE-dea6], [REQ-VUE-367c], [REQ-VUE-180t], [REQ-VUE-e5ca], [REQ-VUE-jgn6], [REQ-VUE-6dzb], [REQ-VUE-vcpb], [REQ-VUE-njcj], [REQ-VUE-aajx], [REQ-VUE-601h], [REQ-VUE-xqb1], [REQ-VUE-k2z4], [REQ-VUE-wtcj], [REQ-VUE-2m9t], [REQ-VUE-7vg5], [REQ-VUE-qned] | T1 |
 | T3 (✅ done) | See reused sub-sheets and multi-unit parts | On complex_hierarchy, a sub-sheet used twice gives two blocks with the references of their copy, and a multi-unit component counts once. | 3: [REQ-VUE-5thg], [REQ-VUE-vw3m], [REQ-VUE-j4hy] | T2 |
 | T4 (✅ done) | Spot wiring oversights | The flag summary lists the wiring warnings in words, and says "none found" for a check that found nothing. | 13: [REQ-VUE-bftj], [REQ-VUE-es47], [REQ-VUE-we3m], [REQ-VUE-vjse], [REQ-VUE-exrx], [REQ-VUE-ra4a], [REQ-VUE-ke4h], [REQ-VUE-ge2v], [REQ-VUE-ttzp], [REQ-VUE-jb6x], [REQ-VUE-w79b], [REQ-VUE-jsxp], [REQ-VUE-ed3b] | T2 |
-| T5 (⏳ reopened) | Receive a proposed grouping | pic_programmer opens on blocks marked "Proposed", with an "Ungrouped" block and its "Power only (3)" group. | 11: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0] | T2 |
+| T5 (✅ done) | Receive a proposed grouping | pic_programmer opens on blocks marked "Proposed", with an "Ungrouped" block and its "Power only (3)" group. | 11: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0] | T2 |
 | T6 (✅ done) | Correct the blocks in the text | The engineer corrects the blocks in the blocks text and finds the corrections when the project is reopened. | 5: [REQ-VUE-rr3p], [REQ-VUE-ymes], [REQ-VUE-df84], [REQ-VUE-w3a8], [REQ-VUE-9k6v] | T5 |
 | T7 (✅ done) | See what the schematic changed | After the schematic changes, the new components are marked "New" and the blocks concerned "Changed in the schematic". | 2: [REQ-VUE-a40w], [REQ-VUE-1vgf] | T6 |
 | T8 (✅ done) | Read what the author wrote | The engineer opens pic_programmer and reads its title, and each note of the author on the block it describes or under "Sheet notes". | 5: [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-VUE-15qt] | T5 |
@@ -441,7 +468,7 @@ File: `test/acceptance/t16-title-blocks.test.ts`. A129, A130, A132 and A134–A1
 | T14 (✅ done) | Count the board and see what is reused | complex_hierarchy shows 68 components next to its name, and its two `ampli_ht` blocks each say they are drawn from the same file. | 3: [REQ-VUE-rd74], [REQ-VUE-r431], [REQ-VUE-1h6w] | T3 |
 | T15 (✅ done) | Read a signal shared by many blocks | A signal shared by three blocks is drawn as one named point linked to each of them, and a level whose blocks share only power says so. | 3: [REQ-VUE-3eqh], [REQ-VUE-fanq], [REQ-VUE-yydd] | T2 |
 | T16 (✅ done) | Compare title blocks and quiet tool-made blocks | On pic_programmer, the flag summary says that `pic_sockets` carries revision 3 while the root sheet carries revision 2. | 5: [REQ-VUE-5fq4], [REQ-VUE-radn], [REQ-VUE-1e2d], [REQ-VUE-ng7v], [REQ-VUE-hyrv] | T11 |
-| T17 (⏳ current) | Find the same view again | The engineer reopens an unchanged project and finds the same blocks in the same place. | 18: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-VUE-35yv], [REQ-VUE-7xp9], [REQ-VUE-fvax], [REQ-VUE-b1kp], [REQ-VUE-ygd3], [REQ-VUE-5s82], [REQ-VUE-gakw], [REQ-VUE-841f], [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-yqsr], [REQ-VUE-nyj8], [REQ-VUE-gjkk], [REQ-VUE-qjb2] | T7, T9 |
+| T17 (✅ done) | Find the same view again | The engineer reopens an unchanged project and finds the same blocks in the same place. | 18: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-VUE-35yv], [REQ-VUE-7xp9], [REQ-VUE-fvax], [REQ-VUE-b1kp], [REQ-VUE-ygd3], [REQ-VUE-5s82], [REQ-VUE-gakw], [REQ-VUE-841f], [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-yqsr], [REQ-VUE-nyj8], [REQ-VUE-gjkk], [REQ-VUE-qjb2] | T7, T9 |
 
 ## Check of the 35 S and C rules, before slices T12–T17 (2026-12-15)
 
@@ -1178,7 +1205,9 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Validate the test list of T17.
+Choose what comes after the plan.
+
+Test list of T17 and fix of T5 answered by the PM on 2026-12-15 (`ok pour tout`): A138–A157 accepted, demo of T5 reworded.
 
 Test list of T16 answered by the PM on 2026-12-15 (`ok pour tout`): the 9 tests accepted, proposals included, and A14, A15 and A17 brought back to two blocks.
 
