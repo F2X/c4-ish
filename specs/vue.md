@@ -1532,7 +1532,8 @@ through the sheet pin `VCC_PIC`, and `pic_sockets` holds only `GND` as a power s
 
 An electronics engineer opens the KiCad demo `pic_programmer` without having KiCad installed. On the
 root sheet the label `VPP_ON` sits on the middle of a wire, not on one of its ends, and no other
-label names that wire; a resistor pin also rests on the middle of another wire, without a junction.
+label names that wire. In the demo `ecc83-pp`, pins 5 and 9 of `U1` (the ECC83 tube) rest on the
+middle of the same wire, without a junction.
 
 | Rule | Priority |
 |---|---|
