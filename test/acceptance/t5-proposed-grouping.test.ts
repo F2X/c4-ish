@@ -80,7 +80,18 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(board.root.blocks.map((block) => block.components.length), [60, 60, 60, 60, 60]);
     assert.deepEqual(board.root.blocks.map((block) => referencesOf(board.root, block.name).filter((reference) => reference.startsWith('U'))), [['U1'], ['U2'], ['U3'], ['U4'], ['U5']]);
   });
-  it.todo("should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · REQ-VUE-saz9");
+  it("should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · REQ-VUE-saz9", async () => {
+    const functions = Array.from({ length: 5 }, (_, index) => ({ integratedCircuit: { reference: `U${index + 1}`, value: 'MCU' }, resistors: 59 }));
+    const folder = await writeProject('board', clusterSheet(functions));
+    const board = await openProject(folder);
+
+    const text = draftBlocksText(board);
+    const reopened = await openProject(folder, undefined, text);
+
+    assert.ok(board.root.blocks.every((block) => block.isProposed));
+    assert.deepEqual(text.split('\n').filter((line) => line.startsWith('block ')), ['block "U1 · MCU" proposed', 'block "U2 · MCU" proposed', 'block "U3 · MCU" proposed', 'block "U4 · MCU" proposed', 'block "U5 · MCU" proposed']);
+    assert.deepEqual(reopened.root.blocks.map((block) => [block.name, block.components.length]), board.root.blocks.map((block) => [block.name, block.components.length]));
+  });
   it("should name each block after the reference and value of its component with the most pins when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-x8qv", async () => {
     const board = await openProject(await writeProject('board', fourFunctions));
 
