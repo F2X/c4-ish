@@ -43,11 +43,39 @@ export interface Level {
   readonly links: readonly Link[];
 }
 
+export interface SummaryLine {
+  readonly check: Check;
+  readonly text: string;
+  readonly blockPath?: readonly string[];
+}
+
 export interface Board {
   readonly name: string;
   readonly format: number;
   readonly marks: readonly string[];
   readonly root: Level;
+  readonly summary: readonly SummaryLine[];
+}
+
+const CHECKS: readonly Check[] = ['Unconnected', 'Unconnected pin', 'No power'];
+
+function flagLines(level: Level, isRoot: boolean): SummaryLine[] {
+  return level.blocks.flatMap((block) => [
+    ...block.flags
+      .filter((flag) => isRoot || flag.check === 'No power')
+      .map((flag) => ({ check: flag.check, text: flag.text, blockPath: [...level.path, block.name] })),
+    ...(block.inside ? flagLines(block.inside, false) : []),
+  ]);
+}
+
+function summaryOf(root: Level, isPowerMarked: boolean): SummaryLine[] {
+  const lines = flagLines(root, true);
+  const quietChecks = CHECKS.filter((check) => !lines.some((line) => line.check === check)).map((check): SummaryLine =>
+    check === 'No power' && !isPowerMarked
+      ? { check, text: 'No power: not checked, the author marked no power net other than ground' }
+      : { check, text: `${check}: none found` },
+  );
+  return [...lines, ...quietChecks];
 }
 
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';
@@ -211,7 +239,8 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const schematic = reader.schematic(rootFileName);
   const root = reader.level(schematic, `/${schematic.uuid}`, [name]);
   const blocks = root.blocks.length > 0 ? root.blocks : [reader.block(OUTSIDE_SUB_SHEETS, reader.ownComponents(schematic, `/${schematic.uuid}`))];
-  return { name, format: schematic.format, marks: formatMarks(schematic.format), root: { path: root.path, blocks, links: root.links } };
+  const level = { path: root.path, blocks, links: root.links };
+  return { name, format: schematic.format, marks: formatMarks(schematic.format), root: level, summary: summaryOf(level, reader.isPowerMarked) };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
