@@ -80,6 +80,15 @@ describe('T1', () => {
     assert.equal(new Set(shown).size, shown.length);
     assert.deepEqual(shown.sort(), inFiles.filter((reference) => !reference.startsWith('#')).sort());
   });
-  it.todo("should neither count nor list the PWR_FLAG symbols when pic_programmer, which has PWR_FLAG on GND and on VPP, is opened · REQ-VUE-w5w7");
+  it("should neither count nor list the PWR_FLAG symbols when pic_programmer, which has PWR_FLAG on GND and on VPP, is opened · REQ-VUE-w5w7", async () => {
+    const folder = fixture('pic_programmer');
+    const flags = (await referencesInFiles('pic_programmer', ['pic_programmer.kicad_sch', 'pic_sockets.kicad_sch'])).filter((reference) => reference.startsWith('#FLG'));
+
+    const board = await openProject(folder);
+
+    const shown = board.root.blocks.flatMap((block) => block.components);
+    assert.ok(flags.length >= 2);
+    assert.deepEqual(shown.filter((component) => component.reference.startsWith('#') || component.value === 'PWR_FLAG'), []);
+  });
   it.todo("should leave the KiCad files byte-identical and create only the blocks text and its state folder when ecc83-pp is opened for the first time · REQ-VUE-ex5f");
 });
