@@ -1,10 +1,19 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { openProject } from '../../src/command/project-folder.ts';
+import { readNets } from '../../src/language/nets.ts';
 import type { Level } from '../../src/language/board.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
+
+const netsOf = async (folder: string, rootFileName: string) => {
+  const files = (await readdir(fixture(folder))).filter((file) => file.endsWith('.kicad_sch'));
+  const sources = new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(fixture(folder), file), 'utf8')] as const)));
+  return readNets(rootFileName, sources);
+};
 
 const linkBetween = (level: Level, first: string, second: string) =>
   level.links.find((link) => link.blocks.includes(first) && link.blocks.includes(second));
@@ -24,7 +33,14 @@ describe('see the links between blocks', () => {
   it.todo("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca");
   it.todo("should connect nothing when the wires SDA and 3V3 cross without a junction dot · REQ-VUE-jgn6");
   it.todo("should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · REQ-VUE-jgn6");
-  it.todo("should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · REQ-VUE-6dzb");
+  it("should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · REQ-VUE-6dzb", async () => {
+    const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
+
+    const net = nets.find((candidate) => candidate.pins.includes('J1.3'));
+
+    assert.deepEqual(net?.pins, ['J1.3', 'R1.1', 'R2.1']);
+    assert.ok(net?.names.some((name) => name.kind === 'label' && name.name === 'VPP_ON'));
+  });
   it.todo("should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · REQ-VUE-6dzb");
   it.todo("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb");
   it.todo("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj");
