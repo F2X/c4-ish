@@ -80,6 +80,17 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(board.root.blocks.map((block) => block.components.length), [60, 60, 60, 60, 60]);
     assert.deepEqual(board.root.blocks.map((block) => referencesOf(board.root, block.name).filter((reference) => reference.startsWith('U'))), [['U1'], ['U2'], ['U3'], ['U4'], ['U5']]);
   });
+  it("should give the serial connector J1 · DB9-FEMAL its own block, linked to U2 · 74HC125 by PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT and VPP_ON, when the user opens \"Outside sub-sheets\" of pic_programmer, which has no blocks text · REQ-VUE-dhm0", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const outside = openBlock(board.root, 'Outside sub-sheets');
+    const link = outside.links.find((candidate) => candidate.blocks.includes('J1 · DB9-FEMAL'));
+
+    assert.ok(referencesOf(outside, 'J1 · DB9-FEMAL').includes('J1'));
+    assert.ok(!referencesOf(outside, 'U2 · 74HC125').includes('J1'));
+    assert.deepEqual([...(link?.blocks ?? [])].sort(), ['J1 · DB9-FEMAL', 'U2 · 74HC125']);
+    assert.deepEqual([...(link?.signals ?? [])].sort(), ['PC-CLOCK-OUT', 'PC-DATA-IN', 'PC-DATA-OUT', 'VPP_ON']);
+  });
   it("should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · REQ-VUE-saz9", async () => {
     const functions = Array.from({ length: 5 }, (_, index) => ({ integratedCircuit: { reference: `U${index + 1}`, value: 'MCU' }, resistors: 59 }));
     const folder = await writeProject('board', clusterSheet(functions));
