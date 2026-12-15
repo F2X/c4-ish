@@ -180,7 +180,31 @@ describe('see the links between blocks', () => {
     assert.ok(vertical?.powerNets.includes('+12V'));
     assert.ok(horizontal?.powerNets.includes('+12V'));
   });
-  it.todo("should connect the blocks on a single sheet and not across two sheets when two blocks carry a local label of the same name · REQ-VUE-601h");
+  it("should connect the blocks on a single sheet and not across two sheets when two blocks carry a local label of the same name · REQ-VUE-601h", async () => {
+    const singleSheet = await netsOfDraft({
+      components: [
+        { reference: 'R1', at: [0, 3.81] },
+        { reference: 'R2', at: [20, 3.81] },
+      ],
+      labels: [
+        { name: 'CLK', at: [0, 0] },
+        { name: 'CLK', at: [20, 0] },
+      ],
+    });
+    const twoSheets = await openProject(
+      await writeProject('board', {
+        sheets: ['A', 'B'].map((name) => ({
+          name,
+          content: { components: [{ reference: `R${name}`, at: [0, 3.81] }], labels: [{ name: 'CLK', at: [0, 0] }] },
+        })),
+      }),
+    );
+
+    const sameSheetLink = linksBetween([block('A', 'R1'), block('B', 'R2')], singleSheet)[0];
+
+    assert.deepEqual(sameSheetLink?.signals, ['CLK']);
+    assert.equal(linkBetween(twoSheets.root, 'A', 'B'), undefined);
+  });
   it("should draw no link for GND, +12V, HT and -VAA and list them as power nets of each block when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy share only those nets · REQ-VUE-xqb1", async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
