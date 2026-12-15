@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); T12 to T14 are coded; next: the test list of T15. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); T12 to T15 are coded; next: the test list of T16. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -168,7 +168,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T14 done. Current slice: **T15**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T15 done. Current slice: **T16**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
@@ -392,6 +392,21 @@ File: `test/acceptance/t14-totals-and-reuse.test.ts`. A114–A118 and A120 faile
 | A119 | should show no shared file on pic_sockets when pic_programmer is opened · [REQ-VUE-1h6w] | ✅ Passing |
 | A120 | should show and count both resistors when R14 and R21 of pic_programmer still read R? · [REQ-VUE-me43] | ✅ Passing |
 
+### T15 · read a signal shared by many blocks — acceptance tests
+
+File: `test/acceptance/t15-shared-signals.test.ts`. A121–A126 failed before the code; A127 and A128 passed on arrival (nothing said the sentence yet). To be decided by the PM: the three T2 tests on the unnamed net of `R4`, `U2` and `U5` (for [REQ-VUE-dea6], [REQ-VUE-367c] and [REQ-VUE-180t]) still describe one link per pair of blocks. They pass because they call the link computation directly; the drawing now shows a point for that net.
+
+| Test | Title | State |
+|---|---|---|
+| A121 | should draw one point RESET linked to each block and no direct link when RESET connects the 3 blocks Processor, Radio and Memory · [REQ-VUE-3eqh] | ✅ Passing |
+| A122 | should draw one point and 10 links instead of 45 when RESET connects 10 blocks · [REQ-VUE-3eqh] | ✅ Passing |
+| A123 | should draw a direct link and no point when RESET connects only the 2 blocks Processor and Radio · [REQ-VUE-3eqh] | ✅ Passing |
+| A124 | should list the pins R1.1, R2.1 and R3.1 when the point RESET of 3 blocks is selected · [REQ-VUE-3eqh] | ✅ Passing |
+| A125 | should draw one point "Unnamed signal" with 3 links when a net with no label connects R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-fanq] | ✅ Passing |
+| A126 | should say "No signal between these blocks" and draw no point for GND when the blocks of complex_hierarchy share only power · [REQ-VUE-yydd] | ✅ Passing |
+| A127 | should not say "No signal between these blocks" when the two blocks of pic_programmer share signals · [REQ-VUE-yydd] | ✅ Passing |
+| A128 | should not say "No signal between these blocks" when ecc83-pp shows a single block · [REQ-VUE-yydd] | ✅ Passing |
+
 | Slice | Name | Demo | Delivers | Depends on |
 |---|---|---|---|---|
 | T1 (✅ done) | Open a project and see its sheet blocks | The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up. | 11: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f] | none |
@@ -408,8 +423,8 @@ File: `test/acceptance/t14-totals-and-reuse.test.ts`. A114–A118 and A120 faile
 | T12 (✅ done) | Be told about mistakes in the blocks text | A misspelt mark, an unknown reference such as `R99` and a component named in two blocks each give a warning, and the rest of the text still applies. | 3: [REQ-VUE-cjbn], [REQ-VUE-cqcv], [REQ-VUE-63gz] | T6 |
 | T13 (✅ done) | Keep a renumbered component in its block | After the author renumbers `R14` to `R23`, the component stays in the block the engineer chose, with a warning naming both references. | 3: [REQ-VUE-nf7g], [REQ-VUE-yrcb], [REQ-VUE-8g3w] | T7, T12 |
 | T14 (✅ done) | Count the board and see what is reused | complex_hierarchy shows 68 components next to its name, and its two `ampli_ht` blocks each say they are drawn from the same file. | 3: [REQ-VUE-rd74], [REQ-VUE-r431], [REQ-VUE-1h6w] | T3 |
-| T15 (⏳ current) | Read a signal shared by many blocks | A signal shared by three blocks is drawn as one named point linked to each of them, and a level whose blocks share only power says so. | 3: [REQ-VUE-3eqh], [REQ-VUE-fanq], [REQ-VUE-yydd] | T2 |
-| T16 | Compare title blocks and quiet tool-made blocks | On pic_programmer, the flag summary says that `pic_sockets` carries revision 3 while the root sheet carries revision 2. | 5: [REQ-VUE-5fq4], [REQ-VUE-radn], [REQ-VUE-1e2d], [REQ-VUE-ng7v], [REQ-VUE-hyrv] | T11 |
+| T15 (✅ done) | Read a signal shared by many blocks | A signal shared by three blocks is drawn as one named point linked to each of them, and a level whose blocks share only power says so. | 3: [REQ-VUE-3eqh], [REQ-VUE-fanq], [REQ-VUE-yydd] | T2 |
+| T16 (⏳ current) | Compare title blocks and quiet tool-made blocks | On pic_programmer, the flag summary says that `pic_sockets` carries revision 3 while the root sheet carries revision 2. | 5: [REQ-VUE-5fq4], [REQ-VUE-radn], [REQ-VUE-1e2d], [REQ-VUE-ng7v], [REQ-VUE-hyrv] | T11 |
 | T17 | Find the same view again | The engineer reopens an unchanged project and finds the same blocks in the same place. | 18: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-VUE-35yv], [REQ-VUE-7xp9], [REQ-VUE-fvax], [REQ-VUE-b1kp], [REQ-VUE-ygd3], [REQ-VUE-5s82], [REQ-VUE-gakw], [REQ-VUE-841f], [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-yqsr], [REQ-VUE-nyj8], [REQ-VUE-gjkk], [REQ-VUE-qjb2] | T7, T9 |
 
 ## Check of the 35 S and C rules, before slices T12–T17 (2026-12-15)
@@ -441,9 +456,9 @@ Measured on copies of the 3 demo folders (4 projects), on small hand-built schem
 | [REQ-VUE-63gz] | C V1 | ✅ Followed since T12 | C1 stays in the first block, without any warning |
 | [REQ-VUE-hyrv] | C V1 | ⚠️ Partly followed | A tool-made block on signals only is still flagged, since T11 as an information (hand-built) |
 | [REQ-VUE-1h6w] | S V1 | ✅ Followed since T14 | `ampli_ht_vertical` and `ampli_ht_horizontal` do not say they share a file |
-| [REQ-VUE-3eqh] | S V1 | ❌ Not followed | RESET shared by 3 blocks gives 3 links, no point (hand-built; no demo shares a signal between 3 blocks) |
-| [REQ-VUE-fanq] | S V1 | ❌ Not followed | Same with an unnamed signal (hand-built) |
-| [REQ-VUE-yydd] | S V1 | ❌ Not followed | `complex_hierarchy` top level: 0 link and no sentence |
+| [REQ-VUE-3eqh] | S V1 | ✅ Followed since T15 | RESET shared by 3 blocks gives 3 links, no point (hand-built; no demo shares a signal between 3 blocks) |
+| [REQ-VUE-fanq] | S V1 | ✅ Followed since T15 | Same with an unnamed signal (hand-built) |
+| [REQ-VUE-yydd] | S V1 | ✅ Followed since T15 | `complex_hierarchy` top level: 0 link and no sentence |
 | [REQ-VUE-rd74] | S V1 | ✅ Followed since T14 | No total next to the project name |
 | [REQ-VUE-cjbn] | S V1 | ✅ Followed since T12 | `block "Power" Proposd` is not reported and its components join the previous block; a `block` without a name loses its mark the same way |
 | [REQ-VUE-nf7g] | S V1 | ✅ Followed since T13 | R14 renumbered R23 leaves the block "Power" for "Ungrouped", without any warning |
@@ -1147,7 +1162,9 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Validate the test list of T15.
+Validate the test list of T16.
+
+Test list of T15 answered by the PM on 2026-12-15 (`ok pour tout`): the 8 tests accepted, proposals included.
 
 Test list of T14 answered by the PM on 2026-12-15 (`ok pour tout`): the 7 tests accepted, proposals included.
 
