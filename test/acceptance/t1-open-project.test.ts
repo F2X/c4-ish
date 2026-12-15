@@ -39,7 +39,13 @@ describe('T1', () => {
 
     assert.deepEqual(names, ['ecc83-pp', 'ecc83-pp_v2']);
   });
-  it.todo("should show a block named pic_sockets when pic_programmer, whose root sheet has the sub-sheet pic_sockets, is opened · REQ-VUE-d8dv");
+  it("should show a block named pic_sockets when pic_programmer, whose root sheet has the sub-sheet pic_sockets, is opened · REQ-VUE-d8dv", async () => {
+    const folder = fixture('pic_programmer');
+
+    const board = await openProject(folder);
+
+    assert.ok(board.root.blocks.some((block) => block.name === 'pic_sockets'));
+  });
   it.todo("should show R14 in the block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx");
   it.todo("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc");
   it.todo("should display 5 and list its 5 components when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5");
