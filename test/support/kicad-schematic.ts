@@ -7,7 +7,7 @@ export type Position = readonly [number, number];
 export interface SheetDraft {
   readonly title?: string;
   readonly notes?: readonly { readonly text: string; readonly at: Position }[];
-  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q' | 'POWERED' | 'GROUNDED'; readonly value?: string }[];
+  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q' | 'POWERED' | 'GROUNDED'; readonly value?: string; readonly unit?: number }[];
   readonly powers?: readonly { readonly name: string; readonly at: Position }[];
   readonly noConnects?: readonly Position[];
   readonly wires?: readonly (readonly [number, number, number, number])[];
@@ -57,9 +57,9 @@ function sheetSource(draft: SheetDraft, uuid: string, instancePath: string, proj
   if (draft.title !== undefined) lines.push(`  (title_block (title "${draft.title}"))`);
   for (const note of draft.notes ?? []) lines.push(`  (text "${note.text}" (at ${note.at[0]} ${note.at[1]} 0) (uuid "${nextUuid()}"))`);
   for (const component of draft.components ?? []) {
-    lines.push(`  (symbol (lib_id "test:${component.symbol ?? 'R'}") (at ${component.at[0]} ${component.at[1]} 0) (unit 1) (uuid "${nextUuid()}")
+    lines.push(`  (symbol (lib_id "test:${component.symbol ?? 'R'}") (at ${component.at[0]} ${component.at[1]} 0) (unit ${component.unit ?? 1}) (uuid "${nextUuid()}")
     (property "Reference" "${component.reference}") (property "Value" "${component.value ?? 'R'}")
-    (instances (project "${project}" (path "${instancePath}" (reference "${component.reference}") (unit 1)))))`);
+    (instances (project "${project}" (path "${instancePath}" (reference "${component.reference}") (unit ${component.unit ?? 1})))))`);
   }
   (draft.powers ?? []).forEach((power, index) => {
     const reference = `#PWR${String(index + 1).padStart(2, '0')}`;
