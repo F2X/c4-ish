@@ -32,7 +32,13 @@ describe('T1', () => {
     assert.equal(board.format, 20260101);
     assert.deepEqual(board.marks, ['Development version']);
   });
-  it.todo("should name the top level ecc83-pp then ecc83-pp_v2 when the two projects of ecc83, both titled \"ECC Push-Pull\", are opened one after the other · REQ-VUE-41ey");
+  it("should name the top level ecc83-pp then ecc83-pp_v2 when the two projects of ecc83, both titled \"ECC Push-Pull\", are opened one after the other · REQ-VUE-41ey", async () => {
+    const folder = fixture('ecc83');
+
+    const names = [(await openProject(folder, 'ecc83-pp')).name, (await openProject(folder, 'ecc83-pp_v2')).name];
+
+    assert.deepEqual(names, ['ecc83-pp', 'ecc83-pp_v2']);
+  });
   it.todo("should show a block named pic_sockets when pic_programmer, whose root sheet has the sub-sheet pic_sockets, is opened · REQ-VUE-d8dv");
   it.todo("should show R14 in the block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx");
   it.todo("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc");
