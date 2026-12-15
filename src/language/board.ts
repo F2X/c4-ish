@@ -5,6 +5,12 @@ import { type Schematic, readSchematic } from './schematic.ts';
 export interface Component {
   readonly reference: string;
   readonly value: string;
+  readonly isNew?: boolean;
+}
+
+export interface SavedComponent {
+  readonly reference: string;
+  readonly identities: readonly string[];
 }
 
 export type Check = 'Unconnected' | 'Unconnected pin' | 'No power';
@@ -23,6 +29,7 @@ export interface Block {
   readonly groundNets: readonly string[];
   readonly flags: readonly Flag[];
   readonly isProposed?: boolean;
+  readonly isChangedInSchematic?: boolean;
   readonly powerOnly?: readonly Component[];
   readonly inside?: Level;
 }
@@ -60,6 +67,7 @@ export interface Board {
   readonly proposal?: Level;
   readonly summary: readonly SummaryLine[];
   readonly textWarnings: readonly string[];
+  readonly inventory: readonly SavedComponent[];
 }
 
 const CHECKS: readonly Check[] = ['Unconnected', 'Unconnected pin', 'No power'];
@@ -92,6 +100,7 @@ interface Group {
   readonly name: string;
   readonly isProposed: boolean;
   readonly members: readonly Component[];
+  readonly named?: readonly string[];
 }
 
 const inReferenceOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
@@ -191,7 +200,7 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
       placed.add(reference);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === UNGROUPED);
@@ -218,6 +227,25 @@ class SheetReader {
 
   readonly isPowerMarked: boolean;
   readonly textWarnings: string[] = [];
+  readonly #identities = new Map<string, string[]>();
+  #saved: readonly SavedComponent[] | undefined;
+
+  compareWith(saved: readonly SavedComponent[] | undefined): void {
+    this.#saved = saved;
+  }
+
+  get inventory(): SavedComponent[] {
+    return [...this.#identities].map(([reference, identities]) => ({ reference, identities }));
+  }
+
+  #changes(): { added: Set<string>; removed: Set<string> } | undefined {
+    if (!this.#saved) return undefined;
+    const before = new Set(this.#saved.flatMap((component) => component.identities));
+    const now = new Set([...this.#identities.values()].flat());
+    const added = [...this.#identities].filter(([, identities]) => !identities.some((identity) => before.has(identity))).map(([reference]) => reference);
+    const removed = this.#saved.filter((component) => !component.identities.some((identity) => now.has(identity))).map((component) => component.reference);
+    return { added: new Set(added), removed: new Set(removed) };
+  }
 
   #isComponent(reference: string, isInBom: boolean): boolean {
     if (reference.startsWith('#')) return false;
@@ -240,6 +268,9 @@ class SheetReader {
       const instance = symbol.instances.find((candidate) => candidate.path === instancePath);
       if (instance && this.#isComponent(instance.reference, symbol.isInBom)) {
         byReference.set(instance.reference, { reference: instance.reference, value: symbol.value });
+        const identity = `${instancePath}/${symbol.uuid}`;
+        const known = this.#identities.get(instance.reference) ?? [];
+        if (!known.includes(identity)) this.#identities.set(instance.reference, [...known, identity]);
       }
     }
     return [...byReference.values()];
@@ -301,11 +332,21 @@ class SheetReader {
     const isSheetEdit = (block: TextBlock) =>
       sheetNames.includes(block.name) || block.references.some((reference) => !references.has(reference) && this.#circuit.symbols.has(reference));
     const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings) : drafted;
+    const changes = this.#changes();
+    const touchedByNew = new Set<string>();
+    for (const net of changes ? this.#nets : []) {
+      if (powerName(net) !== undefined) continue;
+      const onNet = net.pins.map(referenceOfPin);
+      if (onNet.some((reference) => changes!.added.has(reference))) onNet.filter((reference) => !changes!.added.has(reference)).forEach((reference) => touchedByNew.add(reference));
+    }
     const blocks = groups
       .filter((group) => group.members.length > 0)
       .map((group): Block => ({
-        ...this.block(group.name, group.members),
+        ...this.block(group.name, changes ? group.members.map((member) => (changes.added.has(member.reference) ? { ...member, isNew: true } : member)) : group.members),
         isProposed: group.isProposed,
+        ...(changes && (group.members.some((member) => touchedByNew.has(member.reference)) || (group.named ?? []).some((reference) => changes.removed.has(reference)))
+          ? { isChangedInSchematic: true }
+          : {}),
         ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
       }));
     return { path, blocks, links: linksBetween(blocks, this.#nets) };
@@ -324,14 +365,16 @@ class SheetReader {
   }
 }
 
-export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string): Board {
+export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: readonly SavedComponent[]): Board {
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources));
   const schematic = reader.schematic(rootFileName);
+  reader.allComponents(schematic, `/${schematic.uuid}`);
+  reader.compareWith(saved);
   const text = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
-  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings };
+  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
