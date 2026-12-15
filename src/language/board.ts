@@ -11,6 +11,7 @@ export interface Component {
 
 export interface SavedComponent {
   readonly reference: string;
+  readonly value?: string;
   readonly identities: readonly string[];
 }
 
@@ -30,6 +31,8 @@ export interface Block {
   readonly groundNets: readonly string[];
   readonly flags: readonly Flag[];
   readonly notes: readonly string[];
+  readonly role?: string;
+  readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
   readonly isChangedInSchematic?: boolean;
   readonly powerOnly?: readonly Component[];
@@ -115,6 +118,13 @@ interface Group {
   readonly members: readonly Component[];
   readonly named?: readonly string[];
   readonly supplies?: readonly string[];
+  readonly role?: string;
+}
+
+interface Changes {
+  readonly added: ReadonlySet<string>;
+  readonly revalued: ReadonlySet<string>;
+  readonly removed: readonly SavedComponent[];
 }
 
 interface DeclaredSupply {
@@ -213,6 +223,7 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
   const placed = new Set<string>();
   const editable = text.filter((block) => {
     if (!isSheetEdit(block)) return true;
+    if (block.references.length === 0 && block.supplies.length === 0) return false;
     warnings.push(`Sheet block: follows the schematic (block "${block.name}" of the text ignored)`);
     return false;
   });
@@ -223,7 +234,7 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
       placed.add(reference);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references, supplies: block.supplies };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references, supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === UNGROUPED);
@@ -231,6 +242,11 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
   if (!ungrouped) return [...groups, { name: UNGROUPED, isProposed: false, members: leftovers }];
   return groups.map((group) => (group === ungrouped ? { ...group, members: [...group.members, ...leftovers] } : group));
 }
+
+const roleOf = (role: string | undefined, isStale: boolean) => (role === undefined ? {} : { role, ...(isStale ? { isRoleToReread: true } : {}) });
+
+const hasChangedComponent = (components: readonly Component[], changes: Changes | undefined) =>
+  changes !== undefined && components.some((component) => changes.added.has(component.reference) || changes.revalued.has(component.reference));
 
 class SheetReader {
   readonly #sources: ReadonlyMap<string, string>;
@@ -255,6 +271,7 @@ class SheetReader {
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
   readonly #identities = new Map<string, string[]>();
+  readonly #values = new Map<string, string>();
   #saved: readonly SavedComponent[] | undefined;
 
   compareWith(saved: readonly SavedComponent[] | undefined): void {
@@ -262,16 +279,20 @@ class SheetReader {
   }
 
   get inventory(): SavedComponent[] {
-    return [...this.#identities].map(([reference, identities]) => ({ reference, identities }));
+    return [...this.#identities].map(([reference, identities]) => ({ reference, value: this.#values.get(reference) ?? '', identities }));
   }
 
-  #changes(): { added: Set<string>; removed: Set<string> } | undefined {
+  #changes(): Changes | undefined {
     if (!this.#saved) return undefined;
     const before = new Set(this.#saved.flatMap((component) => component.identities));
     const now = new Set([...this.#identities.values()].flat());
     const added = [...this.#identities].filter(([, identities]) => !identities.some((identity) => before.has(identity))).map(([reference]) => reference);
-    const removed = this.#saved.filter((component) => !component.identities.some((identity) => now.has(identity))).map((component) => component.reference);
-    return { added: new Set(added), removed: new Set(removed) };
+    const removed = this.#saved.filter((component) => !component.identities.some((identity) => now.has(identity)));
+    const savedValues = new Map(this.#saved.flatMap((component) => component.identities.map((identity) => [identity, component.value] as const)));
+    const revalued = [...this.#identities]
+      .filter(([reference, identities]) => identities.some((identity) => savedValues.get(identity) !== undefined && savedValues.get(identity) !== this.#values.get(reference)))
+      .map(([reference]) => reference);
+    return { added: new Set(added), revalued: new Set(revalued), removed };
   }
 
   #isComponent(reference: string, isInBom: boolean): boolean {
@@ -295,6 +316,7 @@ class SheetReader {
       const instance = symbol.instances.find((candidate) => candidate.path === instancePath);
       if (instance && this.#isComponent(instance.reference, symbol.isInBom)) {
         byReference.set(instance.reference, { reference: instance.reference, value: symbol.value });
+        this.#values.set(instance.reference, symbol.value);
         const identity = `${instancePath}/${symbol.uuid}`;
         const known = this.#identities.get(instance.reference) ?? [];
         if (!known.includes(identity)) this.#identities.set(instance.reference, [...known, identity]);
@@ -328,9 +350,13 @@ class SheetReader {
     return { title: this.#title, path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks), sheetNotes };
   }
 
-  #sheetBlock(name: string, schematic: Schematic, instancePath: string, path: readonly string[]): Block {
-    const inside = this.level(schematic, instancePath, path);
-    const block = this.block(name, this.allComponents(schematic, instancePath), inside);
+  #sheetBlock(name: string, schematic: Schematic, instancePath: string, path: readonly string[], text: readonly TextBlock[]): Block {
+    const inside = this.level(schematic, instancePath, path, text);
+    const components = this.allComponents(schematic, instancePath);
+    const changes = this.#changes();
+    const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
+    const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
+    const block = { ...this.block(name, components, inside), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -447,22 +473,31 @@ class SheetReader {
       const onNet = net.pins.map(referenceOfPin);
       if (onNet.some((reference) => changes!.added.has(reference))) onNet.filter((reference) => !changes!.added.has(reference)).forEach((reference) => touchedByNew.add(reference));
     }
+    const removed = new Set((changes?.removed ?? []).map((component) => component.reference));
+    const named = new Set(groups.flatMap((group) => group.named ?? []));
+    const hasLostUngrouped = (changes?.removed ?? []).some(
+      (component) => !named.has(component.reference) && component.identities.some((identity) => identity.slice(0, identity.lastIndexOf('/')) === instancePath),
+    );
     const blocks = groups
       .filter((group) => group.members.length > 0)
-      .map((group): Block => ({
-        ...this.block(group.name, changes ? group.members.map((member) => (changes.added.has(member.reference) ? { ...member, isNew: true } : member)) : group.members),
-        isProposed: group.isProposed,
-        ...(changes && (group.members.some((member) => touchedByNew.has(member.reference)) || (group.named ?? []).some((reference) => changes.removed.has(reference)))
-          ? { isChangedInSchematic: true }
-          : {}),
-        ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
-      }));
+      .map((group): Block => {
+        const hasLostNamed = (group.named ?? []).some((reference) => removed.has(reference));
+        const isChanged = hasLostNamed || group.members.some((member) => touchedByNew.has(member.reference));
+        const isStale = isChanged || (group.name === UNGROUPED && hasLostUngrouped) || hasChangedComponent(group.members, changes);
+        return {
+          ...this.block(group.name, group.members.map((member) => (changes?.added.has(member.reference) ? { ...member, isNew: true } : member))),
+          isProposed: group.isProposed,
+          ...(isChanged ? { isChangedInSchematic: true } : {}),
+          ...roleOf(group.role, isStale),
+          ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
+        };
+      });
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, blocks);
     return this.#levelOf(path, blocks.map((block, index) => ({ ...block, notes: onHolders[index] ?? [] })), sheetNotes);
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
-    const sheetBlocks = schematic.sheets.map((sheet) => this.#sheetBlock(sheet.name, this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`, [...path, sheet.name]));
+    const sheetBlocks = schematic.sheets.map((sheet) => this.#sheetBlock(sheet.name, this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`, [...path, sheet.name], text ?? []));
     if (sheetBlocks.length === 0) return this.#levelOf(path, [], []);
     const outside = this.ownComponents(schematic, instancePath);
     if (outside.length === 0) return this.#levelOf(path, sheetBlocks, this.#placeNotes(schematic, instancePath, []).sheetNotes);
