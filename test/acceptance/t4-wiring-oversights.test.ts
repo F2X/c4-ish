@@ -143,5 +143,11 @@ describe('spot wiring oversights', () => {
   });
   it.todo("should say in words what is wrong when a flag of ecc83 is read in the summary · REQ-VUE-w79b");
   it.todo("should list all the flags and show the block concerned when a line is chosen when the flag summary of pic_programmer is opened · REQ-VUE-jsxp");
-  it.todo("should say \"Unconnected pin: none found\" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · REQ-VUE-ed3b");
+  it("should say \"Unconnected pin: none found\" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · REQ-VUE-ed3b", async () => {
+    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+
+    const lines = board.summary.filter((line) => line.check === 'Unconnected pin');
+
+    assert.deepEqual(lines.map((line) => line.text), ['Unconnected pin: none found']);
+  });
 });
