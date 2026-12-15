@@ -1558,8 +1558,8 @@ hierarchical label `VPP-MCLR`.
 ## Case: pins shared by the units of a component
 
 An electronics engineer checks the wiring of the KiCad demo `pic_programmer` without having KiCad
-installed. `U2`, a 74LS125 with four units, repeats its supply pins 7 (GND) and 14 (VCC) on each
-placed unit, and they are wired on one unit only.
+installed. `U2`, a 74HC125 with four units, shares its supply pins 7 (GND) and 14 (VCC) across all
+its placed units; they are hidden and joined to GND and VCC by name, with no wire.
 
 | Rule | Priority |
 |---|---|
