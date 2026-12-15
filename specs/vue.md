@@ -294,9 +294,9 @@ drowned under power links.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-aajx Two blocks also share a net when they each carry a power symbol not marked local, or a global label, of the same name, even without a wire drawn between them. | M V1 |
-| REQ-VUE-xqb1 Power and ground are not drawn as links between blocks: each block displays the list of power nets it receives. | M V1 |
+| REQ-VUE-xqb1 Ground is never drawn between blocks, and power nets are not drawn as signal links: each block displays the list of power nets it receives. | M V1 |
 | REQ-VUE-k2z4 A power symbol placed in a block counts as a power net entering that block. | M V1 |
-| REQ-VUE-37mg The tool does not look for which block produces a power net: a block that receives it is never flagged because no block produces it. | S V1 |
+| REQ-VUE-37mg A block that receives a power net is never flagged because no block produces it. | S V1 |
 | REQ-VUE-gsx5 Two nets whose names differ only by case are two different nets: "SDA" and "sda" do not connect two blocks. | W V1 |
 | REQ-VUE-601h On a single-sheet schematic, local labels of the same name also connect the blocks to each other. On different sheets, they do not connect them. | M V1 |
 | REQ-VUE-a5qe An invisible power pin connects the component to the power net of the same name, and counts as a power net entering its block. | W V1 |
@@ -305,6 +305,21 @@ drowned under power links.
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-ke4h] | |
 
+
+## Case: see which block supplies the others
+
+An electronics engineer opens the KiCad demo `pic_programmer` without a blocks text and opens the block
+"Outside sub-sheets". The regulator `U3` (7805) produces `VCC`: its output pin is marked as a power
+output in its symbol. The blocks of `U2`, `U4` and `D9`, and the block "Ungrouped", receive `VCC`. The converter `U4` (LT1373)
+produces `VPP`, but its symbol does not mark its output pin as a power output. She wants to see which
+block supplies the others.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-q88z When a pin marked as a power output in a component's symbol drives a power net, the block of that component is drawn as the source of that net, with an arrow labelled with the net's name toward each block of the same level that receives it. | M V1 |
+| REQ-VUE-kr0n A power net that no pin marked as a power output drives has no arrow; it stays in the list of power nets of each block that receives it. | M V1 |
+| [REQ-VUE-xqb1] | |
+| [REQ-VUE-37mg] | |
 ## Case: count the components of a board that also carries symbols with no component role
 
 An electronics engineer opens a board without having KiCad installed. A block announces more
