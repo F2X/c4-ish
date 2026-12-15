@@ -96,7 +96,13 @@ describe('receive a proposed grouping', () => {
     assert.equal(board.root.blocks.flatMap((block) => block.components).length, 30);
     assert.deepEqual(proposed.map((block) => [block.name, block.components.length]), [['Q1 · BC547', 8], ['Q9 · BC547', 8], ['Q17 · BC547', 8]]);
   });
-  it.todo("should place each component connected only to power nets or ground in \"Ungrouped\" when the tool proposes a grouping on a sheet of 30 components that all touch ground · REQ-VUE-296b");
+  it("should place each component connected only to power nets or ground in \"Ungrouped\" when the tool proposes a grouping on a sheet of 30 components that all touch ground · REQ-VUE-296b", async () => {
+    const board = await openProject(await writeProject('board', groundedSheet()));
+
+    const ungrouped = referencesOf(board.root, 'Ungrouped');
+
+    assert.deepEqual(ungrouped, ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']);
+  });
   it.todo("should gather those components under \"Power only (n)\" in \"Ungrouped\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7");
   it.todo("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e");
   it.todo("should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · REQ-VUE-wcq0");
