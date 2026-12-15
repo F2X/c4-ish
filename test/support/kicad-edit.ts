@@ -45,3 +45,9 @@ export const renumber = (folder: string, file: string, renames: Readonly<Record<
     }
     return edited;
   });
+
+export const removeSymbol = (folder: string, file: string, reference: string) =>
+  editSheet(folder, file, (source) => {
+    const [start, end] = symbolSpan(source, reference);
+    return `${source.slice(0, start)}${source.slice(end + 1)}`;
+  });
