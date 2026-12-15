@@ -59,7 +59,15 @@ describe('see the links between blocks', () => {
       assert.deepEqual(link.signals, []);
     }
   });
-  it.todo("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c");
+  it("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c", async () => {
+    const nets = await unnamedNetBoard();
+
+    const link = linksBetween(sensorRadioMemory, nets).find((candidate) => candidate.blocks.includes('Sensor') && candidate.blocks.includes('Radio'));
+    const unnamed = link?.selection.find((signal) => signal.name === undefined);
+
+    assert.ok(unnamed?.pins.includes('R4.1'));
+    assert.ok(unnamed?.pins.includes('U2.1'));
+  });
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
   it.todo("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t");
   it("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca", async () => {
