@@ -117,7 +117,13 @@ describe('receive a proposed grouping', () => {
     assert.ok(referencesOf(reopened.root, 'Q1 · BC547').includes('R1'));
     assert.equal(powerOnlyLabel(reopened.root.blocks.find((block) => block.name === 'Ungrouped')!), 'Power only (5)');
   });
-  it.todo("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e");
+  it("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e", async () => {
+    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+
+    const holders = board.root.blocks.filter((block) => block.components.some((component) => component.reference === 'U1'));
+
+    assert.deepEqual(holders.map((block) => [block.name, block.isProposed]), [['U1 · ECC83', true]]);
+  });
   it.todo("should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · REQ-VUE-wcq0");
   it.todo("should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · REQ-VUE-43pv");
   it.todo("should propose a grouping of its components marked \"Proposed\" when the user opens \"Outside sub-sheets\" of a root sheet with 3 sub-sheets and 40 components placed on it · REQ-VUE-ke63");
