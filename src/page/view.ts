@@ -92,12 +92,12 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     const group = svg('g', { class: 'supply' });
     const line = svg('path', { d, class: 'supply-line', 'marker-end': 'url(#supply-arrow)' });
     const title = svg('title', {});
-    title.textContent = `${supply.net} supplied by ${supply.blocks[0]} to ${supply.blocks[1]}`;
+    title.textContent = `${supply.text}: from ${supply.blocks[0]} to ${supply.blocks[1]}`;
     group.append(title, line);
     const at = supply.label ?? supply.points[Math.floor(supply.points.length / 2)];
     if (at) {
       const label = svg('text', { x: at[0], y: at[1] + 4, class: 'supply-label', 'text-anchor': 'middle' });
-      label.textContent = `⚡ ${supply.net}`;
+      label.textContent = supply.text;
       group.append(label);
     }
     drawing.append(group);
@@ -226,6 +226,15 @@ function sheetNotes(level: Level): HTMLElement | undefined {
   return panel;
 }
 
+function unknownSources(): HTMLElement | undefined {
+  if (view.board.unknownSources.length === 0) return undefined;
+  const panel = element('section', undefined, 'panel');
+  const list = element('ul');
+  for (const net of view.board.unknownSources) list.append(element('li', `ℹ️ ${net}`));
+  panel.append(element('h2', 'Unknown source'), list);
+  return panel;
+}
+
 function checks(level: Level): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Checks'));
@@ -271,9 +280,7 @@ function render(): void {
   const side = element('aside');
   const selection = selectionPanel(level);
   if (selection) side.append(selection);
-  side.append(checks(level));
-  const loose = sheetNotes(level);
-  if (loose) side.append(loose);
+  side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   side.append(blockDetails(level));
   main.append(side);
   document.body.replaceChildren(main);

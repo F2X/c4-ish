@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import type { Block, Board, Level, Link } from '../language/board.ts';
+import type { Block, Board, Level, Link, Supply } from '../language/board.ts';
 
 export interface BlockLine {
   readonly text: string;
@@ -24,6 +24,7 @@ export interface PlacedLink {
 
 export interface PlacedSupply {
   readonly net: string;
+  readonly text: string;
   readonly blocks: readonly [string, string];
   readonly points: readonly (readonly [number, number])[];
   readonly end?: readonly [number, number];
@@ -83,6 +84,8 @@ function linkLabel(link: Link): string {
   return `${names}${more}${unnamed}`;
 }
 
+const supplyLabel = (supply: Supply) => `⚡ ${supply.net}${supply.isDeclared ? ' · Declared' : ''}`;
+
 const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
 
 function dotOf(level: Level): string {
@@ -92,7 +95,7 @@ function dotOf(level: Level): string {
   );
   const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])} [label=${JSON.stringify(linkLabel(link))}];`);
   const supplies = level.supplies.flatMap((supply) =>
-    supply.receivers.map((receiver) => `  b${index.get(supply.source)} -- b${index.get(receiver)} [label=${JSON.stringify(supply.net)}, dir=forward];`),
+    supply.receivers.map((receiver) => `  b${index.get(supply.source)} -- b${index.get(receiver)} [label=${JSON.stringify(supplyLabel(supply))}, dir=forward];`),
   );
   return ['graph {', '  graph [rankdir=LR, nodesep=0.7, ranksep=0.8];', '  node [shape=box, fixedsize=true, label=""];',
     '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...edges, ...supplies, '}'].join('\n');
@@ -131,7 +134,7 @@ function place(graphviz: Graphviz, level: Level): PlacedLevel {
       return { blocks: level.links[position]!.blocks, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
     },
   );
-  const receivers = level.supplies.flatMap((supply) => supply.receivers.map((receiver) => ({ net: supply.net, blocks: [supply.source, receiver] as const })));
+  const receivers = level.supplies.flatMap((supply) => supply.receivers.map((receiver) => ({ net: supply.net, text: supplyLabel(supply), blocks: [supply.source, receiver] as const })));
   const supplies = edges.slice(level.links.length).map((edge, position): PlacedSupply => {
     const parts = edge.pos.split(' ');
     const end = parts[0]?.startsWith('e,') ? flip(pair(parts.shift()!.slice(2))) : undefined;
