@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; next: the test list of T8. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 is coded; next: the test list of T9. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -168,7 +168,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T7 done. Current slice: **T8**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T8 done. Current slice: **T9**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
@@ -295,6 +295,21 @@ File: `test/acceptance/t7-schematic-changes.test.ts`.
 | A71 | should keep the marks at each opening until the user next saves the text when R22 was added on Tuesday and the project is opened again on Wednesday without saving the text · [REQ-VUE-a40w] | ✅ Passing |
 | A72 | should mark the block that named R14 "Changed in the schematic" when the author deleted R14 from pic_programmer while the text still names it and the project is reopened · [REQ-VUE-1vgf] | ✅ Passing |
 
+### T8 · read what the author wrote — acceptance tests
+
+File: `test/acceptance/t8-author-words.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A73 | should show "JDM - COM84 PIC Programmer with 13V DC/DC converter" at both levels when pic_programmer is opened and "Outside sub-sheets" is entered · [REQ-VUE-31mg] | ✅ Passing |
+| A74 | should show the project name "board" when the title of its root sheet is empty · [REQ-VUE-31mg] | ✅ Passing |
+| A75 | should show "VPP (13V) power" on U4 · LT1373 when "Outside sub-sheets" of pic_programmer is entered · [REQ-VUE-0tmj] | ✅ Passing |
+| A76 | should show "8 to 15V" on U3 · 7805 when "Outside sub-sheets" of pic_programmer is entered · [REQ-VUE-0tmj] | ✅ Passing |
+| A77 | should list "Mounting holes" under "Sheet notes" and on no block when "Outside sub-sheets" of pic_programmer is entered · [REQ-VUE-0y5h] | ✅ Passing |
+| A78 | should list a note under "Sheet notes" when it is 10 mm from the block of U1 and 15 mm from the block of U2 · [REQ-VUE-0y5h] | ✅ Passing |
+| A79 | should show the note "Filter: Fc =1000Hz" on ampli_ht_vertical and ampli_ht_horizontal when complex_hierarchy is opened · [REQ-VUE-15qt] | ✅ Passing |
+| A80 | should show "8 to 15V" on U3 · 7805 one level down and no note on "Outside sub-sheets" when pic_programmer is opened · [REQ-VUE-m1cn] | ✅ Passing |
+
 | Slice | Name | Demo | Delivers | Depends on |
 |---|---|---|---|---|
 | T1 (✅ done) | Open a project and see its sheet blocks | The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up. | 11: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f] | none |
@@ -304,6 +319,8 @@ File: `test/acceptance/t7-schematic-changes.test.ts`.
 | T5 (✅ done) | Receive a proposed grouping | ecc83 opens on proposed blocks marked "Proposed", with an "Ungrouped" block and its "Power only (n)" group. | 11: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0] | T2 |
 | T6 (✅ done) | Correct the blocks in the text | The engineer corrects the blocks in the blocks text and finds the corrections when the project is reopened. | 5: [REQ-VUE-rr3p], [REQ-VUE-ymes], [REQ-VUE-df84], [REQ-VUE-w3a8], [REQ-VUE-9k6v] | T5 |
 | T7 (✅ done) | See what the schematic changed | After the schematic changes, the new components are marked "New" and the blocks concerned "Changed in the schematic". | 2: [REQ-VUE-a40w], [REQ-VUE-1vgf] | T6 |
+| T8 (✅ done) | Read what the author wrote | The engineer opens pic_programmer and reads its title, and each note of the author on the block it describes or under "Sheet notes". | 5: [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-VUE-15qt] | T5 |
+| T9 (⏳ current) | Declare where a supply comes from | `VPP` goes from "Unknown source" to an arrow marked "Declared" once the engineer declares it on the block of `U4`. | 5: [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-6c0s], [REQ-VUE-etha], [REQ-VUE-m08q] | T6 |
 
 ## Rules
 
@@ -998,7 +1015,9 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Validate the test list of T8, and the test of [REQ-VUE-kr0n] against its new wording.
+Validate the test list of T9 (A81–A88).
+
+Test list of T8 answered by the PM on 2026-12-15 (`ok avec A74 et A78`): the 8 tests accepted, both proposals included, and the test of [REQ-VUE-kr0n] confirmed against its new wording.
 
 MVP priority pass no. 3 answered by the PM on 2026-12-15 (`ok`): S for [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020], [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-m08q], [REQ-VUE-s9nj]; C for [REQ-VUE-15qt], [REQ-VUE-6c0s], [REQ-VUE-etha].
 
