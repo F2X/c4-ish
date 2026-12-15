@@ -37,5 +37,15 @@ describe('see reused sub-sheets and multi-unit parts', () => {
     assert.ok(vertical.length > 0 && vertical.every((reference) => /^[A-Z]+2\d\d$/.test(reference)), vertical.join());
     assert.ok(horizontal.length > 0 && horizontal.every((reference) => /^[A-Z]+3\d\d$/.test(reference)), horizontal.join());
   });
-  it.todo("should count pins 7 and 14 of U2 once each and treat them as connected when U2 of pic_programmer repeats them on each unit and they are wired on one unit only · REQ-VUE-j4hy");
+  it("should count pins 7 and 14 of U2 once each and treat them as connected when U2 of pic_programmer repeats them on each unit and they are wired on one unit only · REQ-VUE-j4hy", async () => {
+    const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
+
+    const occurrences = (pin: string) => nets.flatMap((net) => net.pins.filter((candidate) => candidate === pin)).length;
+    const netOf = (pin: string) => nets.find((net) => net.pins.includes(pin));
+
+    assert.equal(occurrences('U2.7'), 1);
+    assert.equal(occurrences('U2.14'), 1);
+    assert.ok((netOf('U2.7')?.pins.length ?? 0) > 1);
+    assert.ok((netOf('U2.14')?.pins.length ?? 0) > 1);
+  });
 });
