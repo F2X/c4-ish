@@ -31,6 +31,19 @@ describe('see what the schematic changed', () => {
     assert.deepEqual(newComponents(board), ['R22']);
     assert.deepEqual(changedBlocks(board), ['D9 · GREEN-LED']);
   });
-  it.todo("should keep the marks at each opening until the user next saves the text when R22 was added on Tuesday and the project is opened again on Wednesday without saving the text · REQ-VUE-a40w");
+  it("should keep the marks at each opening until the user next saves the text when R22 was added on Tuesday and the project is opened again on Wednesday without saving the text · REQ-VUE-a40w", async () => {
+    const folder = await savedPicProgrammer((text) => `${text}# checked\n`);
+    await addCopyOf(folder, SHEET, 'R14', 'R22');
+
+    const wednesday = await startProject(folder);
+    const again = await startProject(folder);
+    const file = join(folder, 'pic_programmer.blocks');
+    await writeFile(file, `${await readFile(file, 'utf8')}# R22 seen\n`);
+    const afterSave = await startProject(folder);
+
+    assert.deepEqual([newComponents(wednesday), changedBlocks(wednesday)], [['R22'], ['D9 · GREEN-LED']]);
+    assert.deepEqual([newComponents(again), changedBlocks(again)], [['R22'], ['D9 · GREEN-LED']]);
+    assert.deepEqual([newComponents(afterSave), changedBlocks(afterSave)], [[], []]);
+  });
   it.todo("should mark the block that named R14 \"Changed in the schematic\" when the author deleted R14 from pic_programmer while the text still names it and the project is reopened · REQ-VUE-1vgf");
 });
