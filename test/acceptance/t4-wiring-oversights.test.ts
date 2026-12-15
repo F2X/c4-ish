@@ -97,7 +97,21 @@ describe('spot wiring oversights', () => {
     assert.ok(references.includes('JP1'));
   });
   it.todo("should flag the USB block \"No power\" when its 5 V arrives through a global label and is marked as power nowhere on the board · REQ-VUE-ke4h");
-  it.todo("should flag the block \"No power\" when the sensor block receives only ground · REQ-VUE-ge2v");
+  it("should flag the block \"No power\" when the sensor block receives only ground · REQ-VUE-ge2v", async () => {
+    const board = await openProject(
+      await writeProject('board', {
+        sheets: [
+          { name: 'Sensor', content: { components: [{ reference: 'R1', at: [0, 3.81] }], powers: [{ name: 'GND', at: [0, 0] }], noConnects: [[0, 7.62]] } },
+          { name: 'Logic', content: { components: [{ reference: 'R2', at: [0, 3.81] }], powers: [{ name: '3V3', at: [0, 0] }], noConnects: [[0, 7.62]] } },
+        ],
+      }),
+    );
+
+    const noPower = (name: string) => board.root.blocks.find((block) => block.name === name)?.flags.some((flag) => flag.check === 'No power');
+
+    assert.equal(noPower('Sensor'), true);
+    assert.equal(noPower('Logic'), false);
+  });
   it("should treat GND as ground when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-ttzp", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
