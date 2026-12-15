@@ -28,7 +28,7 @@ Delivers: [REQ-VUE-bftj], [REQ-VUE-es47], [REQ-VUE-we3m], [REQ-VUE-vjse], [REQ-V
 
 ## T5 · Receive a proposed grouping
 
-Demo: ecc83 opens on proposed blocks marked "Proposed", with an "Ungrouped" block and its "Power only (n)" group.
+Demo: pic_programmer opens on blocks marked "Proposed", with an "Ungrouped" block and its "Power only (3)" group.
 Depends on: T2
 Delivers: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0]
 

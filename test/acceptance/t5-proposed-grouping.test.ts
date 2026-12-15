@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import { type Level, openBlock, powerOnlyLabel } from '../../src/language/board.ts';
+import { viewOf } from '../../src/command/static-page.ts';
+import { type Board, type Level, openBlock } from '../../src/language/board.ts';
 import { draftBlocksText } from '../../src/language/blocks-text.ts';
 import { type Position, type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 
@@ -71,6 +72,9 @@ function groundedSheet(): SheetDraft {
 const referencesOf = (level: Level, name: string) =>
   level.blocks.find((block) => block.name === name)?.components.map((component) => component.reference) ?? [];
 
+const ungroupedLines = async (board: Board) =>
+  (await viewOf(board)).levels.flatMap((level) => level.blocks).find((block) => block.name === 'Ungrouped')?.lines.map((line) => line.text) ?? [];
+
 describe('receive a proposed grouping', () => {
   it("should show blocks, one per function of the board when a single-sheet board of 300 components with no group is opened · REQ-VUE-dhm0", async () => {
     const functions = Array.from({ length: 5 }, (_, index) => ({ integratedCircuit: { reference: `U${index + 1}`, value: 'MCU' }, resistors: 59 }));
@@ -135,9 +139,26 @@ describe('receive a proposed grouping', () => {
 
     const reopened = await openProject(folder, undefined, moved);
 
-    assert.equal(powerOnlyLabel(first.root.blocks.find((block) => block.name === 'Ungrouped')!), 'Power only (6)');
+    assert.ok((await ungroupedLines(first)).includes('Power only (6)'));
     assert.ok(referencesOf(reopened.root, 'Q1 · BC547').includes('R1'));
-    assert.equal(powerOnlyLabel(reopened.root.blocks.find((block) => block.name === 'Ungrouped')!), 'Power only (5)');
+    assert.ok((await ungroupedLines(reopened)).includes('Power only (5)'));
+  });
+  it("should draw \"Power only (3)\" on the \"Ungrouped\" block when the user opens \"Outside sub-sheets\" of pic_programmer, where C1, C3 and JP1 touch only power nets or ground · REQ-VUE-ysd7", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const lines = await ungroupedLines(board);
+
+    assert.deepEqual(referencesOf(board.proposal!, 'Ungrouped'), ['C1', 'C3', 'JP1']);
+    assert.deepEqual(lines, ['3 components', 'Power only (3)', 'Proposed']);
+  });
+  it("should draw no \"Power only\" line when the \"Ungrouped\" block of pic_programmer holds only R14, which is on a signal · REQ-VUE-ysd7", async () => {
+    const others = (await openProject(fixture('pic_programmer'))).proposal!.blocks.flatMap((block) => block.components).map((component) => component.reference).filter((reference) => reference !== 'R14');
+    const board = await openProject(fixture('pic_programmer'), undefined, `block "Rest"\n  ${others.join(' ')}\n`);
+
+    const lines = await ungroupedLines(board);
+
+    assert.deepEqual(referencesOf(board.proposal!, 'Ungrouped'), ['R14']);
+    assert.deepEqual(lines.filter((line) => line.startsWith('Power only')), []);
   });
   it("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e", async () => {
     const board = await openProject(fixture('ecc83'), 'ecc83-pp');
