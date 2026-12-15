@@ -136,7 +136,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     title.textContent = canOpen ? `${block.name} ›` : block.name;
     group.append(title);
     placedBlock.lines.forEach((line, index) => {
-      const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: line.isNote ? 'block-line is-note' : 'block-line', 'text-anchor': 'middle' });
+      const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: `block-line is-${line.kind}`, 'text-anchor': 'middle' });
       text.textContent = line.text;
       group.append(text);
     });
@@ -200,6 +200,7 @@ function blockDetails(level: Level): HTMLElement {
     const summary = element('summary', `${block.name} (${block.components.length})`);
     details.append(summary);
     const list = element('ul');
+    if (block.role !== undefined) list.append(element('li', `Role: ${block.role}${block.isRoleToReread ? ' · 🔁 To re-read' : ''}`));
     for (const component of block.components) {
       list.append(element('li', `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`));
     }

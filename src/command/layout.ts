@@ -3,7 +3,7 @@ import type { Block, Board, Level, Link, Supply } from '../language/board.ts';
 
 export interface BlockLine {
   readonly text: string;
-  readonly isNote: boolean;
+  readonly kind: 'role' | 'status' | 'note';
 }
 
 export interface PlacedBlock {
@@ -62,7 +62,15 @@ function wrapped(text: string): string[] {
   return lines;
 }
 
-const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, isNote: true }));
+const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, kind: 'note' }));
+
+function roleLines(block: Block): BlockLine[] {
+  if (block.role === undefined) return [];
+  return [
+    ...wrapped(block.role).map((text): BlockLine => ({ text, kind: 'role' })),
+    ...(block.isRoleToReread ? [{ text: '🔁 To re-read', kind: 'status' } as const] : []),
+  ];
+}
 
 function blockLines(block: Block): BlockLine[] {
   const statuses = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
@@ -71,7 +79,7 @@ function blockLines(block: Block): BlockLine[] {
   const newCount = block.components.filter((component) => component.isNew).length;
   if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
   if (block.flags.length > 0) statuses.push(`⚠️ ${block.flags.length} warning${block.flags.length === 1 ? '' : 's'}`);
-  return [...statuses.map((text) => ({ text, isNote: false })), ...block.notes.flatMap(noteLines)];
+  return [...roleLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...block.notes.flatMap(noteLines)];
 }
 
 const blockWidth = (block: Block) => Math.max(170, block.name.length * 8 + 40, ...blockLines(block).map((line) => line.text.length * 6.5 + 20));
