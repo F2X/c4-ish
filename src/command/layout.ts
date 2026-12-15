@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import type { Board, Level } from '../language/board.ts';
+import type { Board, Level, Link } from '../language/board.ts';
 
 export interface PlacedBlock {
   readonly name: string;
@@ -12,6 +12,8 @@ export interface PlacedBlock {
 export interface PlacedLink {
   readonly blocks: readonly [string, string];
   readonly points: readonly (readonly [number, number])[];
+  readonly text: string;
+  readonly label?: readonly [number, number];
 }
 
 export interface PlacedLevel {
@@ -25,12 +27,19 @@ export interface PlacedLevel {
 interface GraphvizJson {
   readonly bb: string;
   readonly objects?: readonly { readonly _gvid: number; readonly pos: string; readonly width: string; readonly height: string }[];
-  readonly edges?: readonly { readonly tail: number; readonly head: number; readonly pos: string }[];
+  readonly edges?: readonly { readonly tail: number; readonly head: number; readonly pos: string; readonly lp?: string }[];
 }
 
 const POINTS_PER_INCH = 72;
 const BLOCK_HEIGHT = 76;
 const blockWidth = (name: string) => Math.max(170, name.length * 8 + 40);
+
+function linkLabel(link: Link): string {
+  const names = link.signals.slice(0, 3).join(', ');
+  const more = link.signals.length > 3 ? ` +${link.signals.length - 3}` : '';
+  const unnamed = link.unnamedSignals > 0 ? `${names ? ' · ' : ''}${link.unnamedSignals} unnamed` : '';
+  return `${names}${more}${unnamed}`;
+}
 
 const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
 
@@ -39,8 +48,9 @@ function dotOf(level: Level): string {
   const nodes = level.blocks.map(
     (block, position) => `  b${position} [width=${blockWidth(block.name) / POINTS_PER_INCH}, height=${BLOCK_HEIGHT / POINTS_PER_INCH}];`,
   );
-  const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])};`);
-  return ['graph {', '  graph [rankdir=LR, nodesep=0.7, ranksep=1.6];', '  node [shape=box, fixedsize=true, label=""];', ...nodes, ...edges, '}'].join('\n');
+  const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])} [label=${JSON.stringify(linkLabel(link))}];`);
+  return ['graph {', '  graph [rankdir=LR, nodesep=0.7, ranksep=0.8, pack=48, packmode="array_u"];', '  node [shape=box, fixedsize=true, label=""];',
+    '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...edges, '}'].join('\n');
 }
 
 const pair = (text: string): [number, number] => {
@@ -57,7 +67,12 @@ function place(graphviz: Graphviz, level: Level): PlacedLevel {
     return { name: level.blocks[object._gvid]!.name, x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
   });
   const links = (json.edges ?? []).map(
-    (edge, position): PlacedLink => ({ blocks: level.links[position]!.blocks, points: edge.pos.split(' ').map((point) => flip(pair(point))) }),
+    (edge, position): PlacedLink => ({
+      blocks: level.links[position]!.blocks,
+      text: linkLabel(level.links[position]!),
+      points: edge.pos.split(' ').map((point) => flip(pair(point))),
+      ...(edge.lp ? { label: flip(pair(edge.lp)) } : {}),
+    }),
   );
   return { path: level.path, width, height, blocks, links };
 }

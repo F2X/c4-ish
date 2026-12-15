@@ -1,1 +1,238 @@
-export {};
+import type { PlacedLevel } from '../command/layout.ts';
+import type { Block, Board, Level, Link } from '../language/board.ts';
+
+interface View {
+  readonly board: Board;
+  readonly levels: readonly PlacedLevel[];
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+const MARGIN = 24;
+const FLAG_MARKS: Readonly<Record<string, string>> = { Unconnected: '⚠️', 'Unconnected pin': '⚠️', 'No power': '⚠️' };
+
+const keyOf = (path: readonly string[]) => path.join('\u0000');
+
+let view: View;
+let path: readonly string[] = [];
+let selected: string | undefined;
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
+  const created = document.createElement(tag);
+  if (text !== undefined) created.textContent = text;
+  if (className) created.className = className;
+  return created;
+}
+
+function svg<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const created = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) created.setAttribute(name, String(value));
+  return created;
+}
+
+function levelAt(target: readonly string[]): Level | undefined {
+  let level: Level = view.board.root;
+  for (const name of target.slice(1)) {
+    const inside = level.blocks.find((block) => block.name === name)?.inside;
+    if (!inside) return undefined;
+    level = inside;
+  }
+  return level;
+}
+
+function go(target: readonly string[]): void {
+  path = target;
+  selected = undefined;
+  render();
+}
+
+function asButton(target: Element, label: string, action: () => void): void {
+  target.setAttribute('role', 'button');
+  target.setAttribute('tabindex', '0');
+  target.setAttribute('aria-label', label);
+  target.addEventListener('click', action);
+  target.addEventListener('keydown', (event) => {
+    const key = (event as KeyboardEvent).key;
+    if (key === 'Enter' || key === ' ') {
+      event.preventDefault();
+      action();
+    }
+  });
+}
+
+const linkKey = (link: Link) => link.blocks.join('\u0000');
+
+function blockLines(block: Block): string[] {
+  const lines = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
+  if (block.isProposed) lines.push('Proposed');
+  if (block.isChangedInSchematic) lines.push('✏️ Changed in the schematic');
+  const newCount = block.components.filter((component) => component.isNew).length;
+  if (newCount > 0) lines.push(`🆕 ${newCount} New`);
+  if (block.flags.length > 0) lines.push(`⚠️ ${block.flags.length} warning${block.flags.length === 1 ? '' : 's'}`);
+  return lines;
+}
+
+function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
+  const width = placed.width + MARGIN * 2;
+  const height = placed.height + MARGIN * 2;
+  const drawing = svg('svg', { viewBox: `${-MARGIN} ${-MARGIN} ${width} ${height}`, width, height, class: 'drawing' });
+  drawing.setAttribute('aria-label', `Blocks of ${level.path.join(' › ')}`);
+
+  for (const placedLink of placed.links) {
+    const link = level.links.find((candidate) => linkKey(candidate) === placedLink.blocks.join('\u0000'));
+    if (!link) continue;
+    const points = placedLink.points;
+    const d = points.map(([x, y], index) => `${index === 0 ? 'M' : (index - 1) % 3 === 0 ? 'C' : ''}${x},${y}`).join(' ');
+    const group = svg('g', { class: `link${selected === linkKey(link) ? ' is-selected' : ''}` });
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line' }));
+    const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
+    if (middle) {
+      const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
+      label.textContent = placedLink.text;
+      group.append(label);
+    }
+    asButton(group, `Link ${link.blocks.join(' – ')}: ${placedLink.text}`, () => {
+      selected = selected === linkKey(link) ? undefined : linkKey(link);
+      render();
+    });
+    drawing.append(group);
+  }
+
+  for (const placedBlock of placed.blocks) {
+    const block = level.blocks.find((candidate) => candidate.name === placedBlock.name);
+    if (!block) continue;
+    const x = placedBlock.x - placedBlock.width / 2;
+    const y = placedBlock.y - placedBlock.height / 2;
+    const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
+    const classes = ['block', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : ''];
+    const group = svg('g', { class: classes.filter(Boolean).join(' ') });
+    group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: 8 }));
+    const title = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
+    title.textContent = canOpen ? `${block.name} ›` : block.name;
+    group.append(title);
+    blockLines(block).forEach((line, index) => {
+      const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: 'block-line', 'text-anchor': 'middle' });
+      text.textContent = line;
+      group.append(text);
+    });
+    const tooltip = svg('title', {});
+    tooltip.textContent = block.components.map((component) => `${component.reference} ${component.value}${component.isNew ? ' (New)' : ''}`).join('\n');
+    group.append(tooltip);
+    if (canOpen) asButton(group, `Open ${block.name}`, () => go([...level.path, block.name]));
+    drawing.append(group);
+  }
+  return drawing;
+}
+
+function breadcrumb(level: Level): HTMLElement {
+  const nav = element('nav');
+  nav.setAttribute('aria-label', 'Level');
+  level.path.forEach((name, index) => {
+    if (index > 0) nav.append(element('span', ' › ', 'separator'));
+    if (index === level.path.length - 1) {
+      nav.append(element('strong', name));
+      return;
+    }
+    const button = element('button', name, 'crumb');
+    button.addEventListener('click', () => go(level.path.slice(0, index + 1)));
+    nav.append(button);
+  });
+  return nav;
+}
+
+function selectionPanel(level: Level): HTMLElement | undefined {
+  const link = level.links.find((candidate) => linkKey(candidate) === selected);
+  if (!link) return undefined;
+  const panel = element('section', undefined, 'panel');
+  panel.append(element('h2', `${link.blocks[0]} – ${link.blocks[1]}`));
+  const table = element('table');
+  const head = element('tr');
+  head.append(element('th', 'Signal'), element('th', 'Pins'));
+  table.append(head);
+  for (const signal of link.selection) {
+    const row = element('tr');
+    const names = signal.name ? [signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
+    row.append(element('td', names), element('td', signal.pins.join(', ')));
+    table.append(row);
+  }
+  panel.append(table);
+  return panel;
+}
+
+function blockDetails(level: Level): HTMLElement {
+  const panel = element('section', undefined, 'panel');
+  panel.append(element('h2', 'Blocks'));
+  for (const block of level.blocks) {
+    const details = element('details');
+    const summary = element('summary', `${block.name} (${block.components.length})`);
+    details.append(summary);
+    const list = element('ul');
+    for (const component of block.components) {
+      list.append(element('li', `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`));
+    }
+    const power = [...block.powerNets, ...block.groundNets];
+    if (power.length > 0) list.append(element('li', `Power nets: ${power.join(', ')}`, 'power'));
+    for (const flag of block.flags) list.append(element('li', `${FLAG_MARKS[flag.check] ?? '⚠️'} ${flag.text}`, 'flag'));
+    details.append(list);
+    panel.append(details);
+  }
+  return panel;
+}
+
+function notes(level: Level): HTMLElement {
+  const panel = element('section', undefined, 'panel');
+  panel.append(element('h2', 'Checks'));
+  const list = element('ul');
+  const summary = level.path.length === 1 ? view.board.summary : view.board.summary.filter((line) => line.check === 'No power');
+  for (const line of summary) {
+    const item = element('li');
+    const marker = line.text.includes('not checked') ? 'ℹ️' : line.text.endsWith('none found') ? '✅' : '⚠️';
+    item.append(`${marker} `);
+    if (line.blockPath && levelAt(line.blockPath)) {
+      const button = element('button', line.text, 'crumb');
+      const target = line.blockPath;
+      button.addEventListener('click', () => go(target));
+      item.append(button);
+    } else {
+      item.append(line.text);
+    }
+    list.append(item);
+  }
+  for (const warning of [...view.board.marks, ...view.board.textWarnings]) list.append(element('li', `⚠️ ${warning}`));
+  panel.append(list);
+  return panel;
+}
+
+function render(): void {
+  const level = levelAt(path) ?? view.board.root;
+  path = level.path;
+  const placed = view.levels.find((candidate) => keyOf(candidate.path) === keyOf(level.path));
+  const main = element('main');
+  const header = element('header');
+  header.append(element('h1', view.board.name), breadcrumb(level));
+  if (level.path.length > 1) {
+    const up = element('button', '‹ Up', 'up');
+    up.addEventListener('click', () => go(level.path.slice(0, -1)));
+    header.append(up);
+  }
+  main.append(header);
+  const canvas = element('div', undefined, 'canvas');
+  if (placed && level.blocks.length > 0) canvas.append(drawLevel(level, placed));
+  else canvas.append(element('p', 'No block at this level.', 'empty'));
+  main.append(canvas);
+  const side = element('aside');
+  const selection = selectionPanel(level);
+  if (selection) side.append(selection);
+  side.append(notes(level), blockDetails(level));
+  main.append(side);
+  document.body.replaceChildren(main);
+  document.title = `${view.board.name} · c4-ish`;
+}
+
+async function load(): Promise<void> {
+  view = (await (await fetch('/api/view')).json()) as View;
+  if (path.length === 0) path = view.board.root.path;
+  render();
+}
+
+new EventSource('/api/events').addEventListener('changed', () => void load());
+void load();
