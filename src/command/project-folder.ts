@@ -26,7 +26,7 @@ async function soleProject(folder: string): Promise<string> {
   return projects[0]!;
 }
 
-export async function openProject(folder: string, projectName?: string): Promise<Board> {
+export async function openProject(folder: string, projectName?: string, blocksText?: string): Promise<Board> {
   const name = projectName ?? (await soleProject(folder));
-  return buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder));
+  return buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder), blocksText);
 }

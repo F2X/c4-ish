@@ -1,3 +1,4 @@
+import { type TextBlock, readBlocksText } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type Schematic, readSchematic } from './schematic.ts';
 
@@ -83,7 +84,15 @@ function summaryOf(root: Level, isPowerMarked: boolean): SummaryLine[] {
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';
 export const UNGROUPED = 'Ungrouped';
 
-const byReference = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
+export const powerOnlyLabel = (block: Block) => `Power only (${block.powerOnly?.length ?? 0})`;
+
+interface Group {
+  readonly name: string;
+  readonly isProposed: boolean;
+  readonly members: readonly Component[];
+}
+
+const inReferenceOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
 const KICAD_9_FORMAT = 20250114;
 const KICAD_10_FORMAT = 20260306;
@@ -165,6 +174,25 @@ export function linksBetween(blocks: readonly Pick<Block, 'name' | 'components'>
   return [...links.values()];
 }
 
+function groupsOfText(components: readonly Component[], text: readonly TextBlock[]): Group[] {
+  const byName = new Map(components.map((component) => [component.reference, component]));
+  const placed = new Set<string>();
+  const groups = text.map((block): Group => {
+    const members = block.references.flatMap((reference) => {
+      const component = byName.get(reference);
+      if (!component || placed.has(reference)) return [];
+      placed.add(reference);
+      return [component];
+    });
+    return { name: block.name, isProposed: block.isProposed, members };
+  });
+  const leftovers = components.filter((component) => !placed.has(component.reference));
+  const ungrouped = groups.find((group) => group.name === UNGROUPED);
+  if (leftovers.length === 0) return groups;
+  if (!ungrouped) return [...groups, { name: UNGROUPED, isProposed: false, members: leftovers }];
+  return groups.map((group) => (group === ungrouped ? { ...group, members: [...group.members, ...leftovers] } : group));
+}
+
 class SheetReader {
   readonly #sources: ReadonlyMap<string, string>;
   readonly #schematics = new Map<string, Schematic>();
@@ -230,7 +258,7 @@ class SheetReader {
     return this.#circuit.symbols.get(reference)?.pins.length ?? 0;
   }
 
-  proposal(components: readonly Component[], path: readonly string[]): Level {
+  proposal(components: readonly Component[], path: readonly string[], text?: readonly TextBlock[]): Level {
     const references = new Set(components.map((component) => component.reference));
     const parent = new Map([...references].map((reference) => [reference, reference]));
     const root = (reference: string): string => {
@@ -255,14 +283,21 @@ class SheetReader {
       const key = root(component.reference);
       clusters.set(key, [...(clusters.get(key) ?? []), component]);
     }
-    const proposed = [...clusters.values()].map((members) => {
-      const [head] = [...members].sort((first, second) => this.#pinCount(second.reference) - this.#pinCount(first.reference) || byReference(first.reference, second.reference));
-      return { ...this.block(`${head!.reference} · ${head!.value}`, members), isProposed: true };
-    });
-    const ungrouped = components.filter((component) => !onSignal.has(component.reference));
-    const blocks: Block[] = ungrouped.length > 0
-      ? [...proposed, { ...this.block(UNGROUPED, ungrouped), isProposed: true, powerOnly: ungrouped.filter((component) => onPower.has(component.reference)) }]
-      : proposed;
+    const drafted: Group[] = [
+      ...[...clusters.values()].map((members): Group => {
+        const [head] = [...members].sort((first, second) => this.#pinCount(second.reference) - this.#pinCount(first.reference) || inReferenceOrder(first.reference, second.reference));
+        return { name: `${head!.reference} · ${head!.value}`, isProposed: true, members };
+      }),
+      { name: UNGROUPED, isProposed: true, members: components.filter((component) => !onSignal.has(component.reference)) },
+    ];
+    const groups = text ? groupsOfText(components, text) : drafted;
+    const blocks = groups
+      .filter((group) => group.members.length > 0)
+      .map((group): Block => ({
+        ...this.block(group.name, group.members),
+        isProposed: group.isProposed,
+        ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
+      }));
     return { path, blocks, links: linksBetween(blocks, this.#nets) };
   }
 
@@ -279,11 +314,11 @@ class SheetReader {
   }
 }
 
-export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>): Board {
+export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string): Board {
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources));
   const schematic = reader.schematic(rootFileName);
   const root = reader.level(schematic, `/${schematic.uuid}`, [name]);
-  const level = root.blocks.length > 0 ? root : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), root.path);
+  const level = root.blocks.length > 0 ? root : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), root.path, blocksText === undefined ? undefined : readBlocksText(blocksText));
   return { name, format: schematic.format, marks: formatMarks(schematic.format), root: level, summary: summaryOf(level, reader.isPowerMarked) };
 }
 
