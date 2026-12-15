@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Back to exploration (2026-12-15, asked by the PM): living documentation, cases C138–C141. Their rules have no priority yet. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules wait for a priority. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -159,9 +159,9 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (PM: K B) (gap G3, evaluation no. 9, auto-accepted) | C135 · `R22` added on Tuesday; she opens on Wednesday, then again: when do "New" and "Changed in the schematic" go? |
 | ✅ Done (balanced, after the enquête: PM accepted the code reading) (gap G4, evaluation no. 9, auto-accepted) | C136 · The author swaps the numbers of `R14` and `R20`, both named in the text |
 | ✅ Done (balanced) (gap G5, evaluation no. 9, auto-accepted) | C137 · Part of the text is invalid (a block without a name, `Proposd`, an empty file) |
-| ⏳ Played (auto), to review | C138 · She reads the author's title and notes of `pic_programmer` on the blocks they describe |
-| ⏳ Played (auto), to review | C139 · She writes what the block of `U4` is for; the value of `R16` changes later |
-| ⏳ Played (auto), to review; [REQ-VUE-kr0n] reworded by the PM | C140 · She declares that the block of `U4` supplies `VPP`, which KiCad does not know |
+| ✅ Done (auto, confirmed by the PM) | C138 · She reads the author's title and notes of `pic_programmer` on the blocks they describe |
+| ✅ Done (auto, confirmed by the PM) | C139 · She writes what the block of `U4` is for; the value of `R16` changes later |
+| ✅ Done (auto, confirmed by the PM); [REQ-VUE-kr0n] reworded by the PM | C140 · She declares that the block of `U4` supplies `VPP`, which KiCad does not know |
 | ⏳ Played (auto), [REQ-VUE-s9nj] accepted by the PM | C141 · The serial connector `J1` is flagged "No power" although it needs none |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
@@ -969,20 +969,7 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-Auto run of 2026-12-15 (C138–C141), to review. No choice was contradicted by the investigation: 16 facts checked in the demos, the code and the tests, none contradicted. Iteration 2 read the new rules against the whole spec and changed nothing.
-
-| Theme | Case | Rule | Choice | Reason | Example | Depends on | Next option | Impact |
-|---|---|---|---|---|---|---|---|---|
-| T1 author's words | C138 | [REQ-VUE-31mg] | Show the title of the root title block; the project name when it is empty | The view showed only the file name | `pic_programmer`: "JDM - COM84 PIC Programmer with 13V DC/DC converter" | F9 | Title only when filled in, nothing otherwise | — |
-| T1 author's words | C138 | [REQ-VUE-0y5h] | Keep a note in "Sheet notes" when its block is doubtful | A note on the wrong block misleads; the factor 2 is the tool's proposal, the lowest ratio measured is 3.06 | "Mounting holes" stays in the list | [REQ-VUE-0tmj], F9 | Always the nearest block | — |
-| T1 author's words | C138 | [REQ-VUE-15qt] | Show the note of a reused sheet on each of its blocks | Both blocks come from the same drawing | "Filter: Fc =1000Hz" on both amplifiers of `complex_hierarchy` | [REQ-VUE-0tmj] | Once, in "Sheet notes" | — |
-| T1 author's words | C138 | [REQ-VUE-m1cn] | Show a note at the most detailed level only | Otherwise "Outside sub-sheets" carries 7 of the 8 notes of `pic_programmer` at the root | "8 to 15V" on `U3 · 7805`, not on "Outside sub-sheets" | [REQ-VUE-0tmj], F5 | At every level | — |
-| T2 role | C139 | [REQ-VUE-q4tb] | The tool never writes a role and never asks for one | No invented meaning | `U3 · 7805` without a sentence shows none | [REQ-VUE-2v14], F4 | List the blocks without a role | — |
-| T2 role | C139 | [REQ-VUE-9020] | Mark the sentence "To re-read" when a component of the block was added, removed or given another value, until the next save (widened after Q1: sheet blocks never carry "Changed in the schematic") | A sentence ages silently; reference: the last save, kept in the folder, shared with the colleague | `R16` from 62K to 47K (proposed example) | [REQ-VUE-2v14], [REQ-VUE-a40w], [REQ-VUE-1vgf], F3, F7 | Added and removed components only, not values | — |
-| T3 declared supply | C140 | [REQ-VUE-y6tz] | Ignore, with a warning, a declaration the block's pins do not support | The text is checked against the schematic at each opening | `VPP` declared on `J1 · DB9-FEMAL` (proposed example) | [REQ-VUE-ygs9], F8 | Keep the arrow and warn | — |
-| T3 declared supply | C140 | [REQ-VUE-6c0s] | The source read in the schematic wins over the declared one | The schematic is the reference | `VCC` declared on `U4 · LT1373` while `U3` drives it (proposed example) | [REQ-VUE-ygs9], [REQ-VUE-q88z], F8 | Both arrows | — |
-| T3 declared supply | C140 | [REQ-VUE-etha] | Several declared sources give several arrows | Two sources can feed one net | `VPP` declared on two blocks (proposed example) | [REQ-VUE-ygs9] | Only the first declaration counts | — |
-| T3 declared supply | C140 | [REQ-VUE-m08q] | List a named net with `PWR_FLAG` and no source under "Unknown source" | The author already says it is powered; [REQ-VUE-37mg] forbids flagging a block | `VPP`, `VCC_PIC`; not the unnamed net of `ecc83` | [REQ-VUE-ygs9], [REQ-VUE-37mg], F8 | List every supply without a source | "named" added by the investigation |
+None: the 13 choices of the auto run (C138–C141) were confirmed by the PM on 2026-12-15, in 3 groups.
 
 Limits found by the investigation, for the plan:
 
@@ -1011,7 +998,9 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Final review of the auto run, group 3 of 3: the 10 other choices, by theme (T1 author's words, T2 role, T3 declared supply). Reply: `ok`, or the exceptions only.
+MVP priority pass no. 3: one priority for each of the 14 rules of C138–C141. Reply: `ok`, or the exceptions only.
+
+Group 3 answered by the PM on 2026-12-15 (`ok`): the 10 other choices confirmed.
 
 Group 2 answered by the PM on 2026-12-15 (`ok`): [REQ-VUE-0tmj], [REQ-VUE-2v14] and [REQ-VUE-ygs9] confirmed.
 
