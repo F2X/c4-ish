@@ -75,7 +75,14 @@ describe('see the links between blocks', () => {
     assert.ok(unnamed?.pins.includes('U2.1'));
   });
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
-  it.todo("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t");
+  it("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t", async () => {
+    const nets = await unnamedNetBoard();
+
+    const signals = linksBetween(sensorRadioMemory, nets).flatMap((link) => link.selection);
+
+    assert.equal(signals.length, 3);
+    for (const signal of signals) assert.deepEqual([signal.name, signal.otherNames], [undefined, []]);
+  });
   it("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca", async () => {
     const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
 
