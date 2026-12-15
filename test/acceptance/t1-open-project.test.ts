@@ -16,8 +16,22 @@ describe('T1', () => {
     assert.deepEqual(board.marks, []);
     assert.ok(board.root.blocks.length > 0);
   });
-  it.todo("should read the schematic like a KiCad 10 one, with no mark, when it was saved by KiCad 9 (ecc83, format 20250114) · REQ-VUE-anfm");
-  it.todo("should read the schematic and mark it \"Development version\" when it was saved by a development build that KiCad 10 opens (pic_programmer, format 20260101) · REQ-VUE-anfm");
+  it("should read the schematic like a KiCad 10 one, with no mark, when it was saved by KiCad 9 (ecc83, format 20250114) · REQ-VUE-anfm", async () => {
+    const folder = fixture('ecc83');
+
+    const board = await openProject(folder, 'ecc83-pp');
+
+    assert.equal(board.format, 20250114);
+    assert.deepEqual(board.marks, []);
+  });
+  it("should read the schematic and mark it \"Development version\" when it was saved by a development build that KiCad 10 opens (pic_programmer, format 20260101) · REQ-VUE-anfm", async () => {
+    const folder = fixture('pic_programmer');
+
+    const board = await openProject(folder);
+
+    assert.equal(board.format, 20260101);
+    assert.deepEqual(board.marks, ['Development version']);
+  });
   it.todo("should name the top level ecc83-pp then ecc83-pp_v2 when the two projects of ecc83, both titled \"ECC Push-Pull\", are opened one after the other · REQ-VUE-41ey");
   it.todo("should show a block named pic_sockets when pic_programmer, whose root sheet has the sub-sheet pic_sockets, is opened · REQ-VUE-d8dv");
   it.todo("should show R14 in the block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx");
