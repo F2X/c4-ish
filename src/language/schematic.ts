@@ -23,25 +23,25 @@ export interface Schematic {
   readonly symbols: readonly PlacedSymbol[];
 }
 
-const isList = (node: SexprNode | undefined): node is SexprList => node?.kind === 'list';
+export const isList = (node: SexprNode | undefined): node is SexprList => node?.kind === 'list';
 
-const childrenNamed = (list: SexprList, head: string) =>
+export const childrenNamed = (list: SexprList, head: string) =>
   list.items.filter((item): item is SexprList => isList(item) && headOf(item) === head);
 
-const childNamed = (list: SexprList, head: string) => childrenNamed(list, head)[0];
+export const childNamed = (list: SexprList, head: string) => childrenNamed(list, head)[0];
 
-function valueOf(list: SexprList | undefined): string | undefined {
+export function valueOf(list: SexprList | undefined): string | undefined {
   const value = list?.items[1];
   return value?.kind === 'atom' ? textOf(value) : undefined;
 }
 
-function property(list: SexprList, name: string): string | undefined {
+export function property(list: SexprList, name: string): string | undefined {
   const found = childrenNamed(list, 'property').find((candidate) => valueOf(candidate) === name);
   const value = found?.items[2];
   return value?.kind === 'atom' ? textOf(value) : undefined;
 }
 
-function required<T>(value: T | undefined, what: string): T {
+export function required<T>(value: T | undefined, what: string): T {
   if (value === undefined) throw new Error(`Schematic without ${what}`);
   return value;
 }

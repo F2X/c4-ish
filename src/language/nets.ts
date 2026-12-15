@@ -1,0 +1,199 @@
+import { type SexprList, headOf, parseSexpr } from './sexpr.ts';
+import { displayedNetName } from './net-name.ts';
+import { childNamed, childrenNamed, isList, property, required, valueOf } from './schematic.ts';
+
+export interface Net {
+  readonly pins: readonly string[];
+}
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+const SCALE = 10_000;
+const toPoint = (x: number, y: number): Point => ({ x: Math.round(x * SCALE), y: Math.round(y * SCALE) });
+const keyOf = (point: Point) => `${point.x},${point.y}`;
+
+function numbers(list: SexprList | undefined): number[] {
+  return (list?.items.slice(1) ?? []).flatMap((item) => (item.kind === 'atom' ? [Number(item.raw)] : []));
+}
+
+function atOf(list: SexprList): { point: Point; angle: number } {
+  const [x = 0, y = 0, angle = 0] = numbers(childNamed(list, 'at'));
+  return { point: toPoint(x, y), angle };
+}
+
+class UnionFind {
+  readonly #parents = new Map<string, string>();
+
+  find(node: string): string {
+    let root = node;
+    while (this.#parents.has(root) && this.#parents.get(root) !== root) root = this.#parents.get(root)!;
+    this.#parents.set(node, root);
+    return root;
+  }
+
+  union(first: string, second: string): void {
+    const a = this.find(first);
+    const b = this.find(second);
+    if (a !== b) this.#parents.set(a, b);
+  }
+}
+
+interface LibraryPin {
+  readonly x: number;
+  readonly y: number;
+  readonly number: string;
+  readonly unit: number;
+  readonly bodyStyle: number;
+  readonly isPowerInput: boolean;
+  readonly hiddenPowerName?: string;
+}
+
+function readLibrary(root: SexprList): Map<string, { pins: LibraryPin[]; isPower: boolean; isLocalPower: boolean }> {
+  const library = new Map<string, { pins: LibraryPin[]; isPower: boolean; isLocalPower: boolean }>();
+  const libSymbols = childNamed(root, 'lib_symbols');
+  for (const symbol of libSymbols ? childrenNamed(libSymbols, 'symbol') : []) {
+    const name = required(valueOf(symbol), 'library symbol name');
+    const pins: LibraryPin[] = [];
+    for (const unitSymbol of childrenNamed(symbol, 'symbol')) {
+      const match = /_(\d+)_(\d+)$/.exec(required(valueOf(unitSymbol), 'unit name'));
+      const unit = Number(match?.[1] ?? 0);
+      const bodyStyle = Number(match?.[2] ?? 0);
+      for (const pin of childrenNamed(unitSymbol, 'pin')) {
+        const [x = 0, y = 0] = numbers(childNamed(pin, 'at'));
+        const pinNumber = required(valueOf(childNamed(pin, 'number')), 'pin number');
+        const isHidden = valueOf(childNamed(pin, 'hide')) === 'yes' || pin.items.some((item) => item.kind === 'atom' && item.raw === 'hide');
+        const type = pin.items[1]?.kind === 'atom' ? pin.items[1].raw : '';
+        const pinName = valueOf(childNamed(pin, 'name')) ?? '';
+        pins.push({ x, y, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
+      }
+    }
+    const power = childNamed(symbol, 'power');
+    library.set(name, { pins, isPower: power !== undefined, isLocalPower: power?.items[1]?.kind === 'atom' && power.items[1].raw === 'local' });
+  }
+  return library;
+}
+
+function placePin(pin: LibraryPin, symbol: SexprList): Point {
+  const { angle } = atOf(symbol);
+  const [sx = 0, sy = 0] = numbers(childNamed(symbol, 'at'));
+  let x = pin.x;
+  let y = -pin.y;
+  const radians = (angle * Math.PI) / 180;
+  const cos = Math.round(Math.cos(radians));
+  const sin = Math.round(Math.sin(radians));
+  [x, y] = [x * cos + y * sin, -x * sin + y * cos];
+  const mirror = valueOf(childNamed(symbol, 'mirror'));
+  if (mirror === 'x') y = -y;
+  if (mirror === 'y') x = -x;
+  return toPoint(sx + x, sy + y);
+}
+
+const isOnSegment = (point: Point, start: Point, end: Point) =>
+  (point.x - start.x) * (end.y - start.y) === (point.y - start.y) * (end.x - start.x) &&
+  point.x >= Math.min(start.x, end.x) && point.x <= Math.max(start.x, end.x) &&
+  point.y >= Math.min(start.y, end.y) && point.y <= Math.max(start.y, end.y);
+
+export function readNets(rootFileName: string, sources: ReadonlyMap<string, string>): Net[] {
+  const union = new UnionFind();
+  const pinNodes = new Set<string>();
+  const parsed = new Map<string, SexprList>();
+  const rootOf = (fileName: string) => {
+    let root = parsed.get(fileName);
+    if (!root) {
+      const node = parseSexpr(required(sources.get(fileName), `sheet file ${fileName}`))[0];
+      if (!isList(node) || headOf(node) !== 'kicad_sch') throw new Error(`${fileName} is not a KiCad schematic`);
+      root = node;
+      parsed.set(fileName, root);
+    }
+    return root;
+  };
+
+  const visit = (fileName: string, instancePath: string): void => {
+    const root = rootOf(fileName);
+    const library = readLibrary(root);
+    const node = (kind: string, id: string) => `${instancePath}|${kind}|${id}`;
+    const pointNode = (point: Point) => node('point', keyOf(point));
+    const segments: [Point, Point, string][] = [];
+
+    childrenNamed(root, 'wire').forEach((wire, index) => {
+      const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = (childNamed(wire, 'pts') ? childrenNamed(childNamed(wire, 'pts')!, 'xy') : []).flatMap((xy) => numbers(xy));
+      const start = toPoint(x1, y1);
+      const end = toPoint(x2, y2);
+      const id = node('wire', String(index));
+      union.union(id, pointNode(start));
+      union.union(id, pointNode(end));
+      segments.push([start, end, id]);
+    });
+    const joinMiddle = (point: Point) => {
+      for (const [start, end, id] of segments) if (isOnSegment(point, start, end)) union.union(id, pointNode(point));
+    };
+    for (const junction of childrenNamed(root, 'junction')) joinMiddle(atOf(junction).point);
+
+    for (const label of childrenNamed(root, 'label')) {
+      const { point } = atOf(label);
+      joinMiddle(point);
+      union.union(pointNode(point), node('local', displayedNetName(required(valueOf(label), 'label name'))));
+    }
+    for (const label of childrenNamed(root, 'global_label')) {
+      const { point } = atOf(label);
+      joinMiddle(point);
+      union.union(pointNode(point), `global|${displayedNetName(required(valueOf(label), 'label name'))}`);
+    }
+    for (const label of childrenNamed(root, 'hierarchical_label')) {
+      const { point } = atOf(label);
+      joinMiddle(point);
+      union.union(pointNode(point), node('hierarchical', displayedNetName(required(valueOf(label), 'label name'))));
+    }
+
+    for (const symbol of childrenNamed(root, 'symbol')) {
+      const libraryName = required(valueOf(childNamed(symbol, 'lib_id')), 'lib_id');
+      const definition = library.get(libraryName);
+      if (!definition) throw new Error(`Library symbol ${libraryName} missing from ${fileName}`);
+      const unit = Number(valueOf(childNamed(symbol, 'unit')) ?? 1);
+      const bodyStyle = Number(valueOf(childNamed(symbol, 'body_style')) ?? 1);
+      const instance = childNamed(symbol, 'instances');
+      const reference = (instance ? childrenNamed(instance, 'project') : [])
+        .flatMap((project) => childrenNamed(project, 'path'))
+        .find((path) => valueOf(path) === instancePath);
+      const referenceName = reference ? valueOf(childNamed(reference, 'reference')) : undefined;
+      if (!referenceName) continue;
+      for (const pin of definition.pins) {
+        if ((pin.unit !== 0 && pin.unit !== unit) || (pin.bodyStyle !== 0 && pin.bodyStyle !== bodyStyle)) continue;
+        const point = placePin(pin, symbol);
+        if (definition.isPower && pin.isPowerInput) {
+          const value = required(property(symbol, 'Value'), 'power value');
+          union.union(pointNode(point), definition.isLocalPower ? node('local-power', value) : `global|${value}`);
+          continue;
+        }
+        if (pin.hiddenPowerName) union.union(pointNode(point), `global|${pin.hiddenPowerName}`);
+        if (referenceName.startsWith('#')) continue;
+        const pinNode = `pin|${referenceName}.${pin.number}`;
+        pinNodes.add(pinNode);
+        union.union(pinNode, pointNode(point));
+      }
+    }
+
+    for (const sheet of childrenNamed(root, 'sheet')) {
+      const childPath = `${instancePath}/${required(valueOf(childNamed(sheet, 'uuid')), 'sheet uuid')}`;
+      for (const pin of childrenNamed(sheet, 'pin')) {
+        const { point } = atOf(pin);
+        const name = displayedNetName(required(valueOf(pin), 'sheet pin name'));
+        union.union(pointNode(point), `${childPath}|hierarchical|${name}`);
+      }
+      visit(required(property(sheet, 'Sheetfile'), 'sheet file'), childPath);
+    }
+  };
+
+  const root = rootOf(rootFileName);
+  visit(rootFileName, `/${required(valueOf(childNamed(root, 'uuid')), 'root uuid')}`);
+
+  const groups = new Map<string, string[]>();
+  for (const pinNode of pinNodes) {
+    const group = union.find(pinNode);
+    groups.set(group, [...(groups.get(group) ?? []), pinNode.slice('pin|'.length)]);
+  }
+  return [...groups.values()].map((pins) => ({ pins: pins.sort() }));
+}
