@@ -35,6 +35,13 @@ function clusterSheet(clusters: readonly ClusterDraft[], firstResistor = 1): She
   return { components, wires, noConnects };
 }
 
+const fourFunctions = clusterSheet([
+  { integratedCircuit: { reference: 'U1', value: 'ATmega328P' }, resistors: 7 },
+  { integratedCircuit: { reference: 'U2', value: 'LM358' }, resistors: 7 },
+  { integratedCircuit: { reference: 'U3', value: 'NE555' }, resistors: 6 },
+  { integratedCircuit: { reference: 'U4', value: '74HC00' }, resistors: 6 },
+]);
+
 const referencesOf = (level: Level, name: string) =>
   level.blocks.find((block) => block.name === name)?.components.map((component) => component.reference) ?? [];
 
@@ -48,7 +55,14 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(board.root.blocks.map((block) => referencesOf(board.root, block.name).filter((reference) => reference.startsWith('U'))), [['U1'], ['U2'], ['U3'], ['U4'], ['U5']]);
   });
   it.todo("should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · REQ-VUE-saz9");
-  it.todo("should name each block after the reference and value of its component with the most pins when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-x8qv");
+  it("should name each block after the reference and value of its component with the most pins when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-x8qv", async () => {
+    const board = await openProject(await writeProject('board', fourFunctions));
+
+    const names = board.root.blocks.map((block) => block.name);
+
+    assert.equal(board.root.blocks.flatMap((block) => block.components).length, 30);
+    assert.deepEqual(names, ['U1 · ATmega328P', 'U2 · LM358', 'U3 · NE555', 'U4 · 74HC00']);
+  });
   it.todo("should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · REQ-VUE-vzy6");
   it.todo("should place each component connected only to power nets or ground in \"Ungrouped\" when the tool proposes a grouping on a sheet of 30 components that all touch ground · REQ-VUE-296b");
   it.todo("should gather those components under \"Power only (n)\" in \"Ungrouped\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7");
