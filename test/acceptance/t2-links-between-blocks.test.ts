@@ -51,7 +51,7 @@ describe('see the links between blocks', () => {
     const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
 
     assert.equal(link?.signals.filter((name) => name.startsWith('VPP')).join(), 'VPP-MCLR');
-    assert.deepEqual(link.selection.find((signal) => signal.name === 'VPP-MCLR')?.otherNames, ['VPP/MCLR']);
+    assert.deepEqual(link?.selection.find((signal) => signal.name === 'VPP-MCLR')?.otherNames, ['VPP/MCLR']);
   });
   it.todo("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t");
   it("should join no blocks, count as no power net entering its block and name no net when pic_programmer has a PWR_FLAG on GND and another on VPP · REQ-VUE-7vg5", async () => {

@@ -13,9 +13,15 @@ export interface Block {
   readonly inside?: Level;
 }
 
+export interface Signal {
+  readonly name: string;
+  readonly otherNames: readonly string[];
+}
+
 export interface Link {
   readonly blocks: readonly [string, string];
   readonly signals: readonly string[];
+  readonly selection: readonly Signal[];
 }
 
 export interface Level {
@@ -63,25 +69,31 @@ function powerNetsOf(components: readonly Component[], nets: readonly Net[]): st
   return [...new Set(names)];
 }
 
-function signalName(net: Net): string | undefined {
-  return net.names.find((name) => name.kind === 'label' || name.kind === 'sheet-pin')?.name;
+function signalOf(net: Net): Signal | undefined {
+  const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
+  const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
+  if (shown === undefined) return undefined;
+  return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown) };
 }
 
 function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Link[] {
   const blockOfReference = new Map<string, number>();
   blocks.forEach((block, index) => block.components.forEach((component) => blockOfReference.set(component.reference, index)));
-  const links = new Map<string, { blocks: [string, string]; signals: string[] }>();
+  const links = new Map<string, { blocks: [string, string]; signals: string[]; selection: Signal[] }>();
   for (const net of nets) {
     if (powerName(net) !== undefined) continue;
     const touched = [...new Set(net.pins.flatMap((pin) => blockOfReference.get(referenceOfPin(pin)) ?? []))].sort((a, b) => a - b);
-    const name = signalName(net);
+    const signal = signalOf(net);
     for (let first = 0; first < touched.length; first += 1) {
       for (let second = first + 1; second < touched.length; second += 1) {
         const pair: [string, string] = [blocks[touched[first]!]!.name, blocks[touched[second]!]!.name];
         const key = pair.join('\u0000');
         let link = links.get(key);
-        if (!link) links.set(key, (link = { blocks: pair, signals: [] }));
-        if (name !== undefined && !link.signals.includes(name)) link.signals.push(name);
+        if (!link) links.set(key, (link = { blocks: pair, signals: [], selection: [] }));
+        if (signal !== undefined && !link.signals.includes(signal.name)) {
+          link.signals.push(signal.name);
+          link.selection.push(signal);
+        }
       }
     }
   }
