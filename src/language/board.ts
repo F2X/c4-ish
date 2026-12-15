@@ -142,7 +142,13 @@ class SheetReader {
     this.#sources = sources;
     this.#circuit = circuit;
     this.#nets = circuit.nets;
+    this.isPowerMarked = circuit.nets.some((net) => {
+      const name = powerName(net);
+      return name !== undefined && !isGround(name);
+    });
   }
+
+  readonly isPowerMarked: boolean;
 
   #isComponent(reference: string, isInBom: boolean): boolean {
     if (reference.startsWith('#')) return false;
@@ -182,7 +188,9 @@ class SheetReader {
   block(name: string, components: readonly Component[], inside?: Level): Block {
     const flags = components.flatMap((component) => componentFlags(this.#circuit.symbols.get(component.reference)));
     const powerNets = powerNetsOf(components, this.#nets);
-    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags, ...(inside ? { inside } : {}) };
+    const receivesNoPower = this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
+    const blockFlags: Flag[] = receivesNoPower ? [{ check: 'No power', text: `No power: no power net enters ${name}` }, ...flags] : flags;
+    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, ...(inside ? { inside } : {}) };
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[]): Level {
