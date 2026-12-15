@@ -31,7 +31,13 @@ describe('spot wiring oversights', () => {
     assert.deepEqual(references.filter((reference) => MOUNTING_HOLES.includes(reference)), []);
   });
   it.todo("should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-exrx");
-  it.todo("should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · REQ-VUE-ra4a");
+  it("should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · REQ-VUE-ra4a", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const references = listedReferences(board);
+
+    assert.ok(references.includes('JP1'));
+  });
   it.todo("should flag the USB block \"No power\" when its 5 V arrives through a global label and is marked as power nowhere on the board · REQ-VUE-ke4h");
   it.todo("should flag the block \"No power\" when the sensor block receives only ground · REQ-VUE-ge2v");
   it.todo("should treat GND as ground when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-ttzp");
