@@ -28,6 +28,14 @@ describe('see reused sub-sheets and multi-unit parts', () => {
     assert.equal(horizontal?.components.length, 29);
     assert.equal(total, 68);
   });
-  it.todo("should show in each block the references of its own copy when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy are opened · REQ-VUE-vw3m");
+  it("should show in each block the references of its own copy when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy are opened · REQ-VUE-vw3m", async () => {
+    const board = await openProject(fixture('complex_hierarchy'));
+
+    const vertical = references(board.root.blocks.find((block) => block.name === 'ampli_ht_vertical'));
+    const horizontal = references(board.root.blocks.find((block) => block.name === 'ampli_ht_horizontal'));
+
+    assert.ok(vertical.length > 0 && vertical.every((reference) => /^[A-Z]+2\d\d$/.test(reference)), vertical.join());
+    assert.ok(horizontal.length > 0 && horizontal.every((reference) => /^[A-Z]+3\d\d$/.test(reference)), horizontal.join());
+  });
   it.todo("should count pins 7 and 14 of U2 once each and treat them as connected when U2 of pic_programmer repeats them on each unit and they are wired on one unit only · REQ-VUE-j4hy");
 });
