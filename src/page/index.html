@@ -47,7 +47,10 @@ details + details { margin-top: 0.25rem; }
 .block rect { fill: var(--block); stroke: var(--block-border); stroke-width: 1.5; }
 .block.is-proposed rect { stroke-dasharray: 6 4; }
 .block.is-changed rect { stroke-width: 3; }
-.block.can-open { cursor: pointer; }
+.block.can-open, .block.can-show { cursor: pointer; }
+.block.can-show:hover rect, .block.can-show:focus rect { stroke: var(--accent); }
+.block.is-shown rect { stroke: var(--accent); stroke-width: 3; }
+details.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .block.can-open:hover rect, .block.can-open:focus rect { stroke: var(--accent); }
 .block-name { fill: var(--text); font-weight: 600; font-size: 13px; }
 .block-line { fill: var(--muted); font-size: 11px; }

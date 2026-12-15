@@ -21,6 +21,7 @@ const shownProject = requested !== null && projectNames.includes(requested) ? re
 let view: View;
 let path: readonly string[] = [];
 let selected: string | undefined;
+let shownBlock: string | undefined;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -48,6 +49,7 @@ function levelAt(target: readonly string[]): Level | undefined {
 function go(target: readonly string[]): void {
   path = target;
   selected = undefined;
+  shownBlock = undefined;
   render();
 }
 
@@ -109,7 +111,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     const x = placedBlock.x - placedBlock.width / 2;
     const y = placedBlock.y - placedBlock.height / 2;
     const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
-    const classes = ['block', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : ''];
+    const classes = ['block', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', shownBlock === block.name ? 'is-shown' : ''];
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: 8 }));
     const title = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
@@ -124,6 +126,13 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     tooltip.textContent = block.components.map((component) => `${component.reference} ${component.value}${component.isNew ? ' (New)' : ''}`).join('\n');
     group.append(tooltip);
     if (canOpen) asButton(group, `Open ${block.name}`, () => go([...level.path, block.name]));
+    else {
+      asButton(group, `Show the components of ${block.name}`, () => {
+        shownBlock = shownBlock === block.name ? undefined : block.name;
+        render();
+        document.querySelector('details.is-shown')?.scrollIntoView({ block: 'nearest' });
+      });
+    }
     drawing.append(group);
   }
   return drawing;
@@ -168,14 +177,15 @@ function blockDetails(level: Level): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Blocks'));
   for (const block of level.blocks) {
-    const details = element('details');
+    const details = element('details', undefined, block.name === shownBlock ? 'is-shown' : undefined);
+    details.open = block.name === shownBlock;
     const summary = element('summary', `${block.name} (${block.components.length})`);
     details.append(summary);
     const list = element('ul');
     for (const component of block.components) {
       list.append(element('li', `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`));
     }
-    const power = [...block.powerNets, ...block.groundNets];
+    const power = [...new Set([...block.powerNets, ...block.groundNets])];
     if (power.length > 0) list.append(element('li', `Power nets: ${power.join(', ')}`, 'power'));
     for (const flag of block.flags) list.append(element('li', `${FLAG_MARKS[flag.check] ?? '⚠️'} ${flag.text}`, 'flag'));
     details.append(list);
