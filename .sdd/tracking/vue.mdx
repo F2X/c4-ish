@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules wait for a priority. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Next: implementation plan of these rules. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -994,11 +994,13 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 - 1 open `Question:` line (C93)
 - 1 `To verify:` line
 - 1 `Dismissed:` line (C118)
-- 286 rules, V1: M 64 · S 26 · C 9 · W 173, 14 without priority (C138–C141)
+- 286 rules, V1: M 64 · S 37 · C 12 · W 173, none without priority
 
 ## The PM's move
 
-MVP priority pass no. 3: one priority for each of the 14 rules of C138–C141. Reply: `ok`, or the exceptions only.
+Validate the slices that implement the living documentation rules. Reply: `ok`, or the exceptions only.
+
+MVP priority pass no. 3 answered by the PM on 2026-12-15 (`ok`): S for [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020], [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-m08q], [REQ-VUE-s9nj]; C for [REQ-VUE-15qt], [REQ-VUE-6c0s], [REQ-VUE-etha].
 
 Group 3 answered by the PM on 2026-12-15 (`ok`): the 10 other choices confirmed.
 

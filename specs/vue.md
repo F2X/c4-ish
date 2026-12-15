@@ -1897,11 +1897,11 @@ understand what the board and its blocks are for from the author's own words.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-31mg The view shows, at every level, the title written in the title block of the board's root sheet; when that title is empty, it shows the project name in its place. | |
-| REQ-VUE-0tmj Each text note the author placed on a sheet is shown, word for word, on the block that holds the component nearest to the note. | |
-| REQ-VUE-0y5h A note is listed under "Sheet notes", and not on a block, when the part nearest to it belongs to no block, or when the nearest component of another block is less than twice as far from it. | |
-| REQ-VUE-15qt A note placed on a sheet used several times is shown for each block made from that sheet. | |
-| REQ-VUE-m1cn A note is shown only at the most detailed level that has a block holding its nearest component, not on the larger blocks that contain that block. | |
+| REQ-VUE-31mg The view shows, at every level, the title written in the title block of the board's root sheet; when that title is empty, it shows the project name in its place. | S V1 |
+| REQ-VUE-0tmj Each text note the author placed on a sheet is shown, word for word, on the block that holds the component nearest to the note. | S V1 |
+| REQ-VUE-0y5h A note is listed under "Sheet notes", and not on a block, when the part nearest to it belongs to no block, or when the nearest component of another block is less than twice as far from it. | S V1 |
+| REQ-VUE-15qt A note placed on a sheet used several times is shown for each block made from that sheet. | C V1 |
+| REQ-VUE-m1cn A note is shown only at the most detailed level that has a block holding its nearest component, not on the larger blocks that contain that block. | S V1 |
 | [REQ-VUE-5fq4] | |
 
 ## Case: say what a block is for
@@ -1914,9 +1914,9 @@ block is for, and whether the sentence can still be trusted.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-2v14 The user can write, in the blocks text, one sentence stating the role of a block drafted by the tool or of a block that comes from a sheet; the view shows it under the name of the block. | |
-| REQ-VUE-q4tb The tool never writes a role itself: a block without a role sentence shows none, and is not flagged for it. | |
-| REQ-VUE-9020 When a block that has a role sentence is marked "Changed in the schematic", or when one of its components has been added, removed or given another value since the user last saved the blocks text, the sentence is marked "To re-read" until the user next saves the blocks text. | |
+| REQ-VUE-2v14 The user can write, in the blocks text, one sentence stating the role of a block drafted by the tool or of a block that comes from a sheet; the view shows it under the name of the block. | S V1 |
+| REQ-VUE-q4tb The tool never writes a role itself: a block without a role sentence shows none, and is not flagged for it. | S V1 |
+| REQ-VUE-9020 When a block that has a role sentence is marked "Changed in the schematic", or when one of its components has been added, removed or given another value since the user last saved the blocks text, the sentence is marked "To re-read" until the user next saves the blocks text. | S V1 |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
 | [REQ-VUE-rr3p] | |
@@ -1933,11 +1933,11 @@ sub-sheet `pic_sockets`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net, with arrows marked "Declared". | |
-| REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | |
-| REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | |
-| REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of it, with an arrow toward each block that receives the net and does not declare it. | |
-| REQ-VUE-m08q A named power net on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | |
+| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net, with arrows marked "Declared". | S V1 |
+| REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | S V1 |
+| REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | C V1 |
+| REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of it, with an arrow toward each block that receives the net and does not declare it. | C V1 |
+| REQ-VUE-m08q A named power net on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | S V1 |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-37mg] | |
 | [REQ-VUE-xqb1] | |
@@ -1953,7 +1953,7 @@ waiting for power.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-s9nj When no component of a block flagged "No power" has a pin marked as a power input other than its ground pin, the flag is shown as an information and not as a warning, and says that no component of the block is marked as needing power. | |
+| REQ-VUE-s9nj When no component of a block flagged "No power" has a pin marked as a power input other than its ground pin, the flag is shown as an information and not as a warning, and says that no component of the block is marked as needing power. | S V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-jb6x] | |
