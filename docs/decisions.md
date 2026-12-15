@@ -88,7 +88,7 @@ Facts:
 | `elkjs` 0.12.2: EPL-2.0 OR GPL-3.0-or-later, 8.2 MB unpacked | `npm view`, run on 2026-12-14 |
 | `@likec4/layouts` 1.61.1 depends on `@hpcc-js/wasm-graphviz`; `@likec4/diagram` 1.61.1 depends on React 19, Mantine, xyflow and xstate | `npm view`, run on 2026-12-14 |
 
-To verify: two openings of the same unchanged project place the blocks in the same spot with Graphviz ([REQ-VUE-7xp9], S V1). Not measured; it does not separate the options, and it is the first placement test.
+Verified on 2026-12-15: two openings of the same unchanged project place the blocks in the same spot with Graphviz ([REQ-VUE-7xp9], S V1). Measured on two fresh copies and on reopening, for the 4 projects of the test set: identical placement.
 
 Consequences:
 

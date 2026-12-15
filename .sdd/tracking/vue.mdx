@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded, the plan is complete. 26 S and 9 C rules are in no slice and have no acceptance test; next: check which ones the tool already follows, then propose slices for the rest. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded, the plan is complete. 26 S and 9 C rules are in no slice and have no acceptance test; checked on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; next: slices for them. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -363,6 +363,48 @@ File: `test/acceptance/t11-power-needed.test.ts`. A ground pin is recognised by 
 | T9 (✅ done) | Declare where a supply comes from | `VPP` goes from "Unknown source" to an arrow marked "Declared" once the engineer declares it on the block of `U4`. | 5: [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-6c0s], [REQ-VUE-etha], [REQ-VUE-m08q] | T6 |
 | T10 (✅ done) | Say what a block is for | The sentence the engineer wrote for a block is shown under its name, and is marked "To re-read" when the block changes in the schematic. | 3: [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020] | T7 |
 | T11 (✅ done) | Warn about power only where it is needed | The block of the serial connector `J1` shows "No power" as an information and no longer as a warning. | 1: [REQ-VUE-s9nj] | T4 |
+
+## Check of the 35 S and C rules in no slice (2026-12-15)
+
+Measured on copies of the 3 demo folders (4 projects), on small hand-built schematics where no demo shows the case, and in the browser for the page. No rule and no code changed. None of these rules has an acceptance test yet.
+
+| Rule | Priority | Verdict | What was seen |
+|---|---|---|---|
+| [REQ-VUE-t608] | S V1 | ✅ Followed | The mounting holes of the demos appear nowhere in the board or the placed drawing. No demo holds a logo: logos not measured |
+| [REQ-VUE-37mg] | S V1 | ✅ Followed | No flag on the 4 projects comes from a missing source; nets without one are listed as information in "Unknown source" |
+| [REQ-VUE-kse7] | S V1 | ✅ Followed | `ecc83` opened without a project name: refused, nothing opened or written |
+| [REQ-VUE-ztdt] | S V1 | ✅ Followed | The project name stands in the header of the served page and of the exported page |
+| [REQ-VUE-35yv] | S V1 | ✅ Followed | Same draft text on two fresh copies, 4 projects |
+| [REQ-VUE-7xp9] | S V1 | ✅ Followed | Same placement on two fresh copies and on reopening, 4 projects (settles the D4 point to verify) |
+| [REQ-VUE-fvax] | S V1 | ✅ Followed | `<project>.blocks` written next to the KiCad files |
+| [REQ-VUE-b1kp] | S V1 | ✅ Followed | C5 named before R2, R2 before R10 on a hand-built sheet |
+| [REQ-VUE-ygd3] | S V1 | ✅ Followed | A copied folder gives the same blocks. Variant and ground choice are W V1 and do not exist |
+| [REQ-VUE-5s82] | S V1 | ✅ Followed | `ecc83-pp` edited: `ecc83-pp_v2` keeps its text and its blocks |
+| [REQ-VUE-gakw] | S V1 | ✅ Followed | Same tie-break, on a hand-built sheet: in `pic_programmer`, R15 and R16 now sit in `U4 · LT1373` |
+| [REQ-VUE-841f] | S V1 | ✅ Followed | No empty block on the 4 projects; `ecc83-pp` shows no "Ungrouped" |
+| [REQ-VUE-j70k] | S V1 | ✅ Followed | R14 moved in the text: both blocks keep "Proposed" |
+| [REQ-VUE-zthj] | S V1 | ✅ Followed | A renamed block of `pic_programmer` keeps its link to `J1 · DB9-FEMAL` |
+| [REQ-VUE-yqsr] | S V1 | ✅ Followed | R22 added before any save of the text: no mark |
+| [REQ-VUE-nyj8] | C V1 | ✅ Followed | Block renamed in the text while the page was open: new name shown, page not reloaded |
+| [REQ-VUE-gjkk] | S V1 | ❓ Followed in command-line form, PM to decide | The command lists both projects and asks to run it again with one; it does not wait for an answer |
+| [REQ-VUE-qjb2] | S V1 | ❓ Followed in command-line form, PM to decide | Nothing is opened or written, since there is no question to close |
+| [REQ-VUE-r431] | S V1 | ⚠️ Partly followed | Units in separate blocks count once, but a block with two nested sub-sheets lists U1 twice (hand-built); the board total is not shown |
+| [REQ-VUE-cqcv] | S V1 | ⚠️ Partly followed | R99 ignored and the rest applies, without any warning |
+| [REQ-VUE-63gz] | C V1 | ⚠️ Partly followed | C1 stays in the first block, without any warning |
+| [REQ-VUE-hyrv] | C V1 | ⚠️ Partly followed | A tool-made block on signals only is still flagged, since T11 as an information (hand-built) |
+| [REQ-VUE-1h6w] | S V1 | ❌ Not followed | `ampli_ht_vertical` and `ampli_ht_horizontal` do not say they share a file |
+| [REQ-VUE-3eqh] | S V1 | ❌ Not followed | RESET shared by 3 blocks gives 3 links, no point (hand-built; no demo shares a signal between 3 blocks) |
+| [REQ-VUE-fanq] | S V1 | ❌ Not followed | Same with an unnamed signal (hand-built) |
+| [REQ-VUE-yydd] | S V1 | ❌ Not followed | `complex_hierarchy` top level: 0 link and no sentence |
+| [REQ-VUE-rd74] | S V1 | ❌ Not followed | No total next to the project name |
+| [REQ-VUE-cjbn] | S V1 | ❌ Not followed | `block "Power" Proposd` is not reported and its components join the previous block; a `block` without a name loses its mark the same way |
+| [REQ-VUE-nf7g] | S V1 | ❌ Not followed | R14 renumbered R23 leaves the block "Power" for "Ungrouped", without any warning |
+| [REQ-VUE-yrcb] | C V1 | ❌ Not followed | Same measure as nf7g |
+| [REQ-VUE-8g3w] | C V1 | ❌ Not followed | After R14 and R20 swap, each block holds the other component, without any warning |
+| [REQ-VUE-5fq4] | C V1 | ❌ Not followed | Title block revision and date are never read |
+| [REQ-VUE-radn] | C V1 | ❌ Not followed | Same: `pic_programmer` has revision 2, `pic_sockets` revision 3, nothing is said |
+| [REQ-VUE-1e2d] | C V1 | ❌ Not followed | Same |
+| [REQ-VUE-ng7v] | C V1 | ❌ Not followed | Same |
 
 ## Rules
 
@@ -1057,7 +1099,7 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Decide whether to check the 35 S and C rules that are in no slice, then plan the rest.
+Accept the verdicts on the 35 S and C rules and the six lots proposed for them, then they become slices.
 
 Test list of T11 answered by the PM on 2026-12-15 (`ok pour tout`): the 3 tests accepted, proposals included, and the ground pin recognised by its wire.
 
