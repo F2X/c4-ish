@@ -22,7 +22,14 @@ describe('spot wiring oversights', () => {
 
     assert.deepEqual(references.filter((reference) => MOUNTING_HOLES.includes(reference)), []);
   });
-  it.todo("should treat P5 to P8 as mounting holes when the symbols P5 to P8 of ecc83 are excluded from the BOM and their pins are all marked no connect · REQ-VUE-vjse");
+  it("should treat P5 to P8 as mounting holes when the symbols P5 to P8 of ecc83 are excluded from the BOM and their pins are all marked no connect · REQ-VUE-vjse", async () => {
+    const boards = await Promise.all(['ecc83-pp', 'ecc83-pp_v2'].map((name) => openProject(fixture('ecc83'), name)));
+
+    const references = boards.flatMap(listedReferences);
+
+    assert.ok(references.length > 0);
+    assert.deepEqual(references.filter((reference) => MOUNTING_HOLES.includes(reference)), []);
+  });
   it.todo("should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-exrx");
   it.todo("should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · REQ-VUE-ra4a");
   it.todo("should flag the USB block \"No power\" when its 5 V arrives through a global label and is marked as power nowhere on the board · REQ-VUE-ke4h");
