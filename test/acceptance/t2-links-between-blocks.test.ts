@@ -90,7 +90,27 @@ describe('see the links between blocks', () => {
 
     for (const net of supply) assert.ok((net?.pins.length ?? 0) > 1, net?.pins.join());
   });
-  it.todo("should connect nothing when the wires SDA and 3V3 cross without a junction dot · REQ-VUE-jgn6");
+  it("should connect nothing when the wires SDA and 3V3 cross without a junction dot · REQ-VUE-jgn6", async () => {
+    const nets = await netsOfDraft({
+      components: [
+        { reference: 'R1', at: [0, 3.81] },
+        { reference: 'R2', at: [20, 23.81] },
+      ],
+      wires: [
+        [0, 0, 40, 0],
+        [20, 20, 20, -10],
+      ],
+      labels: [
+        { name: 'SDA', at: [40, 0] },
+        { name: '3V3', at: [20, -10] },
+      ],
+    });
+
+    const sda = netOf(nets, 'R1.1');
+
+    assert.notEqual(sda, netOf(nets, 'R2.1'));
+    assert.deepEqual(sda?.names.map((name) => name.name), ['SDA']);
+  });
   it.todo("should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · REQ-VUE-jgn6");
   it("should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · REQ-VUE-6dzb", async () => {
     const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
