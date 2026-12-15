@@ -74,7 +74,6 @@ describe('see the links between blocks', () => {
     assert.ok(unnamed?.pins.includes('R4.1'));
     assert.ok(unnamed?.pins.includes('U2.1'));
   });
-  it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
   it("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t", async () => {
     const nets = await unnamedNetBoard();
 

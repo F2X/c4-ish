@@ -172,13 +172,12 @@ File: `test/acceptance/t2-links-between-blocks.test.ts`.
 | A13 | should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · [REQ-VUE-g46d] | ✅ Passing |
 | A14 | should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-dea6] | ✅ Passing |
 | A15 | should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · [REQ-VUE-367c] | ✅ Passing |
-| A16 | should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · [REQ-VUE-180t] | ⏳ Pending |
 | A17 | should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-180t] | ✅ Passing |
 | A18 | should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · [REQ-VUE-e5ca] | ✅ Passing |
 | A19 | should connect nothing when the wires SDA and 3V3 cross without a junction dot · [REQ-VUE-jgn6] | ✅ Passing |
 | A20 | should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · [REQ-VUE-jgn6] | ✅ Passing |
 | A21 | should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · [REQ-VUE-6dzb] | ✅ Passing |
-| A22 | should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · [REQ-VUE-6dzb] | ⏳ Pending |
+| A22 | should not connect the pins to that wire when pins 5 and 9 of U1 of ecc83-pp end on the middle of a wire with no junction · [REQ-VUE-6dzb] | ✅ Passing |
 | A23 | should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · [REQ-VUE-vcpb] | ✅ Passing |
 | A24 | should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · [REQ-VUE-njcj] | ✅ Passing |
 | A25 | should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · [REQ-VUE-aajx] | ✅ Passing |
@@ -239,6 +238,7 @@ File: `test/acceptance/t5-proposed-grouping.test.ts`.
 | A59 | should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · [REQ-VUE-43pv] | ⏳ Pending |
 | A60 | should propose a grouping of its components marked "Proposed" when the user opens "Outside sub-sheets" of a root sheet with 3 sub-sheets and 40 components placed on it · [REQ-VUE-ke63] | ⏳ Pending |
 | A61 | should show U1 · ECC83 marked "Proposed" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · [REQ-VUE-j9t0] | ⏳ Pending |
+| A16 | should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · [REQ-VUE-180t] | ⏳ Pending |
 
 ### T6 · correct the blocks in the text — acceptance tests
 
