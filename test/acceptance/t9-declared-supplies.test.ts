@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { openProject } from '../../src/command/project-folder.ts';
+import { type Board, type Level, openBlock } from '../../src/language/board.ts';
+import { draftBlocksText } from '../../src/language/blocks-text.ts';
+
+const PIC_PROGRAMMER = join(import.meta.dirname, '..', 'fixtures', 'pic_programmer');
+
+async function withSupplies(...declarations: readonly (readonly [block: string, net: string])[]): Promise<Board> {
+  const draft = draftBlocksText(await openProject(PIC_PROGRAMMER));
+  const text = declarations.reduce((current, [block, net]) => {
+    const header = `block "${block}" proposed\n`;
+    assert.ok(current.includes(header), `${block} is not in the draft`);
+    return current.replace(header, `${header}  supplies ${net}\n`);
+  }, draft);
+  return openProject(PIC_PROGRAMMER, undefined, text);
+}
+
+const outsideOf = (board: Board) => openBlock(board.root, 'Outside sub-sheets');
+const suppliesOf = (level: Level, net: string) => level.supplies.filter((supply) => supply.net === net);
+
+describe('T9 · declare where a supply comes from', () => {
+  it('should draw "Declared" arrows from U4 · LT1373 to U2 · 74HC125 and "Ungrouped" when VPP is declared on the block of U4 · REQ-VUE-ygs9', async () => {
+    const board = await withSupplies(['U4 · LT1373', 'VPP']);
+
+    const supplies = suppliesOf(outsideOf(board), 'VPP');
+
+    assert.deepEqual(supplies, [{ net: 'VPP', source: 'U4 · LT1373', receivers: ['U2 · 74HC125', 'Ungrouped'], isDeclared: true }]);
+  });
+
+  it('should draw a "Declared" arrow from "Outside sub-sheets" to pic_sockets at the root when VCC_PIC is declared on the block of U2 · REQ-VUE-ygs9', async () => {
+    const board = await withSupplies(['U2 · 74HC125', 'VCC_PIC']);
+
+    const supplies = suppliesOf(board.root, 'VCC_PIC');
+
+    assert.deepEqual(supplies, [{ net: 'VCC_PIC', source: 'Outside sub-sheets', receivers: ['pic_sockets'], isDeclared: true }]);
+  });
+
+  it('should draw no arrow and warn "Supply not found in this block" when VPP is declared on the block of U3, which has no pin on it · REQ-VUE-y6tz', async () => {
+    const board = await withSupplies(['U3 · 7805', 'VPP']);
+
+    const supplies = suppliesOf(outsideOf(board), 'VPP');
+
+    assert.deepEqual(supplies, []);
+    assert.deepEqual(board.textWarnings, ['Supply not found in this block: VPP on "U3 · 7805"']);
+  });
+
+  it('should keep the arrows of U3 and warn "Source already in the schematic" when VCC, which U3 drives, is declared on the block of U2 · REQ-VUE-6c0s', async () => {
+    const before = suppliesOf(outsideOf(await withSupplies()), 'VCC');
+
+    const board = await withSupplies(['U2 · 74HC125', 'VCC']);
+
+    assert.equal(before[0]?.source, 'U3 · 7805');
+    assert.deepEqual(suppliesOf(outsideOf(board), 'VCC'), before);
+    assert.deepEqual(board.textWarnings, ['Source already in the schematic: VCC on "U2 · 74HC125"']);
+  });
+
+  it('should draw one arrow from each to "Ungrouped" and none between them when VPP is declared on the blocks of U4 and U2 · REQ-VUE-etha', async () => {
+    const board = await withSupplies(['U4 · LT1373', 'VPP'], ['U2 · 74HC125', 'VPP']);
+
+    const supplies = suppliesOf(outsideOf(board), 'VPP');
+
+    assert.deepEqual(supplies.map((supply) => [supply.source, supply.receivers]), [
+      ['U2 · 74HC125', ['Ungrouped']],
+      ['U4 · LT1373', ['Ungrouped']],
+    ]);
+  });
+
+  it('should list VPP and VCC_PIC once each under "Unknown source" and flag no block for them when nothing is declared in pic_programmer · REQ-VUE-m08q', async () => {
+    const board = await withSupplies();
+
+    const flags = [board.root, outsideOf(board)].flatMap((level) => level.blocks.flatMap((block) => block.flags.map((flag) => flag.text)));
+
+    assert.deepEqual([...board.unknownSources].sort(), ['VCC_PIC', 'VPP']);
+    assert.deepEqual(flags.filter((text) => /VPP|VCC_PIC/.test(text)), []);
+  });
+
+  it('should keep only VCC_PIC under "Unknown source" when VPP is declared on the block of U4 · REQ-VUE-m08q', async () => {
+    const board = await withSupplies(['U4 · LT1373', 'VPP']);
+
+    assert.deepEqual(board.unknownSources, ['VCC_PIC']);
+  });
+
+  it('should not list GND under "Unknown source" when pic_programmer, which has PWR_FLAG on GND, is opened · REQ-VUE-m08q', async () => {
+    const board = await withSupplies();
+
+    assert.ok(board.unknownSources.length > 0);
+    assert.ok(!board.unknownSources.includes('GND'));
+  });
+});
