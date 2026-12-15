@@ -55,7 +55,15 @@ describe('T1', () => {
     assert.ok(outside?.components.some((component) => component.reference === 'R14'));
   });
   it.todo("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc");
-  it.todo("should display 5 and list its 5 components when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5");
+  it("should display 7 and list its 7 components when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5", async () => {
+    const folder = fixture('pic_programmer');
+
+    const board = await openProject(folder);
+
+    const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
+    assert.equal(sockets?.components.length, 7);
+    assert.deepEqual(sockets.components.map((component) => component.reference).sort(), ['C6', 'C7', 'P2', 'P3', 'U1', 'U5', 'U6']);
+  });
   it.todo("should show each component of the schematic in exactly one block when pic_programmer is opened · REQ-VUE-me43");
   it.todo("should neither count nor list the PWR_FLAG symbols when pic_programmer, which has PWR_FLAG on GND and on VPP, is opened · REQ-VUE-w5w7");
   it.todo("should leave the KiCad files byte-identical and create only the blocks text and its state folder when ecc83-pp is opened for the first time · REQ-VUE-ex5f");
