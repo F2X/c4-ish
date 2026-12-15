@@ -79,17 +79,45 @@ function blockLines(block: Block): string[] {
   return lines;
 }
 
+const pathOf = (points: readonly (readonly [number, number])[]) =>
+  points.map(([x, y], index) => `${index === 0 ? 'M' : (index - 1) % 3 === 0 ? 'C' : ''}${x},${y}`).join(' ');
+
+function arrowHead(): SVGDefsElement {
+  const defs = svg('defs', {});
+  const marker = svg('marker', { id: 'supply-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' });
+  marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'supply-arrow' }));
+  defs.append(marker);
+  return defs;
+}
+
 function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
   const width = placed.width + MARGIN * 2;
   const height = placed.height + MARGIN * 2;
   const drawing = svg('svg', { viewBox: `${-MARGIN} ${-MARGIN} ${width} ${height}`, width, height, class: 'drawing' });
   drawing.setAttribute('aria-label', `Blocks of ${level.path.join(' › ')}`);
 
+  drawing.append(arrowHead());
+  for (const supply of placed.supplies ?? []) {
+    const d = pathOf(supply.points) + (supply.end ? ` L${supply.end[0]},${supply.end[1]}` : '');
+    const group = svg('g', { class: 'supply' });
+    const line = svg('path', { d, class: 'supply-line', 'marker-end': 'url(#supply-arrow)' });
+    const title = svg('title', {});
+    title.textContent = `${supply.net} supplied by ${supply.blocks[0]} to ${supply.blocks[1]}`;
+    group.append(title, line);
+    const at = supply.label ?? supply.points[Math.floor(supply.points.length / 2)];
+    if (at) {
+      const label = svg('text', { x: at[0], y: at[1] + 4, class: 'supply-label', 'text-anchor': 'middle' });
+      label.textContent = `⚡ ${supply.net}`;
+      group.append(label);
+    }
+    drawing.append(group);
+  }
+
   for (const placedLink of placed.links) {
     const link = level.links.find((candidate) => linkKey(candidate) === placedLink.blocks.join('\u0000'));
     if (!link) continue;
     const points = placedLink.points;
-    const d = points.map(([x, y], index) => `${index === 0 ? 'M' : (index - 1) % 3 === 0 ? 'C' : ''}${x},${y}`).join(' ');
+    const d = pathOf(points);
     const group = svg('g', { class: `link${selected === linkKey(link) ? ' is-selected' : ''}` });
     group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line' }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
