@@ -29,6 +29,7 @@ export interface SymbolState {
 
 export interface Circuit {
   readonly nets: readonly Net[];
+  readonly powerOutputPins: ReadonlySet<string>;
   readonly symbols: ReadonlyMap<string, SymbolState>;
 }
 
@@ -74,6 +75,7 @@ interface LibraryPin {
   readonly unit: number;
   readonly bodyStyle: number;
   readonly isPowerInput: boolean;
+  readonly isPowerOutput: boolean;
   readonly isNoConnect: boolean;
   readonly hiddenPowerName?: string;
 }
@@ -94,7 +96,7 @@ function readLibrary(root: SexprList): Map<string, { pins: LibraryPin[]; isPower
         const isHidden = valueOf(childNamed(pin, 'hide')) === 'yes' || pin.items.some((item) => item.kind === 'atom' && item.raw === 'hide');
         const type = pin.items[1]?.kind === 'atom' ? pin.items[1].raw : '';
         const pinName = valueOf(childNamed(pin, 'name')) ?? '';
-        pins.push({ x, y, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', isNoConnect: type === 'no_connect', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
+        pins.push({ x, y, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', isPowerOutput: type === 'power_out', isNoConnect: type === 'no_connect', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
       }
     }
     const power = childNamed(symbol, 'power');
@@ -130,6 +132,7 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
 export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {
   const union = new UnionFind();
   const pinNodes = new Set<string>();
+  const powerOutputPins = new Set<string>();
   const noConnectNodes = new Set<string>();
   const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
@@ -219,6 +222,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
         const pinNode = `pin|${referenceName}.${pin.number}`;
         pinNodes.add(pinNode);
         union.union(pinNode, pointNode(point));
+        if (pin.isPowerOutput) powerOutputPins.add(`${referenceName}.${pin.number}`);
         placedPins.push({ reference: referenceName, pin: `${referenceName}.${pin.number}`, pointNode: pointNode(point), isNoConnect: pin.isNoConnect, isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no' });
       }
     }
@@ -261,6 +265,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
     });
   }
   return {
+    powerOutputPins,
     nets: [...groups.values()].filter((group) => group.pins.length > 0).map((group) => ({ pins: group.pins.sort(), names: group.names })),
     symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()] }])),
   };

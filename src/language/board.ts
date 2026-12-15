@@ -47,10 +47,17 @@ export interface Link {
   readonly selection: readonly Signal[];
 }
 
+export interface Supply {
+  readonly net: string;
+  readonly source: string;
+  readonly receivers: readonly string[];
+}
+
 export interface Level {
   readonly path: readonly string[];
   readonly blocks: readonly Block[];
   readonly links: readonly Link[];
+  readonly supplies: readonly Supply[];
 }
 
 export interface SummaryLine {
@@ -294,6 +301,20 @@ class SheetReader {
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, ...(inside ? { inside } : {}) };
   }
 
+  #supplies(blocks: readonly Block[]): Supply[] {
+    const supplies: Supply[] = [];
+    for (const net of this.#nets) {
+      const name = powerName(net);
+      if (name === undefined || isGround(name)) continue;
+      const producers = new Set(net.pins.filter((pin) => this.#circuit.powerOutputPins.has(pin)).map(referenceOfPin));
+      const source = blocks.find((block) => block.components.some((component) => producers.has(component.reference)));
+      if (!source) continue;
+      const receivers = blocks.filter((block) => block !== source && block.powerNets.includes(name)).map((block) => block.name);
+      if (receivers.length > 0) supplies.push({ net: name, source: source.name, receivers });
+    }
+    return supplies;
+  }
+
   #pinCount(reference: string): number {
     return this.#circuit.symbols.get(reference)?.pins.length ?? 0;
   }
@@ -372,7 +393,7 @@ class SheetReader {
           : {}),
         ...(group.name === UNGROUPED ? { powerOnly: group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) } : {}),
       }));
-    return { path, blocks, links: linksBetween(blocks, this.#nets) };
+    return { path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks) };
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[], text?: readonly TextBlock[]): Level {
@@ -381,10 +402,10 @@ class SheetReader {
       const sheetPath = `${instancePath}/${sheet.uuid}`;
       return this.block(sheet.name, this.allComponents(sheetSchematic, sheetPath), this.level(sheetSchematic, sheetPath, [...path, sheet.name]));
     });
-    if (sheetBlocks.length === 0) return { path, blocks: [], links: [] };
+    if (sheetBlocks.length === 0) return { path, blocks: [], links: [], supplies: [] };
     const outside = this.ownComponents(schematic, instancePath);
     const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS], text, schematic.sheets.map((sheet) => sheet.name)))] : sheetBlocks;
-    return { path, blocks, links: linksBetween(blocks, this.#nets) };
+    return { path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks) };
   }
 }
 
