@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
+import { goUp, openBlock, pathLabel } from '../../src/language/board.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
@@ -60,7 +61,16 @@ describe('T1', () => {
     const outside = board.root.blocks.find((block) => block.name === 'Outside sub-sheets');
     assert.ok(outside?.components.some((component) => component.reference === 'R14'));
   });
-  it.todo("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc");
+  it("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const sockets = openBlock(board.root, 'pic_sockets');
+    const back = goUp(board, sockets);
+
+    assert.equal(pathLabel(sockets), 'pic_programmer › pic_sockets');
+    assert.equal(back, board.root);
+    assert.equal(pathLabel(back), 'pic_programmer');
+  });
   it("should display 7 and list its 7 components when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5", async () => {
     const folder = fixture('pic_programmer');
 
