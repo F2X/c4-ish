@@ -59,7 +59,13 @@ describe('spot wiring oversights', () => {
 
     assert.deepEqual(flags.filter((flag) => flag.check === 'Unconnected pin'), []);
   });
-  it.todo("should not count the three pins in an \"Unconnected pin\" flag when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-es47");
+  it("should not count the three pins in an \"Unconnected pin\" flag when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-es47", async () => {
+    const board = await integratedCircuitBoard();
+
+    const flags = flagsOf(board);
+
+    assert.deepEqual(flags.filter((flag) => flag.reference === 'U1'), []);
+  });
   it("should neither count, nor list, nor flag P5 to P8 when ecc83 is opened with its four mounting holes P5 to P8 · REQ-VUE-we3m", async () => {
     const board = await openProject(fixture('ecc83'), 'ecc83-pp');
 
