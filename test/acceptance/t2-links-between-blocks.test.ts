@@ -82,7 +82,7 @@ describe('see the links between blocks', () => {
     assert.equal(signals.length, 3);
     for (const signal of signals) assert.deepEqual([signal.name, signal.otherNames], [undefined, []]);
   });
-  it("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca", async () => {
+  it("should treat pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74HC125) joins its hidden supply pins to GND and VCC by name, with no wire · REQ-VUE-e5ca", async () => {
     const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
 
     const supply = ['U2.7', 'U2.14'].map((pin) => nets.find((net) => net.pins.includes(pin)));
