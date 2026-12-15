@@ -140,7 +140,13 @@ describe('see the links between blocks', () => {
     assert.deepEqual(net?.pins, ['J1.3', 'R1.1', 'R2.1']);
     assert.ok(net?.names.some((name) => name.kind === 'label' && name.name === 'VPP_ON'));
   });
-  it.todo("should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · REQ-VUE-6dzb");
+  it("should not connect the pins to that wire when pins 5 and 9 of U1 of ecc83-pp end on the middle of a wire with no junction · REQ-VUE-6dzb", async () => {
+    const nets = await netsOf('ecc83', 'ecc83-pp.kicad_sch');
+
+    const heaterPins = ['U1.5', 'U1.9'].map((pin) => netOf(nets, pin));
+
+    assert.notEqual(heaterPins[0], heaterPins[1]);
+  });
   it("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
