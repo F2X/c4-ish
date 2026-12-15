@@ -3,6 +3,12 @@ import { join } from 'node:path';
 import { type Board, buildBoard } from '../language/board.ts';
 
 const PROJECT_EXTENSION = '.kicad_pro';
+const SCHEMATIC_EXTENSION = '.kicad_sch';
+
+async function readSchematics(folder: string): Promise<Map<string, string>> {
+  const entries = (await readdir(folder)).filter((entry) => entry.endsWith(SCHEMATIC_EXTENSION));
+  return new Map(await Promise.all(entries.map(async (entry) => [entry, await readFile(join(folder, entry), 'utf8')] as const)));
+}
 
 export async function listProjects(folder: string): Promise<string[]> {
   const entries = await readdir(folder);
@@ -22,6 +28,5 @@ async function soleProject(folder: string): Promise<string> {
 
 export async function openProject(folder: string, projectName?: string): Promise<Board> {
   const name = projectName ?? (await soleProject(folder));
-  const rootSchematic = await readFile(join(folder, `${name}.kicad_sch`), 'utf8');
-  return buildBoard(name, rootSchematic);
+  return buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder));
 }

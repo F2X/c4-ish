@@ -6,10 +6,21 @@ export interface SheetSymbol {
   readonly fileName: string;
 }
 
+export interface SymbolInstance {
+  readonly path: string;
+  readonly reference: string;
+}
+
+export interface PlacedSymbol {
+  readonly value: string;
+  readonly instances: readonly SymbolInstance[];
+}
+
 export interface Schematic {
   readonly format: number;
   readonly uuid: string;
   readonly sheets: readonly SheetSymbol[];
+  readonly symbols: readonly PlacedSymbol[];
 }
 
 const isList = (node: SexprNode | undefined): node is SexprList => node?.kind === 'list';
@@ -43,6 +54,21 @@ function readSheet(sheet: SexprList): SheetSymbol {
   };
 }
 
+function readInstances(symbol: SexprList): SymbolInstance[] {
+  const instances = childNamed(symbol, 'instances');
+  if (!instances) return [];
+  return childrenNamed(instances, 'project').flatMap((project) =>
+    childrenNamed(project, 'path').map((path) => ({
+      path: required(valueOf(path), 'instance path'),
+      reference: required(valueOf(childNamed(path, 'reference')), 'instance reference'),
+    })),
+  );
+}
+
+function readSymbol(symbol: SexprList): PlacedSymbol {
+  return { value: property(symbol, 'Value') ?? '', instances: readInstances(symbol) };
+}
+
 export function readSchematic(source: string): Schematic {
   const root = parseSexpr(source)[0];
   if (!isList(root) || headOf(root) !== 'kicad_sch') throw new Error('Not a KiCad schematic');
@@ -50,5 +76,6 @@ export function readSchematic(source: string): Schematic {
     format: Number(required(valueOf(childNamed(root, 'version')), 'version')),
     uuid: required(valueOf(childNamed(root, 'uuid')), 'uuid'),
     sheets: childrenNamed(root, 'sheet').map(readSheet),
+    symbols: childrenNamed(root, 'symbol').map(readSymbol),
   };
 }
