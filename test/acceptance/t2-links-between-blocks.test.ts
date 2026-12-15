@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openProject } from '../../src/command/project-folder.ts';
-import { readNets } from '../../src/language/nets.ts';
+import { type Net, readNets } from '../../src/language/nets.ts';
 import { linksBetween } from '../../src/language/board.ts';
-import { writeProject } from '../support/kicad-schematic.ts';
+import { type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 import type { Level } from '../../src/language/board.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
@@ -17,8 +17,17 @@ const netsOf = async (folder: string, rootFileName: string) => {
   return readNets(rootFileName, sources);
 };
 
+const netsOfDraft = async (draft: SheetDraft) => {
+  const folder = await writeProject('board', draft);
+  const files = (await readdir(folder)).filter((file) => file.endsWith('.kicad_sch'));
+  const sources = new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(folder, file), 'utf8')] as const)));
+  return readNets('board.kicad_sch', sources);
+};
+
+const netOf = (nets: readonly Net[], pin: string) => nets.find((net) => net.pins.includes(pin));
+
 const unnamedNetBoard = async () => {
-  const folder = await writeProject('board', {
+  return netsOfDraft({
     components: [
       { reference: 'R4', at: [10, 10] },
       { reference: 'U2', at: [20, 10] },
@@ -29,9 +38,6 @@ const unnamedNetBoard = async () => {
       [20, 6.19, 30, 6.19],
     ],
   });
-  const files = await readdir(folder);
-  const sources = new Map(await Promise.all(files.filter((file) => file.endsWith('.kicad_sch')).map(async (file) => [file, await readFile(join(folder, file), 'utf8')] as const)));
-  return readNets('board.kicad_sch', sources);
 };
 
 const block = (name: string, reference: string) => ({ name, components: [{ reference, value: 'R' }], powerNets: [] });
