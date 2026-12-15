@@ -12,6 +12,7 @@ export interface Flag {
   readonly check: Check;
   readonly text: string;
   readonly reference?: string;
+  readonly pins?: number;
 }
 
 export interface Block {
@@ -66,6 +67,10 @@ function componentFlags(symbol: SymbolState | undefined): Flag[] {
   const isUnconnected = symbol.pins.every((pin) => !pin.isConnected);
   if (isUnconnected && !hasOnlyNoConnectPins(symbol)) {
     return [{ check: 'Unconnected', reference, text: `Unconnected: ${reference} has no pin connected` }];
+  }
+  const loosePins = symbol.pins.filter((pin) => !pin.isConnected && !pin.isNoConnect).length;
+  if (!isUnconnected && loosePins > 0) {
+    return [{ check: 'Unconnected pin', reference, pins: loosePins, text: `Unconnected pin: ${reference} has ${loosePins} pin${loosePins > 1 ? 's' : ''} left unconnected` }];
   }
   return [];
 }
