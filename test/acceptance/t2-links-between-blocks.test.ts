@@ -30,7 +30,14 @@ describe('see the links between blocks', () => {
   it.todo("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj");
   it.todo("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx");
   it.todo("should connect the blocks on a single sheet and not across two sheets when two blocks carry a local label of the same name · REQ-VUE-601h");
-  it.todo("should draw no link for GND, +12V, HT and -VAA and list them as power nets of each block when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy share only those nets · REQ-VUE-xqb1");
+  it("should draw no link for GND, +12V, HT and -VAA and list them as power nets of each block when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy share only those nets · REQ-VUE-xqb1", async () => {
+    const board = await openProject(fixture('complex_hierarchy'));
+
+    const blocks = board.root.blocks.filter((block) => block.name.startsWith('ampli_ht_'));
+
+    assert.equal(linkBetween(board.root, 'ampli_ht_vertical', 'ampli_ht_horizontal'), undefined);
+    for (const block of blocks) assert.deepEqual([...block.powerNets].sort(), ['+12V', '-VAA', 'GND', 'HT'], block.name);
+  });
   it.todo("should count GND as a power net entering pic_sockets when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-k2z4");
   it.todo("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj");
   it.todo("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t");
