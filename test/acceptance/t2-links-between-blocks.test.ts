@@ -5,7 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openProject } from '../../src/command/project-folder.ts';
 import { type Net, readNets } from '../../src/language/nets.ts';
-import { linksBetween } from '../../src/language/board.ts';
+import { linksBetween, openBlock } from '../../src/language/board.ts';
 import { type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 import type { Level } from '../../src/language/board.ts';
 
@@ -257,5 +257,26 @@ describe('see the links between blocks', () => {
 
     assert.ok(sockets?.powerNets.includes('VCC_PIC'));
     assert.ok(!linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets')?.signals.includes('VCC_PIC'));
+  });
+});
+
+describe('see which block supplies the others', () => {
+  it("should draw U3 · 7805 as the source of VCC, with an arrow VCC toward U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and Ungrouped, when the user opens \"Outside sub-sheets\" of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const outside = openBlock(board.root, 'Outside sub-sheets');
+    const vcc = outside.supplies.find((supply) => supply.net === 'VCC');
+
+    assert.equal(vcc?.source, 'U3 · 7805');
+    assert.deepEqual([...(vcc?.receivers ?? [])].sort(), ['D9 · GREEN-LED', 'U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
+  });
+  it("should draw no arrow for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and Ungrouped when the user opens \"Outside sub-sheets\" of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const outside = openBlock(board.root, 'Outside sub-sheets');
+    const receivingVpp = outside.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name);
+
+    assert.deepEqual(outside.supplies.filter((supply) => supply.net === 'VPP'), []);
+    assert.deepEqual(receivingVpp.sort(), ['U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
   });
 });
