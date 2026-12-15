@@ -1901,6 +1901,7 @@ understand what the board and its blocks are for from the author's own words.
 | REQ-VUE-0tmj Each text note the author placed on a sheet is shown, word for word, on the block that holds the component nearest to the note. | |
 | REQ-VUE-0y5h A note is listed under "Sheet notes", and not on a block, when the part nearest to it belongs to no block, or when the nearest component of another block is less than twice as far from it. | |
 | REQ-VUE-15qt A note placed on a sheet used several times is shown for each block made from that sheet. | |
+| REQ-VUE-m1cn A note is shown only at the most detailed level that has a block holding its nearest component, not on the larger blocks that contain that block. | |
 | [REQ-VUE-5fq4] | |
 
 ## Case: say what a block is for
@@ -1921,3 +1922,42 @@ block is for, and whether the sentence can still be trusted.
 | [REQ-VUE-rr3p] | |
 
 Question: Can the user also write a role sentence for a block that comes from a sheet, which otherwise follows the schematic and is not corrected in the blocks text?
+
+## Case: declare where a supply comes from
+
+An electronics engineer looks for the source of the supplies of the KiCad demo `pic_programmer`. The view
+shows that `VCC` comes from the regulator `U3`, but says nothing for `VPP`, the 13 V programming voltage:
+no pin of the schematic is marked as its power output, and the author only placed on it the KiCad symbol
+`PWR_FLAG`, which says that the net is powered without saying by what. She knows that the converter `U4`
+makes it. She declares it in the blocks text, on the block of `U4`, and saves. She does the same for
+`VCC_PIC`, the supply of the programmed chips, on the block that switches it, and it also feeds the
+sub-sheet `pic_sockets`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net, with arrows marked "Declared". | |
+| REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | |
+| REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | |
+| REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of it, with an arrow toward each block that receives the net and does not declare it. | |
+| REQ-VUE-m08q A power net on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | |
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-37mg] | |
+| [REQ-VUE-xqb1] | |
+| [REQ-VUE-rr3p] | |
+
+Question: [REQ-VUE-kr0n] gives no arrow to a power net that no power output pin drives: should it make an exception for a net whose supply the user declared?
+
+## Case: a connector that needs no power
+
+An electronics engineer opens the KiCad demo `pic_programmer`. The block of the serial connector `J1`
+receives only ground and is flagged "No power". Nothing was forgotten: the connector only carries signals,
+and none of its pins is marked as a power input. She wants the warning only where a component is
+waiting for power.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-ge2v] | |
+| [REQ-VUE-jb6x] | |
+
+Question: Should "No power" ([REQ-VUE-ke4h], [REQ-VUE-ge2v]) be limited to the blocks that hold at least one component with a pin marked as a power input other than its ground pin?
