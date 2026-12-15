@@ -1,7 +1,52 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { openProject } from '../../src/command/project-folder.ts';
+import type { Level } from '../../src/language/board.ts';
+import { type Position, type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
+
+const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', name);
+
+interface ClusterDraft {
+  readonly integratedCircuit?: { readonly reference: string; readonly value: string };
+  readonly resistors: number;
+}
+
+const segments = (points: readonly Position[]) =>
+  points.slice(1).map((point, index): [number, number, number, number] => [points[index]![0], points[index]![1], point[0], point[1]]);
+
+function clusterSheet(clusters: readonly ClusterDraft[], firstResistor = 1): SheetDraft {
+  let resistor = firstResistor;
+  const components: { reference: string; at: Position; symbol?: 'IC'; value?: string }[] = [];
+  const wires: [number, number, number, number][] = [];
+  const noConnects: Position[] = [];
+  clusters.forEach((cluster, index) => {
+    const y = 30 * index;
+    const references = [
+      ...(cluster.integratedCircuit ? [{ ...cluster.integratedCircuit, symbol: 'IC' as const }] : []),
+      ...Array.from({ length: cluster.resistors }, () => ({ reference: `R${resistor++}` })),
+    ];
+    references.forEach((component, position) => {
+      components.push({ ...component, at: [10 * position, y + 3.81] });
+      if (!('symbol' in component)) noConnects.push([10 * position, y + 7.62]);
+    });
+    wires.push(...segments(references.map((_, position): Position => [10 * position, y])));
+  });
+  return { components, wires, noConnects };
+}
+
+const referencesOf = (level: Level, name: string) =>
+  level.blocks.find((block) => block.name === name)?.components.map((component) => component.reference) ?? [];
 
 describe('receive a proposed grouping', () => {
-  it.todo("should show blocks, one per function of the board when a single-sheet board of 300 components with no group is opened · REQ-VUE-dhm0");
+  it("should show blocks, one per function of the board when a single-sheet board of 300 components with no group is opened · REQ-VUE-dhm0", async () => {
+    const functions = Array.from({ length: 5 }, (_, index) => ({ integratedCircuit: { reference: `U${index + 1}`, value: 'MCU' }, resistors: 59 }));
+
+    const board = await openProject(await writeProject('board', clusterSheet(functions)));
+
+    assert.deepEqual(board.root.blocks.map((block) => block.components.length), [60, 60, 60, 60, 60]);
+    assert.deepEqual(board.root.blocks.map((block) => referencesOf(board.root, block.name).filter((reference) => reference.startsWith('U'))), [['U1'], ['U2'], ['U3'], ['U4'], ['U5']]);
+  });
   it.todo("should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · REQ-VUE-saz9");
   it.todo("should name each block after the reference and value of its component with the most pins when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-x8qv");
   it.todo("should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · REQ-VUE-vzy6");

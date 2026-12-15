@@ -5,7 +5,7 @@ import { join } from 'node:path';
 export type Position = readonly [number, number];
 
 export interface SheetDraft {
-  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' }[];
+  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q'; readonly value?: string }[];
   readonly powers?: readonly { readonly name: string; readonly at: Position }[];
   readonly noConnects?: readonly Position[];
   readonly wires?: readonly (readonly [number, number, number, number])[];
@@ -30,6 +30,11 @@ const LIBRARY = `(symbol "test:R"
         (pin no_connect line (at 5.08 2.54 180) (length 1.27) (name "NC") (number "2"))
         (pin no_connect line (at 5.08 0 180) (length 1.27) (name "NC") (number "3"))
         (pin no_connect line (at 5.08 -2.54 180) (length 1.27) (name "NC") (number "4"))))
+    (symbol "test:Q"
+      (symbol "Q_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
+        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))
+        (pin passive line (at 5.08 0 180) (length 1.27) (name "~") (number "3"))))
     (symbol "test:PWR" (power)
       (symbol "PWR_0_1"
         (pin power_in line (at 0 0 90) (length 0) (hide yes) (name "~") (number "1"))))`;
@@ -41,7 +46,7 @@ function sheetSource(draft: SheetDraft, uuid: string, instancePath: string, proj
   const lines: string[] = [`(kicad_sch (version 20260306) (generator "test") (uuid "${uuid}")`, `  (lib_symbols ${LIBRARY})`];
   for (const component of draft.components ?? []) {
     lines.push(`  (symbol (lib_id "test:${component.symbol ?? 'R'}") (at ${component.at[0]} ${component.at[1]} 0) (unit 1) (uuid "${nextUuid()}")
-    (property "Reference" "${component.reference}") (property "Value" "R")
+    (property "Reference" "${component.reference}") (property "Value" "${component.value ?? 'R'}")
     (instances (project "${project}" (path "${instancePath}" (reference "${component.reference}") (unit 1)))))`);
   }
   (draft.powers ?? []).forEach((power, index) => {
