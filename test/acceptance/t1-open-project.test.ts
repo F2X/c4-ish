@@ -1,11 +1,27 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { cp, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
 import { goUp, openBlock, pathLabel } from '../../src/language/board.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
+
+async function fingerprints(folder: string): Promise<Map<string, string>> {
+  const files = await readdir(folder, { recursive: true, withFileTypes: true });
+  const entries = await Promise.all(
+    files
+      .filter((file) => file.isFile())
+      .map(async (file) => {
+        const path = join(file.parentPath, file.name);
+        return [path.slice(folder.length + 1), createHash('sha256').update(await readFile(path)).digest('hex')] as const;
+      }),
+  );
+  return new Map(entries);
+}
 
 async function referencesInFiles(folder: string, fileNames: string[]): Promise<string[]> {
   const sources = await Promise.all(fileNames.map((fileName) => readFile(`${fixture(folder)}/${fileName}`, 'utf8')));
@@ -109,5 +125,17 @@ describe('T1', () => {
     assert.ok(flags.length >= 2);
     assert.deepEqual(shown.filter((component) => component.reference.startsWith('#') || component.value === 'PWR_FLAG'), []);
   });
-  it.todo("should leave the KiCad files byte-identical and create only the blocks text and its state folder when ecc83-pp is opened for the first time · REQ-VUE-ex5f");
+  it("should leave the KiCad files byte-identical and create only the blocks text and its state folder when ecc83-pp is opened for the first time · REQ-VUE-ex5f", async (context) => {
+    const folder = await mkdtemp(join(tmpdir(), 'c4-ish-ex5f-'));
+    context.after(() => rm(folder, { recursive: true, force: true }));
+    await cp(fixture('ecc83'), folder, { recursive: true });
+    const before = await fingerprints(folder);
+
+    await openProject(folder, 'ecc83-pp');
+
+    const after = await fingerprints(folder);
+    for (const [file, hash] of before) assert.equal(after.get(file), hash, file);
+    const created = [...after.keys()].filter((file) => !before.has(file));
+    assert.deepEqual(created.filter((file) => !file.startsWith('.c4-ish/')), []);
+  });
 });
