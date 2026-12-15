@@ -78,7 +78,7 @@ export interface Level {
 }
 
 export interface SummaryLine {
-  readonly check: Check;
+  readonly check: Check | 'Missing title block' | 'Different title block';
   readonly text: string;
   readonly isInformation?: boolean;
   readonly blockPath?: readonly string[];
@@ -120,6 +120,7 @@ function summaryOf(root: Level, isPowerMarked: boolean): SummaryLine[] {
 
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';
 export const UNGROUPED = 'Ungrouped';
+const MADE_BY_THE_TOOL: readonly string[] = [OUTSIDE_SUB_SHEETS, UNGROUPED];
 
 export const powerOnlyLabel = (block: Block) => `Power only (${block.powerOnly?.length ?? 0})`;
 
@@ -301,7 +302,7 @@ class SheetReader {
   readonly #declared: DeclaredSupply[] = [];
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
-  readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly label: string }[]>();
+  readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly names: readonly string[] }[]>();
   #saved: readonly SavedComponent[] | undefined;
 
   compareWith(saved: readonly SavedComponent[] | undefined): void {
@@ -371,20 +372,37 @@ class SheetReader {
     for (const sheet of schematic.sheets) {
       const sheetPath = `${instancePath}/${sheet.uuid}`;
       const sheetNames = [...names, sheet.name];
-      this.#usesOfFile.set(sheet.fileName, [...(this.#usesOfFile.get(sheet.fileName) ?? []), { sheetPath, label: sheetNames.join(' › ') }]);
+      this.#usesOfFile.set(sheet.fileName, [...(this.#usesOfFile.get(sheet.fileName) ?? []), { sheetPath, names: sheetNames }]);
       this.locateSheets(this.schematic(sheet.fileName), sheetPath, sheetNames);
     }
   }
 
   #sharedFile(fileName: string, sheetPath: string): { sharedFile?: SharedFile } {
-    const otherBlocks = (this.#usesOfFile.get(fileName) ?? []).filter((use) => use.sheetPath !== sheetPath).map((use) => use.label);
+    const otherBlocks = (this.#usesOfFile.get(fileName) ?? []).filter((use) => use.sheetPath !== sheetPath).map((use) => use.names.join(' › '));
     return otherBlocks.length === 0 ? {} : { sharedFile: { name: fileName, otherBlocks } };
+  }
+
+  titleBlockLines(root: Schematic, rootName: string): SummaryLine[] {
+    const missing = [['Title', root.title], ['Revision', root.revision], ['Date', root.date]].flatMap(([field, value]): SummaryLine[] =>
+      value === '' ? [{ check: 'Missing title block', text: `${field} not set in KiCad` }] : [],
+    );
+    const different = [...this.#usesOfFile].flatMap(([fileName, uses]): SummaryLine[] => {
+      const sheet = this.schematic(fileName);
+      const gaps = (['revision', 'date'] as const)
+        .filter((field) => sheet[field] !== '' && sheet[field] !== root[field])
+        .map((field) => `${field} ${sheet[field]} (root sheet: ${root[field] || 'not set'})`);
+      if (gaps.length === 0) return [];
+      const blocks = uses.map((use) => use.names.join(' › ')).join(', ');
+      const text = `Different title block: ${blocks} ${uses.length > 1 ? 'have' : 'has'} ${gaps.join(' and ')}`;
+      return [{ check: 'Different title block', text, ...(uses.length === 1 ? { blockPath: [rootName, ...uses[0]!.names] } : {}) }];
+    });
+    return [...missing, ...different];
   }
 
   block(name: string, components: readonly Component[], inside?: Level): Block {
     const flags = components.flatMap((component) => componentFlags(this.#circuit.symbols.get(component.reference)));
     const powerNets = powerNetsOf(components, this.#nets);
-    const receivesNoPower = this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
+    const receivesNoPower = !MADE_BY_THE_TOOL.includes(name) && this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
     const blockFlags: Flag[] = receivesNoPower ? [this.#noPowerFlag(name, components), ...flags] : flags;
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], ...(inside ? { inside } : {}) };
   }
@@ -580,7 +598,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
-  return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, unknownSources: reader.unknownSources, inventory: reader.inventory };
+  return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources, inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
