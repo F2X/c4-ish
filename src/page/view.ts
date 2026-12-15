@@ -1,5 +1,5 @@
 import type { PlacedLevel } from '../command/layout.ts';
-import type { Board, Level, Link } from '../language/board.ts';
+import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 
 interface View {
   readonly board: Board;
@@ -67,6 +67,7 @@ function asButton(target: Element, label: string, action: () => void): void {
 }
 
 const linkKey = (link: Link) => link.blocks.join('\u0000');
+const sharedSignalKey = ({ signal }: SharedSignal) => ['shared signal', ...signal.pins].join('\u0000');
 
 const pathOf = (points: readonly (readonly [number, number])[]) =>
   points.map(([x, y], index) => `${index === 0 ? 'M' : (index - 1) % 3 === 0 ? 'C' : ''}${x},${y}`).join(' ');
@@ -122,6 +123,26 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     drawing.append(group);
   }
 
+  placed.sharedSignals.forEach((point, index) => {
+    const shared = level.sharedSignals[index];
+    if (!shared) return;
+    const key = sharedSignalKey(shared);
+    const group = svg('g', { class: `link${selected === key ? ' is-selected' : ''}` });
+    for (const line of point.lines) {
+      const d = pathOf(line.points);
+      group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line' }));
+    }
+    group.append(svg('circle', { cx: point.x, cy: point.y, r: 6, class: 'shared-point' }));
+    const label = svg('text', { x: point.x, y: point.y - 11, class: 'link-label is-shared', 'text-anchor': 'middle' });
+    label.textContent = point.text;
+    group.append(label);
+    asButton(group, `Signal ${point.text} shared by ${shared.blocks.join(', ')}`, () => {
+      selected = selected === key ? undefined : key;
+      render();
+    });
+    drawing.append(group);
+  });
+
   for (const placedBlock of placed.blocks) {
     const block = level.blocks.find((candidate) => candidate.name === placedBlock.name);
     if (!block) continue;
@@ -174,14 +195,19 @@ function breadcrumb(level: Level): HTMLElement {
 
 function selectionPanel(level: Level): HTMLElement | undefined {
   const link = level.links.find((candidate) => linkKey(candidate) === selected);
-  if (!link) return undefined;
+  if (link) return signalsPanel(link.blocks, link.selection);
+  const shared = level.sharedSignals.find((candidate) => sharedSignalKey(candidate) === selected);
+  return shared && signalsPanel(shared.blocks, [shared.signal]);
+}
+
+function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HTMLElement {
   const panel = element('section', undefined, 'panel');
-  panel.append(element('h2', `${link.blocks[0]} – ${link.blocks[1]}`));
+  panel.append(element('h2', blocks.join(' – ')));
   const table = element('table');
   const head = element('tr');
   head.append(element('th', 'Signal'), element('th', 'Pins'));
   table.append(head);
-  for (const signal of link.selection) {
+  for (const signal of signals) {
     const row = element('tr');
     const names = signal.name ? [signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
     row.append(element('td', names), element('td', signal.pins.join(', ')));
@@ -278,6 +304,7 @@ function render(): void {
   const canvas = element('div', undefined, 'canvas');
   if (placed && level.blocks.length > 0) canvas.append(drawLevel(level, placed));
   else canvas.append(element('p', 'No block at this level.', 'empty'));
+  if (level.notice) canvas.append(element('p', level.notice, 'notice'));
   main.append(canvas);
   const side = element('aside');
   const selection = selectionPanel(level);

@@ -54,6 +54,11 @@ export interface Link {
   readonly selection: readonly Signal[];
 }
 
+export interface SharedSignal {
+  readonly blocks: readonly string[];
+  readonly signal: Signal;
+}
+
 export interface Supply {
   readonly net: string;
   readonly source: string;
@@ -66,6 +71,8 @@ export interface Level {
   readonly path: readonly string[];
   readonly blocks: readonly Block[];
   readonly links: readonly Link[];
+  readonly sharedSignals: readonly SharedSignal[];
+  readonly notice?: string;
   readonly supplies: readonly Supply[];
   readonly sheetNotes: readonly string[];
 }
@@ -195,13 +202,27 @@ function signalOf(net: Net): Signal {
   return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
-export function linksBetween(blocks: readonly Pick<Block, 'name' | 'components'>[], nets: readonly Net[]): Link[] {
+type BlockMembers = Pick<Block, 'name' | 'components'>;
+
+interface CarriedNet {
+  readonly net: Net;
+  readonly touched: readonly number[];
+}
+
+function netsAcross(blocks: readonly BlockMembers[], nets: readonly Net[]): CarriedNet[] {
   const blockOfReference = new Map<string, number>();
   blocks.forEach((block, index) => block.components.forEach((component) => blockOfReference.set(component.reference, index)));
+  return nets
+    .filter((net) => powerName(net) === undefined)
+    .map((net) => ({ net, touched: [...new Set(net.pins.flatMap((pin) => blockOfReference.get(referenceOfPin(pin)) ?? []))].sort((a, b) => a - b) }));
+}
+
+const sharesPower = (blocks: readonly Block[]) =>
+  blocks.some((block, index) => blocks.slice(index + 1).some((other) => other.powerNets.some((net) => block.powerNets.includes(net))));
+
+export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net[]): Link[] {
   const links = new Map<string, { blocks: [string, string]; signals: string[]; unnamedSignals: number; selection: Signal[] }>();
-  for (const net of nets) {
-    if (powerName(net) !== undefined) continue;
-    const touched = [...new Set(net.pins.flatMap((pin) => blockOfReference.get(referenceOfPin(pin)) ?? []))].sort((a, b) => a - b);
+  for (const { net, touched } of netsAcross(blocks, nets)) {
     const signal = signalOf(net);
     for (let first = 0; first < touched.length; first += 1) {
       for (let second = first + 1; second < touched.length; second += 1) {
@@ -383,7 +404,12 @@ class SheetReader {
   }
 
   #levelOf(path: readonly string[], blocks: readonly Block[], sheetNotes: readonly string[]): Level {
-    return { title: this.#title, path, blocks, links: linksBetween(blocks, this.#nets), supplies: this.#supplies(blocks), sheetNotes };
+    const shared = netsAcross(blocks, this.#nets).filter(({ touched }) => touched.length > 2);
+    const sharedNets = new Set(shared.map(({ net }) => net));
+    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net)));
+    const sharedSignals = shared.map(({ net, touched }) => ({ blocks: touched.map((index) => blocks[index]!.name), signal: signalOf(net) }));
+    const isOnlyPowerShared = links.length === 0 && sharedSignals.length === 0 && sharesPower(blocks);
+    return { title: this.#title, path, blocks, links, sharedSignals, ...(isOnlyPowerShared ? { notice: 'No signal between these blocks' } : {}), supplies: this.#supplies(blocks), sheetNotes };
   }
 
   #sheetBlock({ name, fileName }: SheetSymbol, instancePath: string, path: readonly string[], text: readonly DesignatedBlock[]): Block {

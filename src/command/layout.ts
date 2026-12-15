@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import type { Block, Board, Level, Link, Supply } from '../language/board.ts';
+import type { Block, Board, Level, Link, SharedSignal, Supply } from '../language/board.ts';
 
 export interface BlockLine {
   readonly text: string;
@@ -22,6 +22,13 @@ export interface PlacedLink {
   readonly label?: readonly [number, number];
 }
 
+export interface PlacedSharedSignal {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly lines: readonly { readonly block: string; readonly points: readonly (readonly [number, number])[] }[];
+}
+
 export interface PlacedSupply {
   readonly net: string;
   readonly text: string;
@@ -37,6 +44,7 @@ export interface PlacedLevel {
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
   readonly links: readonly PlacedLink[];
+  readonly sharedSignals: readonly PlacedSharedSignal[];
   readonly supplies: readonly PlacedSupply[];
 }
 
@@ -51,6 +59,7 @@ const MINIMUM_HEIGHT = 76;
 const NAME_HEIGHT = 34;
 const LINE_HEIGHT = 14;
 const NOTE_WIDTH = 34;
+const POINT_HEIGHT = 44;
 
 function wrapped(text: string): string[] {
   const lines: string[] = [];
@@ -100,6 +109,9 @@ function linkLabel(link: Link): string {
   return `${names}${more}${unnamed}`;
 }
 
+const sharedSignalLabel = ({ signal }: SharedSignal) => signal.name ?? 'Unnamed signal';
+const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
+
 const supplyLabel = (supply: Supply) => `⚡ ${supply.net}${supply.isDeclared ? ' · Declared' : ''}`;
 
 const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
@@ -110,11 +122,17 @@ function dotOf(level: Level): string {
     (block, position) => `  b${position} [width=${blockWidth(block) / POINTS_PER_INCH}, height=${blockHeight(block) / POINTS_PER_INCH}];`,
   );
   const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])} [label=${JSON.stringify(linkLabel(link))}];`);
+  const points = level.sharedSignals.map(
+    (shared, position) => `  s${position} [width=${sharedSignalWidth(shared) / POINTS_PER_INCH}, height=${POINT_HEIGHT / POINTS_PER_INCH}];`,
+  );
+  const pointEdges = level.sharedSignals.flatMap((shared, position) =>
+    shared.blocks.map((block, order) => (order % 2 === 0 ? `  b${index.get(block)} -- s${position} [headclip=false];` : `  s${position} -- b${index.get(block)} [tailclip=false];`)),
+  );
   const supplies = level.supplies.flatMap((supply) =>
     supply.receivers.map((receiver) => `  b${index.get(supply.source)} -- b${index.get(receiver)} [label=${JSON.stringify(supplyLabel(supply))}, dir=forward];`),
   );
   return ['graph {', '  graph [rankdir=LR, nodesep=0.7, ranksep=0.8];', '  node [shape=box, fixedsize=true, label=""];',
-    '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...edges, ...supplies, '}'].join('\n');
+    '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...points, ...edges, ...pointEdges, ...supplies, '}'].join('\n');
 }
 
 const pair = (text: string): [number, number] => {
@@ -137,7 +155,7 @@ function place(graphviz: Graphviz, level: Level): PlacedLevel {
   const json = JSON.parse(graphviz.layout(dotOf(level), 'json', 'dot')) as GraphvizJson;
   const [, , width, height] = json.bb.split(',').map(Number) as [number, number, number, number];
   const flip = ([x, y]: [number, number]): [number, number] => [x, height - y];
-  const blocks = (json.objects ?? []).map((object): PlacedBlock => {
+  const blocks = (json.objects ?? []).slice(0, level.blocks.length).map((object): PlacedBlock => {
     const [x, y] = flip(pair(object.pos));
     const block = level.blocks[object._gvid]!;
     return { name: block.name, lines: blockLines(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
@@ -150,15 +168,21 @@ function place(graphviz: Graphviz, level: Level): PlacedLevel {
       return { blocks: level.links[position]!.blocks, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
     },
   );
+  const pointEdges = edges.slice(level.links.length);
+  const sharedSignals = level.sharedSignals.map((shared, position): PlacedSharedSignal => {
+    const [x, y] = flip(pair(json.objects![level.blocks.length + position]!.pos));
+    const lines = shared.blocks.map((block) => ({ block, points: pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))) }));
+    return { text: sharedSignalLabel(shared), x, y, lines };
+  });
   const receivers = level.supplies.flatMap((supply) => supply.receivers.map((receiver) => ({ net: supply.net, text: supplyLabel(supply), blocks: [supply.source, receiver] as const })));
-  const supplies = edges.slice(level.links.length).map((edge, position): PlacedSupply => {
+  const supplies = pointEdges.map((edge, position): PlacedSupply => {
     const parts = edge.pos.split(' ');
     const end = parts[0]?.startsWith('e,') ? flip(pair(parts.shift()!.slice(2))) : undefined;
     const points = parts.map((point) => flip(pair(point)));
     const label = middleOf(points);
     return { ...receivers[position]!, points, ...(end ? { end } : {}), ...(label ? { label } : {}) };
   });
-  return { path: level.path, width, height, blocks, links, supplies };
+  return { path: level.path, width, height, blocks, links, sharedSignals, supplies };
 }
 
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
