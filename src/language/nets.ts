@@ -2,8 +2,17 @@ import { type SexprList, headOf, parseSexpr } from './sexpr.ts';
 import { displayedNetName } from './net-name.ts';
 import { childNamed, childrenNamed, isList, property, required, valueOf } from './schematic.ts';
 
+export type NetNameKind = 'label' | 'sheet-pin' | 'power' | 'hidden-power';
+
+export interface NetName {
+  readonly kind: NetNameKind;
+  readonly name: string;
+  readonly instancePath: string;
+}
+
 export interface Net {
   readonly pins: readonly string[];
+  readonly names: readonly NetName[];
 }
 
 interface Point {
@@ -99,6 +108,8 @@ const isOnSegment = (point: Point, start: Point, end: Point) =>
 export function readNets(rootFileName: string, sources: ReadonlyMap<string, string>): Net[] {
   const union = new UnionFind();
   const pinNodes = new Set<string>();
+  const names: { readonly node: string; readonly name: NetName }[] = [];
+  const nameAt = (node: string, kind: NetNameKind, name: string, instancePath: string) => names.push({ node, name: { kind, name, instancePath } });
   const parsed = new Map<string, SexprList>();
   const rootOf = (fileName: string) => {
     let root = parsed.get(fileName);
@@ -135,17 +146,23 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
     for (const label of childrenNamed(root, 'label')) {
       const { point } = atOf(label);
       joinMiddle(point);
-      union.union(pointNode(point), node('local', displayedNetName(required(valueOf(label), 'label name'))));
+      const name = displayedNetName(required(valueOf(label), 'label name'));
+      union.union(pointNode(point), node('local', name));
+      nameAt(pointNode(point), 'label', name, instancePath);
     }
     for (const label of childrenNamed(root, 'global_label')) {
       const { point } = atOf(label);
       joinMiddle(point);
-      union.union(pointNode(point), `global|${displayedNetName(required(valueOf(label), 'label name'))}`);
+      const name = displayedNetName(required(valueOf(label), 'label name'));
+      union.union(pointNode(point), `global|${name}`);
+      nameAt(pointNode(point), 'label', name, instancePath);
     }
     for (const label of childrenNamed(root, 'hierarchical_label')) {
       const { point } = atOf(label);
       joinMiddle(point);
-      union.union(pointNode(point), node('hierarchical', displayedNetName(required(valueOf(label), 'label name'))));
+      const name = displayedNetName(required(valueOf(label), 'label name'));
+      union.union(pointNode(point), node('hierarchical', name));
+      nameAt(pointNode(point), 'label', name, instancePath);
     }
 
     for (const symbol of childrenNamed(root, 'symbol')) {
@@ -166,9 +183,13 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
         if (definition.isPower && pin.isPowerInput) {
           const value = required(property(symbol, 'Value'), 'power value');
           union.union(pointNode(point), definition.isLocalPower ? node('local-power', value) : `global|${value}`);
+          nameAt(pointNode(point), 'power', displayedNetName(value), instancePath);
           continue;
         }
-        if (pin.hiddenPowerName) union.union(pointNode(point), `global|${pin.hiddenPowerName}`);
+        if (pin.hiddenPowerName) {
+          union.union(pointNode(point), `global|${pin.hiddenPowerName}`);
+          nameAt(pointNode(point), 'hidden-power', displayedNetName(pin.hiddenPowerName), instancePath);
+        }
         if (referenceName.startsWith('#')) continue;
         const pinNode = `pin|${referenceName}.${pin.number}`;
         pinNodes.add(pinNode);
@@ -182,6 +203,7 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
         const { point } = atOf(pin);
         const name = displayedNetName(required(valueOf(pin), 'sheet pin name'));
         union.union(pointNode(point), `${childPath}|hierarchical|${name}`);
+        nameAt(pointNode(point), 'sheet-pin', name, instancePath);
       }
       visit(required(property(sheet, 'Sheetfile'), 'sheet file'), childPath);
     }
@@ -190,10 +212,14 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
   const root = rootOf(rootFileName);
   visit(rootFileName, `/${required(valueOf(childNamed(root, 'uuid')), 'root uuid')}`);
 
-  const groups = new Map<string, string[]>();
-  for (const pinNode of pinNodes) {
-    const group = union.find(pinNode);
-    groups.set(group, [...(groups.get(group) ?? []), pinNode.slice('pin|'.length)]);
-  }
-  return [...groups.values()].map((pins) => ({ pins: pins.sort() }));
+  const groups = new Map<string, { pins: string[]; names: NetName[] }>();
+  const groupOf = (node: string) => {
+    const key = union.find(node);
+    let group = groups.get(key);
+    if (!group) groups.set(key, (group = { pins: [], names: [] }));
+    return group;
+  };
+  for (const pinNode of pinNodes) groupOf(pinNode).pins.push(pinNode.slice('pin|'.length));
+  for (const { node, name } of names) groupOf(node).names.push(name);
+  return [...groups.values()].filter((group) => group.pins.length > 0).map((group) => ({ pins: group.pins.sort(), names: group.names }));
 }
