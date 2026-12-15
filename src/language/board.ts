@@ -16,6 +16,7 @@ export interface Block {
 export interface Signal {
   readonly name: string;
   readonly otherNames: readonly string[];
+  readonly pins: readonly string[];
 }
 
 export interface Link {
@@ -73,7 +74,7 @@ function signalOf(net: Net): Signal | undefined {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
   const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
   if (shown === undefined) return undefined;
-  return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown) };
+  return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
 function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Link[] {
