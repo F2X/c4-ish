@@ -1,7 +1,22 @@
 import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { openProject } from '../../src/command/project-folder.ts';
+import type { Level } from '../../src/language/board.ts';
+
+const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
+
+const linkBetween = (level: Level, first: string, second: string) =>
+  level.links.find((link) => link.blocks.includes(first) && link.blocks.includes(second));
 
 describe('see the links between blocks', () => {
-  it.todo("should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · REQ-VUE-g46d");
+  it("should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · REQ-VUE-g46d", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+
+    assert.ok(link?.signals.includes('DATA-RB7'));
+  });
   it.todo("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-dea6");
   it.todo("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c");
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
