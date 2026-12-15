@@ -150,7 +150,27 @@ describe('see the links between blocks', () => {
     assert.ok(signal?.pins.includes('U5.13'));
     assert.ok(signal?.pins.includes('R12.2'));
   });
-  it.todo("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj");
+  it("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj", async () => {
+    const folder = await writeProject('board', {
+      components: [{ reference: 'R1', at: [0, 3.81] }],
+      wires: [[0, 0, 50, 0]],
+      sheets: [
+        {
+          name: 'Sub',
+          pins: [{ name: 'DATA', at: [50, 0] }],
+          content: {
+            components: [{ reference: 'R2', at: [0, 3.81] }],
+            wires: [[0, 0, 10, 0]],
+            labels: [{ name: 'DATA_RENAMED', at: [10, 0], kind: 'hierarchical_label' }],
+          },
+        },
+      ],
+    });
+
+    const board = await openProject(folder);
+
+    assert.equal(linkBetween(board.root, 'Sub', 'Outside sub-sheets'), undefined);
+  });
   it("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx", async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
