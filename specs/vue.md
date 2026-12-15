@@ -1939,7 +1939,7 @@ sub-sheet `pic_sockets`.
 | REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | |
 | REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | |
 | REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of it, with an arrow toward each block that receives the net and does not declare it. | |
-| REQ-VUE-m08q A power net on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | |
+| REQ-VUE-m08q A named power net on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-37mg] | |
 | [REQ-VUE-xqb1] | |
@@ -1960,4 +1960,4 @@ waiting for power.
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-jb6x] | |
 
-Question: Should "No power" ([REQ-VUE-ke4h], [REQ-VUE-ge2v]) be limited to the blocks that hold at least one component with a pin marked as a power input other than its ground pin?
+Question: When no component of a block flagged "No power" ([REQ-VUE-ke4h], [REQ-VUE-ge2v]) has a pin marked as a power input other than its ground pin, should the flag stay a warning, become an information that says so, or not be shown?
