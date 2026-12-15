@@ -161,8 +161,8 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (balanced) (gap G5, evaluation no. 9, auto-accepted) | C137 · Part of the text is invalid (a block without a name, `Proposd`, an empty file) |
 | ⏳ Played (auto), to review | C138 · She reads the author's title and notes of `pic_programmer` on the blocks they describe |
 | ⏳ Played (auto), to review | C139 · She writes what the block of `U4` is for; the value of `R16` changes later |
-| ⏳ Played (auto), to review; question on [REQ-VUE-kr0n] | C140 · She declares that the block of `U4` supplies `VPP`, which KiCad does not know |
-| ⏳ Played (auto), no new rule; question on [REQ-VUE-ke4h] and [REQ-VUE-ge2v] | C141 · The serial connector `J1` is flagged "No power" although it needs none |
+| ⏳ Played (auto), to review; [REQ-VUE-kr0n] reworded by the PM | C140 · She declares that the block of `U4` supplies `VPP`, which KiCad does not know |
+| ⏳ Played (auto), [REQ-VUE-s9nj] accepted by the PM | C141 · The serial connector `J1` is flagged "No power" although it needs none |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -978,9 +978,9 @@ Auto run of 2026-12-15 (C138–C141), to review. No choice was contradicted by t
 | T1 author's words | C138 | [REQ-VUE-0y5h] | Keep a note in "Sheet notes" when its block is doubtful | A note on the wrong block misleads; the factor 2 is the tool's proposal, the lowest ratio measured is 3.06 | "Mounting holes" stays in the list | [REQ-VUE-0tmj], F9 | Always the nearest block | — |
 | T1 author's words | C138 | [REQ-VUE-15qt] | Show the note of a reused sheet on each of its blocks | Both blocks come from the same drawing | "Filter: Fc =1000Hz" on both amplifiers of `complex_hierarchy` | [REQ-VUE-0tmj] | Once, in "Sheet notes" | — |
 | T1 author's words | C138 | [REQ-VUE-m1cn] | Show a note at the most detailed level only | Otherwise "Outside sub-sheets" carries 7 of the 8 notes of `pic_programmer` at the root | "8 to 15V" on `U3 · 7805`, not on "Outside sub-sheets" | [REQ-VUE-0tmj], F5 | At every level | — |
-| T2 role | C139 | [REQ-VUE-2v14] | One sentence per drafted block, in the blocks text | Only a person knows what a block is for | `U4 · LT1373`: "Makes the 13 V used for programming" (proposed example) | F2, F5, F9 | No role: the block name carries it | High impact: 2 choices depend on it |
+| T2 role | C139 | [REQ-VUE-2v14] | One sentence per drafted block or sheet block (extended by Q1), in the blocks text | Only a person knows what a block is for | `U4 · LT1373`: "Makes the 13 V used for programming" (proposed example) | F2, F5, F9 | No role: the block name carries it | High impact: 2 choices depend on it |
 | T2 role | C139 | [REQ-VUE-q4tb] | The tool never writes a role and never asks for one | No invented meaning | `U3 · 7805` without a sentence shows none | [REQ-VUE-2v14], F4 | List the blocks without a role | — |
-| T2 role | C139 | [REQ-VUE-9020] | Mark the sentence "To re-read" when the block changed, until the next save | A sentence ages silently; reference: the last save, kept in the folder, shared with the colleague | `R16` from 62K to 47K (proposed example) | [REQ-VUE-2v14], [REQ-VUE-a40w], [REQ-VUE-1vgf], F3, F7 | Added and removed components only, not values | — |
+| T2 role | C139 | [REQ-VUE-9020] | Mark the sentence "To re-read" when a component of the block was added, removed or given another value, until the next save (widened after Q1: sheet blocks never carry "Changed in the schematic") | A sentence ages silently; reference: the last save, kept in the folder, shared with the colleague | `R16` from 62K to 47K (proposed example) | [REQ-VUE-2v14], [REQ-VUE-a40w], [REQ-VUE-1vgf], F3, F7 | Added and removed components only, not values | — |
 | T3 declared supply | C140 | [REQ-VUE-ygs9] | Declare in the text that a block supplies a net; arrow marked "Declared", at every level | The schematic cannot say it for 4 supplies of the demos | `VPP` from `U4 · LT1373`; `VCC_PIC` from "Outside sub-sheets" to `pic_sockets` at the root | [REQ-VUE-q88z], F2, F8 | Declared supply written in the block, no arrow | High impact: changes [REQ-VUE-kr0n]; 4 choices depend on it |
 | T3 declared supply | C140 | [REQ-VUE-y6tz] | Ignore, with a warning, a declaration the block's pins do not support | The text is checked against the schematic at each opening | `VPP` declared on `J1 · DB9-FEMAL` (proposed example) | [REQ-VUE-ygs9], F8 | Keep the arrow and warn | — |
 | T3 declared supply | C140 | [REQ-VUE-6c0s] | The source read in the schematic wins over the declared one | The schematic is the reference | `VCC` declared on `U4 · LT1373` while `U3` drives it (proposed example) | [REQ-VUE-ygs9], [REQ-VUE-q88z], F8 | Both arrows | — |
@@ -1000,9 +1000,6 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 ## Open questions
 
 - C93: target number or size of proposed blocks (1 `Question:` line in `specs/vue.md`).
-- C139 (Q1): role sentence for a block that comes from a sheet. Recommended: yes, a role does not correct the schematic.
-- C140 (Q2): exception of [REQ-VUE-kr0n] for a declared supply. Recommended: yes, worded "A power net that no pin marked as a power output drives, and that no block declares as its supply, has no arrow; it stays in the list of power nets of each block that receives it."
-- C141 (Q3): "No power" on a block where no component needs power. Recommended: an information that says so; hiding it would also hide the unmarked 5 V of the USB socket, which an accepted case wants to see.
 
 ## To verify
 
@@ -1010,14 +1007,16 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## Maturity signal
 
-- 4 open `Question:` lines (C93, C139, C140, C141)
+- 1 open `Question:` line (C93)
 - 1 `To verify:` line
 - 1 `Dismissed:` line (C118)
-- 285 rules, V1: M 64 · S 26 · C 9 · W 173, 13 without priority (C138–C140)
+- 286 rules, V1: M 64 · S 26 · C 9 · W 173, 14 without priority (C138–C141)
 
 ## The PM's move
 
-Final review of the auto run, group 1 of 3: answer Q1, Q2 and Q3 (section "Open questions"). Reply: `ok`, or the exceptions only. Then group 2, the high-impact choices, and group 3, the rest by theme.
+Final review of the auto run, group 2 of 3: the high-impact choices [REQ-VUE-0tmj], [REQ-VUE-2v14] and [REQ-VUE-ygs9]. Reply: `ok`, or the exceptions only. Then group 3, the 10 others by theme.
+
+Group 1 answered by the PM on 2026-12-15 (`ok`): Q1, a role can be written for a sheet block; Q2, [REQ-VUE-kr0n] reworded for a declared supply; Q3, [REQ-VUE-s9nj], "No power" becomes an information when no component needs power. The test of [REQ-VUE-kr0n] is to be read again against its new wording (`sdd check contract`).
 
 History:
 

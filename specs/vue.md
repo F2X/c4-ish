@@ -317,7 +317,7 @@ block supplies the others.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-q88z When a pin marked as a power output in a component's symbol drives a power net, the block of that component is drawn as the source of that net, with an arrow labelled with the net's name toward each block of the same level that receives it. | M V1 |
-| REQ-VUE-kr0n A power net that no pin marked as a power output drives has no arrow; it stays in the list of power nets of each block that receives it. | M V1 |
+| REQ-VUE-kr0n A power net that no pin marked as a power output drives, and that no block declares as its supply, has no arrow; it stays in the list of power nets of each block that receives it. | M V1 |
 | [REQ-VUE-xqb1] | |
 | [REQ-VUE-37mg] | |
 ## Case: count the components of a board that also carries symbols with no component role
@@ -1914,14 +1914,12 @@ block is for, and whether the sentence can still be trusted.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-2v14 The user can write, in the blocks text, one sentence stating the role of a block drafted by the tool; the view shows it under the name of the block. | |
+| REQ-VUE-2v14 The user can write, in the blocks text, one sentence stating the role of a block drafted by the tool or of a block that comes from a sheet; the view shows it under the name of the block. | |
 | REQ-VUE-q4tb The tool never writes a role itself: a block without a role sentence shows none, and is not flagged for it. | |
-| REQ-VUE-9020 When a block that has a role sentence is marked "Changed in the schematic", or when the value of one of its components has changed since the user last saved the blocks text, the sentence is marked "To re-read" until the user next saves the blocks text. | |
+| REQ-VUE-9020 When a block that has a role sentence is marked "Changed in the schematic", or when one of its components has been added, removed or given another value since the user last saved the blocks text, the sentence is marked "To re-read" until the user next saves the blocks text. | |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
 | [REQ-VUE-rr3p] | |
-
-Question: Can the user also write a role sentence for a block that comes from a sheet, which otherwise follows the schematic and is not corrected in the blocks text?
 
 ## Case: declare where a supply comes from
 
@@ -1943,9 +1941,8 @@ sub-sheet `pic_sockets`.
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-37mg] | |
 | [REQ-VUE-xqb1] | |
+| [REQ-VUE-kr0n] | |
 | [REQ-VUE-rr3p] | |
-
-Question: [REQ-VUE-kr0n] gives no arrow to a power net that no power output pin drives: should it make an exception for a net whose supply the user declared?
 
 ## Case: a connector that needs no power
 
@@ -1956,8 +1953,7 @@ waiting for power.
 
 | Rule | Priority |
 |---|---|
+| REQ-VUE-s9nj When no component of a block flagged "No power" has a pin marked as a power input other than its ground pin, the flag is shown as an information and not as a warning, and says that no component of the block is marked as needing power. | |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-jb6x] | |
-
-Question: When no component of a block flagged "No power" ([REQ-VUE-ke4h], [REQ-VUE-ge2v]) has a pin marked as a power input other than its ground pin, should the flag stay a warning, become an information that says so, or not be shown?
