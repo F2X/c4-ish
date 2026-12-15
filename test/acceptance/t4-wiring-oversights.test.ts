@@ -132,7 +132,15 @@ describe('spot wiring oversights', () => {
 
     assert.deepEqual(sockets?.groundNets, ['GND']);
   });
-  it.todo("should flag no block \"No power\" and state in one line that the author marked no power when the author of ecc83 marked no power net other than GND · REQ-VUE-jb6x");
+  it("should flag no block \"No power\" and state in one line that the author marked no power when the author of ecc83 marked no power net other than GND · REQ-VUE-jb6x", async () => {
+    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+
+    const flags = flagsOf(board);
+
+    assert.deepEqual(flags.filter((flag) => flag.check === 'No power'), []);
+    assert.equal(board.summary.filter((line) => line.check === 'No power').length, 1);
+    assert.match(board.summary.find((line) => line.check === 'No power')?.text ?? '', /marked no power/);
+  });
   it.todo("should say in words what is wrong when a flag of ecc83 is read in the summary · REQ-VUE-w79b");
   it.todo("should list all the flags and show the block concerned when a line is chosen when the flag summary of pic_programmer is opened · REQ-VUE-jsxp");
   it.todo("should say \"Unconnected pin: none found\" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · REQ-VUE-ed3b");
