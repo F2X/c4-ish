@@ -38,7 +38,13 @@ describe('see the links between blocks', () => {
     assert.equal(linkBetween(board.root, 'ampli_ht_vertical', 'ampli_ht_horizontal'), undefined);
     for (const block of blocks) assert.deepEqual([...block.powerNets].sort(), ['+12V', '-VAA', 'GND', 'HT'], block.name);
   });
-  it.todo("should count GND as a power net entering pic_sockets when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-k2z4");
+  it("should count GND as a power net entering pic_sockets when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-k2z4", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
+
+    assert.ok(sockets?.powerNets.includes('GND'));
+  });
   it.todo("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj");
   it.todo("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t");
   it.todo("should join no blocks, count as no power net entering its block and name no net when pic_programmer has a PWR_FLAG on GND and another on VPP · REQ-VUE-7vg5");
