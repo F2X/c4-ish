@@ -8,7 +8,6 @@ interface View {
 
 const SVG = 'http://www.w3.org/2000/svg';
 const MARGIN = 24;
-const FLAG_MARKS: Readonly<Record<string, string>> = { Unconnected: '⚠️', 'Unconnected pin': '⚠️', 'No power': '⚠️' };
 
 const keyOf = (path: readonly string[]) => path.join('\u0000');
 
@@ -206,7 +205,7 @@ function blockDetails(level: Level): HTMLElement {
     }
     const power = [...new Set([...block.powerNets, ...block.groundNets])];
     if (power.length > 0) list.append(element('li', `Power nets: ${power.join(', ')}`, 'power'));
-    for (const flag of block.flags) list.append(element('li', `${FLAG_MARKS[flag.check] ?? '⚠️'} ${flag.text}`, 'flag'));
+    for (const flag of block.flags) list.append(element('li', `${flag.isInformation ? 'ℹ️' : '⚠️'} ${flag.text}`, 'flag'));
     for (const note of block.notes) list.append(element('li', `📝 Note: ${note}`, 'note'));
     details.append(list);
     panel.append(details);
@@ -243,7 +242,7 @@ function checks(level: Level): HTMLElement {
   const summary = level.path.length === 1 ? view.board.summary : view.board.summary.filter((line) => line.check === 'No power');
   for (const line of summary) {
     const item = element('li');
-    const marker = line.text.includes('not checked') ? 'ℹ️' : line.text.endsWith('none found') ? '✅' : '⚠️';
+    const marker = line.isInformation || line.text.includes('not checked') ? 'ℹ️' : line.text.endsWith('none found') ? '✅' : '⚠️';
     item.append(`${marker} `);
     if (line.blockPath && levelAt(line.blockPath)) {
       const button = element('button', line.text, 'crumb');

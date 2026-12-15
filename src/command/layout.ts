@@ -78,7 +78,10 @@ function blockLines(block: Block): BlockLine[] {
   if (block.isChangedInSchematic) statuses.push('✏️ Changed in the schematic');
   const newCount = block.components.filter((component) => component.isNew).length;
   if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
-  if (block.flags.length > 0) statuses.push(`⚠️ ${block.flags.length} warning${block.flags.length === 1 ? '' : 's'}`);
+  const information = block.flags.filter((flag) => flag.isInformation).length;
+  const warnings = block.flags.length - information;
+  if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
+  if (information > 0) statuses.push(`ℹ️ ${information} information`);
   return [...roleLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...block.notes.flatMap(noteLines)];
 }
 
