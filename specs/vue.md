@@ -1937,7 +1937,7 @@ sub-sheet `pic_sockets`.
 | REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | S V1 |
 | REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | C V1 |
 | REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of it, with an arrow toward each block that receives the net and does not declare it. | C V1 |
-| REQ-VUE-m08q A named power net on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | S V1 |
+| REQ-VUE-m08q A named power net other than ground on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | S V1 |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-37mg] | |
 | [REQ-VUE-xqb1] | |
