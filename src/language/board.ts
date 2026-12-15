@@ -19,6 +19,7 @@ export interface Block {
   readonly name: string;
   readonly components: readonly Component[];
   readonly powerNets: readonly string[];
+  readonly groundNets: readonly string[];
   readonly flags: readonly Flag[];
   readonly inside?: Level;
 }
@@ -74,6 +75,8 @@ function componentFlags(symbol: SymbolState | undefined): Flag[] {
   }
   return [];
 }
+
+const isGround = (netName: string) => /^(GND|Earth)/.test(netName);
 
 const hasOnlyNoConnectPins = (symbol: SymbolState | undefined) => (symbol?.pins ?? []).every((pin) => pin.isNoConnect);
 
@@ -178,7 +181,8 @@ class SheetReader {
 
   block(name: string, components: readonly Component[], inside?: Level): Block {
     const flags = components.flatMap((component) => componentFlags(this.#circuit.symbols.get(component.reference)));
-    return { name, components, powerNets: powerNetsOf(components, this.#nets), flags, ...(inside ? { inside } : {}) };
+    const powerNets = powerNetsOf(components, this.#nets);
+    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags, ...(inside ? { inside } : {}) };
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[]): Level {
