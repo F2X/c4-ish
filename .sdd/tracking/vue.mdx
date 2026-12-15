@@ -200,9 +200,9 @@ File: `test/acceptance/t2-links-between-blocks.test.ts`.
 | Test | Title | State |
 |---|---|---|
 | A13 | should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · [REQ-VUE-g46d] | ✅ Passing |
-| A14 | should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-dea6] | ✅ Passing |
+| A14 | should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor and U2 in Radio · [REQ-VUE-dea6] | ✅ Passing |
 | A15 | should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · [REQ-VUE-367c] | ✅ Passing |
-| A17 | should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-180t] | ✅ Passing |
+| A17 | should make up no name for the net when a net with no label touches R4 in Sensor and U2 in Radio · [REQ-VUE-180t] | ✅ Passing |
 | A18 | should treat pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74HC125) joins its hidden supply pins to GND and VCC by name, with no wire · [REQ-VUE-e5ca] | ✅ Passing |
 | A19 | should connect nothing when the wires SDA and 3V3 cross without a junction dot · [REQ-VUE-jgn6] | ✅ Passing |
 | A20 | should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · [REQ-VUE-jgn6] | ✅ Passing |
@@ -394,7 +394,7 @@ File: `test/acceptance/t14-totals-and-reuse.test.ts`. A114–A118 and A120 faile
 
 ### T15 · read a signal shared by many blocks — acceptance tests
 
-File: `test/acceptance/t15-shared-signals.test.ts`. A121–A126 failed before the code; A127 and A128 passed on arrival (nothing said the sentence yet). To be decided by the PM: the three T2 tests on the unnamed net of `R4`, `U2` and `U5` (for [REQ-VUE-dea6], [REQ-VUE-367c] and [REQ-VUE-180t]) still describe one link per pair of blocks. They pass because they call the link computation directly; the drawing now shows a point for that net.
+File: `test/acceptance/t15-shared-signals.test.ts`. A121–A126 failed before the code; A127 and A128 passed on arrival (nothing said the sentence yet). The three T2 tests on an unnamed net (A14, A15 and A17, for [REQ-VUE-dea6], [REQ-VUE-367c] and [REQ-VUE-180t]) now use two blocks, Sensor and Radio, since a net on three blocks is a point (PM `ok pour tout`, 2026-12-15).
 
 | Test | Title | State |
 |---|---|---|

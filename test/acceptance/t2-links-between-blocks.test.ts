@@ -31,17 +31,13 @@ const unnamedNetBoard = async () => {
     components: [
       { reference: 'R4', at: [10, 10] },
       { reference: 'U2', at: [20, 10] },
-      { reference: 'U5', at: [30, 10] },
     ],
-    wires: [
-      [10, 6.19, 20, 6.19],
-      [20, 6.19, 30, 6.19],
-    ],
+    wires: [[10, 6.19, 20, 6.19]],
   });
 };
 
 const block = (name: string, reference: string) => ({ name, components: [{ reference, value: 'R' }] });
-const sensorRadioMemory = [block('Sensor', 'R4'), block('Radio', 'U2'), block('Memory', 'U5')];
+const sensorAndRadio = [block('Sensor', 'R4'), block('Radio', 'U2')];
 
 const linkBetween = (level: Level, first: string, second: string) =>
   level.links.find((link) => link.blocks.includes(first) && link.blocks.includes(second));
@@ -54,33 +50,28 @@ describe('see the links between blocks', () => {
 
     assert.ok(link?.signals.includes('DATA-RB7'));
   });
-  it("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-dea6", async () => {
+  it("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor and U2 in Radio · REQ-VUE-dea6", async () => {
     const nets = await unnamedNetBoard();
 
-    const links = linksBetween(sensorRadioMemory, nets);
+    const links = linksBetween(sensorAndRadio, nets);
 
-    assert.equal(links.length, 3);
-    for (const link of links) {
-      assert.equal(link.unnamedSignals, 1, link.blocks.join());
-      assert.deepEqual(link.signals, []);
-    }
+    assert.deepEqual(links.map((link) => [link.blocks, link.unnamedSignals, link.signals]), [[['Sensor', 'Radio'], 1, []]]);
   });
   it("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c", async () => {
     const nets = await unnamedNetBoard();
 
-    const link = linksBetween(sensorRadioMemory, nets).find((candidate) => candidate.blocks.includes('Sensor') && candidate.blocks.includes('Radio'));
+    const link = linksBetween(sensorAndRadio, nets).find((candidate) => candidate.blocks.includes('Sensor') && candidate.blocks.includes('Radio'));
     const unnamed = link?.selection.find((signal) => signal.name === undefined);
 
     assert.ok(unnamed?.pins.includes('R4.1'));
     assert.ok(unnamed?.pins.includes('U2.1'));
   });
-  it("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t", async () => {
+  it("should make up no name for the net when a net with no label touches R4 in Sensor and U2 in Radio · REQ-VUE-180t", async () => {
     const nets = await unnamedNetBoard();
 
-    const signals = linksBetween(sensorRadioMemory, nets).flatMap((link) => link.selection);
+    const signals = linksBetween(sensorAndRadio, nets).flatMap((link) => link.selection);
 
-    assert.equal(signals.length, 3);
-    for (const signal of signals) assert.deepEqual([signal.name, signal.otherNames], [undefined, []]);
+    assert.deepEqual(signals.map((signal) => [signal.name, signal.otherNames]), [[undefined, []]]);
   });
   it("should treat pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74HC125) joins its hidden supply pins to GND and VCC by name, with no wire · REQ-VUE-e5ca", async () => {
     const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
