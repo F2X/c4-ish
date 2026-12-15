@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import { type Level, powerOnlyLabel } from '../../src/language/board.ts';
+import { type Level, openBlock, powerOnlyLabel } from '../../src/language/board.ts';
 import { draftBlocksText } from '../../src/language/blocks-text.ts';
 import { type Position, type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 
@@ -124,7 +124,16 @@ describe('receive a proposed grouping', () => {
 
     assert.deepEqual(holders.map((block) => [block.name, block.isProposed]), [['U1 · ECC83', true]]);
   });
-  it.todo("should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · REQ-VUE-wcq0");
+  it("should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · REQ-VUE-wcq0", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const proposal = openBlock(board.root, 'Outside sub-sheets');
+    const block = proposal.blocks.find((candidate) => ['D9', 'R14'].every((reference) => candidate.components.some((component) => component.reference === reference)));
+
+    assert.equal(block?.isProposed, true);
+    assert.ok(block.powerNets.includes('VCC'));
+    assert.ok(block.powerNets.includes('GND'));
+  });
   it.todo("should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · REQ-VUE-43pv");
   it.todo("should propose a grouping of its components marked \"Proposed\" when the user opens \"Outside sub-sheets\" of a root sheet with 3 sub-sheets and 40 components placed on it · REQ-VUE-ke63");
   it.todo("should show U1 · ECC83 marked \"Proposed\" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · REQ-VUE-j9t0");
