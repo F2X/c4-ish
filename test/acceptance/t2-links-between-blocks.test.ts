@@ -42,7 +42,15 @@ describe('see the links between blocks', () => {
     assert.ok(net?.names.some((name) => name.kind === 'label' && name.name === 'VPP_ON'));
   });
   it.todo("should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · REQ-VUE-6dzb");
-  it.todo("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb");
+  it("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+    const signal = link?.selection.find((candidate) => candidate.name === 'DATA-RB7');
+
+    assert.ok(signal?.pins.includes('U5.13'));
+    assert.ok(signal?.pins.includes('R12.2'));
+  });
   it.todo("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj");
   it("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx", async () => {
     const board = await openProject(fixture('complex_hierarchy'));
