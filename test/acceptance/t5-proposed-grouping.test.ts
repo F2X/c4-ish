@@ -42,6 +42,31 @@ const fourFunctions = clusterSheet([
   { integratedCircuit: { reference: 'U4', value: '74HC00' }, resistors: 6 },
 ]);
 
+function groundedSheet(): SheetDraft {
+  const components: { reference: string; at: Position; symbol?: 'Q'; value?: string }[] = [];
+  const wires: [number, number, number, number][] = [];
+  const noConnects: Position[] = [];
+  const powers: { name: string; at: Position }[] = [];
+  const chain = (name: string | undefined, points: readonly Position[]) => {
+    wires.push(...segments(points));
+    if (name) powers.push({ name, at: points[0]! });
+  };
+  const columns = Array.from({ length: 8 }, (_, position) => 10 * position);
+  for (const cluster of [0, 1, 2]) {
+    const y = 40 * cluster;
+    columns.forEach((x, position) => components.push({ reference: `Q${8 * cluster + position + 1}`, symbol: 'Q', value: 'BC547', at: [x, y + 3.81] }));
+    chain(undefined, columns.map((x): Position => [x, y]));
+    chain('GND', columns.map((x): Position => [x, y + 7.62]));
+    if (cluster < 2) chain('3V3', columns.map((x): Position => [x + 5.08, y + 3.81]));
+    else noConnects.push(...columns.map((x): Position => [x + 5.08, y + 3.81]));
+  }
+  const powerOnly = columns.slice(0, 6);
+  powerOnly.forEach((x, position) => components.push({ reference: `R${position + 1}`, at: [x, 153.81] }));
+  chain('3V3', powerOnly.map((x): Position => [x, 150]));
+  chain('GND', powerOnly.map((x): Position => [x, 157.62]));
+  return { components, wires, noConnects, powers };
+}
+
 const referencesOf = (level: Level, name: string) =>
   level.blocks.find((block) => block.name === name)?.components.map((component) => component.reference) ?? [];
 
@@ -63,7 +88,14 @@ describe('receive a proposed grouping', () => {
     assert.equal(board.root.blocks.flatMap((block) => block.components).length, 30);
     assert.deepEqual(names, ['U1 · ATmega328P', 'U2 · LM358', 'U3 · NE555', 'U4 · 74HC00']);
   });
-  it.todo("should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · REQ-VUE-vzy6");
+  it("should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · REQ-VUE-vzy6", async () => {
+    const board = await openProject(await writeProject('board', groundedSheet()));
+
+    const proposed = board.root.blocks.filter((block) => block.name !== 'Ungrouped');
+
+    assert.equal(board.root.blocks.flatMap((block) => block.components).length, 30);
+    assert.deepEqual(proposed.map((block) => [block.name, block.components.length]), [['Q1 · BC547', 8], ['Q9 · BC547', 8], ['Q17 · BC547', 8]]);
+  });
   it.todo("should place each component connected only to power nets or ground in \"Ungrouped\" when the tool proposes a grouping on a sheet of 30 components that all touch ground · REQ-VUE-296b");
   it.todo("should gather those components under \"Power only (n)\" in \"Ungrouped\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7");
   it.todo("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e");
