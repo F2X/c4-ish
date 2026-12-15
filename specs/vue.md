@@ -1821,7 +1821,7 @@ To verify: KiCad keeps a component's identity when it is renumbered (re-annotate
 ## Case: a sheet block in the blocks text
 
 An electronics engineer has opened the KiCad demo `pic_programmer`: a root sheet and one sub-sheet,
-`pic_sockets`, which holds 5 components. In the blocks text, she moves the resistor `R14`, placed on the
+`pic_sockets`, which holds 7 components. In the blocks text, she moves the resistor `R14`, placed on the
 root sheet, into the block `pic_sockets`, and renames that block `Sockets`. She saves and reopens the
 project.
 
