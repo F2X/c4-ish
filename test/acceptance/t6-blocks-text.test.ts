@@ -59,7 +59,14 @@ describe('correct the blocks in the text', () => {
     assert.equal(reread, text);
     assert.match(reread, /\bR14\b/);
   });
-  it.todo("should leave the blocks text unchanged when the author swaps the numbers of R14 (in Power) and R20 (in Sensor) and the project is reopened · REQ-VUE-rr3p");
+  it("should leave the blocks text unchanged when the author swaps the numbers of R14 (in Power) and R20 (in Sensor) and the project is reopened · REQ-VUE-rr3p", async () => {
+    const { folder, text } = await correctedPicProgrammer((draft) => `${withoutReference(withoutReference(draft, 'R14'), 'R20')}block "Power"\n  R14\nblock "Sensor"\n  R20\n`);
+    await renumber(folder, SHEET, { R14: 'R20', R20: 'R14' });
+
+    await startProject(folder);
+
+    assert.equal(await readFile(blocksFile(folder), 'utf8'), text);
+  });
   it.todo("should find the correction again when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-ymes");
   it.todo("should show R14 in its new block when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-df84");
   it.todo("should show R22 in \"Ungrouped\" and not add it to the text when the author added R22 to pic_programmer, the text does not name it and the project is reopened · REQ-VUE-w3a8");
