@@ -48,7 +48,10 @@ const isComponentReference = (reference: string) => !reference.startsWith('#');
 const referenceOfPin = (pin: string) => pin.slice(0, pin.lastIndexOf('.'));
 
 function powerName(net: Net): string | undefined {
-  return net.names.find((name) => name.kind === 'power' || name.kind === 'hidden-power')?.name;
+  return (
+    net.names.find((name) => name.kind === 'power' || name.kind === 'hidden-power') ??
+    net.names.find((name) => /^(vcc|vdd)/i.test(name.name))
+  )?.name;
 }
 
 function powerNetsOf(components: readonly Component[], nets: readonly Net[]): string[] {
