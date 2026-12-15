@@ -177,5 +177,13 @@ describe('receive a proposed grouping', () => {
     assert.ok(text.split('\n').includes('block "U1 · ECC83" proposed'));
     assert.deepEqual(reopened.root.blocks.map((block) => [block.name, block.isProposed]), [['U1 · ECC83', false]]);
   });
-  it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
+  it("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t", async () => {
+    const board = await openProject(await writeProject('board', { ...fourFunctions, labels: [{ name: 'CLK', at: [0, 0] }] }));
+
+    const shownNames = board.root.links.flatMap((link) => [...link.signals, ...link.selection.flatMap((signal) => [...(signal.name ? [signal.name] : []), ...signal.otherNames])]);
+
+    assert.equal(board.root.blocks.length, 4);
+    assert.deepEqual(shownNames.filter((name) => name !== 'CLK'), []);
+    assert.ok(board.root.blocks.every((block) => !block.name.includes('CLK')));
+  });
 });
