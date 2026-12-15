@@ -196,3 +196,13 @@ Consequences:
 
 - A folder holding several projects (ecc83 holds `ecc83-pp` and `ecc83-pp_v2`) keeps one blocks text per project, with no clash.
 - The state folder `.c4-ish/` (D6) sits next to these files.
+
+## D9 · The static page is a deliverable · 2026-12-15 · decided (PM: "je considère le static comme un livrable")
+
+Decision: besides the served page (D1), the command writes a self-contained static page: `c4-ish <folder> [project] --static <page.html>`. The page carries the placed view and its script inline, needs no server, and the command writes nothing in the project folder for it.
+
+Consequences:
+
+- The static page shows the schematic and the blocks text as they are when it is written; it is not refreshed, and it shows no "New" or "Changed in the schematic" mark unless the state folder `.c4-ish/` already holds a saved state.
+- `npm run demo-page` writes `build/demos.html` (ignored by git), one page holding the demos of the test set, with a project picker; it is the page used to check the rendering.
+- This is the "static build" that D1 listed as later.
