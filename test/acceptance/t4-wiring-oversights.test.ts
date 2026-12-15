@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
 import type { Board } from '../../src/language/board.ts';
+import { writeProject } from '../support/kicad-schematic.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
@@ -10,10 +11,40 @@ const listedReferences = (board: Board) => board.root.blocks.flatMap((block) => 
 
 const flagsOf = (board: Board) => board.root.blocks.flatMap((block) => block.flags);
 
+const standoffBoard = async () =>
+  openProject(
+    await writeProject('board', {
+      components: [{ reference: 'S1', at: [0, 3.81] }],
+      noConnects: [
+        [0, 0],
+        [0, 7.62],
+      ],
+    }),
+  );
+
+const integratedCircuitBoard = async () =>
+  openProject(
+    await writeProject('board', {
+      components: [
+        { reference: 'U1', at: [0, 3.81], symbol: 'IC' },
+        { reference: 'R1', at: [10, 3.81] },
+      ],
+      wires: [[0, 0, 10, 0]],
+      noConnects: [[10, 7.62]],
+    }),
+  );
+
 const MOUNTING_HOLES = ['P5', 'P6', 'P7', 'P8'];
 
 describe('spot wiring oversights', () => {
-  it.todo("should not flag the part \"Unconnected\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-bftj");
+  it("should not flag the part \"Unconnected\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-bftj", async () => {
+    const board = await standoffBoard();
+
+    const flags = flagsOf(board);
+
+    assert.ok(listedReferences(board).includes('S1'));
+    assert.deepEqual(flags.filter((flag) => flag.check === 'Unconnected'), []);
+  });
   it("should not flag P5 to P8 \"Unconnected\" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · REQ-VUE-bftj", async () => {
     const board = await openProject(fixture('ecc83'), 'ecc83-pp');
 
