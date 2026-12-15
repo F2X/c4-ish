@@ -222,7 +222,7 @@ export function linksBetween(blocks: readonly Pick<Block, 'name' | 'components'>
 
 function groupsOfText(components: readonly Component[], text: readonly TextBlock[], isSheetEdit: (block: TextBlock) => boolean, warnings: string[]): Group[] {
   const byName = new Map(components.map((component) => [component.reference, component]));
-  const placed = new Set<string>();
+  const placed = new Map<string, string>();
   const editable = text.filter((block) => {
     if (!isSheetEdit(block)) return true;
     if (block.references.length === 0 && block.supplies.length === 0) return false;
@@ -232,8 +232,11 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
   const groups = editable.map((block): Group => {
     const members = block.references.flatMap((reference) => {
       const component = byName.get(reference);
-      if (!component || placed.has(reference)) return [];
-      placed.add(reference);
+      const first = placed.get(reference);
+      if (!component) warnings.push(`Not in the schematic: ${reference} on "${block.name}"`);
+      else if (first !== undefined && first !== block.name) warnings.push(`In two blocks: ${reference} on "${first}" and "${block.name}", shown in "${first}"`);
+      if (!component || first !== undefined) return [];
+      placed.set(reference, block.name);
       return [component];
     });
     return { name: block.name, isProposed: block.isProposed, members, named: block.references, supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }) };
@@ -522,7 +525,9 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const schematic = reader.schematic(rootFileName);
   reader.allComponents(schematic, `/${schematic.uuid}`);
   reader.compareWith(saved);
-  const text = blocksText === undefined ? undefined : readBlocksText(blocksText);
+  const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
+  const text = read?.blocks;
+  reader.textWarnings.push(...(read?.warnings ?? []));
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;

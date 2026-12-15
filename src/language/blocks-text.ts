@@ -8,25 +8,44 @@ export interface TextBlock {
   readonly role?: string;
 }
 
-const BLOCK_LINE = /^block\s+"([^"]*)"(\s+proposed)?$/;
+export interface BlocksText {
+  readonly blocks: readonly TextBlock[];
+  readonly warnings: readonly string[];
+}
+
+const BLOCK_LINE = /^block\s+"([^"]+)"\s*(.*)$/;
 const SUPPLIES_LINE = /^supplies\s+(.+)$/;
 const ROLE_LINE = /^role\s+(.+)$/;
+const REFERENCE = /^[^\s"]*[\d?]$/;
 
-export function readBlocksText(text: string): TextBlock[] {
+const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
+
+export function readBlocksText(text: string): BlocksText {
   const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; role?: string }[] = [];
-  for (const line of text.split('\n').map((raw) => raw.trim())) {
-    if (line === '' || line.startsWith('#')) continue;
+  const warnings: string[] = [];
+  let current: (typeof blocks)[number] | undefined;
+  text.split('\n').forEach((raw, index) => {
+    const line = raw.trim();
+    if (line === '' || line.startsWith('#')) return;
+    const unreadable = (part: string) => warnings.push(`Unreadable line ${index + 1}: ${part}`);
     const match = BLOCK_LINE.exec(line);
     const supplied = SUPPLIES_LINE.exec(line)?.[1];
     const role = ROLE_LINE.exec(line)?.[1];
-    const current = blocks.at(-1);
-    if (match) blocks.push({ name: match[1]!, isProposed: match[2] !== undefined, references: [], supplies: [] });
-    else if (current === undefined) continue;
-    else if (role !== undefined) current.role = current.role === undefined ? role : `${current.role} ${role}`;
-    else if (supplied !== undefined) current.supplies.push(...supplied.split(/\s+/));
-    else current.references.push(...line.split(/\s+/));
-  }
-  return blocks;
+    const words = line.split(/\s+/);
+    if (match) {
+      const mark = match[2]!;
+      const isProposed = mark.toLowerCase() === 'proposed';
+      if (mark !== '' && !isProposed) unreadable(`"${mark}" after block "${match[1]}" is not "proposed", ignored`);
+      blocks.push((current = { name: match[1]!, isProposed, references: [], supplies: [] }));
+    } else if (current && role !== undefined) current.role = current.role === undefined ? role : `${current.role} ${role}`;
+    else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/));
+    else if (current && !/^block\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
+    else {
+      unreadable(`${line}, ignored`);
+      if (looksLikeBlockLine(raw, line)) current = undefined;
+    }
+  });
+  return { blocks, warnings };
 }
 
 export function draftBlocksText(board: Board): string {
