@@ -14,7 +14,7 @@ export interface Block {
 }
 
 export interface Signal {
-  readonly name: string;
+  readonly name?: string;
   readonly otherNames: readonly string[];
   readonly pins: readonly string[];
 }
@@ -71,10 +71,10 @@ function powerNetsOf(components: readonly Component[], nets: readonly Net[]): st
   return [...new Set(names)];
 }
 
-function signalOf(net: Net): Signal | undefined {
+function signalOf(net: Net): Signal {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
   const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
-  if (shown === undefined) return undefined;
+  if (shown === undefined) return { otherNames: [], pins: net.pins };
   return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
@@ -92,8 +92,10 @@ export function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Li
         const key = pair.join('\u0000');
         let link = links.get(key);
         if (!link) links.set(key, (link = { blocks: pair, signals: [], unnamedSignals: 0, selection: [] }));
-        if (signal === undefined) link.unnamedSignals += 1;
-        if (signal !== undefined && !link.signals.includes(signal.name)) {
+        if (signal.name === undefined) {
+          link.unnamedSignals += 1;
+          link.selection.push(signal);
+        } else if (!link.signals.includes(signal.name)) {
           link.signals.push(signal.name);
           link.selection.push(signal);
         }

@@ -135,7 +135,7 @@ describe('see the links between blocks', () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
-    const names = link?.selection.flatMap((signal) => [signal.name, ...signal.otherNames]) ?? [];
+    const names = link?.selection.flatMap((signal) => [...(signal.name === undefined ? [] : [signal.name]), ...signal.otherNames]) ?? [];
 
     assert.ok(names.includes('VPP/MCLR'));
     assert.deepEqual(names.filter((name) => name.includes('{slash}')), []);
