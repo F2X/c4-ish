@@ -53,6 +53,7 @@ export interface Supply {
   readonly net: string;
   readonly source: string;
   readonly receivers: readonly string[];
+  readonly isDeclared?: boolean;
 }
 
 export interface Level {
@@ -78,6 +79,7 @@ export interface Board {
   readonly proposal?: Level;
   readonly summary: readonly SummaryLine[];
   readonly textWarnings: readonly string[];
+  readonly unknownSources: readonly string[];
   readonly inventory: readonly SavedComponent[];
 }
 
@@ -112,6 +114,12 @@ interface Group {
   readonly isProposed: boolean;
   readonly members: readonly Component[];
   readonly named?: readonly string[];
+  readonly supplies?: readonly string[];
+}
+
+interface DeclaredSupply {
+  readonly net: string;
+  readonly references: ReadonlySet<string>;
 }
 
 const ANCHOR_PINS = 4;
@@ -163,6 +171,9 @@ function powerNetsOf(components: readonly Component[], nets: readonly Net[]): st
   return [...new Set(names)];
 }
 
+const receiversOf = (net: string, blocks: readonly Block[], sources: readonly Block[]) =>
+  blocks.filter((block) => !sources.includes(block) && block.powerNets.includes(net)).map((block) => block.name);
+
 function signalOf(net: Net): Signal {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
   const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
@@ -212,7 +223,7 @@ function groupsOfText(components: readonly Component[], text: readonly TextBlock
       placed.add(reference);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references, supplies: block.supplies };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === UNGROUPED);
@@ -242,6 +253,7 @@ class SheetReader {
 
   readonly isPowerMarked: boolean;
   readonly textWarnings: string[] = [];
+  readonly #declared: DeclaredSupply[] = [];
   readonly #identities = new Map<string, string[]>();
   #saved: readonly SavedComponent[] | undefined;
 
@@ -332,10 +344,36 @@ class SheetReader {
       const producers = new Set(net.pins.filter((pin) => this.#circuit.powerOutputPins.has(pin)).map(referenceOfPin));
       const source = blocks.find((block) => block.components.some((component) => producers.has(component.reference)));
       if (!source) continue;
-      const receivers = blocks.filter((block) => block !== source && block.powerNets.includes(name)).map((block) => block.name);
+      const receivers = receiversOf(name, blocks, [source]);
       if (receivers.length > 0) supplies.push({ net: name, source: source.name, receivers });
     }
+    for (const net of new Set(this.#declared.map((declared) => declared.net))) {
+      const references = this.#declared.filter((declared) => declared.net === net).map((declared) => declared.references);
+      const sources = blocks.filter((block) => block.components.some((component) => references.some((declared) => declared.has(component.reference))));
+      const receivers = receiversOf(net, blocks, sources);
+      if (receivers.length > 0) supplies.push(...sources.map((source) => ({ net, source: source.name, receivers, isDeclared: true })));
+    }
     return supplies;
+  }
+
+  #isDriven(netName: string): boolean {
+    return this.#nets.some((net) => powerName(net) === netName && net.pins.some((pin) => this.#circuit.powerOutputPins.has(pin)));
+  }
+
+  #declareSupplies(groups: readonly Group[]): void {
+    for (const group of groups) {
+      const suppliable = powerNetsOf(group.members, this.#nets).filter((name) => !isGround(name));
+      for (const net of new Set(group.supplies)) {
+        if (!suppliable.includes(net)) this.textWarnings.push(`Supply not found in this block: ${net} on "${group.name}"`);
+        else if (this.#isDriven(net)) this.textWarnings.push(`Source already in the schematic: ${net} on "${group.name}"`);
+        else this.#declared.push({ net, references: new Set(group.members.map((member) => member.reference)) });
+      }
+    }
+  }
+
+  get unknownSources(): string[] {
+    const flagged = new Set(this.#circuit.powerFlagNets.flatMap((net) => powerName(net) ?? []));
+    return [...flagged].filter((name) => !isGround(name) && !this.#isDriven(name) && !this.#declared.some((declared) => declared.net === name)).sort(inReferenceOrder);
   }
 
   #pinCount(reference: string): number {
@@ -401,6 +439,7 @@ class SheetReader {
     const isSheetEdit = (block: TextBlock) =>
       sheetNames.includes(block.name) || block.references.some((reference) => !references.has(reference) && this.#circuit.symbols.has(reference));
     const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings) : drafted;
+    this.#declareSupplies(groups);
     const changes = this.#changes();
     const touchedByNew = new Set<string>();
     for (const net of changes ? this.#nets : []) {
@@ -440,7 +479,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
-  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, inventory: reader.inventory };
+  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings, unknownSources: reader.unknownSources, inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

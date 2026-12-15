@@ -35,6 +35,7 @@ export interface PlacedPart {
 export interface Circuit {
   readonly nets: readonly Net[];
   readonly powerOutputPins: ReadonlySet<string>;
+  readonly powerFlagNets: readonly Net[];
   readonly symbols: ReadonlyMap<string, SymbolState>;
   readonly partsOfSheet: ReadonlyMap<string, readonly PlacedPart[]>;
 }
@@ -69,6 +70,8 @@ class UnionFind {
     if (a !== b) this.#parents.set(a, b);
   }
 }
+
+const POWER_FLAG = /(^|:)PWR_FLAG$/;
 
 interface LibraryPin {
   readonly x: number;
@@ -136,6 +139,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   const pinNodes = new Set<string>();
   const powerOutputPins = new Set<string>();
   const noConnectNodes = new Set<string>();
+  const powerFlagNodes = new Set<string>();
   const partsOfSheet = new Map<string, PlacedPart[]>();
   const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
@@ -228,6 +232,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
           union.union(pointNode(point), `global|${pin.hiddenPowerName}`);
           nameAt(pointNode(point), 'hidden-power', displayedNetName(pin.hiddenPowerName), instancePath);
         }
+        if (POWER_FLAG.test(libraryName)) powerFlagNodes.add(pointNode(point));
         if (referenceName.startsWith('#')) continue;
         const pinNode = `pin|${referenceName}.${pin.number}`;
         pinNodes.add(pinNode);
@@ -274,10 +279,12 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
       isConnected: group.pins.length > 1 || group.names.some(isPowerName),
     });
   }
+  const netOfGroup = new Map([...groups.values()].filter((group) => group.pins.length > 0).map((group) => [group, { pins: group.pins.sort(), names: group.names }]));
   return {
     powerOutputPins,
+    powerFlagNets: [...new Set([...powerFlagNodes].flatMap((node) => netOfGroup.get(groupOf(node)) ?? []))],
     partsOfSheet,
-    nets: [...groups.values()].filter((group) => group.pins.length > 0).map((group) => ({ pins: group.pins.sort(), names: group.names })),
+    nets: [...netOfGroup.values()],
     symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()] }])),
   };
 }
