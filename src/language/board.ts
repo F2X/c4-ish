@@ -6,10 +6,19 @@ export interface Component {
   readonly value: string;
 }
 
+export type Check = 'Unconnected' | 'Unconnected pin' | 'No power';
+
+export interface Flag {
+  readonly check: Check;
+  readonly text: string;
+  readonly reference?: string;
+}
+
 export interface Block {
   readonly name: string;
   readonly components: readonly Component[];
   readonly powerNets: readonly string[];
+  readonly flags: readonly Flag[];
   readonly inside?: Level;
 }
 
@@ -51,6 +60,16 @@ function formatMarks(format: number): string[] {
   return format > KICAD_9_FORMAT && format < KICAD_10_FORMAT ? ['Development version'] : [];
 }
 
+function componentFlags(symbol: SymbolState | undefined): Flag[] {
+  if (symbol === undefined || symbol.pins.length === 0) return [];
+  const reference = symbol.reference;
+  const isUnconnected = symbol.pins.every((pin) => !pin.isConnected);
+  if (isUnconnected && !hasOnlyNoConnectPins(symbol)) {
+    return [{ check: 'Unconnected', reference, text: `Unconnected: ${reference} has no pin connected` }];
+  }
+  return [];
+}
+
 const hasOnlyNoConnectPins = (symbol: SymbolState | undefined) => (symbol?.pins ?? []).every((pin) => pin.isNoConnect);
 
 const referenceOfPin = (pin: string) => pin.slice(0, pin.lastIndexOf('.'));
@@ -78,7 +97,7 @@ function signalOf(net: Net): Signal {
   return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
-export function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Link[] {
+export function linksBetween(blocks: readonly Pick<Block, 'name' | 'components'>[], nets: readonly Net[]): Link[] {
   const blockOfReference = new Map<string, number>();
   blocks.forEach((block, index) => block.components.forEach((component) => blockOfReference.set(component.reference, index)));
   const links = new Map<string, { blocks: [string, string]; signals: string[]; unnamedSignals: number; selection: Signal[] }>();
@@ -153,7 +172,8 @@ class SheetReader {
   }
 
   block(name: string, components: readonly Component[], inside?: Level): Block {
-    return { name, components, powerNets: powerNetsOf(components, this.#nets), ...(inside ? { inside } : {}) };
+    const flags = components.flatMap((component) => componentFlags(this.#circuit.symbols.get(component.reference)));
+    return { name, components, powerNets: powerNetsOf(components, this.#nets), flags, ...(inside ? { inside } : {}) };
   }
 
   level(schematic: Schematic, instancePath: string, path: readonly string[]): Level {

@@ -40,7 +40,7 @@ const unnamedNetBoard = async () => {
   });
 };
 
-const block = (name: string, reference: string) => ({ name, components: [{ reference, value: 'R' }], powerNets: [] });
+const block = (name: string, reference: string) => ({ name, components: [{ reference, value: 'R' }] });
 const sensorRadioMemory = [block('Sensor', 'R4'), block('Radio', 'U2'), block('Memory', 'U5')];
 
 const linkBetween = (level: Level, first: string, second: string) =>
