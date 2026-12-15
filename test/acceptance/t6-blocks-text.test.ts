@@ -75,7 +75,14 @@ describe('correct the blocks in the text', () => {
 
     assert.ok(referencesIn(reopened.proposal?.blocks, 'U4 · LT1373').includes('R14'));
   });
-  it.todo("should show R14 in its new block when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-df84");
+  it("should show R14 in its new block when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-df84", async () => {
+    const { folder } = await correctedPicProgrammer((draft) => moveInText(draft, 'R14', 'block "U4 · LT1373" proposed'));
+
+    const board = await startProject(folder);
+
+    assert.ok(referencesIn(board.proposal?.blocks, 'U4 · LT1373').includes('R14'));
+    assert.deepEqual(referencesIn(board.proposal?.blocks, 'D9 · GREEN-LED'), ['D9']);
+  });
   it.todo("should show R22 in \"Ungrouped\" and not add it to the text when the author added R22 to pic_programmer, the text does not name it and the project is reopened · REQ-VUE-w3a8");
   it.todo("should ignore both edits with the warning \"Sheet block\" when the text of pic_programmer moves R14 into pic_sockets and renames it Sockets · REQ-VUE-9k6v");
 });
