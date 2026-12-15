@@ -110,6 +110,8 @@ block "Power"
 
 (Example values are illustrative, not taken from the test set.)
 
+Added on 2026-12-15 (PM `ok`): under a block, a line `supplies <net>` declares that the block is the source of that power net ([REQ-VUE-ygs9]). Several nets are separated by spaces.
+
 | Option | Summary | Verdict |
 |---|---|---|
 | A | Line-based syntax of our own | Chosen |
