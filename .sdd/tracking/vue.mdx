@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Next: implementation plan of these rules. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; next: the test list of T8. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -168,7 +168,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). Current slice: **T1**. S and C rules are not attached yet.
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T7 done. Current slice: **T8**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
@@ -998,7 +998,7 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Validate the slices that implement the living documentation rules. Reply: `ok`, or the exceptions only.
+Validate the test list of T8, and the test of [REQ-VUE-kr0n] against its new wording.
 
 MVP priority pass no. 3 answered by the PM on 2026-12-15 (`ok`): S for [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020], [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-m08q], [REQ-VUE-s9nj]; C for [REQ-VUE-15qt], [REQ-VUE-6c0s], [REQ-VUE-etha].
 
