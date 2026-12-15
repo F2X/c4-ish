@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
-import type { Board } from '../../src/language/board.ts';
+import { type Board, openBlock } from '../../src/language/board.ts';
 import { writeProject } from '../support/kicad-schematic.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
@@ -141,8 +141,38 @@ describe('spot wiring oversights', () => {
     assert.equal(board.summary.filter((line) => line.check === 'No power').length, 1);
     assert.match(board.summary.find((line) => line.check === 'No power')?.text ?? '', /marked no power/);
   });
-  it.todo("should say in words what is wrong when a flag of ecc83 is read in the summary · REQ-VUE-w79b");
-  it.todo("should list all the flags and show the block concerned when a line is chosen when the flag summary of pic_programmer is opened · REQ-VUE-jsxp");
+  it("should say in words that the check was not made when the No power line of the ecc83-pp summary is read · REQ-VUE-w79b", async () => {
+    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+
+    const line = board.summary.find((candidate) => candidate.check === 'No power');
+
+    assert.equal(line?.text, 'No power: not checked, the author marked no power net other than ground');
+  });
+  it("should list the flag Unconnected pin (1) and show the block Sensor when that summary line is chosen on a board whose sub-sheet Sensor holds R1 with one pin left unwired · REQ-VUE-jsxp", async () => {
+    const board = await openProject(
+      await writeProject('board', {
+        sheets: [
+          {
+            name: 'Sensor',
+            content: {
+              components: [
+                { reference: 'R1', at: [0, 3.81] },
+                { reference: 'R2', at: [10, 3.81] },
+              ],
+              wires: [[0, 0, 10, 0]],
+              noConnects: [[10, 7.62]],
+            },
+          },
+        ],
+      }),
+    );
+
+    const lines = board.summary.filter((line) => line.blockPath !== undefined);
+    const chosen = openBlock(board.root, lines[0]?.blockPath?.at(-1) ?? '');
+
+    assert.deepEqual(lines.map((line) => [line.check, line.text]), [['Unconnected pin', 'Unconnected pin: R1 has 1 pin left unconnected']]);
+    assert.deepEqual(chosen.path, ['board', 'Sensor']);
+  });
   it("should say \"Unconnected pin: none found\" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · REQ-VUE-ed3b", async () => {
     const board = await openProject(fixture('ecc83'), 'ecc83-pp');
 
