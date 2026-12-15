@@ -34,6 +34,7 @@ export interface PlacedPart {
 
 export interface Circuit {
   readonly nets: readonly Net[];
+  readonly powerInputPins: ReadonlySet<string>;
   readonly powerOutputPins: ReadonlySet<string>;
   readonly powerFlagNets: readonly Net[];
   readonly symbols: ReadonlyMap<string, SymbolState>;
@@ -137,6 +138,7 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
 export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {
   const union = new UnionFind();
   const pinNodes = new Set<string>();
+  const powerInputPins = new Set<string>();
   const powerOutputPins = new Set<string>();
   const noConnectNodes = new Set<string>();
   const powerFlagNodes = new Set<string>();
@@ -237,6 +239,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
         const pinNode = `pin|${referenceName}.${pin.number}`;
         pinNodes.add(pinNode);
         union.union(pinNode, pointNode(point));
+        if (pin.isPowerInput) powerInputPins.add(`${referenceName}.${pin.number}`);
         if (pin.isPowerOutput) powerOutputPins.add(`${referenceName}.${pin.number}`);
         placedPins.push({ reference: referenceName, pin: `${referenceName}.${pin.number}`, pointNode: pointNode(point), isNoConnect: pin.isNoConnect, isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no' });
       }
@@ -281,6 +284,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   }
   const netOfGroup = new Map([...groups.values()].filter((group) => group.pins.length > 0).map((group) => [group, { pins: group.pins.sort(), names: group.names }]));
   return {
+    powerInputPins,
     powerOutputPins,
     powerFlagNets: [...new Set([...powerFlagNodes].flatMap((node) => netOfGroup.get(groupOf(node)) ?? []))],
     partsOfSheet,

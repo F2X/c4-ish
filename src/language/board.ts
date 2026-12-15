@@ -20,6 +20,7 @@ export type Check = 'Unconnected' | 'Unconnected pin' | 'No power';
 export interface Flag {
   readonly check: Check;
   readonly text: string;
+  readonly isInformation?: boolean;
   readonly reference?: string;
   readonly pins?: number;
 }
@@ -71,6 +72,7 @@ export interface Level {
 export interface SummaryLine {
   readonly check: Check;
   readonly text: string;
+  readonly isInformation?: boolean;
   readonly blockPath?: readonly string[];
 }
 
@@ -92,7 +94,7 @@ function flagLines(level: Level, isRoot: boolean): SummaryLine[] {
   return level.blocks.flatMap((block) => [
     ...block.flags
       .filter((flag) => isRoot || flag.check === 'No power')
-      .map((flag) => ({ check: flag.check, text: flag.text, blockPath: [...level.path, block.name] })),
+      .map((flag) => ({ check: flag.check, text: flag.text, ...(flag.isInformation ? { isInformation: true } : {}), blockPath: [...level.path, block.name] })),
     ...(block.inside ? flagLines(block.inside, false) : []),
   ]);
 }
@@ -338,8 +340,18 @@ class SheetReader {
     const flags = components.flatMap((component) => componentFlags(this.#circuit.symbols.get(component.reference)));
     const powerNets = powerNetsOf(components, this.#nets);
     const receivesNoPower = this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
-    const blockFlags: Flag[] = receivesNoPower ? [{ check: 'No power', text: `No power: no power net enters ${name}` }, ...flags] : flags;
+    const blockFlags: Flag[] = receivesNoPower ? [this.#noPowerFlag(name, components), ...flags] : flags;
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], ...(inside ? { inside } : {}) };
+  }
+
+  #noPowerFlag(name: string, components: readonly Component[]): Flag {
+    const groundedPins = new Set(this.#nets.filter((net) => isGround(powerName(net) ?? '')).flatMap((net) => net.pins));
+    const needsPower = components.some((component) =>
+      this.#circuit.symbols.get(component.reference)?.pins.some(({ pin }) => this.#circuit.powerInputPins.has(pin) && !groundedPins.has(pin)),
+    );
+    return needsPower
+      ? { check: 'No power', text: `No power: no power net enters ${name}` }
+      : { check: 'No power', isInformation: true, text: `No power: no component of ${name} is marked as needing power` };
   }
 
   #placeNotes(schematic: Schematic, instancePath: string, blocks: readonly Block[]): PlacedNotes {
