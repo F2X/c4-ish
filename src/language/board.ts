@@ -8,9 +8,11 @@ export interface Component {
 export interface Block {
   readonly name: string;
   readonly components: readonly Component[];
+  readonly inside?: Level;
 }
 
 export interface Level {
+  readonly path: readonly string[];
   readonly blocks: readonly Block[];
 }
 
@@ -72,21 +74,41 @@ class SheetReader {
       ),
     ];
   }
+
+  level(schematic: Schematic, instancePath: string, path: readonly string[]): Level {
+    const sheetBlocks: Block[] = schematic.sheets.map((sheet) => {
+      const sheetSchematic = this.schematic(sheet.fileName);
+      const sheetPath = `${instancePath}/${sheet.uuid}`;
+      return {
+        name: sheet.name,
+        components: this.allComponents(sheetSchematic, sheetPath),
+        inside: this.level(sheetSchematic, sheetPath, [...path, sheet.name]),
+      };
+    });
+    if (sheetBlocks.length === 0) return { path, blocks: [] };
+    const outside = this.ownComponents(schematic, instancePath);
+    return { path, blocks: outside.length > 0 ? [...sheetBlocks, { name: OUTSIDE_SUB_SHEETS, components: outside }] : sheetBlocks };
+  }
 }
 
 export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>): Board {
   const reader = new SheetReader(sources);
   const schematic = reader.schematic(rootFileName);
-  const rootPath = `/${schematic.uuid}`;
-  const sheetBlocks = schematic.sheets.map((sheet) => ({
-    name: sheet.name,
-    components: reader.allComponents(reader.schematic(sheet.fileName), `${rootPath}/${sheet.uuid}`),
-  }));
-  const outside = reader.ownComponents(schematic, rootPath);
-  return {
-    name,
-    format: schematic.format,
-    marks: formatMarks(schematic.format),
-    root: { blocks: outside.length > 0 ? [...sheetBlocks, { name: OUTSIDE_SUB_SHEETS, components: outside }] : sheetBlocks },
-  };
+  const root = reader.level(schematic, `/${schematic.uuid}`, [name]);
+  const blocks = root.blocks.length > 0 ? root.blocks : [{ name: OUTSIDE_SUB_SHEETS, components: reader.ownComponents(schematic, `/${schematic.uuid}`) }];
+  return { name, format: schematic.format, marks: formatMarks(schematic.format), root: { path: root.path, blocks } };
 }
+
+export function openBlock(level: Level, blockName: string): Level {
+  const inside = level.blocks.find((block) => block.name === blockName)?.inside;
+  if (!inside) throw new Error(`Block ${blockName} cannot be opened from ${pathLabel(level)}`);
+  return inside;
+}
+
+export function goUp(board: Board, level: Level): Level {
+  let parent = board.root;
+  for (const name of level.path.slice(1, -1)) parent = openBlock(parent, name);
+  return parent;
+}
+
+export const pathLabel = (level: Level) => level.path.join(' › ');
