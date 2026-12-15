@@ -48,5 +48,12 @@ describe('see the links between blocks', () => {
   it.todo("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj");
   it.todo("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t");
   it.todo("should join no blocks, count as no power net entering its block and name no net when pic_programmer has a PWR_FLAG on GND and another on VPP · REQ-VUE-7vg5");
-  it.todo("should count VCC_PIC as a power net entering pic_sockets when VCC_PIC of pic_programmer, with no power symbol, enters pic_sockets through the sheet pin VCC_PIC · REQ-VUE-qned");
+  it("should count VCC_PIC as a power net entering pic_sockets when VCC_PIC of pic_programmer, with no power symbol, enters pic_sockets through the sheet pin VCC_PIC · REQ-VUE-qned", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
+
+    assert.ok(sockets?.powerNets.includes('VCC_PIC'));
+    assert.ok(!linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets')?.signals.includes('VCC_PIC'));
+  });
 });
