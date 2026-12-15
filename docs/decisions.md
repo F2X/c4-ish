@@ -164,6 +164,8 @@ Consequences:
 - [REQ-VUE-ex5f] reworded by the PM (2026-12-15) to name the state folder next to the blocks text.
 - Gap for the next gap evaluation: a blocks text saved while the command is not running is only noticed at the next opening; the schematic of that moment becomes the reference, and the schematic changes made in between are not marked.
 
+Added on 2026-12-15 (T13): the state also keeps the identity of each component from the first draft on, and of each renumbered component the text still names by its former reference ([REQ-VUE-nf7g], [REQ-VUE-yrcb], [REQ-VUE-8g3w]).
+
 ## D7 · Code layout and test set · 2026-12-14 · decided (PM: A)
 
 Decision: **A**, one npm package with three folders, tests run by `node:test` on the TypeScript sources, and the three KiCad demos of the test set copied into the repository.
