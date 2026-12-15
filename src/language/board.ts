@@ -22,6 +22,7 @@ export interface Signal {
 export interface Link {
   readonly blocks: readonly [string, string];
   readonly signals: readonly string[];
+  readonly unnamedSignals: number;
   readonly selection: readonly Signal[];
 }
 
@@ -77,10 +78,10 @@ function signalOf(net: Net): Signal | undefined {
   return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
-function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Link[] {
+export function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Link[] {
   const blockOfReference = new Map<string, number>();
   blocks.forEach((block, index) => block.components.forEach((component) => blockOfReference.set(component.reference, index)));
-  const links = new Map<string, { blocks: [string, string]; signals: string[]; selection: Signal[] }>();
+  const links = new Map<string, { blocks: [string, string]; signals: string[]; unnamedSignals: number; selection: Signal[] }>();
   for (const net of nets) {
     if (powerName(net) !== undefined) continue;
     const touched = [...new Set(net.pins.flatMap((pin) => blockOfReference.get(referenceOfPin(pin)) ?? []))].sort((a, b) => a - b);
@@ -90,7 +91,8 @@ function linksBetween(blocks: readonly Block[], nets: readonly Net[]): Link[] {
         const pair: [string, string] = [blocks[touched[first]!]!.name, blocks[touched[second]!]!.name];
         const key = pair.join('\u0000');
         let link = links.get(key);
-        if (!link) links.set(key, (link = { blocks: pair, signals: [], selection: [] }));
+        if (!link) links.set(key, (link = { blocks: pair, signals: [], unnamedSignals: 0, selection: [] }));
+        if (signal === undefined) link.unnamedSignals += 1;
         if (signal !== undefined && !link.signals.includes(signal.name)) {
           link.signals.push(signal.name);
           link.selection.push(signal);
