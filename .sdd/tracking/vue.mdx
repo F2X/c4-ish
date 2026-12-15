@@ -30,7 +30,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 and T9 are coded; next: the test list of T10. Before that:
+MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T10 are coded; next: the test list of T11. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
 
@@ -168,7 +168,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T9 done. Current slice: **T10**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
+Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T10 done. Current slice: **T11**. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
@@ -325,6 +325,21 @@ File: `test/acceptance/t9-declared-supplies.test.ts`. Syntax in the blocks text:
 | A87 | should keep only VCC_PIC under "Unknown source" when VPP is declared on the block of U4 · [REQ-VUE-m08q] | ✅ Passing |
 | A88 | should not list GND under "Unknown source" when pic_programmer, which has PWR_FLAG on GND, is opened · [REQ-VUE-m08q] | ✅ Passing |
 
+### T10 · say what a block is for — acceptance tests
+
+File: `test/acceptance/t10-block-role.test.ts`. Syntax in the blocks text: a line `role <sentence>` under the block (D5). A89 to A96 except A91 failed before the code; A91 passed on arrival and was seen failing when the draft writes a role.
+
+| Test | Title | State |
+|---|---|---|
+| A89 | should show "Makes the 13 V programming voltage" on U4 · LT1373 when the user wrote it as the role of that block · [REQ-VUE-2v14] | ✅ Passing |
+| A90 | should show the role on pic_sockets at the root, with no text warning, when the user wrote one for that sheet block · [REQ-VUE-2v14] | ✅ Passing |
+| A91 | should write no role and flag no block for it when pic_programmer is opened for the first time · [REQ-VUE-q4tb] | ✅ Passing |
+| A92 | should mark the role of U4 · LT1373 "To re-read" when R16, in that block, went from 62K to 68K since the user last saved the text · [REQ-VUE-9020] | ✅ Passing |
+| A93 | should remove "To re-read" when the user saves the text after R16 went from 62K to 68K · [REQ-VUE-9020] | ✅ Passing |
+| A94 | should mark the role of D9 · GREEN-LED "To re-read" when R22, connected to that block, was added and the block is marked "Changed in the schematic" · [REQ-VUE-9020] | ✅ Passing |
+| A95 | should mark the role of pic_sockets "To re-read" when C6 was deleted from that sheet since the user last saved the text · [REQ-VUE-9020] | ✅ Passing |
+| A96 | should mark no role "To re-read" when R16, in the block of U4, changed and only U3 · 7805 has a role · [REQ-VUE-9020] | ✅ Passing |
+
 | Slice | Name | Demo | Delivers | Depends on |
 |---|---|---|---|---|
 | T1 (✅ done) | Open a project and see its sheet blocks | The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up. | 11: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f] | none |
@@ -336,7 +351,8 @@ File: `test/acceptance/t9-declared-supplies.test.ts`. Syntax in the blocks text:
 | T7 (✅ done) | See what the schematic changed | After the schematic changes, the new components are marked "New" and the blocks concerned "Changed in the schematic". | 2: [REQ-VUE-a40w], [REQ-VUE-1vgf] | T6 |
 | T8 (✅ done) | Read what the author wrote | The engineer opens pic_programmer and reads its title, and each note of the author on the block it describes or under "Sheet notes". | 5: [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-VUE-15qt] | T5 |
 | T9 (✅ done) | Declare where a supply comes from | `VPP` goes from "Unknown source" to an arrow marked "Declared" once the engineer declares it on the block of `U4`. | 5: [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-6c0s], [REQ-VUE-etha], [REQ-VUE-m08q] | T6 |
-| T10 (⏳ current) | Say what a block is for | The sentence the engineer wrote for a block is shown under its name, and is marked "To re-read" when the block changes in the schematic. | 3: [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020] | T7 |
+| T10 (✅ done) | Say what a block is for | The sentence the engineer wrote for a block is shown under its name, and is marked "To re-read" when the block changes in the schematic. | 3: [REQ-VUE-2v14], [REQ-VUE-q4tb], [REQ-VUE-9020] | T7 |
+| T11 (⏳ current) | Warn about power only where it is needed | The block of the serial connector `J1` shows "No power" as an information and no longer as a warning. | 1: [REQ-VUE-s9nj] | T4 |
 
 ## Rules
 
@@ -1031,7 +1047,9 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-Validate the test list of T10 (A89–A96) and the syntax `role <sentence>`.
+Validate the test list of T11 (A97–A99).
+
+Test list of T10 answered by the PM on 2026-12-15 (`ok pour tout`): the 8 tests accepted, proposals included, and the syntax `role <sentence>`.
 
 Test list of T9 answered by the PM on 2026-12-15 (`ok pour tout`): the 8 tests accepted, proposals included, the syntax `supplies VPP`, and [REQ-VUE-m08q] reworded "other than ground".
 
