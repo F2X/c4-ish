@@ -1,4 +1,26 @@
-Mode: balanced
+Mode: auto
+Iteration: 0 of 2
+
+## Foundations map (to validate by the PM)
+
+Scope of this run: the view as living documentation, cases C138–C141 and what they raise.
+
+| N° | Kind | Entry | Example | Checked in the code on 2026-12-15 |
+|---|---|---|---|---|
+| F1 | Actor | The author draws the schematic in KiCad and does not use the tool | The author of `pic_programmer` wrote the note "VPP (13V) power" | Not a fact of the code |
+| F2 | Actor | The engineer reads the view and corrects it only by editing the blocks text; they change nothing in the schematic | They rename the block of `U4` in `pic_programmer.blocks` | `view.ts:49-68`, `server.ts:30-43` |
+| F3 | Actor | A colleague who receives the folder, blocks text and state folder included, sees the same view and the same marks, and has the same rights as the engineer | They open the folder on their own computer and see the same "New" mark | `project-folder.ts:55-58` |
+| F4 | Actor | The tool drafts the blocks text once, when there is none, then never writes in it; it writes only in its state folder | A text already there is left unchanged at each opening | `project-folder.ts:69-74` |
+| F5 | Vocabulary | Three kinds of blocks: a sheet block follows the schematic; "Outside sub-sheets" is built by the tool from the components left on a sheet that has sub-sheets; a drafted block is corrected in the text, on the root sheet only | `pic_sockets`; "Outside sub-sheets"; `U4 · LT1373` | Code differs from the first wording (two kinds): `board.ts:403`, `board.ts:407` |
+| F6 | State | A drafted block is "Proposed" until the engineer removes the word `proposed` from the text; blocks drafted inside a sub-sheet stay "Proposed", since the text does not reach them | `block "U4 · LT1373" proposed` becomes `block "13 V converter"` | Code differs from the first wording (no exception): `board.ts:369-378`, `board.ts:403` |
+| F7 | State | A block is up to date, then "Changed in the schematic" when one of its components is removed or when a new component connects to it by a signal, then up to date again when the engineer saves the text | `R14` removed from the block that names it, then the text saved | Code differs from the first wording (a component added in the block): `board.ts:379-393`; same as [REQ-VUE-a40w] and [REQ-VUE-1vgf] |
+| F8 | State | The source of a supply (a power net other than ground) is read in the schematic, declared by the engineer, or unknown | `VCC` is read from `U3`; `VPP` is unknown today | `nets.ts:99`, `board.ts:304-316` ("declared" does not exist yet) |
+| F9 | Vocabulary | Title and notes are the author's words, read from the schematic; a role is the engineer's sentence, kept in the blocks text | Note "VPP (13V) power"; role "Makes the 13 V used for programming" (proposed example) | Not in the code yet: neither is read today |
+| F10 | Vocabulary | "No power" means that no power net other than ground enters the block; it is a warning, not an error | `J1 · DB9-FEMAL` is flagged today | `board.ts:298-300`; not checked when the author marked no supply at all |
+
+## Pending investigations
+
+None.
 
 # c4-ish — functional spec "View": tracking page
 
