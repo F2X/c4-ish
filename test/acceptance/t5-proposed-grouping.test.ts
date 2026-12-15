@@ -142,7 +142,19 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(sockets.blocks, []);
     assert.equal(board.root.blocks.find((block) => block.name === 'pic_sockets')?.components.length, 7);
   });
-  it.todo("should propose a grouping of its components marked \"Proposed\" when the user opens \"Outside sub-sheets\" of a root sheet with 3 sub-sheets and 40 components placed on it · REQ-VUE-ke63");
+  it("should propose a grouping of its components marked \"Proposed\" when the user opens \"Outside sub-sheets\" of a root sheet with 3 sub-sheets and 40 components placed on it · REQ-VUE-ke63", async () => {
+    const placed = clusterSheet([
+      { integratedCircuit: { reference: 'U1', value: 'MCU' }, resistors: 19 },
+      { integratedCircuit: { reference: 'U2', value: 'LDO' }, resistors: 19 },
+    ], 100);
+    const sheet = (name: string, reference: string) => ({ name, content: { components: [{ reference, at: [0, 3.81] as Position }], noConnects: [[0, 0], [0, 7.62]] as Position[] } });
+    const board = await openProject(await writeProject('board', { ...placed, sheets: [sheet('Power', 'R1'), sheet('Radio', 'R2'), sheet('Sensor', 'R3')] }));
+
+    const outside = openBlock(board.root, 'Outside sub-sheets');
+
+    assert.equal(board.root.blocks.find((block) => block.name === 'Outside sub-sheets')?.components.length, 40);
+    assert.deepEqual(outside.blocks.map((block) => [block.name, block.isProposed]), [['U1 · MCU', true], ['U2 · LDO', true]]);
+  });
   it.todo("should show U1 · ECC83 marked \"Proposed\" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · REQ-VUE-j9t0");
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
 });
