@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 
-describe('T2', () => {
+describe('see the links between blocks', () => {
   it.todo("should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · REQ-VUE-g46d");
   it.todo("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-dea6");
   it.todo("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c");

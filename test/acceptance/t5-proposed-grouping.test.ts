@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 
-describe('T5', () => {
+describe('receive a proposed grouping', () => {
   it.todo("should show blocks, one per function of the board when a single-sheet board of 300 components with no group is opened · REQ-VUE-dhm0");
   it.todo("should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · REQ-VUE-saz9");
   it.todo("should name each block after the reference and value of its component with the most pins when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-x8qv");

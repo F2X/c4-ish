@@ -28,7 +28,7 @@ async function referencesInFiles(folder: string, fileNames: string[]): Promise<s
   return [...new Set(sources.flatMap((source) => [...source.matchAll(/\(reference "([^"]+)"\)/g)].map((match) => match[1]!)))];
 }
 
-describe('T1', () => {
+describe('open a project and see its sheet blocks', () => {
   it("should show the blocks of each project of the fixed test set when it is opened on a machine without KiCad · REQ-VUE-0jvk", async () => {
     const projects = [['complex_hierarchy', 'complex_hierarchy'], ['ecc83', 'ecc83-pp'], ['ecc83', 'ecc83-pp_v2'], ['pic_programmer', 'pic_programmer']] as const;
 
