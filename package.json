@@ -1,0 +1,22 @@
+{
+  "name": "c4-ish",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Functional-block architecture of a KiCad project, kept as text and viewable without KiCad",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "c4-ish": "src/command/cli.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "~22.20.8",
+    "typescript": "~5.9.3"
+  }
+}
