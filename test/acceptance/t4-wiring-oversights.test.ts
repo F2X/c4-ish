@@ -1,0 +1,19 @@
+import { describe, it } from 'node:test';
+
+describe("T4 · spot wiring oversights", () => {
+  it.todo("should not flag the part \"Unconnected\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-bftj");
+  it.todo("should not flag P5 to P8 \"Unconnected\" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · REQ-VUE-bftj");
+  it.todo("should not flag the part \"Unconnected pin\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-es47");
+  it.todo("should not count the three pins in an \"Unconnected pin\" flag when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-es47");
+  it.todo("should neither count, nor list, nor flag P5 to P8 when ecc83 is opened with its four mounting holes P5 to P8 · REQ-VUE-we3m");
+  it.todo("should treat P5 to P8 as mounting holes when the symbols P5 to P8 of ecc83 are excluded from the BOM and their pins are all marked no connect · REQ-VUE-vjse");
+  it.todo("should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-exrx");
+  it.todo("should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · REQ-VUE-ra4a");
+  it.todo("should flag the USB block \"No power\" when its 5 V arrives through a global label and is marked as power nowhere on the board · REQ-VUE-ke4h");
+  it.todo("should flag the block \"No power\" when the sensor block receives only ground · REQ-VUE-ge2v");
+  it.todo("should treat GND as ground when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-ttzp");
+  it.todo("should flag no block \"No power\" and state in one line that the author marked no power when the author of ecc83 marked no power net other than GND · REQ-VUE-jb6x");
+  it.todo("should say in words what is wrong when a flag of ecc83 is read in the summary · REQ-VUE-w79b");
+  it.todo("should list all the flags and show the block concerned when a line is chosen when the flag summary of pic_programmer is opened · REQ-VUE-jsxp");
+  it.todo("should say \"Unconnected pin: none found\" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · REQ-VUE-ed3b");
+});

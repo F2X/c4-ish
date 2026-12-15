@@ -1,0 +1,12 @@
+import { describe, it } from 'node:test';
+
+describe("T6 · correct the blocks in the text", () => {
+  it.todo("should write the drafted blocks as text in the project folder, each marked \"Proposed\" when ecc83-pp is opened for the first time with no blocks text · REQ-VUE-rr3p");
+  it.todo("should leave the blocks text unchanged when the author adds R22 to pic_programmer and the project is reopened · REQ-VUE-rr3p");
+  it.todo("should leave R14 in the blocks text when the author renumbers R14 to R23 in pic_programmer and the project is reopened · REQ-VUE-rr3p");
+  it.todo("should leave the blocks text unchanged when the author swaps the numbers of R14 (in Power) and R20 (in Sensor) and the project is reopened · REQ-VUE-rr3p");
+  it.todo("should find the correction again when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-ymes");
+  it.todo("should show R14 in its new block when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-df84");
+  it.todo("should show R22 in \"Ungrouped\" and not add it to the text when the author added R22 to pic_programmer, the text does not name it and the project is reopened · REQ-VUE-w3a8");
+  it.todo("should ignore both edits with the warning \"Sheet block\" when the text of pic_programmer moves R14 into pic_sockets and renames it Sockets · REQ-VUE-9k6v");
+});

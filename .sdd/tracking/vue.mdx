@@ -142,6 +142,8 @@ Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). Current slice: **T1**. S
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
 
+Test batch: all
+
 ### T1 acceptance tests (sdd-tests, accepted by the PM `ok + 6 propositions`, 2026-12-15)
 
 File: `test/acceptance/t1-open-project.test.ts` (node:test, `it.todo`). `sdd check contract --slice T1 --listed` exit 0; without `--listed` exit 1 until the tests are implemented. Values from the KiCad demos are not checked against the fixtures yet.
@@ -160,6 +162,108 @@ File: `test/acceptance/t1-open-project.test.ts` (node:test, `it.todo`). `sdd che
 | A10 | should show each component of the schematic in exactly one block when pic_programmer is opened · [REQ-VUE-me43] | ⏳ Pending |
 | A11 | should neither count nor list the PWR_FLAG symbols when pic_programmer, which has PWR_FLAG on GND and on VPP, is opened · [REQ-VUE-w5w7] | ⏳ Pending |
 | A12 | should leave the KiCad files byte-identical and create only the blocks text and its state folder when ecc83-pp is opened for the first time · [REQ-VUE-ex5f] | ⏳ Pending |
+
+### T2 · see the links between blocks — acceptance tests
+
+File: `test/acceptance/t2-links-between-blocks.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A13 | should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · [REQ-VUE-g46d] | ⏳ Pending |
+| A14 | should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-dea6] | ⏳ Pending |
+| A15 | should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · [REQ-VUE-367c] | ⏳ Pending |
+| A16 | should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · [REQ-VUE-180t] | ⏳ Pending |
+| A17 | should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · [REQ-VUE-180t] | ⏳ Pending |
+| A18 | should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · [REQ-VUE-e5ca] | ⏳ Pending |
+| A19 | should connect nothing when the wires SDA and 3V3 cross without a junction dot · [REQ-VUE-jgn6] | ⏳ Pending |
+| A20 | should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · [REQ-VUE-jgn6] | ⏳ Pending |
+| A21 | should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · [REQ-VUE-6dzb] | ⏳ Pending |
+| A22 | should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · [REQ-VUE-6dzb] | ⏳ Pending |
+| A23 | should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · [REQ-VUE-vcpb] | ⏳ Pending |
+| A24 | should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · [REQ-VUE-njcj] | ⏳ Pending |
+| A25 | should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · [REQ-VUE-aajx] | ⏳ Pending |
+| A26 | should connect the blocks on a single sheet and not across two sheets when two blocks carry a local label of the same name · [REQ-VUE-601h] | ⏳ Pending |
+| A27 | should draw no link for GND, +12V, HT and -VAA and list them as power nets of each block when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy share only those nets · [REQ-VUE-xqb1] | ⏳ Pending |
+| A28 | should count GND as a power net entering pic_sockets when the GND power symbol is placed in pic_sockets of pic_programmer · [REQ-VUE-k2z4] | ⏳ Pending |
+| A29 | should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · [REQ-VUE-wtcj] | ⏳ Pending |
+| A30 | should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · [REQ-VUE-2m9t] | ⏳ Pending |
+| A31 | should join no blocks, count as no power net entering its block and name no net when pic_programmer has a PWR_FLAG on GND and another on VPP · [REQ-VUE-7vg5] | ⏳ Pending |
+| A32 | should count VCC_PIC as a power net entering pic_sockets when VCC_PIC of pic_programmer, with no power symbol, enters pic_sockets through the sheet pin VCC_PIC · [REQ-VUE-qned] | ⏳ Pending |
+
+### T3 · see reused sub-sheets and multi-unit parts — acceptance tests
+
+File: `test/acceptance/t3-reused-sheets-and-units.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A33 | should show two blocks with their own components and a board total of 68 when complex_hierarchy is opened, with 10 root components and ampli_ht (29 components) used as ampli_ht_vertical and ampli_ht_horizontal · [REQ-VUE-5thg] | ⏳ Pending |
+| A34 | should show in each block the references of its own copy when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy are opened · [REQ-VUE-vw3m] | ⏳ Pending |
+| A35 | should count pins 7 and 14 of U2 once each and treat them as connected when U2 of pic_programmer repeats them on each unit and they are wired on one unit only · [REQ-VUE-j4hy] | ⏳ Pending |
+
+### T4 · spot wiring oversights — acceptance tests
+
+File: `test/acceptance/t4-wiring-oversights.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A36 | should not flag the part "Unconnected" when a metal standoff has its two pins marked no connect by the author · [REQ-VUE-bftj] | ⏳ Pending |
+| A37 | should not flag P5 to P8 "Unconnected" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · [REQ-VUE-bftj] | ⏳ Pending |
+| A38 | should not flag the part "Unconnected pin" when a metal standoff has its two pins marked no connect by the author · [REQ-VUE-es47] | ⏳ Pending |
+| A39 | should not count the three pins in an "Unconnected pin" flag when an integrated circuit has three pins of library type no connect, unmarked and unwired · [REQ-VUE-es47] | ⏳ Pending |
+| A40 | should neither count, nor list, nor flag P5 to P8 when ecc83 is opened with its four mounting holes P5 to P8 · [REQ-VUE-we3m] | ⏳ Pending |
+| A41 | should treat P5 to P8 as mounting holes when the symbols P5 to P8 of ecc83 are excluded from the BOM and their pins are all marked no connect · [REQ-VUE-vjse] | ⏳ Pending |
+| A42 | should treat the three pins as marked no connect when an integrated circuit has three pins of library type no connect, unmarked and unwired · [REQ-VUE-exrx] | ⏳ Pending |
+| A43 | should count, list and check JP1 as a component when JP1 of pic_programmer is excluded from the BOM and its pins are wired to VCC and VCC_PIC · [REQ-VUE-ra4a] | ⏳ Pending |
+| A44 | should flag the USB block "No power" when its 5 V arrives through a global label and is marked as power nowhere on the board · [REQ-VUE-ke4h] | ⏳ Pending |
+| A45 | should flag the block "No power" when the sensor block receives only ground · [REQ-VUE-ge2v] | ⏳ Pending |
+| A46 | should treat GND as ground when the GND power symbol is placed in pic_sockets of pic_programmer · [REQ-VUE-ttzp] | ⏳ Pending |
+| A47 | should flag no block "No power" and state in one line that the author marked no power when the author of ecc83 marked no power net other than GND · [REQ-VUE-jb6x] | ⏳ Pending |
+| A48 | should say in words what is wrong when a flag of ecc83 is read in the summary · [REQ-VUE-w79b] | ⏳ Pending |
+| A49 | should list all the flags and show the block concerned when a line is chosen when the flag summary of pic_programmer is opened · [REQ-VUE-jsxp] | ⏳ Pending |
+| A50 | should say "Unconnected pin: none found" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · [REQ-VUE-ed3b] | ⏳ Pending |
+
+### T5 · receive a proposed grouping — acceptance tests
+
+File: `test/acceptance/t5-proposed-grouping.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A51 | should show blocks, one per function of the board when a single-sheet board of 300 components with no group is opened · [REQ-VUE-dhm0] | ⏳ Pending |
+| A52 | should draft blocks from the connections, for the user to correct in the blocks text when a single-sheet board of 300 components with no group is opened · [REQ-VUE-saz9] | ⏳ Pending |
+| A53 | should name each block after the reference and value of its component with the most pins when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · [REQ-VUE-x8qv] | ⏳ Pending |
+| A54 | should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · [REQ-VUE-vzy6] | ⏳ Pending |
+| A55 | should place each component connected only to power nets or ground in "Ungrouped" when the tool proposes a grouping on a sheet of 30 components that all touch ground · [REQ-VUE-296b] | ⏳ Pending |
+| A56 | should gather those components under "Power only (n)" in "Ungrouped" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · [REQ-VUE-ysd7] | ⏳ Pending |
+| A57 | should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · [REQ-VUE-296e] | ⏳ Pending |
+| A58 | should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · [REQ-VUE-wcq0] | ⏳ Pending |
+| A59 | should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · [REQ-VUE-43pv] | ⏳ Pending |
+| A60 | should propose a grouping of its components marked "Proposed" when the user opens "Outside sub-sheets" of a root sheet with 3 sub-sheets and 40 components placed on it · [REQ-VUE-ke63] | ⏳ Pending |
+| A61 | should show U1 · ECC83 marked "Proposed" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · [REQ-VUE-j9t0] | ⏳ Pending |
+
+### T6 · correct the blocks in the text — acceptance tests
+
+File: `test/acceptance/t6-blocks-text.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A62 | should write the drafted blocks as text in the project folder, each marked "Proposed" when ecc83-pp is opened for the first time with no blocks text · [REQ-VUE-rr3p] | ⏳ Pending |
+| A63 | should leave the blocks text unchanged when the author adds R22 to pic_programmer and the project is reopened · [REQ-VUE-rr3p] | ⏳ Pending |
+| A64 | should leave R14 in the blocks text when the author renumbers R14 to R23 in pic_programmer and the project is reopened · [REQ-VUE-rr3p] | ⏳ Pending |
+| A65 | should leave the blocks text unchanged when the author swaps the numbers of R14 (in Power) and R20 (in Sensor) and the project is reopened · [REQ-VUE-rr3p] | ⏳ Pending |
+| A66 | should find the correction again when the user moved R14 of pic_programmer to another block in the text, saved and reopened · [REQ-VUE-ymes] | ⏳ Pending |
+| A67 | should show R14 in its new block when the user moved R14 of pic_programmer to another block in the text, saved and reopened · [REQ-VUE-df84] | ⏳ Pending |
+| A68 | should show R22 in "Ungrouped" and not add it to the text when the author added R22 to pic_programmer, the text does not name it and the project is reopened · [REQ-VUE-w3a8] | ⏳ Pending |
+| A69 | should ignore both edits with the warning "Sheet block" when the text of pic_programmer moves R14 into pic_sockets and renames it Sockets · [REQ-VUE-9k6v] | ⏳ Pending |
+
+### T7 · see what the schematic changed — acceptance tests
+
+File: `test/acceptance/t7-schematic-changes.test.ts`.
+
+| Test | Title | State |
+|---|---|---|
+| A70 | should mark R22 "New" and the blocks it connects to "Changed in the schematic" when the author added R22 to pic_programmer since the user last saved the text and the project is reopened · [REQ-VUE-a40w] | ⏳ Pending |
+| A71 | should keep the marks at each opening until the user next saves the text when R22 was added on Tuesday and the project is opened again on Wednesday without saving the text · [REQ-VUE-a40w] | ⏳ Pending |
+| A72 | should mark the block that named R14 "Changed in the schematic" when the author deleted R14 from pic_programmer while the text still names it and the project is reopened · [REQ-VUE-1vgf] | ⏳ Pending |
 
 | Slice | Name | Demo | Delivers | Depends on |
 |---|---|---|---|---|
@@ -856,7 +960,7 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## The PM's move
 
-MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). V1 spec closed again by the PM (`fin`, 2026-12-14): M 62 · S 26 · C 9 · W 173, none without priority. Implementation plan V1 accepted by the PM (`ok`, 2026-12-15): 7 slices in `docs/plan-v1.md`. T1 test list accepted (12 pending tests). Your move: implement T1, test-first (fixtures first).
+MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing the text; corrections kept across schematic changes, affected blocks pointed out; mouse correction out of V1. Candidate cases C124–C132 accepted by the PM (`ok`). V1 spec closed again by the PM (`fin`, 2026-12-14): M 62 · S 26 · C 9 · W 173, none without priority. Implementation plan V1 accepted by the PM (`ok`, 2026-12-15): 7 slices in `docs/plan-v1.md`. All V1 test lists accepted (T1 `ok + 6 propositions`, T2–T7 `ok + 11 propositions`, 2026-12-15): 72 pending tests, `sdd check contract --listed` exit 0 on every slice. Your move: implement T1, test-first (fixtures first).
 
 ## MVP priority pass no. 2 (proposed 2026-12-14, after the new MVP intent)
 

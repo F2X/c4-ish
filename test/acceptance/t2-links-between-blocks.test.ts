@@ -1,0 +1,24 @@
+import { describe, it } from 'node:test';
+
+describe("T2 · see the links between blocks", () => {
+  it.todo("should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · REQ-VUE-g46d");
+  it.todo("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-dea6");
+  it.todo("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c");
+  it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
+  it.todo("should make up no name for the net when a net with no label touches R4 in Sensor, U2 in Radio and U5 in Memory · REQ-VUE-180t");
+  it.todo("should treat the wired occurrence of pins 7 and 14 of U2 as connected when pic_programmer is opened and U2 (74LS125) has its supply pins wired on one unit only · REQ-VUE-e5ca");
+  it.todo("should connect nothing when the wires SDA and 3V3 cross without a junction dot · REQ-VUE-jgn6");
+  it.todo("should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · REQ-VUE-jgn6");
+  it.todo("should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · REQ-VUE-6dzb");
+  it.todo("should not connect the pin to that wire when a resistor pin of pic_programmer ends on the middle of another wire on the root sheet with no junction · REQ-VUE-6dzb");
+  it.todo("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb");
+  it.todo("should pass no link through that sheet pin nor through the renamed label when the hierarchical label matching a sheet pin was renamed inside its sub-sheet · REQ-VUE-njcj");
+  it.todo("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx");
+  it.todo("should connect the blocks on a single sheet and not across two sheets when two blocks carry a local label of the same name · REQ-VUE-601h");
+  it.todo("should draw no link for GND, +12V, HT and -VAA and list them as power nets of each block when the blocks ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy share only those nets · REQ-VUE-xqb1");
+  it.todo("should count GND as a power net entering pic_sockets when the GND power symbol is placed in pic_sockets of pic_programmer · REQ-VUE-k2z4");
+  it.todo("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj");
+  it.todo("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t");
+  it.todo("should join no blocks, count as no power net entering its block and name no net when pic_programmer has a PWR_FLAG on GND and another on VPP · REQ-VUE-7vg5");
+  it.todo("should count VCC_PIC as a power net entering pic_sockets when VCC_PIC of pic_programmer, with no power symbol, enters pic_sockets through the sheet pin VCC_PIC · REQ-VUE-qned");
+});
