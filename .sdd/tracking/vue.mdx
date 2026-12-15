@@ -857,7 +857,7 @@ Accepted (with anchor), cited and refused.
 | ✅ Cited (C96) | [REQ-VUE-yrcb], [REQ-VUE-mebh], [REQ-VUE-aq7a] | Identifier; deleted components; aq7a pattern | — |
 | ✅ Auto-accepted (C92) | [REQ-VUE-g4j4] | Grouping file changed on disk: no overwrite, user reloads or replaces. | — |
 | ✅ Auto-cited (C92) | [REQ-VUE-sgs6], [REQ-VUE-1kyv], [REQ-VUE-sv2k] | Save failure; unreadable file; project modified | — |
-| ❓ Question (C93, balanced) | — | Target number or size of proposed blocks? | — |
+| ✅ Question closed (C93, PM 2026-12-15) | [REQ-VUE-dhm0] | No target for the number or size of proposed blocks: one block per function is enough. | — |
 | ✅ Auto-cited (C93) | [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-m5qy] | One block per function; proposal; edits | — |
 | ✅ Auto-accepted (C94) | [REQ-VUE-x8qv] | Proposed block named after its component with the most pins ("U3 · ATmega328P"). | — |
 | ✅ Auto-cited (C94) | [REQ-VUE-180t], [REQ-VUE-m5qy], [REQ-VUE-2h63] | No invented signal name; rename; lowest reference on same names | — |
@@ -1190,7 +1190,7 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## Open questions
 
-- C93: target number or size of proposed blocks (1 `Question:` line in `specs/vue.md`).
+None. C93 (target number or size of proposed blocks) was closed by the PM on 2026-12-15: one block per function is enough.
 
 ## To verify
 
@@ -1198,14 +1198,14 @@ Pending for the MVP pass: [REQ-VUE-mebh] and [REQ-VUE-pqyy] (W) still compare wi
 
 ## Maturity signal
 
-- 1 open `Question:` line (C93)
+- 0 open `Question:` lines
 - 1 `To verify:` line
-- 1 `Dismissed:` line (C118)
+- 2 `Dismissed:` lines (C118, C93)
 - 286 rules, V1: M 64 · S 37 · C 12 · W 173, none without priority
 
 ## The PM's move
 
-Choose what comes after the plan.
+Try V1 on a KiCad project of your own.
 
 Test list of T17 and fix of T5 answered by the PM on 2026-12-15 (`ok pour tout`): A138–A157 accepted, demo of T5 reworded.
 

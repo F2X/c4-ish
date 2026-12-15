@@ -1360,7 +1360,7 @@ blocks of 2; she wants blocks that match the functions of the board.
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-m5qy] | |
 
-Question: Is there a target for the number or size of proposed blocks (for example 5 to 15 blocks, at least 3 components per block), or is "one block per function" enough?
+Dismissed: a target for the number or size of proposed blocks — one block per function ([REQ-VUE-dhm0]) is enough.
 
 ## Case: name the blocks of a proposal
 
