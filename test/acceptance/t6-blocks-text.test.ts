@@ -1,7 +1,19 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { startProject } from '../../src/command/project-folder.ts';
+import { addCopyOf, copyFixture, renumber } from '../support/kicad-edit.ts';
 
 describe('correct the blocks in the text', () => {
-  it.todo("should write the drafted blocks as text in the project folder, each marked \"Proposed\" when ecc83-pp is opened for the first time with no blocks text · REQ-VUE-rr3p");
+  it("should write the drafted blocks as text in the project folder, each marked \"Proposed\" when ecc83-pp is opened for the first time with no blocks text · REQ-VUE-rr3p", async () => {
+    const folder = await copyFixture('ecc83');
+
+    await startProject(folder, 'ecc83-pp');
+
+    const text = await readFile(join(folder, 'ecc83-pp.blocks'), 'utf8');
+    assert.deepEqual(text.split('\n').filter((line) => line.startsWith('block ')), ['block "U1 · ECC83" proposed']);
+  });
   it.todo("should leave the blocks text unchanged when the author adds R22 to pic_programmer and the project is reopened · REQ-VUE-rr3p");
   it.todo("should leave R14 in the blocks text when the author renumbers R14 to R23 in pic_programmer and the project is reopened · REQ-VUE-rr3p");
   it.todo("should leave the blocks text unchanged when the author swaps the numbers of R14 (in Power) and R20 (in Sensor) and the project is reopened · REQ-VUE-rr3p");
