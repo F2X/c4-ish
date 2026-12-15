@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { stat } from 'node:fs/promises';
+import { stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { listProjects } from './project-folder.ts';
+import { listProjects, openProject } from './project-folder.ts';
 import { serveProject } from './server.ts';
+import { staticPage, viewOf } from './static-page.ts';
 
-const USAGE = 'Usage: c4-ish <KiCad project folder> [project] [--port <number>]';
+const USAGE = 'Usage: c4-ish <KiCad project folder> [project] [--port <number> | --static <page.html>]';
 
 function fail(message: string): never {
   console.error(`c4-ish: ${message}\n${USAGE}`);
@@ -12,7 +13,7 @@ function fail(message: string): never {
 }
 
 async function main(argv: readonly string[]): Promise<void> {
-  const positional = argv.filter((argument, index) => !argument.startsWith('--') && argv[index - 1] !== '--port');
+  const positional = argv.filter((argument, index) => !argument.startsWith('--') && argv[index - 1] !== '--port' && argv[index - 1] !== '--static');
   const portIndex = argv.indexOf('--port');
   const port = portIndex >= 0 ? Number(argv[portIndex + 1]) : 0;
   if (Number.isNaN(port)) fail('--port expects a number');
@@ -28,6 +29,15 @@ async function main(argv: readonly string[]): Promise<void> {
     fail(`${folder} holds ${projects.length} projects: ${projects.join(', ')}. Name one, for example: c4-ish ${positional[0] ?? '.'} ${projects[0]}`);
   }
   const project = requested ?? projects[0]!;
+
+  const staticIndex = argv.indexOf('--static');
+  if (staticIndex >= 0) {
+    const out = argv[staticIndex + 1];
+    if (!out) fail('--static expects the path of the page to write');
+    await writeFile(out, await staticPage({ [project]: await viewOf(await openProject(folder, project)) }));
+    console.log(`c4-ish: ${project} written to ${resolve(out)}`);
+    return;
+  }
 
   const served = await serveProject(folder, project, port);
   console.log(`c4-ish: ${project} served at ${served.url}, open it in your browser (Ctrl+C to stop)`);

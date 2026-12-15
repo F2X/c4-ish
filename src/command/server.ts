@@ -2,11 +2,9 @@ import { watch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { stripTypeScriptTypes } from 'node:module';
 import { join } from 'node:path';
-import type { Board } from '../language/board.ts';
-import { type PlacedLevel, placeLevels } from './layout.ts';
 import { startProject } from './project-folder.ts';
+import { PAGE_FOLDER, type View, pageScript, viewOf } from './static-page.ts';
 
 export interface ServedProject {
   readonly url: string;
@@ -14,18 +12,9 @@ export interface ServedProject {
   readonly close: () => Promise<void>;
 }
 
-interface View {
-  readonly board: Board;
-  readonly levels: readonly PlacedLevel[];
-}
-
-const PAGE_FOLDER = join(import.meta.dirname, '..', 'page');
 const REFRESH_DELAY_MS = 150;
 
-async function viewOf(folder: string, projectName: string): Promise<View> {
-  const board = await startProject(folder, projectName);
-  return { board, levels: await placeLevels(board) };
-}
+const servedView = async (folder: string, projectName: string): Promise<View> => viewOf(await startProject(folder, projectName));
 
 function send(response: ServerResponse, status: number, type: string, body: string): void {
   response.writeHead(status, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' });
@@ -33,7 +22,7 @@ function send(response: ServerResponse, status: number, type: string, body: stri
 }
 
 export async function serveProject(folder: string, projectName: string, port: number): Promise<ServedProject> {
-  let view = await viewOf(folder, projectName);
+  let view = await servedView(folder, projectName);
   const listeners = new Set<ServerResponse>();
 
   const server = createServer(async (request, response) => {
@@ -41,7 +30,7 @@ export async function serveProject(folder: string, projectName: string, port: nu
     try {
       if (route === '/') return send(response, 200, 'text/html', await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8'));
       if (route === '/view.js') {
-        return send(response, 200, 'text/javascript', stripTypeScriptTypes(await readFile(join(PAGE_FOLDER, 'view.ts'), 'utf8')));
+        return send(response, 200, 'text/javascript', await pageScript());
       }
       if (route === '/api/view') return send(response, 200, 'application/json', JSON.stringify(view));
       if (route === '/api/events') {
@@ -58,7 +47,7 @@ export async function serveProject(folder: string, projectName: string, port: nu
   });
 
   const changed = async () => {
-    view = await viewOf(folder, projectName);
+    view = await servedView(folder, projectName);
     for (const listener of listeners) listener.write('event: changed\ndata: {}\n\n');
   };
 

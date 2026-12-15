@@ -12,6 +12,12 @@ const FLAG_MARKS: Readonly<Record<string, string>> = { Unconnected: '⚠️', 'U
 
 const keyOf = (path: readonly string[]) => path.join('\u0000');
 
+const embedded = document.getElementById('c4-ish-views')?.textContent;
+const views: Readonly<Record<string, View>> | undefined = embedded ? JSON.parse(embedded) : undefined;
+const projectNames = Object.keys(views ?? {});
+const requested = new URLSearchParams(location.search).get('project');
+const shownProject = requested !== null && projectNames.includes(requested) ? requested : projectNames[0];
+
 let view: View;
 let path: readonly string[] = [];
 let selected: string | undefined;
@@ -209,6 +215,7 @@ function render(): void {
   const main = element('main');
   const header = element('header');
   header.append(element('h1', view.board.name), breadcrumb(level));
+  if (projectNames.length > 1) header.append(projectPicker());
   if (level.path.length > 1) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));
@@ -228,11 +235,26 @@ function render(): void {
   document.title = `${view.board.name} · c4-ish`;
 }
 
+function projectPicker(): HTMLElement {
+  const nav = element('nav', undefined, 'projects');
+  nav.setAttribute('aria-label', 'Project');
+  for (const name of projectNames) {
+    if (name === shownProject) {
+      nav.append(element('strong', name));
+      continue;
+    }
+    const link = element('a', name);
+    link.href = `?project=${encodeURIComponent(name)}`;
+    nav.append(link);
+  }
+  return nav;
+}
+
 async function load(): Promise<void> {
-  view = (await (await fetch('/api/view')).json()) as View;
+  view = views && shownProject !== undefined ? views[shownProject]! : ((await (await fetch('/api/view')).json()) as View);
   if (path.length === 0) path = view.board.root.path;
   render();
 }
 
-new EventSource('/api/events').addEventListener('changed', () => void load());
+if (!views) new EventSource('/api/events').addEventListener('changed', () => void load());
 void load();
