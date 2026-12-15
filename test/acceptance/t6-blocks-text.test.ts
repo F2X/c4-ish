@@ -49,7 +49,16 @@ describe('correct the blocks in the text', () => {
 
     assert.equal(await readFile(blocksFile(folder), 'utf8'), text);
   });
-  it.todo("should leave R14 in the blocks text when the author renumbers R14 to R23 in pic_programmer and the project is reopened · REQ-VUE-rr3p");
+  it("should leave R14 in the blocks text when the author renumbers R14 to R23 in pic_programmer and the project is reopened · REQ-VUE-rr3p", async () => {
+    const { folder, text } = await correctedPicProgrammer((draft) => draft);
+    await renumber(folder, SHEET, { R14: 'R23' });
+
+    await startProject(folder);
+
+    const reread = await readFile(blocksFile(folder), 'utf8');
+    assert.equal(reread, text);
+    assert.match(reread, /\bR14\b/);
+  });
   it.todo("should leave the blocks text unchanged when the author swaps the numbers of R14 (in Power) and R20 (in Sensor) and the project is reopened · REQ-VUE-rr3p");
   it.todo("should find the correction again when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-ymes");
   it.todo("should show R14 in its new block when the user moved R14 of pic_programmer to another block in the text, saved and reopened · REQ-VUE-df84");
