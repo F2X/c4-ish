@@ -23,6 +23,8 @@ async function fingerprints(folder: string): Promise<Map<string, string>> {
   return new Map(entries);
 }
 
+const PIC_PROGRAMMER_MOUNTING_HOLES = ['P101', 'P102', 'P103', 'P104', 'P105', 'P106'];
+
 async function referencesInFiles(folder: string, fileNames: string[]): Promise<string[]> {
   const sources = await Promise.all(fileNames.map((fileName) => readFile(`${fixture(folder)}/${fileName}`, 'utf8')));
   return [...new Set(sources.flatMap((source) => [...source.matchAll(/\(reference "([^"]+)"\)/g)].map((match) => match[1]!)))];
@@ -113,7 +115,7 @@ describe('open a project and see its sheet blocks', () => {
 
     const shown = board.root.blocks.flatMap((block) => block.components.map((component) => component.reference));
     assert.equal(new Set(shown).size, shown.length);
-    assert.deepEqual(shown.sort(), inFiles.filter((reference) => !reference.startsWith('#')).sort());
+    assert.deepEqual(shown.sort(), inFiles.filter((reference) => !reference.startsWith('#') && !PIC_PROGRAMMER_MOUNTING_HOLES.includes(reference)).sort());
   });
   it("should neither count nor list the PWR_FLAG symbols when pic_programmer, which has PWR_FLAG on GND and on VPP, is opened · REQ-VUE-w5w7", async () => {
     const folder = fixture('pic_programmer');

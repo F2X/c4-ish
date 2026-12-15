@@ -1,4 +1,4 @@
-import { type Net, readNets } from './nets.ts';
+import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type Schematic, readSchematic } from './schematic.ts';
 
 export interface Component {
@@ -51,7 +51,7 @@ function formatMarks(format: number): string[] {
   return format > KICAD_9_FORMAT && format < KICAD_10_FORMAT ? ['Development version'] : [];
 }
 
-const isComponentReference = (reference: string) => !reference.startsWith('#');
+const hasOnlyNoConnectPins = (symbol: SymbolState | undefined) => (symbol?.pins ?? []).every((pin) => pin.isNoConnect);
 
 const referenceOfPin = (pin: string) => pin.slice(0, pin.lastIndexOf('.'));
 
@@ -109,10 +109,17 @@ class SheetReader {
   readonly #sources: ReadonlyMap<string, string>;
   readonly #schematics = new Map<string, Schematic>();
   readonly #nets: readonly Net[];
+  readonly #circuit: Circuit;
 
-  constructor(sources: ReadonlyMap<string, string>, nets: readonly Net[]) {
+  constructor(sources: ReadonlyMap<string, string>, circuit: Circuit) {
     this.#sources = sources;
-    this.#nets = nets;
+    this.#circuit = circuit;
+    this.#nets = circuit.nets;
+  }
+
+  #isComponent(reference: string, isInBom: boolean): boolean {
+    if (reference.startsWith('#')) return false;
+    return isInBom || !hasOnlyNoConnectPins(this.#circuit.symbols.get(reference));
   }
 
   schematic(fileName: string): Schematic {
@@ -129,7 +136,7 @@ class SheetReader {
     const byReference = new Map<string, Component>();
     for (const symbol of schematic.symbols) {
       const instance = symbol.instances.find((candidate) => candidate.path === instancePath);
-      if (instance && isComponentReference(instance.reference)) {
+      if (instance && this.#isComponent(instance.reference, symbol.isInBom)) {
         byReference.set(instance.reference, { reference: instance.reference, value: symbol.value });
       }
     }
@@ -163,7 +170,7 @@ class SheetReader {
 }
 
 export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>): Board {
-  const reader = new SheetReader(sources, readNets(rootFileName, sources));
+  const reader = new SheetReader(sources, readCircuit(rootFileName, sources));
   const schematic = reader.schematic(rootFileName);
   const root = reader.level(schematic, `/${schematic.uuid}`, [name]);
   const blocks = root.blocks.length > 0 ? root.blocks : [reader.block(OUTSIDE_SUB_SHEETS, reader.ownComponents(schematic, `/${schematic.uuid}`))];

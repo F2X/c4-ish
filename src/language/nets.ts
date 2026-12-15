@@ -15,6 +15,23 @@ export interface Net {
   readonly names: readonly NetName[];
 }
 
+export interface PinState {
+  readonly pin: string;
+  readonly isNoConnect: boolean;
+  readonly isConnected: boolean;
+}
+
+export interface SymbolState {
+  readonly reference: string;
+  readonly isInBom: boolean;
+  readonly pins: readonly PinState[];
+}
+
+export interface Circuit {
+  readonly nets: readonly Net[];
+  readonly symbols: ReadonlyMap<string, SymbolState>;
+}
+
 interface Point {
   readonly x: number;
   readonly y: number;
@@ -57,6 +74,7 @@ interface LibraryPin {
   readonly unit: number;
   readonly bodyStyle: number;
   readonly isPowerInput: boolean;
+  readonly isNoConnect: boolean;
   readonly hiddenPowerName?: string;
 }
 
@@ -76,7 +94,7 @@ function readLibrary(root: SexprList): Map<string, { pins: LibraryPin[]; isPower
         const isHidden = valueOf(childNamed(pin, 'hide')) === 'yes' || pin.items.some((item) => item.kind === 'atom' && item.raw === 'hide');
         const type = pin.items[1]?.kind === 'atom' ? pin.items[1].raw : '';
         const pinName = valueOf(childNamed(pin, 'name')) ?? '';
-        pins.push({ x, y, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
+        pins.push({ x, y, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', isNoConnect: type === 'no_connect', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
       }
     }
     const power = childNamed(symbol, 'power');
@@ -106,8 +124,14 @@ const isOnSegment = (point: Point, start: Point, end: Point) =>
   point.y >= Math.min(start.y, end.y) && point.y <= Math.max(start.y, end.y);
 
 export function readNets(rootFileName: string, sources: ReadonlyMap<string, string>): Net[] {
+  return [...readCircuit(rootFileName, sources).nets];
+}
+
+export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {
   const union = new UnionFind();
   const pinNodes = new Set<string>();
+  const noConnectNodes = new Set<string>();
+  const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
   const nameAt = (node: string, kind: NetNameKind, name: string, instancePath: string) => names.push({ node, name: { kind, name, instancePath } });
   const parsed = new Map<string, SexprList>();
@@ -142,6 +166,7 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
       for (const [start, end, id] of segments) if (isOnSegment(point, start, end)) union.union(id, pointNode(point));
     };
     for (const junction of childrenNamed(root, 'junction')) joinMiddle(atOf(junction).point);
+    for (const marker of childrenNamed(root, 'no_connect')) noConnectNodes.add(pointNode(atOf(marker).point));
 
     for (const label of childrenNamed(root, 'label')) {
       const { point } = atOf(label);
@@ -194,6 +219,7 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
         const pinNode = `pin|${referenceName}.${pin.number}`;
         pinNodes.add(pinNode);
         union.union(pinNode, pointNode(point));
+        placedPins.push({ reference: referenceName, pin: `${referenceName}.${pin.number}`, pointNode: pointNode(point), isNoConnect: pin.isNoConnect, isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no' });
       }
     }
 
@@ -221,5 +247,21 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
   };
   for (const pinNode of pinNodes) groupOf(pinNode).pins.push(pinNode.slice('pin|'.length));
   for (const { node, name } of names) groupOf(node).names.push(name);
-  return [...groups.values()].filter((group) => group.pins.length > 0).map((group) => ({ pins: group.pins.sort(), names: group.names }));
+  const isPowerName = (name: NetName) => name.kind === 'power' || name.kind === 'hidden-power';
+  const symbols = new Map<string, { reference: string; isInBom: boolean; pins: Map<string, PinState> }>();
+  for (const placed of placedPins) {
+    const group = groupOf(`pin|${placed.pin}`);
+    let symbol = symbols.get(placed.reference);
+    if (!symbol) symbols.set(placed.reference, (symbol = { reference: placed.reference, isInBom: placed.isInBom, pins: new Map() }));
+    const previous = symbol.pins.get(placed.pin);
+    symbol.pins.set(placed.pin, {
+      pin: placed.pin,
+      isNoConnect: (previous?.isNoConnect ?? false) || placed.isNoConnect || noConnectNodes.has(placed.pointNode),
+      isConnected: group.pins.length > 1 || group.names.some(isPowerName),
+    });
+  }
+  return {
+    nets: [...groups.values()].filter((group) => group.pins.length > 0).map((group) => ({ pins: group.pins.sort(), names: group.names })),
+    symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()] }])),
+  };
 }

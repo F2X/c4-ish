@@ -13,6 +13,7 @@ export interface SymbolInstance {
 
 export interface PlacedSymbol {
   readonly value: string;
+  readonly isInBom: boolean;
   readonly instances: readonly SymbolInstance[];
 }
 
@@ -66,7 +67,7 @@ function readInstances(symbol: SexprList): SymbolInstance[] {
 }
 
 function readSymbol(symbol: SexprList): PlacedSymbol {
-  return { value: property(symbol, 'Value') ?? '', instances: readInstances(symbol) };
+  return { value: property(symbol, 'Value') ?? '', isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no', instances: readInstances(symbol) };
 }
 
 export function readSchematic(source: string): Schematic {
