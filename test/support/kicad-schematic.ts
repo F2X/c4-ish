@@ -5,7 +5,9 @@ import { join } from 'node:path';
 export type Position = readonly [number, number];
 
 export interface SheetDraft {
-  readonly components?: readonly { readonly reference: string; readonly at: Position }[];
+  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' }[];
+  readonly powers?: readonly { readonly name: string; readonly at: Position }[];
+  readonly noConnects?: readonly Position[];
   readonly wires?: readonly (readonly [number, number, number, number])[];
   readonly junctions?: readonly Position[];
   readonly labels?: readonly { readonly name: string; readonly at: Position; readonly kind?: 'label' | 'global_label' | 'hierarchical_label' }[];
@@ -18,21 +20,37 @@ export interface SubSheetDraft {
   readonly content: SheetDraft;
 }
 
-const TWO_PIN_SYMBOL = `(symbol "test:R"
+const LIBRARY = `(symbol "test:R"
       (symbol "R_1_1"
         (pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
-        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))))`;
+        (pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))))
+    (symbol "test:IC"
+      (symbol "IC_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27) (name "IN") (number "1"))
+        (pin no_connect line (at 5.08 2.54 180) (length 1.27) (name "NC") (number "2"))
+        (pin no_connect line (at 5.08 0 180) (length 1.27) (name "NC") (number "3"))
+        (pin no_connect line (at 5.08 -2.54 180) (length 1.27) (name "NC") (number "4"))))
+    (symbol "test:PWR" (power)
+      (symbol "PWR_0_1"
+        (pin power_in line (at 0 0 90) (length 0) (hide yes) (name "~") (number "1"))))`;
 
 let uuidCounter = 0;
 const nextUuid = () => `00000000-0000-4000-8000-${String((uuidCounter += 1)).padStart(12, '0')}`;
 
 function sheetSource(draft: SheetDraft, uuid: string, instancePath: string, project: string, files: Map<string, string>): string {
-  const lines: string[] = [`(kicad_sch (version 20260306) (generator "test") (uuid "${uuid}")`, `  (lib_symbols ${TWO_PIN_SYMBOL})`];
+  const lines: string[] = [`(kicad_sch (version 20260306) (generator "test") (uuid "${uuid}")`, `  (lib_symbols ${LIBRARY})`];
   for (const component of draft.components ?? []) {
-    lines.push(`  (symbol (lib_id "test:R") (at ${component.at[0]} ${component.at[1]} 0) (unit 1) (uuid "${nextUuid()}")
+    lines.push(`  (symbol (lib_id "test:${component.symbol ?? 'R'}") (at ${component.at[0]} ${component.at[1]} 0) (unit 1) (uuid "${nextUuid()}")
     (property "Reference" "${component.reference}") (property "Value" "R")
     (instances (project "${project}" (path "${instancePath}" (reference "${component.reference}") (unit 1)))))`);
   }
+  (draft.powers ?? []).forEach((power, index) => {
+    const reference = `#PWR${String(index + 1).padStart(2, '0')}`;
+    lines.push(`  (symbol (lib_id "test:PWR") (at ${power.at[0]} ${power.at[1]} 0) (unit 1) (uuid "${nextUuid()}")
+    (property "Reference" "${reference}") (property "Value" "${power.name}")
+    (instances (project "${project}" (path "${instancePath}" (reference "${reference}") (unit 1)))))`);
+  });
+  for (const [x, y] of draft.noConnects ?? []) lines.push(`  (no_connect (at ${x} ${y}) (uuid "${nextUuid()}"))`);
   for (const [x1, y1, x2, y2] of draft.wires ?? []) lines.push(`  (wire (pts (xy ${x1} ${y1}) (xy ${x2} ${y2})) (uuid "${nextUuid()}"))`);
   for (const [x, y] of draft.junctions ?? []) lines.push(`  (junction (at ${x} ${y}) (uuid "${nextUuid()}"))`);
   for (const label of draft.labels ?? []) lines.push(`  (${label.kind ?? 'label'} "${label.name}" (at ${label.at[0]} ${label.at[1]} 0) (uuid "${nextUuid()}"))`);

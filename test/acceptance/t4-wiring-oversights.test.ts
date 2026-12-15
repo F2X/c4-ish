@@ -8,11 +8,19 @@ const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}
 
 const listedReferences = (board: Board) => board.root.blocks.flatMap((block) => block.components.map((component) => component.reference));
 
+const flagsOf = (board: Board) => board.root.blocks.flatMap((block) => block.flags);
+
 const MOUNTING_HOLES = ['P5', 'P6', 'P7', 'P8'];
 
 describe('spot wiring oversights', () => {
   it.todo("should not flag the part \"Unconnected\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-bftj");
-  it.todo("should not flag P5 to P8 \"Unconnected\" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · REQ-VUE-bftj");
+  it("should not flag P5 to P8 \"Unconnected\" when the mounting holes P5 to P8 of ecc83 have their single pin marked no connect · REQ-VUE-bftj", async () => {
+    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+
+    const flags = flagsOf(board);
+
+    assert.deepEqual(flags.filter((flag) => flag.reference !== undefined && MOUNTING_HOLES.includes(flag.reference)), []);
+  });
   it.todo("should not flag the part \"Unconnected pin\" when a metal standoff has its two pins marked no connect by the author · REQ-VUE-es47");
   it.todo("should not count the three pins in an \"Unconnected pin\" flag when an integrated circuit has three pins of library type no connect, unmarked and unwired · REQ-VUE-es47");
   it("should neither count, nor list, nor flag P5 to P8 when ecc83 is opened with its four mounting holes P5 to P8 · REQ-VUE-we3m", async () => {
