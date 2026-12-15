@@ -1,0 +1,68 @@
+import { Graphviz } from '@hpcc-js/wasm-graphviz';
+import type { Board, Level } from '../language/board.ts';
+
+export interface PlacedBlock {
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface PlacedLink {
+  readonly blocks: readonly [string, string];
+  readonly points: readonly (readonly [number, number])[];
+}
+
+export interface PlacedLevel {
+  readonly path: readonly string[];
+  readonly width: number;
+  readonly height: number;
+  readonly blocks: readonly PlacedBlock[];
+  readonly links: readonly PlacedLink[];
+}
+
+interface GraphvizJson {
+  readonly bb: string;
+  readonly objects?: readonly { readonly _gvid: number; readonly pos: string; readonly width: string; readonly height: string }[];
+  readonly edges?: readonly { readonly tail: number; readonly head: number; readonly pos: string }[];
+}
+
+const POINTS_PER_INCH = 72;
+const BLOCK_HEIGHT = 76;
+const blockWidth = (name: string) => Math.max(170, name.length * 8 + 40);
+
+const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
+
+function dotOf(level: Level): string {
+  const index = new Map(level.blocks.map((block, position) => [block.name, position]));
+  const nodes = level.blocks.map(
+    (block, position) => `  b${position} [width=${blockWidth(block.name) / POINTS_PER_INCH}, height=${BLOCK_HEIGHT / POINTS_PER_INCH}];`,
+  );
+  const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])};`);
+  return ['graph {', '  graph [rankdir=LR, nodesep=0.7, ranksep=1.6];', '  node [shape=box, fixedsize=true, label=""];', ...nodes, ...edges, '}'].join('\n');
+}
+
+const pair = (text: string): [number, number] => {
+  const [x, y] = text.split(',').map(Number);
+  return [x!, y!];
+};
+
+function place(graphviz: Graphviz, level: Level): PlacedLevel {
+  const json = JSON.parse(graphviz.layout(dotOf(level), 'json', 'dot')) as GraphvizJson;
+  const [, , width, height] = json.bb.split(',').map(Number) as [number, number, number, number];
+  const flip = ([x, y]: [number, number]): [number, number] => [x, height - y];
+  const blocks = (json.objects ?? []).map((object): PlacedBlock => {
+    const [x, y] = flip(pair(object.pos));
+    return { name: level.blocks[object._gvid]!.name, x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+  });
+  const links = (json.edges ?? []).map(
+    (edge, position): PlacedLink => ({ blocks: level.links[position]!.blocks, points: edge.pos.split(' ').map((point) => flip(pair(point))) }),
+  );
+  return { path: level.path, width, height, blocks, links };
+}
+
+export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
+  const graphviz = await Graphviz.load();
+  return levelsOf(board.root).map((level) => place(graphviz, level));
+}
