@@ -10,5 +10,14 @@
   },
   "targets": {
     "current": "V1"
+  },
+  "tests": {
+    "acceptance": {
+      "runner": "node",
+      "globs": [
+        "test/**/*.test.ts"
+      ],
+      "pending": "it.todo"
+    }
   }
 }
