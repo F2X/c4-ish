@@ -111,7 +111,27 @@ describe('see the links between blocks', () => {
     assert.notEqual(sda, netOf(nets, 'R2.1'));
     assert.deepEqual(sda?.names.map((name) => name.name), ['SDA']);
   });
-  it.todo("should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · REQ-VUE-jgn6");
+  it("should connect nothing when the end of the wire EN rests on the middle of the wire PWR_EN without a junction dot · REQ-VUE-jgn6", async () => {
+    const nets = await netsOfDraft({
+      components: [
+        { reference: 'R1', at: [0, 3.81] },
+        { reference: 'R2', at: [20, 23.81] },
+      ],
+      wires: [
+        [0, 0, 40, 0],
+        [20, 20, 20, 0],
+      ],
+      labels: [
+        { name: 'PWR_EN', at: [40, 0] },
+        { name: 'EN', at: [20, 20] },
+      ],
+    });
+
+    const enable = netOf(nets, 'R2.1');
+
+    assert.notEqual(enable, netOf(nets, 'R1.1'));
+    assert.deepEqual(enable?.names.map((name) => name.name), ['EN']);
+  });
   it("should connect the label to that wire when the label VPP_ON of pic_programmer lies on the middle of a wire on the root sheet · REQ-VUE-6dzb", async () => {
     const nets = await netsOf('pic_programmer', 'pic_programmer.kicad_sch');
 
