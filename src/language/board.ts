@@ -309,7 +309,7 @@ class SheetReader {
     });
     if (sheetBlocks.length === 0) return { path, blocks: [], links: [] };
     const outside = this.ownComponents(schematic, instancePath);
-    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside)] : sheetBlocks;
+    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS]))] : sheetBlocks;
     return { path, blocks, links: linksBetween(blocks, this.#nets) };
   }
 }
