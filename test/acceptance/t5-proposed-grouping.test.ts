@@ -134,7 +134,14 @@ describe('receive a proposed grouping', () => {
     assert.ok(block.powerNets.includes('VCC'));
     assert.ok(block.powerNets.includes('GND'));
   });
-  it.todo("should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · REQ-VUE-43pv");
+  it("should propose no grouping and show the component list when the user opens pic_sockets of pic_programmer, a sheet block with neither sub-sheet nor group · REQ-VUE-43pv", async () => {
+    const board = await openProject(fixture('pic_programmer'));
+
+    const sockets = openBlock(board.root, 'pic_sockets');
+
+    assert.deepEqual(sockets.blocks, []);
+    assert.equal(board.root.blocks.find((block) => block.name === 'pic_sockets')?.components.length, 7);
+  });
   it.todo("should propose a grouping of its components marked \"Proposed\" when the user opens \"Outside sub-sheets\" of a root sheet with 3 sub-sheets and 40 components placed on it · REQ-VUE-ke63");
   it.todo("should show U1 · ECC83 marked \"Proposed\" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · REQ-VUE-j9t0");
   it.todo("should invent no signal name when the tool proposes 4 blocks on a single-sheet board of 30 components with no group · REQ-VUE-180t");
