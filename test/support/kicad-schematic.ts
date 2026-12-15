@@ -6,6 +6,8 @@ export type Position = readonly [number, number];
 
 export interface SheetDraft {
   readonly title?: string;
+  readonly revision?: string;
+  readonly date?: string;
   readonly notes?: readonly { readonly text: string; readonly at: Position }[];
   readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q' | 'POWERED' | 'GROUNDED'; readonly value?: string; readonly unit?: number }[];
   readonly powers?: readonly { readonly name: string; readonly at: Position }[];
@@ -54,7 +56,8 @@ const nextUuid = () => `00000000-0000-4000-8000-${String((uuidCounter += 1)).pad
 
 function sheetSource(draft: SheetDraft, uuid: string, instancePath: string, project: string, files: Map<string, string>): string {
   const lines: string[] = [`(kicad_sch (version 20260306) (generator "test") (uuid "${uuid}")`, `  (lib_symbols ${LIBRARY})`];
-  if (draft.title !== undefined) lines.push(`  (title_block (title "${draft.title}"))`);
+  const titleBlock = Object.entries({ title: draft.title, date: draft.date, rev: draft.revision }).flatMap(([field, value]) => (value === undefined ? [] : [`(${field} "${value}")`]));
+  if (titleBlock.length > 0) lines.push(`  (title_block ${titleBlock.join(' ')})`);
   for (const note of draft.notes ?? []) lines.push(`  (text "${note.text}" (at ${note.at[0]} ${note.at[1]} 0) (uuid "${nextUuid()}"))`);
   for (const component of draft.components ?? []) {
     lines.push(`  (symbol (lib_id "test:${component.symbol ?? 'R'}") (at ${component.at[0]} ${component.at[1]} 0) (unit ${component.unit ?? 1}) (uuid "${nextUuid()}")
