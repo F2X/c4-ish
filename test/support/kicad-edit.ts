@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 export async function copyFixture(name: string): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), `c4-ish-${name}-`));
-  await cp(join(import.meta.dirname, '..', 'fixtures', name), folder, { recursive: true });
+  await cp(join(import.meta.dirname, '..', 'fixtures', name), folder, { recursive: true, filter: (source) => !/(\.blocks|\.c4-ish)$/.test(source) });
   return folder;
 }
 
@@ -50,4 +50,11 @@ export const removeSymbol = (folder: string, file: string, reference: string) =>
   editSheet(folder, file, (source) => {
     const [start, end] = symbolSpan(source, reference);
     return `${source.slice(0, start)}${source.slice(end + 1)}`;
+  });
+
+export const changeValue = (folder: string, file: string, reference: string, value: string) =>
+  editSheet(folder, file, (source) => {
+    const [start, end] = symbolSpan(source, reference);
+    const symbol = source.slice(start, end).replace(/\(property "Value" "[^"]*"/, `(property "Value" "${value}"`);
+    return `${source.slice(0, start)}${symbol}${source.slice(end)}`;
   });
