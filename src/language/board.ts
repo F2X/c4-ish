@@ -59,6 +59,7 @@ export interface Board {
   readonly root: Level;
   readonly proposal?: Level;
   readonly summary: readonly SummaryLine[];
+  readonly textWarnings: readonly string[];
 }
 
 const CHECKS: readonly Check[] = ['Unconnected', 'Unconnected pin', 'No power'];
@@ -175,10 +176,15 @@ export function linksBetween(blocks: readonly Pick<Block, 'name' | 'components'>
   return [...links.values()];
 }
 
-function groupsOfText(components: readonly Component[], text: readonly TextBlock[]): Group[] {
+function groupsOfText(components: readonly Component[], text: readonly TextBlock[], isSheetEdit: (block: TextBlock) => boolean, warnings: string[]): Group[] {
   const byName = new Map(components.map((component) => [component.reference, component]));
   const placed = new Set<string>();
-  const groups = text.map((block): Group => {
+  const editable = text.filter((block) => {
+    if (!isSheetEdit(block)) return true;
+    warnings.push(`Sheet block: follows the schematic (block "${block.name}" of the text ignored)`);
+    return false;
+  });
+  const groups = editable.map((block): Group => {
     const members = block.references.flatMap((reference) => {
       const component = byName.get(reference);
       if (!component || placed.has(reference)) return [];
@@ -211,6 +217,7 @@ class SheetReader {
   }
 
   readonly isPowerMarked: boolean;
+  readonly textWarnings: string[] = [];
 
   #isComponent(reference: string, isInBom: boolean): boolean {
     if (reference.startsWith('#')) return false;
@@ -259,7 +266,7 @@ class SheetReader {
     return this.#circuit.symbols.get(reference)?.pins.length ?? 0;
   }
 
-  proposal(components: readonly Component[], path: readonly string[], text?: readonly TextBlock[]): Level {
+  proposal(components: readonly Component[], path: readonly string[], text?: readonly TextBlock[], sheetNames: readonly string[] = []): Level {
     const references = new Set(components.map((component) => component.reference));
     const parent = new Map([...references].map((reference) => [reference, reference]));
     const root = (reference: string): string => {
@@ -291,7 +298,9 @@ class SheetReader {
       }),
       { name: UNGROUPED, isProposed: true, members: components.filter((component) => !onSignal.has(component.reference)) },
     ];
-    const groups = text ? groupsOfText(components, text) : drafted;
+    const isSheetEdit = (block: TextBlock) =>
+      sheetNames.includes(block.name) || block.references.some((reference) => !references.has(reference) && this.#circuit.symbols.has(reference));
+    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings) : drafted;
     const blocks = groups
       .filter((group) => group.members.length > 0)
       .map((group): Block => ({
@@ -310,7 +319,7 @@ class SheetReader {
     });
     if (sheetBlocks.length === 0) return { path, blocks: [], links: [] };
     const outside = this.ownComponents(schematic, instancePath);
-    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS], text))] : sheetBlocks;
+    const blocks = outside.length > 0 ? [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(outside, [...path, OUTSIDE_SUB_SHEETS], text, schematic.sheets.map((sheet) => sheet.name)))] : sheetBlocks;
     return { path, blocks, links: linksBetween(blocks, this.#nets) };
   }
 }
@@ -322,7 +331,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(reader.ownComponents(schematic, `/${schematic.uuid}`), sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
-  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked) };
+  return { name, format: schematic.format, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: summaryOf(root, reader.isPowerMarked), textWarnings: reader.textWarnings };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
