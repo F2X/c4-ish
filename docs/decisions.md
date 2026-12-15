@@ -187,3 +187,12 @@ Consequences:
 - `src/language/` imports nothing from `src/command/` or `src/page/`, and does no file or network access: it is the unit D1 keeps separate.
 - The fixtures are taken fresh from the KiCad `10.0` branch, never from earlier work copies, with the licence and the source commit noted next to them.
 - Acceptance tests carry the anchors of the rules they illustrate in their titles.
+
+## D8 · File name of the blocks text · 2026-12-15 · decided (PM: `<project>.blocks`)
+
+Decision: the blocks text of a project is the file `<project>.blocks` in the project folder, next to `<project>.kicad_pro`, for example `pic_programmer.blocks` or `ecc83-pp.blocks`.
+
+Consequences:
+
+- A folder holding several projects (ecc83 holds `ecc83-pp` and `ecc83-pp_v2`) keeps one blocks text per project, with no clash.
+- The state folder `.c4-ish/` (D6) sits next to these files.
