@@ -225,6 +225,16 @@ function signalOf(net: Net): Signal {
   return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
+const pinNumberOf = (pin: string) => pin.slice(pin.lastIndexOf('.') + 1);
+const inPinOrder = (first: string, second: string) => inReferenceOrder(referenceOfPin(first), referenceOfPin(second)) || inReferenceOrder(pinNumberOf(first), pinNumberOf(second));
+const firstPinOf = (signal: Signal) => [...signal.pins].sort(inPinOrder)[0] ?? '';
+const byFirstPin = (first: Signal, second: Signal) => inPinOrder(firstPinOf(first), firstPinOf(second));
+
+function unnamedInReferenceOrder(selection: readonly Signal[]): Signal[] {
+  const unnamed = selection.filter((signal) => signal.name === undefined).sort(byFirstPin);
+  return selection.map((signal) => (signal.name === undefined ? unnamed.shift()! : signal));
+}
+
 type BlockMembers = Pick<Block, 'name' | 'components'>;
 
 interface CarriedNet {
@@ -263,7 +273,7 @@ export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net
       }
     }
   }
-  return [...links.values()];
+  return [...links.values()].map((link) => ({ ...link, selection: unnamedInReferenceOrder(link.selection) }));
 }
 
 function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[]): Group[] {
