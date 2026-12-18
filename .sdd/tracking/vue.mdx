@@ -190,8 +190,8 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: 
 
 | Slice | Test title | State | Observed on |
 |---|---|---|---|
-| T5 | should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-296b] | ⏳ Pending | user: the page (`viewOf`) |
-| T5 | should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101 · [REQ-VUE-ysd7] | ⏳ Pending | user: the page (`viewOf`) |
+| T5 | should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-296b] | ✅ Implemented | user: the page (`viewOf`) |
+| T5 | should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101 · [REQ-VUE-ysd7] | ✅ Implemented | user: the page (`viewOf`) |
 | T18 | should list for +12V the 5 blocks ampli_ht_vertical, ampli_ht_horizontal, D101 · 1N4007, U101 · 78L05, "Ungrouped", with `supplies +12V` · [REQ-VUE-3pya] | ⏳ Pending | user: the page (`viewOf`) |
 | T18 | should list for VCC_PIC pic_sockets, U2 · 74HC125, D12 · YELLOW-LED, "Ungrouped", with `supplies VCC_PIC` · [REQ-VUE-3pya] | ⏳ Pending | user: the page (`viewOf`) |
 | T18 | should list "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6" for ecc83-pp · [REQ-VUE-zjms] | ⏳ Pending | user: the page (`viewOf`) |
@@ -1244,7 +1244,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Code T5 reopened, test first, then its demo review.
+Demo review of T5 reopened: `ok`, or what surprises you, in your own words.
+
+T5 reopened coded on 2026-12-18 (c38d9ce red, 08b74ae green): `sdd check contract --slice T5` exit 0 without `--listed`, 190 tests pass, typecheck exit 0. Demo played on a copy of complex_hierarchy (static page): `U101 · 78L05` is its own proposed block, `VCC` arrow to `U102 · ICL7660`, "Ungrouped (5)" with "Power only (5)". Seen also, asked by no rule of T5: a second `VCC` arrow from `U101` to "Ungrouped"; the "Ungrouped" block is cut at the right edge of the diagram at 800 px wide.
 
 Test lists of T5 reopened and T18–T20 answered by the PM on 2026-12-18 (`ok pour tout`): 9 pending tests, 2 older titles rewritten, demo of T18 corrected to 5 blocks.
 
