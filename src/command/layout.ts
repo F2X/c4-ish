@@ -56,7 +56,20 @@ export interface PlacedLevel {
   readonly links: readonly PlacedLink[];
   readonly sharedSignals: readonly PlacedSharedSignal[];
   readonly supplies: readonly PlacedSupply[];
+  readonly exchanges: readonly Exchange[];
 }
+
+export interface Exchange {
+  readonly between: string;
+  readonly exchanged: string;
+}
+
+const signalsOf = (link: Link) => [...link.signals, ...(link.unnamedSignals > 0 ? [`${link.unnamedSignals} unnamed`] : [])].join(', ');
+
+const exchangesOf = (level: Level): Exchange[] => [
+  ...level.links.map((link) => ({ between: link.blocks.join(' — '), exchanged: signalsOf(link) })),
+  ...level.supplies.map((supply) => ({ between: `${supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
+];
 
 interface GraphvizJson {
   readonly bb: string;
@@ -204,7 +217,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     const lines = [...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
     return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
-  return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies };
+  return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies, exchanges: exchangesOf(level) };
 }
 
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {

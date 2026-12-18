@@ -311,6 +311,20 @@ function checks(level: Level): HTMLElement {
   return panel;
 }
 
+function exchangesTable(placed: PlacedLevel): HTMLElement {
+  const table = element('table', undefined, 'exchanges');
+  table.append(element('caption', 'Exchanges at this level'));
+  const head = element('tr');
+  head.append(element('th', 'Between'), element('th', 'Exchanged'));
+  table.append(head);
+  for (const row of placed.exchanges) {
+    const line = element('tr');
+    line.append(element('td', row.between), element('td', row.exchanged));
+    table.append(line);
+  }
+  return table;
+}
+
 function render(): void {
   const level = levelAt(path) ?? view.board.root;
   path = level.path;
@@ -330,6 +344,7 @@ function render(): void {
   if (placed && level.blocks.length > 0) canvas.append(drawLevel(level, placed));
   else canvas.append(element('p', 'No block at this level.', 'empty'));
   if (level.notice) canvas.append(element('p', level.notice, 'notice'));
+  if (placed && placed.exchanges.length > 0) canvas.append(exchangesTable(placed));
   main.append(canvas);
   const side = element('aside');
   const selection = selectionPanel(level);
