@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T26.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T27.
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
@@ -240,6 +240,8 @@ Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The sli
 | T25 | The components of the sheet that no split block names go to "Ungrouped", as in a proposal | A sheet opened onto blocks must still show each of its components | 23 components of ampli_ht_vertical in "Ungrouped" |
 | T25 | A block that mixes components of a sheet with components from elsewhere is still a move into a sheet block, ignored with "Sheet block" | Keeps [REQ-VUE-9k6v] and its test (R14 moved into pic_sockets) | `block "Sockets"` with the 7 components of pic_sockets and R14 |
 | T25 | Seen at the demo, not asked by any rule: the "No power" information of "Low-pass filter" is listed twice under Checks, once per use | Both uses name the block the same; to look at in the final review | ampli_ht_horizontal, Checks panel |
+| T26 | A row has two columns, Between and Exchanged; a link reads `A — B`, a rail reads `sources → receivers` with the rail label | The table repeats what the drawing shows, link and rail alike | `Outside sub-sheets → ampli_ht_vertical, ampli_ht_horizontal` · `⚡ -VAA` |
+| T26 | The table sits under the diagram, in the drawing area, titled "Exchanges at this level"; a level with no exchange shows no table until its sentence comes with [REQ-VUE-3p6h] | [REQ-VUE-wxd9] says "under the diagram" | complex_hierarchy root |
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
@@ -251,7 +253,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 | T23 · see which way a connector carries its signals, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: in pic_programmer with `connector J1 in`, an arrowhead on U2 at the end of the link from J1, and at the root an arrowhead on pic_sockets) | With `connector J1 in` in pic_programmer, the link of `J1 · DB9-FEMAL` to `U2 · 74HC125` has an arrowhead leaving `J1`. | [REQ-VUE-w64q], [REQ-VUE-vfbx] |
 | T24 · tell what kind of function a block is, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: "⚡ Power supply" in bold under the name of U101 · 78L05, no category on the other boxes) | With `category power` under the block of `U101`, its box shows "⚡ Power supply". | [REQ-VUE-1b37], [REQ-VUE-tjs1] |
 | T25 · open the inside of an amplifier, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: ampli_ht_horizontal opens onto "Low-pass filter" (6, small line C301 · 15nF) and "Ungrouped", linked by Vpil_0_3,3V, PIEZO_IN and 1 unnamed) | A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`. | [REQ-VUE-bf2q], [REQ-VUE-43pv] |
-| T26 · read the exchanges of a level | Under the root diagram of complex_hierarchy, a table lists the links, then the rail `-VAA`. | [REQ-VUE-wxd9] |
+| T26 · read the exchanges of a level, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: under the root diagram of complex_hierarchy, the table 'Exchanges at this level' with one row: Outside sub-sheets → ampli_ht_vertical, ampli_ht_horizontal · ⚡ -VAA) | Under the root diagram of complex_hierarchy, a table lists the links, then the rail `-VAA`. | [REQ-VUE-wxd9] |
 | T27 · be told a description line is mistyped | A second `purpose`, `category filter`, a second `category`, an empty `purpose` or a `category` on an empty block each give their warning, and two `role` lines read as one role. | [REQ-VUE-h7fd], [REQ-VUE-pnnh], [REQ-VUE-fs5h], [REQ-VUE-9jv5], [REQ-VUE-9pah], [REQ-VUE-mqna] |
 | T28 · describe a sheet and its split | `category signal` shows under `ampli_ht_vertical`, and the category of "Low-pass filter" also shows in `ampli_ht_horizontal`. | [REQ-VUE-zv4b], [REQ-VUE-a2t8] |
 | T29 · be told a split is mistyped | `R302` in a split written with `R2xx` references gives "Other use of the sheet". | [REQ-VUE-q4mf], [REQ-VUE-rr36] |
@@ -305,6 +307,15 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T25 | should open ampli_ht_vertical onto "Low-pass filter" with R201 to C203 when the blocks text of complex_hierarchy splits ampli_ht.kicad_sch with them · [REQ-VUE-bf2q] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T25 | should open ampli_ht_horizontal onto "Low-pass filter" with R301 to C303, the components at the same place, when the split is written with R201 to C203 · [REQ-VUE-bf2q] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T25 | should draw "Low-pass filter" and "Ungrouped" inside ampli_ht_vertical, with no proposed block and no warning, when the blocks text splits ampli_ht.kicad_sch · [REQ-VUE-43pv] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T26 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-wxd9]. Commits e679658 red, 9661adf green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T26 | should list under the root diagram of complex_hierarchy one row for the rail -VAA from "Outside sub-sheets" to both amplifiers · [REQ-VUE-wxd9] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T26 | should list in "Outside sub-sheets" of pic_programmer the link of U2 · 74HC125 and J1 · DB9-FEMAL with its signals, then the rail VCC from U3 · 7805 · [REQ-VUE-wxd9] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 
 ### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
