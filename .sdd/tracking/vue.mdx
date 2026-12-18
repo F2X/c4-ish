@@ -228,7 +228,7 @@ Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in th
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
-PM review of 2026-12-18, risky choices first. Confirmed as is: T30 (the root link loses its arrowhead with `connector J1 in`, [REQ-VUE-s01v]), T32 ("No component" on a text block whose components were removed), T27 (a second `connector` counts across the whole text). Corrected: T35, `both` mixed with `in` or `out` gives no arrowhead and "Directions disagree", `both` with `both` keeps two (9d9dc40, b244ab2); T25, an identical Checks line shows once (5867fdf, f12a165); T36, the [REQ-VUE-nw0y] test deletes the sheet `ampli_ht_horizontal` as in the spec (756e781). Open: T34, warnings born from the text are not in the block details at all, so the correction asked has no line to apply to.
+PM review of 2026-12-18, risky choices first. Confirmed as is: T30 (the root link loses its arrowhead with `connector J1 in`, [REQ-VUE-s01v]), T32 ("No component" on a text block whose components were removed), T27 (a second `connector` counts across the whole text). Corrected: T35, `both` mixed with `in` or `out` gives no arrowhead and "Directions disagree", `both` with `both` keeps two (9d9dc40, b244ab2); T25, an identical Checks line shows once (5867fdf, f12a165); T36, the [REQ-VUE-nw0y] test deletes the sheet `ampli_ht_horizontal` as in the spec (756e781). Dropped by the PM: the T34 correction for warnings born from the text, which never show in the block details; the detail flags are schematic checks and keep "read from the schematic".
 
 ### Slice choices, not reviewed
 
@@ -259,7 +259,6 @@ PM review of 2026-12-18, risky choices first. Confirmed as is: T30 (the root lin
 | T33 | Natural order is numeric-aware, as for references; link rows by first then second block, rails by net; only the table is sorted, not the diagram | Same rule as references | `Stage 2 — Stage 3` before `Stage 10 — Stage 2`; `-VAA` before `VCC` |
 | T33 | "No exchange at this level" shows whenever the table has no row, under any "No signal between these blocks" | The rule names no condition on blocks | `ecc83-pp` |
 | T34 | Each detail line ends with ` · <origin>` | The spec words, one per line | `Power nets: GND, +12V, VCC · read from the schematic` |
-| T34 | Warnings and information lines say "read from the schematic" | Checks run on schematic data; the spec gives no origin for a check line | `⚠️ … · read from the schematic` |
 | T34 | Component lines of a block written in the text say "written in the blocks text"; every line of a sheet block and of "Outside sub-sheets" says "read from the schematic" | The `references` line decides membership; a sheet follows the schematic | `ampli_ht_vertical` |
 | T35 | `both` counts as the connector direction: a second `connector J1 in` warns "Second connector" | Same rule as `in`/`out` | `connector J1 both` then `connector J1 in` |
 | T36 | No red commit: both rules already held, the tests guard them | `purpose` is read on any line and is a board field with no re-read flag | none |
