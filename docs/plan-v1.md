@@ -6,13 +6,13 @@ Spec: specs/vue.md
 
 Demo: The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up.
 Depends on: none
-Delivers: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-rcm5], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f]
+Delivers: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f]
 
 ## T2 · See the links between blocks
 
 Demo: The links between blocks carry the names of their signals and the count of unnamed signals, and each block lists the power nets it receives.
 Depends on: T1
-Delivers: [REQ-VUE-g46d], [REQ-VUE-dea6], [REQ-VUE-367c], [REQ-VUE-180t], [REQ-VUE-e5ca], [REQ-VUE-jgn6], [REQ-VUE-6dzb], [REQ-VUE-vcpb], [REQ-VUE-njcj], [REQ-VUE-aajx], [REQ-VUE-601h], [REQ-VUE-xqb1], [REQ-VUE-k2z4], [REQ-VUE-wtcj], [REQ-VUE-2m9t], [REQ-VUE-7vg5], [REQ-VUE-qned], [REQ-VUE-q88z], [REQ-VUE-kr0n]
+Delivers: [REQ-VUE-g46d], [REQ-VUE-dea6], [REQ-VUE-367c], [REQ-VUE-180t], [REQ-VUE-e5ca], [REQ-VUE-jgn6], [REQ-VUE-6dzb], [REQ-VUE-vcpb], [REQ-VUE-njcj], [REQ-VUE-aajx], [REQ-VUE-601h], [REQ-VUE-xqb1], [REQ-VUE-k2z4], [REQ-VUE-wtcj], [REQ-VUE-2m9t], [REQ-VUE-7vg5], [REQ-VUE-qned]
 
 ## T3 · See reused sub-sheets and multi-unit parts
 
@@ -30,7 +30,7 @@ Delivers: [REQ-VUE-bftj], [REQ-VUE-es47], [REQ-VUE-we3m], [REQ-VUE-vjse], [REQ-V
 
 Demo: pic_programmer opens on blocks marked "Proposed", with an "Ungrouped" block and its "Power only (3)" group.
 Depends on: T2
-Delivers: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-43pv], [REQ-VUE-ke63], [REQ-VUE-j9t0]
+Delivers: [REQ-VUE-dhm0], [REQ-VUE-saz9], [REQ-VUE-x8qv], [REQ-VUE-vzy6], [REQ-VUE-296b], [REQ-VUE-ysd7], [REQ-VUE-296e], [REQ-VUE-wcq0], [REQ-VUE-ke63], [REQ-VUE-j9t0]
 
 ## T6 · Correct the blocks in the text
 
@@ -54,7 +54,7 @@ Delivers: [REQ-VUE-31mg], [REQ-VUE-0tmj], [REQ-VUE-0y5h], [REQ-VUE-m1cn], [REQ-V
 
 Demo: `VPP` goes from "Unknown source" to an arrow marked "Declared" once the engineer declares it on the block of `U4`.
 Depends on: T6
-Delivers: [REQ-VUE-ygs9], [REQ-VUE-y6tz], [REQ-VUE-6c0s], [REQ-VUE-etha], [REQ-VUE-m08q]
+Delivers: [REQ-VUE-y6tz], [REQ-VUE-6c0s], [REQ-VUE-m08q]
 
 ## T10 · Say what a block is for
 
@@ -121,3 +121,111 @@ Delivers: [REQ-VUE-hzpz]
 Demo: A role written on "Outside sub-sheets" in the blocks text of pic_programmer gives the warning "Role ignored".
 Depends on: T10, T12
 Delivers: [REQ-VUE-e9y8]
+
+## T21 · Read what the board and each block do
+
+Demo: In complex_hierarchy, the purpose shows under the title, the box "5 V regulator" shows its role and the small line `U101 · 78L05`, and a block without a role shows "Role not written".
+Depends on: T10
+Delivers: [REQ-VUE-b8ch], [REQ-VUE-645q], [REQ-VUE-hh13], [REQ-VUE-297k], [REQ-VUE-64rp], [REQ-VUE-rcm5]
+
+## T22 · Read the supplies as rails
+
+Demo: In "Outside sub-sheets" of complex_hierarchy, one `VCC` rail leaves `U101 · 78L05` and reaches `U102 · ICL7660` and "Ungrouped".
+Depends on: T2, T9
+Delivers: [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha]
+
+## T23 · See which way a connector carries its signals
+
+Demo: With `connector P102 in`, the links of the block that holds `P102` have an arrowhead leaving it.
+Depends on: T2
+Delivers: [REQ-VUE-w64q], [REQ-VUE-vfbx]
+
+## T24 · Tell what kind of function a block is
+
+Demo: With `category power` under the block of `U101`, its box shows "⚡ Power supply".
+Depends on: T21
+Delivers: [REQ-VUE-1b37], [REQ-VUE-tjs1]
+
+## T25 · Open the inside of an amplifier
+
+Demo: A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`.
+Depends on: T5, T10
+Delivers: [REQ-VUE-bf2q], [REQ-VUE-43pv]
+
+## T26 · Read the exchanges of a level
+
+Demo: Under the root diagram of complex_hierarchy, a table lists the links, then the rail `-VAA`.
+Depends on: T22
+Delivers: [REQ-VUE-wxd9]
+
+## T27 · Be told a description line is mistyped
+
+Demo: A second `purpose`, `category filter`, a second `category`, an empty `purpose` or a `category` on an empty block each give their warning, and two `role` lines read as one role.
+Depends on: T21, T24
+Delivers: [REQ-VUE-h7fd], [REQ-VUE-pnnh], [REQ-VUE-fs5h], [REQ-VUE-9jv5], [REQ-VUE-9pah], [REQ-VUE-mqna]
+
+## T28 · Describe a sheet and its split
+
+Demo: `category signal` shows under `ampli_ht_vertical`, and the category of "Low-pass filter" also shows in `ampli_ht_horizontal`.
+Depends on: T24, T25
+Delivers: [REQ-VUE-zv4b], [REQ-VUE-a2t8]
+
+## T29 · Be told a split is mistyped
+
+Demo: `R302` in a split written with `R2xx` references gives "Other use of the sheet".
+Depends on: T25
+Delivers: [REQ-VUE-q4mf], [REQ-VUE-rr36]
+
+## T30 · See a direction at every level
+
+Demo: `connector P201 in` gives an arrowhead from the root level, and two opposite directions on one link give "Directions disagree".
+Depends on: T23, T25
+Delivers: [REQ-VUE-s01v], [REQ-VUE-egqs], [REQ-VUE-wnq4], [REQ-VUE-55eb]
+
+## T31 · See a rail that comes from another level
+
+Demo: Inside the split `ampli_ht_vertical`, the rail `-VAA` enters from the edge, labelled "from U102 · ICL7660".
+Depends on: T22, T25
+Delivers: [REQ-VUE-y1bm]
+
+## T32 · Read finished boxes
+
+Demo: A role of 300 characters is cut after 80 with "…", and "Ungrouped" shows its first 3 references then "+N", without "Role not written".
+Depends on: T21
+Delivers: [REQ-VUE-vfpj], [REQ-VUE-51ef], [REQ-VUE-e3nk]
+
+## T33 · Read a finished exchanges table
+
+Demo: The rows come in natural order with "1 unnamed", and ecc83 shows "No exchange at this level".
+Depends on: T26
+Delivers: [REQ-VUE-ya6h], [REQ-VUE-3p6h], [REQ-VUE-0fya]
+
+## T34 · Know where each detail line comes from
+
+Demo: Selecting `U101`, each line of its details says "read from the schematic" or "written in the blocks text".
+Depends on: T21
+Delivers: [REQ-VUE-391a]
+
+## T35 · Write a connector carrying both ways
+
+Demo: `connector J1 both` in pic_programmer gives an arrowhead at each end of its links.
+Depends on: T23
+Delivers: [REQ-VUE-mn9p]
+
+## T36 · Keep a stable purpose
+
+Demo: A `purpose` written inside a block is still the board's, and it is never marked "To re-read".
+Depends on: T21
+Delivers: [REQ-VUE-c8vq], [REQ-VUE-nw0y]
+
+## T37 · Read complete and ordered lists
+
+Demo: The exchanges table has no row limit, and unnamed signals come by smallest reference, then pin.
+Depends on: T26
+Delivers: [REQ-VUE-6ed3], [REQ-VUE-ffnj]
+
+## T38 · Spot what the tool drafted
+
+Demo: The details of `U101`, still "Proposed", say "drafted by the tool".
+Depends on: T34
+Delivers: [REQ-VUE-ab79]
