@@ -175,11 +175,11 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: T5.
+Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: T18.
 
 | Slice | Demo | Delivers |
 |---|---|---|
-| T5 · reopened, demo to review again | In complex_hierarchy, the regulator `U101` becomes the proposed block `U101 · 78L05`, and the `VCC` arrow goes from it to `U102 · ICL7660` | Unchanged; [REQ-VUE-ysd7] and [REQ-VUE-296b] reworded, their new tests join the T5 list |
+| T5 · reopened, Demo reviewed: 2026-12-18, ok | In complex_hierarchy, the regulator `U101` becomes the proposed block `U101 · 78L05`, and the `VCC` arrow goes from it to `U102 · ICL7660` | Unchanged; [REQ-VUE-ysd7] and [REQ-VUE-296b] reworded, their new tests join the T5 list |
 | T18 · find where a supply comes from | `+12V` of complex_hierarchy lists its 5 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
 | T19 · read the signals that stay inside a block | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
 | T20 · be told a role was ignored | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
@@ -1244,7 +1244,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Demo review of T5 reopened: `ok`, or what surprises you, in your own words.
+Code T18, test first, then its demo review.
+
+Demo of T5 reopened reviewed by the PM on 2026-12-18: `ok`, no surprise.
 
 T5 reopened coded on 2026-12-18 (c38d9ce red, 08b74ae green): `sdd check contract --slice T5` exit 0 without `--listed`, 190 tests pass, typecheck exit 0. Demo played on a copy of complex_hierarchy (static page): `U101 · 78L05` is its own proposed block, `VCC` arrow to `U102 · ICL7660`, "Ungrouped (5)" with "Power only (5)". Seen also, asked by no rule of T5: a second `VCC` arrow from `U101` to "Ungrouped"; the "Ungrouped" block is cut at the right edge of the diagram at 800 px wide.
 
