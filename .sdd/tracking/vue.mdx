@@ -175,14 +175,14 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: T18.
+Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: T19.
 
 | Slice | Demo | Delivers |
 |---|---|---|
 | T5 · reopened, Demo reviewed: 2026-12-18, ok | In complex_hierarchy, the regulator `U101` becomes the proposed block `U101 · 78L05`, and the `VCC` arrow goes from it to `U102 · ICL7660` | Unchanged; [REQ-VUE-ysd7] and [REQ-VUE-296b] reworded, their new tests join the T5 list |
-| T18 · find where a supply comes from | `+12V` of complex_hierarchy lists its 5 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
-| T19 · read the signals that stay inside a block | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
-| T20 · be told a role was ignored | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
+| T18 · find where a supply comes from, Demo reviewed: 2026-12-18, ok | `+12V` of complex_hierarchy lists its 5 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
+| T19 · read the signals that stay inside a block, Demo reviewed: skipped by the PM on 2026-12-18 | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
+| T20 · be told a role was ignored, Demo reviewed: skipped by the PM on 2026-12-18 | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
 
 ### T5 reopened, T18–T20 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
@@ -1244,7 +1244,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Demo review of T18: `ok`, or what surprises you, in your own words.
+Code T19 then T20, test first, with no demo review in between; then the PM's full acceptance pass on the MVP.
+
+Demo of T18 reviewed by the PM on 2026-12-18: `ok`. The PM asked to go on and will run one full acceptance pass with their remarks once the MVP is built, so T19 and T20 get no demo review of their own.
 
 T18 coded on 2026-12-18 (9bbd33d red, cba8ba0 green): `sdd check contract --slice T18` exit 0 without `--listed`, 194 tests pass, typecheck exit 0. Demo played on copies (static pages): under "Unknown source", `+12V` of complex_hierarchy lists its 5 blocks with their components and `supplies +12V`; ecc83-pp lists "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6", and its Checks panel says "No power: not checked, the marked power net has no name". Seen also, asked by no rule of T18: `HT` gets the same detail (3 blocks, `supplies HT`). The tests of T9 and T17 now read the net name from the new shape (body only).
 
