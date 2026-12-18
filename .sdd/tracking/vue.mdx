@@ -1,6 +1,5 @@
 Mode: auto
 Iteration: 1 of 2 — stable (cases C147–C153, 2026-12-18)
-Iteration: 2 of 2 — stable
 
 ## Foundations map
 
@@ -35,6 +34,8 @@ None.
 Tracking page derived from `specs/vue.md` (the spec remains the source of truth). Updated: 2026-12-15.
 
 ## Current phase
+
+Exploration finished for cases C146–C153 (2026-12-18): the auto run is reviewed by the PM in full; 16 rules wait for a priority. Next: the MVP pass on them, then new slices. Before that:
 
 Exploration (2026-12-18), back from the full acceptance pass: the PM found the living-doc goal not reached, the page not understandable without context, even approximately. A design prototype (`~/artefacts/c4-ish-proto.html`, never published, PM-validated rendering) led to decisions (purpose line, block kinds, shared sheet split once, supply rails with ground hidden, unnamed signal shown, connector direction written) that become cases C146–C153 (PM `ok pour la suite`). The 3 corrected blocks texts of `docs/living-doc-gaps.md` serve as their examples. Before that:
 
@@ -181,11 +182,11 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (PM `ok pour tout`, prototype, 2026-12-18) | C146 · `complex_hierarchy`: what the board does, written as a `purpose` line [REQ-VUE-b8ch] [REQ-VUE-645q] [REQ-VUE-h7fd] |
 | ✅ Done (PM `ok pour tout`, 2026-12-18) | C147 · A box shows its functional name and role, not "29 components" |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C148 · Supplies drawn as rails, ground hidden ([REQ-VUE-q88z] to reword) |
-| ⏳ Played (auto), not reviewed | C149 · A connector carries a written direction `in` / `out`; without it, a link with no arrowhead |
-| ⏳ Played (auto), not reviewed | C150 · A block has a kind from a short closed list (power, signal processing, power stage, interface: to confirm) |
+| ✅ Done (auto, PM `ok`, 2026-12-18) | C149 · A connector carries a written direction `in` / `out`; without it, a link with no arrowhead |
+| ✅ Done (auto, PM `ok`, 2026-12-18) | C150 · A block has a kind from a short closed list (power, signal processing, power stage, interface: to confirm) |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C151 · A shared sheet is split once per sheet file and applied to all its instances |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
-| ⏳ Played (auto), not reviewed | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
+| ✅ Done (auto, PM `ok`, 2026-12-18) | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -1231,7 +1232,7 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-Run of 2026-12-18 (C147 accepted by the PM; C148–C153 played in auto mode). High impact first.
+None: every choice of the run of 2026-12-18 (C147–C153) was confirmed by the PM on 2026-12-18, in 4 groups (C150 question, C152, H1–H4, themes A1, A2, A4). Kept below as the record of the run.
 
 | Choice | Case | Decision | Reason | Depends on | Next option |
 |---|---|---|---|---|---|
@@ -1239,10 +1240,10 @@ Run of 2026-12-18 (C147 accepted by the PM; C148–C153 played in auto mode). Hi
 | H2 · high impact, reviewed (PM `ok`, 2026-12-18) | C148 | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] reworded from arrows to rails, was: "an arrow labelled with the net's name toward each block…" | PM decision 8 | F8, F14 | Keep one arrow per receiver |
 | H3 · high impact, reviewed (PM `ok`, 2026-12-18) | C151 | [REQ-VUE-43pv] reworded, was: "A sub-sheet with neither sub-sheet nor group does not open onto other blocks…" | PM decisions 6 and 7: the inside of an amplifier is level 3 | F5, H4 | Keep leaf sheets closed, split only shown in the details |
 | H4 · high impact, reviewed (PM `ok`, 2026-12-18) | C151 | [REQ-VUE-bf2q] a shared sheet split once, applied to every use; [REQ-VUE-rr36] "Not in this use" | PM decision 6, checked in the fixture | F5, [REQ-VUE-1h6w], [REQ-VUE-9k6v] | Split written per sheet block |
-| A1 | C149 | [REQ-VUE-w64q], [REQ-VUE-vfbx], [REQ-VUE-55eb] connector direction | PM decision 2 | F13 | Direction on the link instead of the connector |
-| A2 | C150 | [REQ-VUE-1b37], [REQ-VUE-tjs1], [REQ-VUE-pnnh] category; the list itself is a Question | PM decision 4; list answered by the PM (`ok`): power, signal, drive, interface | F12 | Free word instead of a closed list |
+| A1 · reviewed (PM `ok`, 2026-12-18) | C149 | [REQ-VUE-w64q], [REQ-VUE-vfbx], [REQ-VUE-55eb] connector direction | PM decision 2 | F13 | Direction on the link instead of the connector |
+| A2 · reviewed (PM `ok`, 2026-12-18) | C150 | [REQ-VUE-1b37], [REQ-VUE-tjs1], [REQ-VUE-pnnh] category; the list itself is a Question | PM decision 4; list answered by the PM (`ok`): power, signal, drive, interface | F12 | Free word instead of a closed list |
 | A3 · reviewed (PM `ok`, 2026-12-18) | C152 | No new rule: [REQ-VUE-dea6] already shows "N unnamed" | PM decision 9 matches the code | [REQ-VUE-180t] | none |
-| A4 | C153 | [REQ-VUE-wxd9] exchanges table, [REQ-VUE-391a] read or written on each detail line | Prototype rendering validated by the PM | [REQ-VUE-rcm5], [REQ-VUE-hzpz] | Exchanges only in the details |
+| A4 · reviewed (PM `ok`, 2026-12-18) | C153 | [REQ-VUE-wxd9] exchanges table, [REQ-VUE-391a] read or written on each detail line | Prototype rendering validated by the PM | [REQ-VUE-rcm5], [REQ-VUE-hzpz] | Exchanges only in the details |
 
 Changed by investigation: C152, was: "the link between `U2 · 74HC125` and `J1 · DB9-FEMAL` carries one signal the author did not name"; fact: that link carries 4 named signals and 0 unnamed (page of a copy of `pic_programmer`, 2026-12-18).
 
@@ -1275,7 +1276,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Final review of the auto run, group 4: the rest by theme (A1 connectors, A2 categories, A4 details and exchanges); `T1 ok · …` or the corrections only.
+Next step: the MVP pass on the 16 rules without priority, a gap evaluation first, or one more case.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
