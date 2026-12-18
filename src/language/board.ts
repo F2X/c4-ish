@@ -68,6 +68,7 @@ export interface Supply {
   readonly sources: readonly string[];
   readonly receivers: readonly string[];
   readonly isDeclared?: boolean;
+  readonly from?: string;
 }
 
 export interface Level {
@@ -506,6 +507,10 @@ class SheetReader {
       if (name === undefined || isGround(name)) continue;
       const producers = new Set(net.pins.filter((pin) => this.#circuit.powerOutputPins.has(pin)).map(referenceOfPin));
       const source = blocks.find((block) => block.components.some((component) => producers.has(component.reference)));
+      if (!source && producers.size > 0) {
+        const receivers = receiversOf(name, blocks, []);
+        if (receivers.length > 0) supplies.push({ net: name, sources: [], receivers });
+      }
       if (!source) continue;
       const receivers = receiversOf(name, blocks, [source]);
       if (receivers.length > 0) supplies.push({ net: name, sources: [source.name], receivers });
@@ -698,6 +703,28 @@ class SheetReader {
   }
 }
 
+function withRailSources(root: Level): Level {
+  const deepest = new Map<string, { depth: number; names: readonly string[] }>();
+  const collect = (level: Level): void => {
+    for (const supply of level.supplies) {
+      const known = deepest.get(supply.net);
+      if (supply.sources.length > 0 && (known === undefined || level.path.length > known.depth)) deepest.set(supply.net, { depth: level.path.length, names: supply.sources });
+    }
+    for (const block of level.blocks) if (block.inside) collect(block.inside);
+  };
+  collect(root);
+  const withFrom = (level: Level): Level => ({
+    ...level,
+    supplies: level.supplies.flatMap((supply) => {
+      if (supply.sources.length > 0) return [supply];
+      const source = deepest.get(supply.net);
+      return source ? [{ ...supply, from: source.names.join(', ') }] : [];
+    }),
+    blocks: level.blocks.map((block) => (block.inside ? { ...block, inside: withFrom(block.inside) } : block)),
+  });
+  return withFrom(root);
+}
+
 export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: SavedText): Board {
   const reader = new SheetReader(sources, readCircuit(rootFileName, sources), name, rootFileName);
   const schematic = reader.schematic(rootFileName);
@@ -740,8 +767,8 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const text = designated?.filter((block) => !isSplit(block));
   reader.textWarnings.push(...(read?.warnings ?? []));
   reader.connectors = new Map((designated ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
-  const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
-  const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
+  const sheets = withRailSources(reader.level(schematic, `/${schematic.uuid}`, [name], text));
+  const root = sheets.blocks.length > 0 ? sheets : withRailSources(reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text));
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
   const everyBlock = (level: Level): Block[] => level.blocks.flatMap((block) => [block, ...(block.inside ? everyBlock(block.inside) : [])]);
   const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));

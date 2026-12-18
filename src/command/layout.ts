@@ -143,7 +143,7 @@ function linkLabel(link: Link): string {
 const sharedSignalLabel = ({ signal }: SharedSignal) => signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
-const supplyLabel = (supply: Supply) => `⚡ ${supply.net}${supply.isDeclared ? ' · Declared' : ''}`;
+const supplyLabel = (supply: Supply) => `⚡ ${supply.net}${supply.isDeclared ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;
 
 const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
 
@@ -214,7 +214,8 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
   };
   const supplies = level.supplies.map((supply, position): PlacedSupply => {
     const [x, y] = flip(pair(json.objects![level.blocks.length + level.sharedSignals.length + position]!.pos));
-    const lines = [...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
+    const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
+    const lines = [...entering, ...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
     return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
   return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies, exchanges: exchangesOf(level) };

@@ -92,7 +92,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
   for (const rail of placed.supplies ?? []) {
     const group = svg('g', { class: 'supply' });
     const title = svg('title', {});
-    title.textContent = `${rail.text}: from ${rail.sources.join(', ')} to ${rail.receivers.join(', ')}`;
+    title.textContent = `${rail.text}${rail.sources.length > 0 ? `: from ${rail.sources.join(', ')}` : ''} to ${rail.receivers.join(', ')}`;
     group.append(title);
     for (const line of rail.lines) {
       const d = pathOf(line.points) + (line.end ? ` L${line.end[0]},${line.end[1]}` : '');
