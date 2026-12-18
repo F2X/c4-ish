@@ -38,6 +38,8 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
+Exploration (2026-12-18), back from closing the plan V1: the PM found the rendering far from the validated prototype. The plan V1 is not closed. Every slice followed its rules, but no rule carries the prototype's visual grammar: the gaps P1–P7 of `docs/living-doc-gaps.md` became candidate cases C181–C187, to play with the prototype as their example. Next: play them, then priorities and new slices.
+
 MVP phase (2026-12-18): the 39 rules of cases C146–C180 have a priority (PM `ok`): 11 M, 22 S, 6 C. Next: slices in `docs/plan-v1.md`. Before that:
 
 Exploration finished for cases C154–C180 (2026-12-18), from gap evaluation no. 10: reviewed by the PM in full; 39 rules wait for a priority. Next: the MVP pass, then new slices. Before that:
@@ -221,6 +223,13 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (auto, PM `ok`, 2026-12-18) (gap G25, no. 10) | C178 · T5 · Category or connector on a block with no component: `category power` on an empty "Outside sub-sheets" of `pic_programmer`: warned or silent? |
 | ✅ Done (auto, PM `ok`, 2026-12-18) (gap G26, no. 10) | C179 · T5 · Origin of the lines of a drafted block never edited: `U101 · 78L05` written by the tool, still "Proposed": read from the schematic or written in the text? |
 | ✅ Done (PM option A, 2026-12-18: [REQ-VUE-q4tb] reworded, was: "a block without a role sentence shows none, and is not flagged for it") | C180 · [REQ-VUE-q4tb] against [REQ-VUE-297k]: `U102 · ICL7660` without a role shows nothing, or "Role not written"? |
+| ⏳ Next (gap P1, prototype) | C181 · The outside of the board: `complex_hierarchy` with `connector P102 in` and `connector P101 in`: the 12 V supply and the high voltage source as boxes outside the board, on a first level? |
+| ⏳ Next (gap P2, prototype) | C182 · Written blocks of the root sheet: "Entrée 12 V", "Régulateur 5 V" next to `ampli_ht_vertical` at the root, or one level down in "Outside sub-sheets"? |
+| ⏳ Next (gap P3, prototype) | C183 · Shape by category: `category power` on "Régulateur 5 V": a thick bar with ⚡, or only the line "⚡ Power supply"? |
+| ⏳ Next (gap P4, prototype) | C184 · Kind of link: the `VCC` rail from "Régulateur 5 V" thick, the signal `PIEZO_IN` thin, a dot at each connection? |
+| ⏳ Next (gap P5, prototype) | C185 · Direction of the drawing: sources at the top and what they feed below, or left to right? |
+| ⏳ Next (gap P6, prototype) | C186 · Origin in the boxes: a switch showing read / written / assumption on each line of a box, not only in its details? |
+| ⏳ Next (gap P7, prototype) | C187 · What the board does: under the purpose of `complex_hierarchy`, what comes in (12 V, HT, two `PIEZO_IN`), what it makes (VCC, -VAA), what goes out (two `PIEZO_OUT`)? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 

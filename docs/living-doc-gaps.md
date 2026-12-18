@@ -114,6 +114,28 @@ block "Heater"
   P4
 ```
 
+## Gaps against the validated prototype
+
+As of 2026-12-18, at commit `95200ab`, after slices T1 to T38. The PM validated the design prototype
+`~/artefacts/c4-ish-proto.html` as the target look. `complex_hierarchy` was rendered on a copy with a
+blocks text written like the prototype (names, roles, categories, purpose, `connector P102 in` and
+`connector P101 in`), so that what stays different is what the tool cannot show, not what nobody wrote.
+
+| # | The prototype shows | The page shows, with the written text | Rule today | Proposed |
+|---|---|---|---|---|
+| P1 | A first level "the board and its outside": the 12 V supply, the high voltage source and the two piezo actuators are dashed boxes outside the board | No level shows the outside: `connector P102 in` gives no box, the root shows the sheet blocks and "Outside sub-sheets" | None | New case |
+| P2 | The four supply blocks on the same level as the two amplifiers | They stay one level down, inside "Outside sub-sheets" | [REQ-VUE-vabx], followed | New case: written blocks of the root sheet sit next to the sheet blocks |
+| P3 | One shape per category: thick bar and ⚡ for power, a wave for signal, a triangle for a power stage, rounded corners for an interface | Every box has the same shape; the category is one line, pictogram and word | [REQ-VUE-pnnh] gives the line only | New case |
+| P4 | Typed links: power thick, signal thin, feedback dashed, a dot at each connection | Every link has the same stroke | None | New case |
+| P5 | Top to bottom: the sources at the top, what they feed below | Left to right | None | New case |
+| P6 | A switch shows the origin of each piece of information in the boxes: read, written, assumption | The origin is shown only in a block's details (T34), and "assumption" does not exist | [REQ-VUE-391a], details only | New case |
+| P7 | "What the board does": what comes in, what it makes, what goes out, under the purpose | The purpose sentence alone | None | New case |
+| P8 | Names of the inside: `PIEZO_IN`, `PIEZO_OUT` on the amplifier's level | Not shown (L2) | [REQ-VUE-g46d] | Already L2 |
+
+How it went unseen: every slice was checked against its rules, and no rule carries the prototype's visual
+grammar. The demos showed what their `Demo:` line asked, on pages with no written text, so the distance to
+the prototype was never measured before the end of the plan.
+
 ## Not covered
 
 - The components' datasheets were not read: the roles of `U4` and `U102` come from the author's notes and wiring.
