@@ -265,9 +265,9 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 
 | Slice | Test | State | Observed on |
 |---|---|---|---|
-| T22 | should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660 and "Ungrouped", and no ground, when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-q88z] | ⏳ Pending | user: the placed rails of "Outside sub-sheets" (`viewOf`) |
+| T22 | should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660 and "Ungrouped", and no ground, when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-q88z] | ✅ Implemented | user: the placed rails of "Outside sub-sheets" (`viewOf`) |
 
-Older tests to rewrite with T22 (titles already rewritten; bodies read the placed rails, `viewOf`):
+Older tests rewritten with T22 (34756a5; bodies read the placed rails, `viewOf`):
 
 - `t2-links-between-blocks.test.ts`, [REQ-VUE-q88z]: one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and "Ungrouped", instead of one arrow per receiver.
 - `t2-links-between-blocks.test.ts`, [REQ-VUE-kr0n]: no rail for VPP; VPP stays in the power nets of U2, U4 and "Ungrouped".
@@ -1398,7 +1398,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); T21 coded (7df50a0 red, 95e91b5 green) and its demo reviewed `ok` on 2026-12-18; current slice T22, its tests listed (PM `ok pour tout`). Next step: the code of T22.
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); T21 coded (7df50a0 red, 95e91b5 green) and its demo reviewed `ok` on 2026-12-18; current slice T22, coded on 2026-12-18 (34756a5 red, 451d393 green), 204 tests pass. Next step: the demo review of T22.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
