@@ -188,7 +188,7 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C151 · A shared sheet is split once per sheet file and applied to all its instances |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
-| ⏳ Played (auto), not reviewed (gap G1, no. 10) | C154 · T1 · Connector criterion in V1: [REQ-VUE-tyst] is W: `connector U101 in` on the regulator: accepted, or ignored as not a connector? |
+| ✅ Done (auto, PM `ok`, 2026-12-18) (gap G1, no. 10) | C154 · T1 · Connector criterion in V1: [REQ-VUE-tyst] is W: `connector U101 in` on the regulator: accepted, or ignored as not a connector? |
 | ⏳ Played (auto), not reviewed (gap G2, no. 10) | C155 · T1 · Two ends of a link disagree: One block writes its connector `in`, the block across writes `out`: which arrowhead? |
 | ⏳ Played (auto), not reviewed (gap G3, no. 10) | C156 · T1 · Connector carrying signals both ways: `J1` of `pic_programmer`: is `inout` expressible, or no direction? |
 | ⏳ Played (auto), not reviewed (gap G4, no. 10) | C157 · T1 · Arrowhead at the level above: `connector P201 in` inside the split `ampli_ht_vertical`: arrowhead on the root-level links too? |
@@ -1264,7 +1264,7 @@ Run 2 of 2026-12-18 (C154–C179, from gap evaluation no. 10, played in auto mod
 
 | Choice | Case | Decision | Reason | Depends on | Next option |
 |---|---|---|---|---|---|
-| H5 · high impact | C154 | [REQ-VUE-w64q] reworded, was: "for a connector of that block"; now any component of the block, the tool does not check it is a connector | [REQ-VUE-tyst], the only connector criterion, is W V1 | F13 | Accept only components whose reference starts with `J` or `P` |
+| H5 · high impact, reviewed (PM `ok`, 2026-12-18) | C154 | [REQ-VUE-w64q] reworded, was: "for a connector of that block"; now any component of the block, the tool does not check it is a connector | [REQ-VUE-tyst], the only connector criterion, is W V1 | F13 | Accept only components whose reference starts with `J` or `P` |
 | B1 · connectors | C155 | [REQ-VUE-egqs] disagreeing directions: no arrowhead, warning "Directions disagree" | Neither line can win without guessing | H5, [REQ-VUE-vfbx] | The first line written wins |
 | B2 · connectors | C156 | [REQ-VUE-mn9p] `connector J1 both`: arrowhead at each end | `J1` of `pic_programmer` carries both ways | F13 | No direction for such a connector |
 | B3 · connectors | C157 | [REQ-VUE-s01v] a direction holds at every level | The root level is the one read first | [REQ-VUE-vfbx] | Only at the level of the block written |
@@ -1333,7 +1333,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto run 2 played (C154–C179); final review, group 3: H5 ([REQ-VUE-w64q]) and its dependents, `ok` or the corrections only.
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto run 2 played (C154–C179); final review, group 4: the rest by theme (connectors, text lines, shared sheet, rails and table, box, purpose, details), `ok` or the corrections only.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
