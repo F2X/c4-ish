@@ -31,3 +31,13 @@ describe('T25 · open the inside of an amplifier', () => {
     assert.deepEqual(board.textWarnings, []);
   });
 });
+
+describe('T25 · checks of a split sheet used twice', () => {
+  it('should list the "No power" information of "Low-pass filter" once in the Checks when the blocks text splits ampli_ht.kicad_sch, used by ampli_ht_vertical and ampli_ht_horizontal · REQ-VUE-bf2q', async () => {
+    const board = await split();
+
+    const lines = board.summary.filter((line) => line.text.includes('Low-pass filter'));
+
+    assert.equal(lines.length, 1, lines.map((line) => line.text).join(' | '));
+  });
+});
