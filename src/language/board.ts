@@ -533,13 +533,16 @@ class SheetReader {
       const key = root(component.reference);
       clusters.set(key, [...(clusters.get(key) ?? []), component]);
     }
+    const isSource = (component: Component) => this.#circuit.symbols.get(component.reference)?.pins.some(({ pin }) => this.#circuit.powerOutputPins.has(pin)) ?? false;
+    const offSignal = components.filter((component) => !onSignal.has(component.reference));
     const byWeight = (first: Component, second: Component) => this.#pinCount(second.reference) - this.#pinCount(first.reference) || inReferenceOrder(first.reference, second.reference);
     const drafted: Group[] = [
       ...[...clusters.values()].flatMap((members) => this.#aroundAnchors(members, neighbours, byWeight)).map((members): Group => {
         const [head] = [...members].sort(byWeight);
         return { name: `${head!.reference} · ${head!.value}`, isProposed: true, members };
       }),
-      { name: UNGROUPED, isProposed: true, members: components.filter((component) => !onSignal.has(component.reference)) },
+      ...offSignal.filter(isSource).map((source): Group => ({ name: `${source.reference} · ${source.value}`, isProposed: true, members: [source] })),
+      { name: UNGROUPED, isProposed: true, members: offSignal.filter((component) => !isSource(component)) },
     ];
     const isSheetEdit = (block: DesignatedBlock) =>
       sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
