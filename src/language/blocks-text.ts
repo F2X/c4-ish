@@ -12,7 +12,7 @@ export interface TextBlock {
 
 export interface Connector {
   readonly reference: string;
-  readonly direction: 'in' | 'out';
+  readonly direction: 'in' | 'out' | 'both';
 }
 
 export interface BlocksText {
@@ -27,7 +27,7 @@ const ROLE_LINE = /^role\s+(.+)$/;
 const PURPOSE_LINE = /^purpose(?:\s+(.*))?$/;
 const CATEGORY_WORDS = ['power', 'signal', 'drive', 'interface'];
 const CATEGORY_LINE = /^category\s+(\S+)$/;
-const CONNECTOR_LINE = /^connector\s+(\S+)\s+(in|out)$/;
+const CONNECTOR_LINE = /^connector\s+(\S+)\s+(in|out|both)$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
 
 const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
