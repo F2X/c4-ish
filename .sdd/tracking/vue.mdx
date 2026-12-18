@@ -265,14 +265,14 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 
 | Slice | Test | State | Observed on |
 |---|---|---|---|
-| T21 | should show "Purpose not written: add the line `purpose \<sentence>` to the blocks text" when the blocks text of complex_hierarchy has no purpose line · [REQ-VUE-645q] | ⏳ Pending | intermediate: the board purpose, empty; the page shows it under the title (to build) |
-| T21 | should show "Role not written" in the box of U102 · ICL7660 and write no role line when complex_hierarchy is opened · [REQ-VUE-297k] | ⏳ Pending | user: the box lines (`viewOf`) and the `.blocks` file |
-| T21 | should show the purpose "Amplifies two commands to high voltage to drive two piezo actuators, one per channel (vertical and horizontal)." under the title at the root and in ampli_ht_vertical · [REQ-VUE-b8ch] | ⏳ Pending | intermediate: the board purpose; the page shows it under the title of each level (to build) |
-| T21 | should show "Makes VCC (5 V) from +12V" first in the box of "5 V regulator" and no component count · [REQ-VUE-hh13] | ⏳ Pending | user: the box lines (`viewOf`) |
-| T21 | should show the small line "U101 · 78L05" in the box of "5 V regulator" · [REQ-VUE-64rp] | ⏳ Pending | user: the box lines (`viewOf`) |
-| T21 | should show the small line "ampli_ht.kicad_sch" in the box of ampli_ht_vertical · [REQ-VUE-64rp] | ⏳ Pending | user: the box lines (`viewOf`) |
+| T21 | should show "Purpose not written: add the line `purpose \<sentence>` to the blocks text" when the blocks text of complex_hierarchy has no purpose line · [REQ-VUE-645q] | ✅ Implemented | intermediate: the board purpose, empty; the page shows it under the title (to build) |
+| T21 | should show "Role not written" in the box of U102 · ICL7660 and write no role line when complex_hierarchy is opened · [REQ-VUE-297k] | ✅ Implemented | user: the box lines (`viewOf`) and the `.blocks` file |
+| T21 | should show the purpose "Amplifies two commands to high voltage to drive two piezo actuators, one per channel (vertical and horizontal)." under the title at the root and in ampli_ht_vertical · [REQ-VUE-b8ch] | ✅ Implemented | intermediate: the board purpose; the page shows it under the title of each level (to build) |
+| T21 | should show "Makes VCC (5 V) from +12V" first in the box of "5 V regulator" and no component count · [REQ-VUE-hh13] | ✅ Implemented | user: the box lines (`viewOf`) |
+| T21 | should show the small line "U101 · 78L05" in the box of "5 V regulator" · [REQ-VUE-64rp] | ✅ Implemented | user: the box lines (`viewOf`) |
+| T21 | should show the small line "ampli_ht.kicad_sch" in the box of ampli_ht_vertical · [REQ-VUE-64rp] | ✅ Implemented | user: the box lines (`viewOf`) |
 
-Older tests to rewrite with T21:
+Older tests rewritten with T21 (7df50a0):
 
 - `t1-open-project.test.ts`, [REQ-VUE-rcm5]: title rewritten; the body must also read the box lines and find no component count there.
 - `t5-proposed-grouping.test.ts`, "should draw "Power only (3)"…", [REQ-VUE-ysd7]: expected `["3 components", "Power only (3)", "Proposed"]` becomes: "Power only (3)" and "Proposed" present, no component count line. "Role not written" on "Ungrouped" is not asserted (removed by [REQ-VUE-e3nk] in T32).
@@ -1381,7 +1381,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); current slice T21, its 6 tests written as pending (PM `ok pour tout`). Next step: the code of T21.
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); current slice T21, coded on 2026-12-18 (7df50a0 red, 95e91b5 green), 203 tests pass. Next step: the demo review of T21.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
