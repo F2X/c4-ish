@@ -184,7 +184,7 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ⏳ Played (auto), not reviewed | C149 · A connector carries a written direction `in` / `out`; without it, a link with no arrowhead |
 | ⏳ Played (auto), not reviewed | C150 · A block has a kind from a short closed list (power, signal processing, power stage, interface: to confirm) |
 | ⏳ Played (auto), not reviewed | C151 · A shared sheet is split once per sheet file and applied to all its instances |
-| ⏳ Played (auto), not reviewed | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
+| ✅ Done (auto, PM `ok`, 2026-12-18) | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
 | ⏳ Played (auto), not reviewed | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
@@ -1241,7 +1241,7 @@ Run of 2026-12-18 (C147 accepted by the PM; C148–C153 played in auto mode). Hi
 | H4 · high impact | C151 | [REQ-VUE-bf2q] a shared sheet split once, applied to every use; [REQ-VUE-rr36] "Not in this use" | PM decision 6, checked in the fixture | F5, [REQ-VUE-1h6w], [REQ-VUE-9k6v] | Split written per sheet block |
 | A1 | C149 | [REQ-VUE-w64q], [REQ-VUE-vfbx], [REQ-VUE-55eb] connector direction | PM decision 2 | F13 | Direction on the link instead of the connector |
 | A2 | C150 | [REQ-VUE-1b37], [REQ-VUE-tjs1], [REQ-VUE-pnnh] category; the list itself is a Question | PM decision 4; list answered by the PM (`ok`): power, signal, drive, interface | F12 | Free word instead of a closed list |
-| A3 | C152 | No new rule: [REQ-VUE-dea6] already shows "N unnamed" | PM decision 9 matches the code | [REQ-VUE-180t] | none |
+| A3 · reviewed (PM `ok`, 2026-12-18) | C152 | No new rule: [REQ-VUE-dea6] already shows "N unnamed" | PM decision 9 matches the code | [REQ-VUE-180t] | none |
 | A4 | C153 | [REQ-VUE-wxd9] exchanges table, [REQ-VUE-391a] read or written on each detail line | Prototype rendering validated by the PM | [REQ-VUE-rcm5], [REQ-VUE-hzpz] | Exchanges only in the details |
 
 Changed by investigation: C152, was: "the link between `U2 · 74HC125` and `J1 · DB9-FEMAL` carries one signal the author did not name"; fact: that link carries 4 named signals and 0 unnamed (page of a copy of `pic_programmer`, 2026-12-18).
@@ -1275,7 +1275,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Final review of the auto run, group 2: C152 changed by investigation; `ok` or the correction.
+Final review of the auto run, group 3: the high-impact choices H1–H4 and their dependents; `ok` or the corrections only.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
