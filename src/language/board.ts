@@ -549,13 +549,9 @@ class SheetReader {
     const [first, second] = pair;
     const toward = new Set<string>();
     for (const [holder, other] of [[first, second], [second, first]] as const) {
-      for (const { direction } of connectorsOf(holder)) {
-        if (direction === 'both') pair.forEach((name) => toward.add(name));
-        else toward.add(direction === 'in' ? other : holder);
-      }
+      for (const { direction } of connectorsOf(holder)) toward.add(direction === 'both' ? 'both' : direction === 'in' ? other : holder);
     }
-    const isBoth = [...connectorsOf(first), ...connectorsOf(second)].some(({ direction }) => direction === 'both');
-    if (toward.size < 2 || isBoth) return pair.filter((name) => toward.has(name));
+    if (toward.size < 2) return toward.has('both') ? [...pair] : pair.filter((name) => toward.has(name));
     const named = [...connectorsOf(first), ...connectorsOf(second)].map(({ reference, direction }) => `${reference} ${direction}`).join(', ');
     const warning = `Directions disagree: "${first}" — "${second}" (${named})`;
     if (!this.textWarnings.includes(warning)) this.textWarnings.push(warning);
