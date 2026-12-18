@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import type { Block, Board, Level, Link, SharedSignal, Supply } from '../language/board.ts';
+import { type Block, type Board, type Level, type Link, type SharedSignal, type Supply, UNGROUPED } from '../language/board.ts';
 
 export interface BlockLine {
   readonly text: string;
@@ -103,10 +103,13 @@ const categoryLines = (block: Block): BlockLine[] => {
   return text === undefined ? [] : [{ text, kind: 'category' }];
 };
 
+const ROLE_IN_BOX = 80;
+
 function roleLines(block: Block): BlockLine[] {
-  if (block.role === undefined) return [{ text: 'ℹ️ Role not written', kind: 'status' }];
+  if (block.role === undefined) return block.name === UNGROUPED ? [] : [{ text: 'ℹ️ Role not written', kind: 'status' }];
+  const role = block.role.length > ROLE_IN_BOX ? `${block.role.slice(0, ROLE_IN_BOX).trimEnd()}…` : block.role;
   return [
-    ...wrapped(block.role).map((text): BlockLine => ({ text, kind: 'role' })),
+    ...wrapped(role).map((text): BlockLine => ({ text, kind: 'role' })),
     ...(block.isRoleToReread ? [{ text: '🔁 To re-read', kind: 'status' } as const] : []),
   ];
 }

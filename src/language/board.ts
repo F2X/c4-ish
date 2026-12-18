@@ -163,6 +163,12 @@ interface DeclaredSupply {
 const ANCHOR_PINS = 4;
 const inReferenceOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
+function referencesLine(members: readonly Component[]): string {
+  if (members.length === 0) return 'No component';
+  const references = members.map((member) => member.reference).sort(inReferenceOrder);
+  return `${references.slice(0, 3).join(', ')}${references.length > 3 ? ` +${references.length - 3}` : ''}`;
+}
+
 const KICAD_9_FORMAT = 20250114;
 const KICAD_10_FORMAT = 20260306;
 
@@ -660,6 +666,7 @@ class SheetReader {
     const isSheetEdit = (block: DesignatedBlock) =>
       sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
     const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings) : drafted;
+    const draftedNames = new Set(drafted.filter((group) => group.name !== UNGROUPED).map((group) => group.name));
     this.#declareSupplies(groups);
     const changes = this.#changes();
     const touchedByNew = new Set<string>();
@@ -674,16 +681,16 @@ class SheetReader {
       (component) => !named.has(component.reference) && component.identities.some((identity) => identity.slice(0, identity.lastIndexOf('/')) === instancePath),
     );
     const blocks = groups
-      .filter((group) => group.members.length > 0)
+      .filter((group) => group.members.length > 0 || (group.named ?? []).some((reference) => removed.has(reference)))
       .map((group): Block => {
         const hasLostNamed = (group.named ?? []).some((reference) => removed.has(reference));
         const isChanged = hasLostNamed || group.members.some((member) => touchedByNew.has(member.reference));
         const isStale = isChanged || (group.name === UNGROUPED && hasLostUngrouped) || hasChangedComponent(group.members, changes);
-        const [head] = group.name === UNGROUPED ? [] : [...group.members].sort(byWeight);
+        const namesIt = group.name === UNGROUPED ? undefined : [...group.members].sort(byWeight).find((member) => draftedNames.has(`${member.reference} · ${member.value}`));
         return {
           ...this.block(group.name, group.members.map((member) => (changes?.added.has(member.reference) ? { ...member, isNew: true } : member))),
           isProposed: group.isProposed,
-          ...(head ? { smallLine: `${head.reference} · ${head.value}` } : {}),
+          smallLine: namesIt ? `${namesIt.reference} · ${namesIt.value}` : referencesLine(group.members),
           ...(isChanged ? { isChangedInSchematic: true } : {}),
           ...roleOf(group.role, isStale),
           ...categoryOf(group.category),
