@@ -1,4 +1,5 @@
 Mode: auto
+Iteration: 1 of 2 — stable (cases C147–C153, 2026-12-18)
 Iteration: 2 of 2 — stable
 
 ## Foundations map
@@ -18,7 +19,12 @@ Scope of this run: the view as living documentation, cases C138–C141 and what 
 | F9 | Vocabulary | Title and notes are the author's words, read from the schematic; a role is the engineer's sentence, kept in the blocks text | Note "VPP (13V) power"; role "Makes the 13 V used for programming" (proposed example) | Not in the code yet: neither is read today |
 | F10 | Vocabulary | "No power" means that no power net other than ground enters the block; it is a warning, not an error | `J1 · DB9-FEMAL` is flagged today | `board.ts:298-300`; not checked when the author marked no supply at all |
 
-Foundations: validated (PM `ok`, 2026-12-15)
+| F11 | Vocabulary | The purpose is the engineer's sentence on what the board does, kept in the blocks text; the tool never derives it | `purpose Amplifies two commands…` on `complex_hierarchy` | PM decision 1, prototype session, 2026-12-18 |
+| F12 | Vocabulary | A category is the kind of function of a block, from a short closed list written by the engineer; not to be confused with the three kinds of blocks of F5 | `category power` on the block of `U101` | PM decision 4, prototype session, 2026-12-18 |
+| F13 | State | A connector's direction is written by the engineer, `in` or `out`; without it, a link has no arrowhead | `connector P102 in` | PM decision 2, prototype session, 2026-12-18 |
+| F14 | Vocabulary | A rail is one line per supply net, from its source to every block that receives it; ground is never drawn | `VCC` from `U101 · 78L05` | PM decision 8, prototype session, 2026-12-18 |
+
+Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions in the prototype session, 2026-12-18, the PM keeping auto mode (`reste en mode auto, ok pour tout`)
 
 ## Pending investigations
 
@@ -173,13 +179,13 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (PM `ok`, gap L4, 2026-12-18) | `complex_hierarchy`: the regulator `U101 · 78L05` leaves "Ungrouped" for its own proposed block; [REQ-VUE-ysd7] reworded by the PM |
 | ✅ Done (PM `ok`, gap L7, 2026-12-18) | C145 · `pic_programmer`: a role written on "Outside sub-sheets" is lost without a word [REQ-VUE-e9y8] |
 | ✅ Done (PM `ok pour tout`, prototype, 2026-12-18) | C146 · `complex_hierarchy`: what the board does, written as a `purpose` line [REQ-VUE-b8ch] [REQ-VUE-645q] [REQ-VUE-h7fd] |
-| ⏳ Next | C147 · A box shows its functional name and role, not "29 components" |
-| ⏳ Next | C148 · Supplies drawn as rails, ground hidden ([REQ-VUE-q88z] to reword) |
-| ⏳ Next | C149 · A connector carries a written direction `in` / `out`; without it, a link with no arrowhead |
-| ⏳ Next | C150 · A block has a kind from a short closed list (power, signal processing, power stage, interface: to confirm) |
-| ⏳ Next | C151 · A shared sheet is split once per sheet file and applied to all its instances |
-| ⏳ Next | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
-| ⏳ Next | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
+| ✅ Done (PM `ok pour tout`, 2026-12-18) | C147 · A box shows its functional name and role, not "29 components" |
+| ⏳ Played (auto), not reviewed | C148 · Supplies drawn as rails, ground hidden ([REQ-VUE-q88z] to reword) |
+| ⏳ Played (auto), not reviewed | C149 · A connector carries a written direction `in` / `out`; without it, a link with no arrowhead |
+| ⏳ Played (auto), not reviewed | C150 · A block has a kind from a short closed list (power, signal processing, power stage, interface: to confirm) |
+| ⏳ Played (auto), not reviewed | C151 · A shared sheet is split once per sheet file and applied to all its instances |
+| ⏳ Played (auto), not reviewed | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
+| ⏳ Played (auto), not reviewed | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -1225,7 +1231,22 @@ Gaps raised by the measurement, now candidate cases C102–C106 (back to explora
 
 ## Auto-accepted, not reviewed
 
-None: the 13 choices of the auto run (C138–C141) were confirmed by the PM on 2026-12-15, in 3 groups.
+Run of 2026-12-18 (C147 accepted by the PM; C148–C153 played in auto mode). High impact first.
+
+| Choice | Case | Decision | Reason | Depends on | Next option |
+|---|---|---|---|---|---|
+| H1 · high impact | C147 | [REQ-VUE-rcm5] reworded, was: "Each block displays its number of components, and their list when it is selected." | The PM accepted that the count leaves the box | F5 | Keep the count in the box under the role |
+| H2 · high impact | C148 | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] reworded from arrows to rails, was: "an arrow labelled with the net's name toward each block…" | PM decision 8 | F8, F14 | Keep one arrow per receiver |
+| H3 · high impact | C151 | [REQ-VUE-43pv] reworded, was: "A sub-sheet with neither sub-sheet nor group does not open onto other blocks…" | PM decisions 6 and 7: the inside of an amplifier is level 3 | F5, H4 | Keep leaf sheets closed, split only shown in the details |
+| H4 · high impact | C151 | [REQ-VUE-bf2q] a shared sheet split once, applied to every use; [REQ-VUE-rr36] "Not in this use" | PM decision 6, checked in the fixture | F5, [REQ-VUE-1h6w], [REQ-VUE-9k6v] | Split written per sheet block |
+| A1 | C149 | [REQ-VUE-w64q], [REQ-VUE-vfbx], [REQ-VUE-55eb] connector direction | PM decision 2 | F13 | Direction on the link instead of the connector |
+| A2 | C150 | [REQ-VUE-1b37], [REQ-VUE-tjs1], [REQ-VUE-pnnh] category; the list itself is a Question | PM decision 4, list "to confirm" | F12 | Free word instead of a closed list |
+| A3 | C152 | No new rule: [REQ-VUE-dea6] already shows "N unnamed" | PM decision 9 matches the code | [REQ-VUE-180t] | none |
+| A4 | C153 | [REQ-VUE-wxd9] exchanges table, [REQ-VUE-391a] read or written on each detail line | Prototype rendering validated by the PM | [REQ-VUE-rcm5], [REQ-VUE-hzpz] | Exchanges only in the details |
+
+Changed by investigation: C152, was: "the link between `U2 · 74HC125` and `J1 · DB9-FEMAL` carries one signal the author did not name"; fact: that link carries 4 named signals and 0 unnamed (page of a copy of `pic_programmer`, 2026-12-18).
+
+Also learned: today a line `connector P102 in` inside a block is read as references and warned "Not in the schematic: connector"; `category power` is warned "Unreadable line" (`src/language/blocks-text.ts:42`, `:30`).
 
 Limits found by the investigation, for the plan:
 
@@ -1247,14 +1268,14 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## Maturity signal
 
-- 0 open `Question:` lines
+- 1 open `Question:` line (C150, the category list)
 - 1 `To verify:` line
 - 2 `Dismissed:` lines (C118, C93)
-- 293 rules, V1: M 64 · S 41 · C 12 · W 173, 3 without priority (exploration)
+- 306 rules, V1: M 64 · S 41 · C 12 · W 173, 16 without priority (exploration)
 
 ## The PM's move
 
-C147: the boxes show the functional name and the role; R1 ok · R2 ? · R3 non per rule.
+Final review of the auto run, group 1: the open question of C150, the closed list of categories and their pictograms.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 

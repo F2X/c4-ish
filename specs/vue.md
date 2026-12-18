@@ -17,7 +17,7 @@ component one by one.
 | REQ-VUE-dhm0 For a single-sheet schematic, the view shows blocks, one per function of the board. | M V1 |
 | REQ-VUE-me43 Each component of the schematic belongs to a single block, and none is forgotten. | M V1 |
 | REQ-VUE-g46d A link connects two blocks when they share at least one net, and it carries the name of the signals that pass through it. | M V1 |
-| REQ-VUE-rcm5 Each block displays its number of components, and their list when it is selected. | M V1 |
+| REQ-VUE-rcm5 Each block lists its components when it is selected; their number is shown in its details, not in its box. | M V1 |
 | [REQ-VUE-b1kp] | |
 | REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | W V1 |
 | REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | W V1 |
@@ -316,8 +316,8 @@ block supplies the others.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-q88z When a pin marked as a power output in a component's symbol drives a power net, the block of that component is drawn as the source of that net, with an arrow labelled with the net's name toward each block of the same level that receives it. | M V1 |
-| REQ-VUE-kr0n A power net that no pin marked as a power output drives, and that no block declares as its supply, has no arrow; it stays in the list of power nets of each block that receives it. | M V1 |
+| REQ-VUE-q88z When a pin marked as a power output in a component's symbol drives a power net, the block of that component is drawn as the source of a rail labelled with the net's name, which reaches each block of the same level that receives it. | M V1 |
+| REQ-VUE-kr0n A power net that no pin marked as a power output drives, and that no block declares as its supply, has no rail; it stays in the list of power nets of each block that receives it. | M V1 |
 | [REQ-VUE-xqb1] | |
 | [REQ-VUE-37mg] | |
 ## Case: count the components of a board that also carries symbols with no component role
@@ -495,7 +495,7 @@ see these building blocks rather than a flat list of its components.
 |---|---|
 | REQ-VUE-8mh4 Opening the block of a sub-sheet that has no sub-sheet, but where the author created groups, shows one block per group, named after the group, or "Unnamed group" if it has no name. | W V1 |
 | REQ-VUE-yvxj In this block, the components that are in no group form a separate block "Ungrouped". | W V1 |
-| REQ-VUE-43pv A sub-sheet with neither sub-sheet nor group does not open onto other blocks: the tool does not propose a grouping there, and its component list is shown. | M V1 |
+| REQ-VUE-43pv A sub-sheet with neither sub-sheet nor group opens onto other blocks only when the blocks text splits its sheet file: the tool does not propose a grouping there, and otherwise its component list is shown. | M V1 |
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-me43] | |
 | [REQ-VUE-rcm5] | |
@@ -1933,10 +1933,10 @@ sub-sheet `pic_sockets`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net, with arrows marked "Declared". | S V1 |
+| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net's rail, marked "Declared". | S V1 |
 | REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | S V1 |
 | REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | C V1 |
-| REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of it, with an arrow toward each block that receives the net and does not declare it. | C V1 |
+| REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of its rail, which reaches each block that receives the net and does not declare it. | C V1 |
 | REQ-VUE-m08q A named power net other than ground on which the author placed `PWR_FLAG`, and that has neither a pin marked as a power output nor a declared supply, is listed once under "Unknown source"; no block is flagged for it. | S V1 |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-37mg] | |
@@ -1972,6 +1972,8 @@ for her.
 | [REQ-VUE-m08q] | |
 | [REQ-VUE-ygs9] | |
 | [REQ-VUE-9k6v] | |
+
+Source: `test/fixtures/complex_hierarchy/ampli_ht.kicad_sch:5947-5958`: the symbol of `R201` carries two instance paths, `R201` for one use and `R301` for the other; `C201`/`C301` and `C203`/`C303` likewise.
 
 ## Case: read the named signals that stay inside a block
 
@@ -2026,3 +2028,116 @@ level. Without that line, the page tells her which line to add. A second `purpos
 | REQ-VUE-645q Without a `purpose` line, the page shows the information "Purpose not written", saying which line to add; the tool never derives the purpose from the design files. | |
 | REQ-VUE-h7fd A second `purpose` line is ignored, with a text warning that gives its line number. | |
 | [REQ-VUE-180t] | |
+
+## Case: a box says what its block does
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and, under "Outside sub-sheets", sees a box
+`U101 · 78L05` with "1 components": she has to know the part to know that it is the regulator that makes
+`VCC` (5 V) from `+12V`. She writes in the blocks text `block "5 V regulator"`, `U101` and
+`role Makes VCC (5 V) from +12V`. The box then shows "5 V regulator", the role, and `U101 · 78L05` on a small
+line. Without a role, the box shows "Role not written". The box of the sheet `ampli_ht_vertical` shows its
+role, and the small line names the file `ampli_ht.kicad_sch`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-hh13 The box of a block shows its role under its name when one is written; the number of its components is not in the box. | |
+| REQ-VUE-297k Without a role, the box of a block shows the information "Role not written"; the tool never writes a role. | |
+| REQ-VUE-64rp The box of a block carries a small line saying what it is made of: the file of its sheet for a sheet block, the reference and value of the component the tool named it after for a drafted block. | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-2v14] | |
+| [REQ-VUE-180t] | |
+
+Source: `src/language/board.ts:581-585`, read on 2026-12-18: a drafted block is named after its member with the most pins, then the first reference in natural order; a block renamed in the text keeps no naming component, so the small line takes it again by the same order.
+
+## Case: read the supplies as rails
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and opens "Outside sub-sheets". The regulator
+`U101 · 78L05` drives `VCC`, which `U102 · ICL7660` and "Ungrouped" receive. Today one arrow is drawn per
+receiving block. She wants one line per supply: a rail labelled `VCC` that leaves `U101` and reaches each
+block that receives it. Ground is never drawn.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-kr0n] | |
+| [REQ-VUE-ygs9] | |
+| [REQ-VUE-etha] | |
+| [REQ-VUE-xqb1] | |
+
+Source: the page of a copy of `complex_hierarchy`, 2026-12-18: one supply entry `VCC` from `U101 · 78L05` to `U102 · ICL7660` and "Ungrouped", drawn today as 2 arrows (`src/command/layout.ts:132-133`).
+
+## Case: say which way a connector carries its signals
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The connector `P102` brings the 12 V in;
+the connector `P201`, in the amplifier sheet, receives the command. The schematic does not say which way a
+connector carries its signals, and the links have no arrowhead. She writes `connector P102 in` under the
+block that holds `P102`: the links of that block are drawn with an arrowhead leaving it. A link with no
+written direction keeps no arrowhead. A line `connector P999 in` names a reference that is not in the block,
+and is ignored with a warning.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-w64q The blocks text accepts, under a block, a line `connector <reference> in` or `connector <reference> out` for a connector of that block. | |
+| REQ-VUE-vfbx The links of a block that holds a connector written `in` are drawn with an arrowhead leaving that block, `out` with an arrowhead toward it; a link with no written direction has no arrowhead. | |
+| REQ-VUE-55eb A `connector` line that names a reference not held by its block is ignored, with a text warning naming the reference and the block. | |
+| [REQ-VUE-180t] | |
+
+## Case: tell what kind of function a block is
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. Among the boxes, nothing tells a supply from
+a signal stage. She writes `category power` under the block of `U101`, and `category signal` under the sheet
+`ampli_ht_vertical`: each box shows its category as a word and a pictogram. A line `category filter`, which
+is not in the list, is ignored with a warning that gives the allowed words. A block with no category shows
+none.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1b37 The blocks text accepts, under a block, one line `category <word>`, the word taken from a short closed list. | |
+| REQ-VUE-tjs1 The box of a block shows its category as a word and a pictogram; a block with no category shows none. | |
+| REQ-VUE-pnnh A `category` line whose word is not in the list is ignored, with a text warning that gives the allowed words. | |
+
+Question: is the closed list power, signal processing, power stage and interface, and which word and pictogram does each take?
+
+## Case: split a shared sheet once
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The sheet file `ampli_ht.kicad_sch` is
+used twice, by `ampli_ht_vertical` (references 2xx) and `ampli_ht_horizontal` (references 3xx). She writes
+once, for that sheet file, a block "Low-pass filter" with `R201`, `R202`, `R203`, `C201`, `C202` and
+`C203`. Both amplifiers open onto that block: the vertical one with `R201` to `C203`, the horizontal one with
+`R301` to `C303`, the components that take the same place in the sheet.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-bf2q The blocks text can split a sheet file into blocks, written once with the references of one of its uses; every sheet block that uses that file opens onto the same blocks, with its own references. | |
+| REQ-VUE-rr36 A reference of the split that matches no component of one use of the sheet is shown in the warning "Not in this use", naming the sheet block. | |
+| [REQ-VUE-43pv] | |
+| [REQ-VUE-1h6w] | |
+| [REQ-VUE-9k6v] | |
+
+## Case: see that a signal has no name
+
+An electronics engineer opens a KiCad project where a link between two blocks carries signals the author
+named and one he did not. She wants to see that this signal exists and has no name, without the tool giving it
+one. The view already does so: the link reads "1 unnamed" after the names, and its details list "Unnamed
+signal" with its pins (`src/command/layout.ts:106-110`, `src/page/view.ts:212`).
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-dea6] | |
+| [REQ-VUE-367c] | |
+| [REQ-VUE-180t] | |
+
+## Case: read the details of a block and the exchanges of a level
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The supplies, the inner signals and the
+components sit in lists beside the diagram, apart from the boxes. She selects the box `U101 · 78L05`: its
+details open next to it, and each line says whether it was read from the schematic or written in the blocks
+text. Under the diagram, a table lists the exchanges of the level: one row per link with its two blocks and
+its signals, one row per rail with its source and the blocks it reaches.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-wxd9 Under the diagram of a level, a table lists its exchanges: one row per link, with its two blocks and its signals, then one row per rail, with its source and the blocks it reaches. | |
+| REQ-VUE-391a In the details of a selected block, each line says whether it was read from the schematic or written in the blocks text. | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-hzpz] | |
