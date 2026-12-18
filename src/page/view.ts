@@ -1,5 +1,5 @@
 import type { PlacedLevel } from '../command/layout.ts';
-import type { Board, Component, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 
 interface View {
   readonly board: Board;
@@ -223,9 +223,10 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
   return panel;
 }
 
-const componentItem = (component: Component) => element('li', `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`);
+const DETAIL_CLASSES: Readonly<Record<string, string | undefined>> = { power: 'power', flag: 'flag', note: 'note' };
 
-function blockDetails(level: Level): HTMLElement {
+function blockDetails(level: Level, placed: PlacedLevel | undefined): HTMLElement {
+  const placedBlocks = new Map((placed?.blocks ?? []).map((block) => [block.name, block]));
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Blocks'));
   for (const block of level.blocks) {
@@ -234,22 +235,16 @@ function blockDetails(level: Level): HTMLElement {
     const summary = element('summary', `${block.name} (${block.components.length})`);
     details.append(summary);
     const list = element('ul');
-    if (block.role !== undefined) list.append(element('li', `Role: ${block.role}${block.isRoleToReread ? ' · 🔁 To re-read' : ''}`));
-    if (block.sharedFile) list.append(element('li', `♻️ Shared file: ${block.sharedFile.name}, also used by ${block.sharedFile.otherBlocks.join(', ')}`));
-    const powerOnly = new Set(block.powerOnly.map((component) => component.reference));
-    list.append(...block.components.filter((component) => !powerOnly.has(component.reference)).map(componentItem));
-    if (powerOnly.size > 0) {
-      const group = element('li', `Power only (${powerOnly.size})`);
-      const members = element('ul');
-      members.append(...block.components.filter((component) => powerOnly.has(component.reference)).map(componentItem));
-      group.append(members);
-      list.append(group);
+    let members: HTMLElement | undefined;
+    for (const line of placedBlocks.get(block.name)?.details ?? []) {
+      const item = element('li', `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
+      if (line.kind === 'power-only-header') {
+        members = element('ul');
+        item.append(members);
+        list.append(item);
+      } else if (line.kind === 'power-only-component') members?.append(item);
+      else list.append(item);
     }
-    const power = [...new Set([...block.powerNets, ...block.groundNets])];
-    if (power.length > 0) list.append(element('li', `Power nets: ${power.join(', ')}`, 'power'));
-    if (block.innerSignals.length > 0) list.append(element('li', `Inner signals: ${block.innerSignals.join(', ')}`));
-    for (const flag of block.flags) list.append(element('li', `${flag.isInformation ? 'ℹ️' : '⚠️'} ${flag.text}`, 'flag'));
-    for (const note of block.notes) list.append(element('li', `📝 Note: ${note}`, 'note'));
     details.append(list);
     panel.append(details);
   }
@@ -351,7 +346,7 @@ function render(): void {
   const selection = selectionPanel(level);
   if (selection) side.append(selection);
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
-  side.append(blockDetails(level));
+  side.append(blockDetails(level, placed));
   main.append(side);
   document.body.replaceChildren(main);
   document.title = `${level.title} · c4-ish`;

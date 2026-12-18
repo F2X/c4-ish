@@ -1,5 +1,8 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type SharedSignal, type Supply, UNGROUPED } from '../language/board.ts';
+import { type DetailLine, detailLinesOf } from './detail-lines.ts';
+
+export type { DetailLine };
 
 export interface BlockLine {
   readonly text: string;
@@ -9,6 +12,7 @@ export interface BlockLine {
 export interface PlacedBlock {
   readonly name: string;
   readonly lines: readonly BlockLine[];
+  readonly details: readonly DetailLine[];
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -203,7 +207,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
   const blocks = (json.objects ?? []).slice(0, level.blocks.length).map((object): PlacedBlock => {
     const [x, y] = flip(pair(object.pos));
     const block = level.blocks[object._gvid]!;
-    return { name: block.name, lines: blockLines(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+    return { name: block.name, lines: blockLines(block), details: detailLinesOf(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
   });
   const edges = json.edges ?? [];
   const links = edges.slice(0, level.links.length).map(
