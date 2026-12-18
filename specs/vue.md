@@ -4,6 +4,24 @@ Intent: As an electronics engineer, I want the functional-block architecture of 
 Projection: opening several KiCad projects together, supporting other types of projects, a view built from the board layout (PCB) rather than from the schematic, sharing the architecture as a static website that opens without the tool, exporting it as images or in other diagram formats, importing an architecture drawn in another diagram tool, letting AI assistants query it, and editing the blocks text with the view beside it through an extension for VS Code and for the editors that install extensions from Open VSX.
 MVP intent (V1): An electronics engineer opens one of the KiCad projects of a fixed test set (the KiCad demos complex_hierarchy, ecc83 and pic_programmer) without having KiCad installed, sees its blocks, the links between them and its wiring warnings, corrects the blocks by editing the text by hand and finds their corrections when they reopen the project; when the schematic files of that project change, their corrections are kept and the blocks the change affects are pointed out to them. Correcting blocks with the mouse, any schematic structure absent from this set, several projects opened together and other types of projects are left out.
 
+## Reference rendering
+
+The PM validated this design prototype as the target look on 2026-12-18. It is drawn by hand on
+`complex_hierarchy`, in French; its texts are examples, not rules. A case that settles how the view
+looks cites the capture it follows. Each capture is in `specs/assets/`.
+
+| Capture | What it shows |
+|---|---|
+| ![What the board does](assets/proto-board-purpose.png) | The purpose of the board, then what comes in, what it makes, what goes out |
+| ![Legend](assets/proto-legend.png) | One shape per category and one stroke per kind of link, each with its word and pictogram |
+| ![Level 1](assets/proto-level-1-board-and-outside.png) | Level 1: the board as one box, and outside it one dashed box per connector, with its exchanges table |
+| ![Level 2](assets/proto-level-2-functional-blocks.png) | Level 2: the functional blocks, the outside boxes above the board frame, rails drawn top to bottom |
+| ![Level 2, origin shown](assets/proto-level-2-origin-shown.png) | The same level with the origin switch on: each line marked read, written or assumption |
+| ![Block sheet](assets/proto-block-sheet.png) | The sheet of a box once clicked, with the origin of each piece of information |
+| ![Level 3](assets/proto-level-3-inside-amplifier.png) | Level 3: the inside of one amplifier |
+| ![Written text](assets/proto-written-text.png) | The blocks text an engineer would write to get this view |
+| ![Read or written](assets/proto-read-or-written.png) | What the tool reads and what the engineer writes |
+
 ## Case: understand a small board at a glance
 
 An electronics engineer receives the KiCad folder of a small board, without having KiCad installed.

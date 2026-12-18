@@ -132,6 +132,8 @@ blocks text written like the prototype (names, roles, categories, purpose, `conn
 | P7 | "What the board does": what comes in, what it makes, what goes out, under the purpose | The purpose sentence alone | None | New case |
 | P8 | Names of the inside: `PIEZO_IN`, `PIEZO_OUT` on the amplifier's level | Not shown (L2) | [REQ-VUE-g46d] | Already L2 |
 
+The captures of the prototype are in `specs/assets/`, listed under "Reference rendering" in `specs/vue.md`.
+
 How it went unseen: every slice was checked against its rules, and no rule carries the prototype's visual
 grammar. The demos showed what their `Demo:` line asked, on pages with no written text, so the distance to
 the prototype was never measured before the end of the plan.
