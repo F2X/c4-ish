@@ -65,7 +65,7 @@ contains, then go back up.
 | REQ-VUE-d8dv When the schematic is spread over sub-sheets, each sub-sheet of the root sheet becomes a block, named as the author named it. | M V1 |
 | REQ-VUE-r0jy Opening a block that contains sub-sheets shows a view of the same form, one block per sub-sheet: we go down one level. | W V1 |
 | REQ-VUE-0dmc The view always shows where we are (for example `Board › Power supply`) and lets us go back up one level. | M V1 |
-| REQ-VUE-vabx Components placed on the root sheet, outside any sub-sheet, form a separate block "Outside sub-sheets". | M V1 |
+| REQ-VUE-vabx The blocks made of components placed on the root sheet, written or proposed, sit on the root level next to the sub-sheet blocks; the root level has no block "Outside sub-sheets". | M V1 |
 | REQ-VUE-cvpj When the project has several root sheets, the top level of the view shows one block per root sheet, named as the author named it. | W V1 |
 | REQ-VUE-g8m3 The rules about the root sheet hold for each of them. | W V1 |
 | REQ-VUE-bsdg A block's number of components also counts those of all its sub-sheets. | W V1 |
@@ -1401,7 +1401,7 @@ sub-sheets" and wants to know what she will find there.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ke63 When the user opens the block "Outside sub-sheets", the tool proposes a grouping of its components based on the connections, marked "Proposed", which the user corrects in the blocks text. | M V1 |
+| REQ-VUE-ke63 When the project is opened, the tool proposes a grouping of the components of the root sheet based on the connections, marked "Proposed", which the user corrects in the blocks text; the proposed blocks sit on the root level. | M V1 |
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-gjxq] | |
 | [REQ-VUE-43pv] | |
@@ -1463,7 +1463,7 @@ not to a power net. She wants warnings only on the blocks that stand for a funct
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hyrv The blocks the tool creates ("Ungrouped", "Outside sub-sheets", "Outside sub-groups", "Power only") are never flagged "No power". | C V1 |
+| REQ-VUE-hyrv The blocks the tool creates ("Ungrouped", "Outside sub-groups", "Power only", and "Outside sub-sheets" inside a sub-sheet) are never flagged "No power". | C V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
@@ -2426,3 +2426,23 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 | [REQ-VUE-s01v] | |
 
 To verify: `P201` carries `PIEZO_IN` and `P202` carries `PIEZO_OUT` in `ampli_ht.kicad_sch` — the netlist of `complex_hierarchy`, read when the tests are written
+
+## Case: the blocks of the root sheet
+
+Looks like: [Level 2](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens the blocks of `complex_hierarchy`. Ten components sit on the root sheet, outside the
+sub-sheets; she grouped them into "Entrée 12 V", "Régulateur 5 V", "Alimentation négative" and "Entrée haute tension".
+The root level shows these four blocks next to `ampli_ht_vertical` and `ampli_ht_horizontal`, with the rails `+12V`,
+`VCC`, `-VAA` and `HT` going straight from the supplies to the amplifiers; there is no block "Outside sub-sheets".
+Before she writes anything, the proposed blocks `D101 · 1N4007`, `U101 · 78L05`, `U102 · ICL7660` and "Ungrouped"
+sit there instead. On `pic_programmer`, the 50 components of the root sheet give their blocks next to `pic_sockets`.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-vabx] | |
+| [REQ-VUE-ke63] | |
+| [REQ-VUE-hyrv] | |
+| [REQ-VUE-w3a8] | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-g46d] | |
