@@ -266,7 +266,16 @@ function unknownSources(): HTMLElement | undefined {
   if (view.board.unknownSources.length === 0) return undefined;
   const panel = element('section', undefined, 'panel');
   const list = element('ul');
-  for (const net of view.board.unknownSources) list.append(element('li', `ℹ️ ${net}`));
+  for (const source of view.board.unknownSources) {
+    const item = element('li', `ℹ️ ${source.title}`);
+    if (source.holders.length > 0) {
+      const holders = element('ul');
+      for (const holder of source.holders) holders.append(element('li', `${holder.block}: ${holder.references.join(' ')}`));
+      item.append(holders);
+    }
+    if (source.declaration) item.append(element('code', source.declaration));
+    list.append(item);
+  }
   panel.append(element('h2', 'Unknown source'), list);
   return panel;
 }

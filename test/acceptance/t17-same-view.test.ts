@@ -194,7 +194,7 @@ describe('T17 · find the same view again', () => {
 
     const block = board.proposal!.blocks.find((candidate) => candidate.name === 'U4 · LT1373');
 
-    assert.ok(board.unknownSources.includes('VPP'));
+    assert.ok(board.unknownSources.some((source) => source.net === 'VPP'));
     assert.ok(block?.powerNets.includes('VPP'));
     assert.deepEqual(block?.flags, []);
   });

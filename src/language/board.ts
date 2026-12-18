@@ -84,6 +84,18 @@ export interface SummaryLine {
   readonly blockPath?: readonly string[];
 }
 
+export interface SupplyHolder {
+  readonly block: string;
+  readonly references: readonly string[];
+}
+
+export interface UnknownSource {
+  readonly net?: string;
+  readonly title: string;
+  readonly holders: readonly SupplyHolder[];
+  readonly declaration?: string;
+}
+
 export interface Board {
   readonly name: string;
   readonly format: number;
@@ -93,7 +105,7 @@ export interface Board {
   readonly proposal?: Level;
   readonly summary: readonly SummaryLine[];
   readonly textWarnings: readonly string[];
-  readonly unknownSources: readonly string[];
+  readonly unknownSources: readonly UnknownSource[];
   readonly inventory: readonly SavedComponent[];
 }
 
@@ -108,12 +120,11 @@ function flagLines(level: Level, isRoot: boolean): SummaryLine[] {
   ]);
 }
 
-function summaryOf(root: Level, isPowerMarked: boolean): SummaryLine[] {
+function summaryOf(root: Level, isPowerMarked: boolean, hasUnnamedPowerFlag: boolean): SummaryLine[] {
   const lines = flagLines(root, true);
+  const notChecked = hasUnnamedPowerFlag ? 'No power: not checked, the marked power net has no name' : 'No power: not checked, the author marked no power net other than ground';
   const quietChecks = CHECKS.filter((check) => !lines.some((line) => line.check === check)).map((check): SummaryLine =>
-    check === 'No power' && !isPowerMarked
-      ? { check, text: 'No power: not checked, the author marked no power net other than ground' }
-      : { check, text: `${check}: none found` },
+    check === 'No power' && !isPowerMarked ? { check, text: notChecked } : { check, text: `${check}: none found` },
   );
   return [...lines, ...quietChecks];
 }
@@ -476,9 +487,29 @@ class SheetReader {
     }
   }
 
-  get unknownSources(): string[] {
+  get #unnamedPowerFlagNets(): Net[] {
+    return this.#circuit.powerFlagNets.filter((net) => powerName(net) === undefined && !net.pins.some((pin) => this.#circuit.powerOutputPins.has(pin)));
+  }
+
+  get hasUnnamedPowerFlag(): boolean {
+    return this.#unnamedPowerFlagNets.length > 0;
+  }
+
+  unknownSources(blocks: readonly Block[]): UnknownSource[] {
     const flagged = new Set(this.#circuit.powerFlagNets.flatMap((net) => powerName(net) ?? []));
-    return [...flagged].filter((name) => !isGround(name) && !this.#isDriven(name) && !this.#declared.some((declared) => declared.net === name)).sort(inReferenceOrder);
+    const named = [...flagged].filter((name) => !isGround(name) && !this.#isDriven(name) && !this.#declared.some((declared) => declared.net === name)).sort(inReferenceOrder);
+    const holdersOf = (name: string): SupplyHolder[] => {
+      const onNet = new Set(this.#nets.filter((net) => powerName(net) === name).flatMap((net) => net.pins.map(referenceOfPin)));
+      return blocks.flatMap((block) => {
+        const references = block.components.map((component) => component.reference).filter((reference) => onNet.has(reference)).sort(inReferenceOrder);
+        return references.length > 0 ? [{ block: block.name, references }] : [];
+      });
+    };
+    const pinLabel = (pin: string) => `${referenceOfPin(pin)} pin ${pin.slice(pin.lastIndexOf('.') + 1)}`;
+    return [
+      ...named.map((net): UnknownSource => ({ net, title: net, holders: holdersOf(net), declaration: `supplies ${net}` })),
+      ...this.#unnamedPowerFlagNets.map((net): UnknownSource => ({ title: `Unnamed power net: ${[...net.pins].sort(inReferenceOrder).map(pinLabel).join(', ')}`, holders: [] })),
+    ];
   }
 
   #pinCount(reference: string): number {
@@ -599,7 +630,8 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
-  return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources, inventory: reader.inventory };
+  const holders = [...root.blocks.filter((block) => block.name !== OUTSIDE_SUB_SHEETS), ...(proposal && proposal !== root ? proposal.blocks : [])];
+  return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

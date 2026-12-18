@@ -72,20 +72,20 @@ describe('T9 · declare where a supply comes from', () => {
 
     const flags = [board.root, outsideOf(board)].flatMap((level) => level.blocks.flatMap((block) => block.flags.map((flag) => flag.text)));
 
-    assert.deepEqual([...board.unknownSources].sort(), ['VCC_PIC', 'VPP']);
+    assert.deepEqual(board.unknownSources.map((source) => source.net).sort(), ['VCC_PIC', 'VPP']);
     assert.deepEqual(flags.filter((text) => /VPP|VCC_PIC/.test(text)), []);
   });
 
   it('should keep only VCC_PIC under "Unknown source" when VPP is declared on the block of U4 · REQ-VUE-m08q', async () => {
     const board = await withSupplies(['U4 · LT1373', 'VPP']);
 
-    assert.deepEqual(board.unknownSources, ['VCC_PIC']);
+    assert.deepEqual(board.unknownSources.map((source) => source.net), ['VCC_PIC']);
   });
 
   it('should not list GND under "Unknown source" when pic_programmer, which has PWR_FLAG on GND, is opened · REQ-VUE-m08q', async () => {
     const board = await withSupplies();
 
     assert.ok(board.unknownSources.length > 0);
-    assert.ok(!board.unknownSources.includes('GND'));
+    assert.ok(!board.unknownSources.some((source) => source.net === 'GND'));
   });
 });
