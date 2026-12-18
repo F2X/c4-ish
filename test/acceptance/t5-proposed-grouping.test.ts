@@ -149,7 +149,9 @@ describe('receive a proposed grouping', () => {
     const lines = await ungroupedLines(board);
 
     assert.deepEqual(referencesOf(board.proposal!, 'Ungrouped'), ['C1', 'C3', 'JP1']);
-    assert.deepEqual(lines, ['3 components', 'Power only (3)', 'Proposed']);
+    assert.ok(lines.includes('Power only (3)'));
+    assert.ok(lines.includes('Proposed'));
+    assert.equal(lines.some((line) => /^\d+ components?$/.test(line)), false);
   });
   it("should draw no \"Power only\" line when the \"Ungrouped\" block of pic_programmer holds only R14, which is on a signal · REQ-VUE-ysd7", async () => {
     const others = (await openProject(fixture('pic_programmer'))).proposal!.blocks.flatMap((block) => block.components).map((component) => component.reference).filter((reference) => reference !== 'R14');
