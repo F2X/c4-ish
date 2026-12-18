@@ -6,6 +6,7 @@ export interface TextBlock {
   readonly references: readonly string[];
   readonly supplies: readonly string[];
   readonly role?: string;
+  readonly category?: string;
   readonly connectors: readonly Connector[];
 }
 
@@ -24,13 +25,14 @@ const BLOCK_LINE = /^block\s+"([^"]+)"\s*(.*)$/;
 const SUPPLIES_LINE = /^supplies\s+(.+)$/;
 const ROLE_LINE = /^role\s+(.+)$/;
 const PURPOSE_LINE = /^purpose\s+(.+)$/;
+const CATEGORY_LINE = /^category\s+(\S+)$/;
 const CONNECTOR_LINE = /^connector\s+(\S+)\s+(in|out)$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
 
 const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
 
 export function readBlocksText(text: string): BlocksText {
-  const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; role?: string; connectors: Connector[] }[] = [];
+  const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; role?: string; category?: string; connectors: Connector[] }[] = [];
   const warnings: string[] = [];
   let current: (typeof blocks)[number] | undefined;
   let purpose: string | undefined;
@@ -44,6 +46,7 @@ export function readBlocksText(text: string): BlocksText {
     const words = line.split(/\s+/);
     const purposeLine = PURPOSE_LINE.exec(line)?.[1];
     const connector = CONNECTOR_LINE.exec(line);
+    const category = CATEGORY_LINE.exec(line)?.[1];
     if (purposeLine !== undefined) purpose ??= purposeLine;
     else if (match) {
       const mark = match[2]!;
@@ -51,9 +54,10 @@ export function readBlocksText(text: string): BlocksText {
       if (mark !== '' && !isProposed) unreadable(`"${mark}" after block "${match[1]}" is not "proposed", ignored`);
       blocks.push((current = { name: match[1]!, isProposed, references: [], supplies: [], connectors: [] }));
     } else if (current && role !== undefined) current.role = current.role === undefined ? role : `${current.role} ${role}`;
+    else if (current && category !== undefined) current.category ??= category;
     else if (current && connector) current.connectors.push({ reference: connector[1]!, direction: connector[2] as Connector['direction'] });
     else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/));
-    else if (current && !/^(block|connector)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
+    else if (current && !/^(block|connector|category)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
     else {
       unreadable(`${line}, ignored`);
       if (looksLikeBlockLine(raw, line)) current = undefined;

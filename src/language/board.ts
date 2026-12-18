@@ -28,6 +28,7 @@ export interface Block {
   readonly flags: readonly Flag[];
   readonly notes: readonly string[];
   readonly role?: string;
+  readonly category?: string;
   readonly smallLine?: string;
   readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
@@ -144,6 +145,7 @@ interface Group {
   readonly named?: readonly string[];
   readonly supplies?: readonly string[];
   readonly role?: string;
+  readonly category?: string;
 }
 
 interface Changes {
@@ -277,7 +279,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
       if (reference !== written) warnings.push(`Renumbered in the schematic: ${written} is now ${reference}, on "${block.name}"`);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }) };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }), ...categoryOf(block.category) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === UNGROUPED);
@@ -286,6 +288,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
   return groups.map((group) => (group === ungrouped ? { ...group, members: [...group.members, ...leftovers] } : group));
 }
 
+const categoryOf = (category: string | undefined) => (category === undefined ? {} : { category });
 const roleOf = (role: string | undefined, isStale: boolean) => (role === undefined ? {} : { role, ...(isStale ? { isRoleToReread: true } : {}) });
 
 const hasChangedComponent = (components: readonly Component[], changes: Changes | undefined) =>
@@ -462,7 +465,8 @@ class SheetReader {
     const changes = this.#changes();
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
     const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
-    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)) };
+    const category = text.find((candidate) => candidate.name === name && candidate.category !== undefined)?.category;
+    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -632,6 +636,7 @@ class SheetReader {
           ...(head ? { smallLine: `${head.reference} · ${head.value}` } : {}),
           ...(isChanged ? { isChangedInSchematic: true } : {}),
           ...roleOf(group.role, isStale),
+          ...categoryOf(group.category),
           powerOnly: group.name === UNGROUPED ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
         };
       });

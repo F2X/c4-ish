@@ -3,7 +3,7 @@ import type { Block, Board, Level, Link, SharedSignal, Supply } from '../languag
 
 export interface BlockLine {
   readonly text: string;
-  readonly kind: 'role' | 'status' | 'note' | 'small';
+  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small';
 }
 
 export interface PlacedBlock {
@@ -83,6 +83,13 @@ function wrapped(text: string): string[] {
 
 const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, kind: 'note' }));
 
+const CATEGORIES: Readonly<Record<string, string>> = { power: '⚡ Power supply', signal: '〰️ Signal processing', drive: '💪 Power stage', interface: '🔌 Interface' };
+
+const categoryLines = (block: Block): BlockLine[] => {
+  const text = block.category === undefined ? undefined : CATEGORIES[block.category];
+  return text === undefined ? [] : [{ text, kind: 'category' }];
+};
+
 function roleLines(block: Block): BlockLine[] {
   if (block.role === undefined) return [{ text: 'ℹ️ Role not written', kind: 'status' }];
   return [
@@ -107,7 +114,7 @@ function blockLines(block: Block): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'small' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines)];
+  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'small' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines)];
 }
 
 const blockWidth = (block: Block) => Math.max(170, block.name.length * 8 + 40, ...blockLines(block).map((line) => line.text.length * 6.5 + 20));
