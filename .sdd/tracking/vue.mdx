@@ -197,7 +197,7 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ⏳ Played (auto), not reviewed (gap G7, no. 10) | C160 · T1 · A `connector`, `category` or `role` line outside any block: `connector P102 in` before the first `block`: unreadable line or own warning? |
 | ⏳ Played (auto), not reviewed (gap G8, no. 10) | C161 · T2 · Split written twice, or mixing both uses: A block with `R201` and `R302`: which use, which warning? |
 | ⏳ Played (auto), not reviewed (gap G9, no. 10) | C162 · T2 · Role, category and connector lines of a split: `connector P201 in` in the split: applies to `P301` in `ampli_ht_horizontal`? |
-| ⏳ Played (auto), not reviewed (gap G10, no. 10) | C163 · T3 · Rail whose source is outside the level: Inside `ampli_ht_vertical`, `+12V` comes from `D101` at the root: entry rail, none, or the list only? |
+| ✅ Done (auto, PM `ok`, 2026-12-18) (gap G10, no. 10) | C163 · T3 · Rail whose source is outside the level: Inside `ampli_ht_vertical`, `+12V` comes from `D101` at the root: entry rail, none, or the list only? |
 | ⏳ Played (auto), not reviewed (gap G11, no. 10) | C164 · T3 · Unnamed signals in the exchanges table: A link reading "1 unnamed": a count, the pins, or left out of the row? |
 | ⏳ Played (auto), not reviewed (gap G12, no. 10) | C165 · T3 · Level with no exchange: `ecc83`, one block `U1 · ECC83`: table hidden, empty, or a sentence? |
 | ⏳ Played (auto), not reviewed (gap G13, no. 10) | C166 · T3 · Row order of the exchanges table: Root of `complex_hierarchy`: links and the `VCC` rail sorted by what? |
@@ -1273,7 +1273,7 @@ Run 2 of 2026-12-18 (C154–C179, from gap evaluation no. 10, played in auto mod
 | B6 · text lines | C160 | No new rule: a line before any block is an unreadable line ([REQ-VUE-cjbn]) | The code already does so | [REQ-VUE-cjbn] | Own warning |
 | B7 · shared sheet | C161 | [REQ-VUE-q4mf] the split follows the use of its first reference; "Other use of the sheet" | Keeps one writing per file | [REQ-VUE-bf2q] | Refuse the whole split |
 | B8 · shared sheet | C162 | [REQ-VUE-a2t8] role, category, connector of a split apply to every use | Written once, as the blocks are | [REQ-VUE-bf2q], H5 | Only to the use written |
-| B9 · rails and table | C163 | [REQ-VUE-y1bm] a rail from another level enters from the edge, labelled with its source | The level must show where its supply comes from | [REQ-VUE-q88z], F14 | Only the list of power nets |
+| B9 · rails and table, reviewed (PM `ok`, 2026-12-18) | C163 | [REQ-VUE-y1bm] a rail from another level enters from the edge, labelled with its source | The level must show where its supply comes from | [REQ-VUE-q88z], F14 | Only the list of power nets |
 | B10 · rails and table | C164–C167 | [REQ-VUE-ya6h] signals as on the link; [REQ-VUE-3p6h] "No exchange at this level"; [REQ-VUE-0fya] natural order; [REQ-VUE-6ed3] no limit | Same words as the diagram; demos are small | [REQ-VUE-wxd9] | Table hidden when empty |
 | B11 · rails and table | C168 | [REQ-VUE-ffnj] unnamed signals by smallest reference, then pin | Stable order across openings | [REQ-VUE-367c] | Order found |
 | B12 · box | C169 | [REQ-VUE-vfpj] role cut after 80 characters in the box, whole in the details | A box stays readable | [REQ-VUE-hh13] | Role shown whole |
@@ -1333,7 +1333,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto run 2 played (C154–C179); final review, group 2: C163 changed by investigation, `ok` or the correction.
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto run 2 played (C154–C179); final review, group 3: H5 ([REQ-VUE-w64q]) and its dependents, `ok` or the corrections only.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
