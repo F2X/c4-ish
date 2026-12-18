@@ -462,7 +462,7 @@ class SheetReader {
   #sheetBlock({ name, fileName }: SheetSymbol, instancePath: string, path: readonly string[], text: readonly DesignatedBlock[]): Block {
     const schematic = this.schematic(fileName);
     const level = this.level(schematic, instancePath, path, text);
-    const split = schematic.sheets.length === 0 ? this.#splitFor(schematic, instancePath) : [];
+    const split = schematic.sheets.length === 0 ? this.#splitFor(schematic, instancePath, name) : [];
     const inside = split.length > 0 ? this.proposal(schematic, instancePath, path, split) : level;
     const components = this.allComponents(schematic, instancePath);
     const changes = this.#changes();
@@ -475,7 +475,7 @@ class SheetReader {
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
   }
 
-  #splitFor(schematic: Schematic, instancePath: string): DesignatedBlock[] {
+  #splitFor(schematic: Schematic, instancePath: string, sheetName: string): DesignatedBlock[] {
     const instanceOf = (reference: string | undefined) => schematic.symbols.flatMap((symbol) => symbol.instances.filter((instance) => instance.reference === reference).map((instance) => ({ symbol, instance })))[0];
     const mine = this.splits.filter((block) => instanceOf(block.references[0]?.current) !== undefined);
     const usePath = instanceOf(mine[0]?.references[0]?.current)?.instance.path;
@@ -484,9 +484,12 @@ class SheetReader {
     this.connectors = new Map([...this.connectors, ...connectors]);
     return mine.map((block) => ({
       ...block,
-      references: block.references.map(({ written, current }) => {
+      references: block.references.flatMap(({ written, current }) => {
         const reference = inThisUse(current);
-        return reference === undefined ? { written } : { written: reference, current: reference };
+        if (reference !== undefined) return [{ written: reference, current: reference }];
+        if (current === undefined) return [{ written }];
+        this.textWarnings.push(`Not in this use: ${current} on "${block.name}", in ${sheetName}`);
+        return [];
       }),
     }));
   }
@@ -690,7 +693,21 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
     const files = new Set(block.references.flatMap(({ current }) => (current === undefined ? [] : [leafFileOf.get(current)])));
     return files.size === 1 && !files.has(undefined);
   };
-  reader.splits = designated?.filter(isSplit) ?? [];
+  const useOf = (reference: string) => reader.schematic(leafFileOf.get(reference)!).symbols.flatMap((symbol) => symbol.instances).find((instance) => instance.reference === reference)?.path;
+  const firstUse = new Map<string, string | undefined>();
+  reader.splits = (designated?.filter(isSplit) ?? []).map((block) => {
+    const first = block.references.find(({ current }) => current !== undefined)!.current!;
+    if (!firstUse.has(leafFileOf.get(first)!)) firstUse.set(leafFileOf.get(first)!, useOf(first));
+    const use = firstUse.get(leafFileOf.get(first)!);
+    return {
+      ...block,
+      references: block.references.filter(({ current }) => {
+        if (current === undefined || useOf(current) === use) return true;
+        reader.textWarnings.push(`Other use of the sheet: ${current} on "${block.name}", ignored`);
+        return false;
+      }),
+    };
+  });
   const text = designated?.filter((block) => !isSplit(block));
   reader.textWarnings.push(...(read?.warnings ?? []));
   reader.connectors = new Map((read?.blocks ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
