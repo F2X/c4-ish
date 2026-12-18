@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T24.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T25.
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
@@ -234,6 +234,8 @@ Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The sli
 |---|---|---|---|
 | T23 | Demo moved from `connector P102 in` (complex_hierarchy) to `connector J1 in` (pic_programmer) | complex_hierarchy has no link between blocks at any level, so no arrowhead can show there | The link `U2 · 74HC125` — `J1 · DB9-FEMAL` |
 | T23 | A connector written under a drafted block also directs the links of the block that holds it one level up | [REQ-VUE-vfbx] says "a block that holds a connector"; a declared supply already reaches the root the same way | `connector J1 in` gives the root link `pic_sockets` — "Outside sub-sheets" an arrowhead leaving "Outside sub-sheets" |
+| T24 | The category is the first line of the box, right under the name, in bold | It tells what kind of block this is before what it does | "⚡ Power supply" above "Role not written" in U101 · 78L05 |
+| T24 | A word outside the list shows nothing for now; its warning comes with T27 ([REQ-VUE-pnnh]) | T27 delivers the warning | `category filter` gives no line in the box |
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
@@ -243,7 +245,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 | T21 · read what the board and each block do, Demo reviewed: 2026-12-18, ok (the purpose inside ampli_ht_vertical is shown once that sheet opens, with T25) | In complex_hierarchy, the purpose shows under the title, the box "5 V regulator" shows its role and the small line `U101 · 78L05`, and a block without a role shows "Role not written". | [REQ-VUE-b8ch], [REQ-VUE-645q], [REQ-VUE-hh13], [REQ-VUE-297k], [REQ-VUE-64rp], [REQ-VUE-rcm5] |
 | T22 · read the supplies as rails, Demo reviewed: 2026-12-18, ok | In "Outside sub-sheets" of complex_hierarchy, one `VCC` rail leaves `U101 · 78L05` and reaches `U102 · ICL7660` and "Ungrouped". | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] |
 | T23 · see which way a connector carries its signals, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: in pic_programmer with `connector J1 in`, an arrowhead on U2 at the end of the link from J1, and at the root an arrowhead on pic_sockets) | With `connector J1 in` in pic_programmer, the link of `J1 · DB9-FEMAL` to `U2 · 74HC125` has an arrowhead leaving `J1`. | [REQ-VUE-w64q], [REQ-VUE-vfbx] |
-| T24 · tell what kind of function a block is | With `category power` under the block of `U101`, its box shows "⚡ Power supply". | [REQ-VUE-1b37], [REQ-VUE-tjs1] |
+| T24 · tell what kind of function a block is, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: "⚡ Power supply" in bold under the name of U101 · 78L05, no category on the other boxes) | With `category power` under the block of `U101`, its box shows "⚡ Power supply". | [REQ-VUE-1b37], [REQ-VUE-tjs1] |
 | T25 · open the inside of an amplifier | A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`. | [REQ-VUE-bf2q], [REQ-VUE-43pv] |
 | T26 · read the exchanges of a level | Under the root diagram of complex_hierarchy, a table lists the links, then the rail `-VAA`. | [REQ-VUE-wxd9] |
 | T27 · be told a description line is mistyped | A second `purpose`, `category filter`, a second `category`, an empty `purpose` or a `category` on an empty block each give their warning, and two `role` lines read as one role. | [REQ-VUE-h7fd], [REQ-VUE-pnnh], [REQ-VUE-fs5h], [REQ-VUE-9jv5], [REQ-VUE-9pah], [REQ-VUE-mqna] |
@@ -279,6 +281,16 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T23 | should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead toward J1 when `connector J1 out` is written under J1 · DB9-FEMAL · [REQ-VUE-vfbx] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T23 | should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with no arrowhead when no connector line is written · [REQ-VUE-vfbx] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T23 | should accept `connector U2 out` under U2 · 74HC125, which is not a connector, with no warning and an arrowhead toward U2 · [REQ-VUE-w64q] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T24 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-1b37], [REQ-VUE-tjs1]. Commits ee43deb red, 8f2146d green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T24 | should show "⚡ Power supply" in the box of U101 · 78L05 when `category power` is written under its block in complex_hierarchy · [REQ-VUE-tjs1] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T24 | should show "🔌 Interface" in the box of J1 · DB9-FEMAL, with no warning, when `category interface` is written under its block in pic_programmer · [REQ-VUE-1b37] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T24 | should show no category in the box of U102 · ICL7660 when only U101 · 78L05 has one in complex_hierarchy · [REQ-VUE-tjs1] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 
 ### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
