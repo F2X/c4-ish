@@ -68,7 +68,7 @@ const signalsOf = (link: Link) => [...link.signals, ...(link.unnamedSignals > 0 
 
 const exchangesOf = (level: Level): Exchange[] => [
   ...level.links.map((link) => ({ between: link.blocks.join(' — '), exchanged: signalsOf(link) })),
-  ...level.supplies.map((supply) => ({ between: `${supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
+  ...level.supplies.map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
 ];
 
 interface GraphvizJson {
