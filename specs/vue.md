@@ -2088,15 +2088,14 @@ An electronics engineer opens the KiCad demo `complex_hierarchy`. Among the boxe
 a signal stage. She writes `category power` under the block of `U101`, and `category signal` under the sheet
 `ampli_ht_vertical`: each box shows its category as a word and a pictogram. A line `category filter`, which
 is not in the list, is ignored with a warning that gives the allowed words. A block with no category shows
-none.
+none. The list, decided by the PM on 2026-12-18: `power` shows "⚡ Power supply", `signal` shows "〰️ Signal
+processing", `drive` shows "💪 Power stage", `interface` shows "🔌 Interface".
 
 | Rule | Priority |
 |---|---|
 | REQ-VUE-1b37 The blocks text accepts, under a block, one line `category <word>`, the word taken from a short closed list. | |
 | REQ-VUE-tjs1 The box of a block shows its category as a word and a pictogram; a block with no category shows none. | |
 | REQ-VUE-pnnh A `category` line whose word is not in the list is ignored, with a text warning that gives the allowed words. | |
-
-Question: is the closed list power, signal processing, power stage and interface, and which word and pictogram does each take?
 
 ## Case: split a shared sheet once
 
