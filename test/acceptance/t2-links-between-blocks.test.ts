@@ -8,6 +8,7 @@ import { type Net, readNets } from '../../src/language/nets.ts';
 import { linksBetween, openBlock } from '../../src/language/board.ts';
 import { type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 import type { Level } from '../../src/language/board.ts';
+import { railsAt } from '../support/placed-rails.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
@@ -255,11 +256,11 @@ describe('see which block supplies the others', () => {
   it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and Ungrouped when the user opens \"Outside sub-sheets\" of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
-    const vcc = outside.supplies.find((supply) => supply.net === 'VCC');
+    const rails = await railsAt(board, 'Outside sub-sheets', 'VCC');
 
-    assert.equal(vcc?.source, 'U3 · 7805');
-    assert.deepEqual([...(vcc?.receivers ?? [])].sort(), ['D9 · GREEN-LED', 'U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
+    assert.equal(rails.length, 1);
+    assert.deepEqual(rails[0]?.sources, ['U3 · 7805']);
+    assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['D9 · GREEN-LED', 'U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
   });
   it("should draw no rail for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and Ungrouped when the user opens \"Outside sub-sheets\" of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
     const board = await openProject(fixture('pic_programmer'));
@@ -267,7 +268,7 @@ describe('see which block supplies the others', () => {
     const outside = openBlock(board.root, 'Outside sub-sheets');
     const receivingVpp = outside.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name);
 
-    assert.deepEqual(outside.supplies.filter((supply) => supply.net === 'VPP'), []);
+    assert.deepEqual(await railsAt(board, 'Outside sub-sheets', 'VPP'), []);
     assert.deepEqual(receivingVpp.sort(), ['U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
   });
 });
