@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T23.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T24.
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
@@ -242,7 +242,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 |---|---|---|
 | T21 · read what the board and each block do, Demo reviewed: 2026-12-18, ok (the purpose inside ampli_ht_vertical is shown once that sheet opens, with T25) | In complex_hierarchy, the purpose shows under the title, the box "5 V regulator" shows its role and the small line `U101 · 78L05`, and a block without a role shows "Role not written". | [REQ-VUE-b8ch], [REQ-VUE-645q], [REQ-VUE-hh13], [REQ-VUE-297k], [REQ-VUE-64rp], [REQ-VUE-rcm5] |
 | T22 · read the supplies as rails, Demo reviewed: 2026-12-18, ok | In "Outside sub-sheets" of complex_hierarchy, one `VCC` rail leaves `U101 · 78L05` and reaches `U102 · ICL7660` and "Ungrouped". | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] |
-| T23 · see which way a connector carries its signals | With `connector J1 in` in pic_programmer, the link of `J1 · DB9-FEMAL` to `U2 · 74HC125` has an arrowhead leaving `J1`. | [REQ-VUE-w64q], [REQ-VUE-vfbx] |
+| T23 · see which way a connector carries its signals, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: in pic_programmer with `connector J1 in`, an arrowhead on U2 at the end of the link from J1, and at the root an arrowhead on pic_sockets) | With `connector J1 in` in pic_programmer, the link of `J1 · DB9-FEMAL` to `U2 · 74HC125` has an arrowhead leaving `J1`. | [REQ-VUE-w64q], [REQ-VUE-vfbx] |
 | T24 · tell what kind of function a block is | With `category power` under the block of `U101`, its box shows "⚡ Power supply". | [REQ-VUE-1b37], [REQ-VUE-tjs1] |
 | T25 · open the inside of an amplifier | A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`. | [REQ-VUE-bf2q], [REQ-VUE-43pv] |
 | T26 · read the exchanges of a level | Under the root diagram of complex_hierarchy, a table lists the links, then the rail `-VAA`. | [REQ-VUE-wxd9] |
@@ -267,6 +267,18 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T18 · find where a supply comes from, Demo reviewed: 2026-12-18, ok | `+12V` of complex_hierarchy lists its 5 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
 | T19 · read the signals that stay inside a block, Demo reviewed: skipped by the PM on 2026-12-18 | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
 | T20 · be told a role was ignored, Demo reviewed: skipped by the PM on 2026-12-18 | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
+
+### T23 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-w64q], [REQ-VUE-vfbx]. Commits dade762 red, cd7db11 green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T23 | should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead leaving J1 when `connector J1 in` is written under J1 · DB9-FEMAL in pic_programmer · [REQ-VUE-vfbx] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T23 | should draw the root link of pic_sockets and "Outside sub-sheets" with an arrowhead leaving "Outside sub-sheets" when `connector J1 in` is written under J1 · DB9-FEMAL · [REQ-VUE-vfbx] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T23 | should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead toward J1 when `connector J1 out` is written under J1 · DB9-FEMAL · [REQ-VUE-vfbx] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T23 | should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with no arrowhead when no connector line is written · [REQ-VUE-vfbx] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T23 | should accept `connector U2 out` under U2 · 74HC125, which is not a connector, with no warning and an arrowhead toward U2 · [REQ-VUE-w64q] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 
 ### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
