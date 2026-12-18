@@ -28,6 +28,7 @@ export interface Block {
   readonly flags: readonly Flag[];
   readonly notes: readonly string[];
   readonly role?: string;
+  readonly smallLine?: string;
   readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
   readonly isChangedInSchematic?: boolean;
@@ -99,6 +100,7 @@ export interface UnknownSource {
 
 export interface Board {
   readonly name: string;
+  readonly purpose?: string;
   readonly format: number;
   readonly componentCount: number;
   readonly marks: readonly string[];
@@ -458,7 +460,7 @@ class SheetReader {
     const changes = this.#changes();
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
     const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
-    const block = { ...this.block(name, components, inside), ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)) };
+    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -609,9 +611,11 @@ class SheetReader {
         const hasLostNamed = (group.named ?? []).some((reference) => removed.has(reference));
         const isChanged = hasLostNamed || group.members.some((member) => touchedByNew.has(member.reference));
         const isStale = isChanged || (group.name === UNGROUPED && hasLostUngrouped) || hasChangedComponent(group.members, changes);
+        const [head] = group.name === UNGROUPED ? [] : [...group.members].sort(byWeight);
         return {
           ...this.block(group.name, group.members.map((member) => (changes?.added.has(member.reference) ? { ...member, isNew: true } : member))),
           isProposed: group.isProposed,
+          ...(head ? { smallLine: `${head.reference} · ${head.value}` } : {}),
           ...(isChanged ? { isChangedInSchematic: true } : {}),
           ...roleOf(group.role, isStale),
           powerOnly: group.name === UNGROUPED ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
@@ -646,7 +650,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.role !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
   const holders = [...root.blocks.filter((block) => block.name !== OUTSIDE_SUB_SHEETS), ...(proposal && proposal !== root ? proposal.blocks : [])];
-  return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

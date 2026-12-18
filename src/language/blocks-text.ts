@@ -9,6 +9,7 @@ export interface TextBlock {
 }
 
 export interface BlocksText {
+  readonly purpose?: string;
   readonly blocks: readonly TextBlock[];
   readonly warnings: readonly string[];
 }
@@ -16,6 +17,7 @@ export interface BlocksText {
 const BLOCK_LINE = /^block\s+"([^"]+)"\s*(.*)$/;
 const SUPPLIES_LINE = /^supplies\s+(.+)$/;
 const ROLE_LINE = /^role\s+(.+)$/;
+const PURPOSE_LINE = /^purpose\s+(.+)$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
 
 const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
@@ -24,6 +26,7 @@ export function readBlocksText(text: string): BlocksText {
   const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; role?: string }[] = [];
   const warnings: string[] = [];
   let current: (typeof blocks)[number] | undefined;
+  let purpose: string | undefined;
   text.split('\n').forEach((raw, index) => {
     const line = raw.trim();
     if (line === '' || line.startsWith('#')) return;
@@ -32,7 +35,9 @@ export function readBlocksText(text: string): BlocksText {
     const supplied = SUPPLIES_LINE.exec(line)?.[1];
     const role = ROLE_LINE.exec(line)?.[1];
     const words = line.split(/\s+/);
-    if (match) {
+    const purposeLine = PURPOSE_LINE.exec(line)?.[1];
+    if (purposeLine !== undefined) purpose ??= purposeLine;
+    else if (match) {
       const mark = match[2]!;
       const isProposed = mark.toLowerCase() === 'proposed';
       if (mark !== '' && !isProposed) unreadable(`"${mark}" after block "${match[1]}" is not "proposed", ignored`);
@@ -45,7 +50,7 @@ export function readBlocksText(text: string): BlocksText {
       if (looksLikeBlockLine(raw, line)) current = undefined;
     }
   });
-  return { blocks, warnings };
+  return { blocks, warnings, ...(purpose === undefined ? {} : { purpose }) };
 }
 
 export function draftBlocksText(board: Board): string {

@@ -312,6 +312,7 @@ function render(): void {
   const main = element('main');
   const header = element('header');
   header.append(element('h1', level.title), breadcrumb(level));
+  if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
   if (projectNames.length > 1) header.append(projectPicker());
   if (level.path.length > 1) {
     const up = element('button', '‹ Up', 'up');

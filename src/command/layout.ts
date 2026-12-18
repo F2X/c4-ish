@@ -3,7 +3,7 @@ import type { Block, Board, Level, Link, SharedSignal, Supply } from '../languag
 
 export interface BlockLine {
   readonly text: string;
-  readonly kind: 'role' | 'status' | 'note';
+  readonly kind: 'role' | 'status' | 'note' | 'small';
 }
 
 export interface PlacedBlock {
@@ -40,6 +40,7 @@ export interface PlacedSupply {
 
 export interface PlacedLevel {
   readonly path: readonly string[];
+  readonly purpose: BlockLine;
   readonly width: number;
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
@@ -74,7 +75,7 @@ function wrapped(text: string): string[] {
 const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, kind: 'note' }));
 
 function roleLines(block: Block): BlockLine[] {
-  if (block.role === undefined) return [];
+  if (block.role === undefined) return [{ text: 'ℹ️ Role not written', kind: 'status' }];
   return [
     ...wrapped(block.role).map((text): BlockLine => ({ text, kind: 'role' })),
     ...(block.isRoleToReread ? [{ text: '🔁 To re-read', kind: 'status' } as const] : []),
@@ -87,7 +88,7 @@ function sharedFileLines({ sharedFile }: Block): BlockLine[] {
 }
 
 function blockLines(block: Block): BlockLine[] {
-  const statuses = [`${block.components.length} component${block.components.length === 1 ? '' : 's'}`];
+  const statuses: string[] = [];
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
   if (block.isChangedInSchematic) statuses.push('✏️ Changed in the schematic');
@@ -97,7 +98,7 @@ function blockLines(block: Block): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...roleLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines)];
+  return [...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'small' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines)];
 }
 
 const blockWidth = (block: Block) => Math.max(170, block.name.length * 8 + 40, ...blockLines(block).map((line) => line.text.length * 6.5 + 20));
@@ -152,7 +153,7 @@ function middleOf(points: readonly Point[]): Point | undefined {
   return [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
 }
 
-function place(graphviz: Graphviz, level: Level): PlacedLevel {
+function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLevel {
   const json = JSON.parse(graphviz.layout(dotOf(level), 'json', 'dot')) as GraphvizJson;
   const [, , width, height] = json.bb.split(',').map(Number) as [number, number, number, number];
   const flip = ([x, y]: [number, number]): [number, number] => [x, height - y];
@@ -183,10 +184,11 @@ function place(graphviz: Graphviz, level: Level): PlacedLevel {
     const label = middleOf(points);
     return { ...receivers[position]!, points, ...(end ? { end } : {}), ...(label ? { label } : {}) };
   });
-  return { path: level.path, width, height, blocks, links, sharedSignals, supplies };
+  return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies };
 }
 
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
   const graphviz = await Graphviz.load();
-  return levelsOf(board.root).map((level) => place(graphviz, level));
+  const purpose: BlockLine = board.purpose === undefined ? { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' } : { text: board.purpose, kind: 'role' };
+  return levelsOf(board.root).map((level) => place(graphviz, level, purpose));
 }
