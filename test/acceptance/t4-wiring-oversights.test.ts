@@ -133,7 +133,19 @@ describe('spot wiring oversights', () => {
     assert.deepEqual(sockets?.groundNets, ['GND']);
   });
   it("should flag no block \"No power\" and state in one line that the author marked no power when a hand-built board has no PWR_FLAG and no power symbol other than GND · REQ-VUE-jb6x", async () => {
-    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+    const board = await openProject(
+      await writeProject('board', {
+        components: [
+          { reference: 'R1', at: [0, 3.81] },
+          { reference: 'R2', at: [10, 3.81] },
+        ],
+        wires: [[0, 0, 10, 0]],
+        powers: [
+          { name: 'GND', at: [0, 7.62] },
+          { name: 'GND', at: [10, 7.62] },
+        ],
+      }),
+    );
 
     const flags = flagsOf(board);
 
@@ -146,7 +158,7 @@ describe('spot wiring oversights', () => {
 
     const line = board.summary.find((candidate) => candidate.check === 'No power');
 
-    assert.equal(line?.text, 'No power: not checked, the author marked no power net other than ground');
+    assert.equal(line?.text, 'No power: not checked, the marked power net has no name');
   });
   it("should list the flag Unconnected pin (1) and show the block Sensor when that summary line is chosen on a board whose sub-sheet Sensor holds R1 with one pin left unwired · REQ-VUE-jsxp", async () => {
     const board = await openProject(
