@@ -180,9 +180,32 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: 
 | Slice | Demo | Delivers |
 |---|---|---|
 | T5 · reopened, demo to review again | In complex_hierarchy, the regulator `U101` becomes the proposed block `U101 · 78L05`, and the `VCC` arrow goes from it to `U102 · ICL7660` | Unchanged; [REQ-VUE-ysd7] and [REQ-VUE-296b] reworded, their new tests join the T5 list |
-| T18 · find where a supply comes from | `+12V` of complex_hierarchy lists its 4 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
+| T18 · find where a supply comes from | `+12V` of complex_hierarchy lists its 5 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
 | T19 · read the signals that stay inside a block | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
 | T20 · be told a role was ignored | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
+
+### T5 reopened, T18–T20 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
+
+`sdd contract confirm` run on the 8 anchors; `sdd check contract --listed` exit 0 on T4, T5, T18, T19, T20. Pending tests (`it.todo`) until each slice is coded.
+
+| Slice | Test title | State | Observed on |
+|---|---|---|---|
+| T5 | should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-296b] | ⏳ Pending | user: the page (`viewOf`) |
+| T5 | should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101 · [REQ-VUE-ysd7] | ⏳ Pending | user: the page (`viewOf`) |
+| T18 | should list for +12V the 5 blocks ampli_ht_vertical, ampli_ht_horizontal, D101 · 1N4007, U101 · 78L05, "Ungrouped", with `supplies +12V` · [REQ-VUE-3pya] | ⏳ Pending | user: the page (`viewOf`) |
+| T18 | should list for VCC_PIC pic_sockets, U2 · 74HC125, D12 · YELLOW-LED, "Ungrouped", with `supplies VCC_PIC` · [REQ-VUE-3pya] | ⏳ Pending | user: the page (`viewOf`) |
+| T18 | should list "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6" for ecc83-pp · [REQ-VUE-zjms] | ⏳ Pending | user: the page (`viewOf`) |
+| T18 | should say "No power: not checked, the marked power net has no name" for ecc83-pp · [REQ-VUE-zjms] | ⏳ Pending | intermediate: `board.summary`, shown in the "Checks" panel |
+| T19 | should list PIEZO_IN, PIEZO_OUT, S_OUT+, Vpil_0_3,3V in the panel of ampli_ht_vertical · [REQ-VUE-hzpz] | ⏳ Pending | user: the page (`viewOf`) |
+| T19 | should list 12Vext in the panel of D101 · 1N4007 · [REQ-VUE-hzpz] | ⏳ Pending | user: the page (`viewOf`) |
+| T20 | should warn 'Role ignored: "Outside sub-sheets"' on a copy of pic_programmer · [REQ-VUE-e9y8] | ⏳ Pending | user: the page (`viewOf`) |
+
+Older tests to rewrite with T18 (titles rewritten, bodies to change with the code):
+
+| File | Old expected result | New expected result |
+|---|---|---|
+| `t4-wiring-oversights.test.ts`, [REQ-VUE-jb6x] | ecc83-pp says the author marked no power | A hand-built board with no `PWR_FLAG` and no power symbol other than `GND` says it |
+| `t4-wiring-oversights.test.ts`, [REQ-VUE-w79b] | "No power: not checked, the author marked no power net other than ground" | "No power: not checked, the marked power net has no name" |
 
 Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T17 done, no slice left in the plan. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
@@ -1221,7 +1244,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Test list of T5 reopened: `ok` for the proposal, or the exceptions only.
+Code T5 reopened, test first, then its demo review.
+
+Test lists of T5 reopened and T18–T20 answered by the PM on 2026-12-18 (`ok pour tout`): 9 pending tests, 2 older titles rewritten, demo of T18 corrected to 5 blocks.
 
 Slices answered by the PM on 2026-12-18 (`ok`): T5 reopened for [REQ-VUE-ysd7] and [REQ-VUE-296b], T18–T20 added.
 

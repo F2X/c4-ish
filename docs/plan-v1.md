@@ -106,7 +106,7 @@ Delivers: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-V
 
 ## T18 · Find where a supply comes from
 
-Demo: Under "Unknown source", `+12V` of complex_hierarchy lists its 4 blocks with the line `supplies +12V`, and ecc83-pp lists its unnamed supply by its pins `C1` pin 1, `P3` pin 1 and `U1` pin 6.
+Demo: Under "Unknown source", `+12V` of complex_hierarchy lists its 5 blocks with the line `supplies +12V`, and ecc83-pp lists its unnamed supply by its pins `C1` pin 1, `P3` pin 1 and `U1` pin 6.
 Depends on: T9
 Delivers: [REQ-VUE-3pya], [REQ-VUE-zjms]
 

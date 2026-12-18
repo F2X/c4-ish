@@ -132,7 +132,7 @@ describe('spot wiring oversights', () => {
 
     assert.deepEqual(sockets?.groundNets, ['GND']);
   });
-  it("should flag no block \"No power\" and state in one line that the author marked no power when the author of ecc83 marked no power net other than GND · REQ-VUE-jb6x", async () => {
+  it("should flag no block \"No power\" and state in one line that the author marked no power when a hand-built board has no PWR_FLAG and no power symbol other than GND · REQ-VUE-jb6x", async () => {
     const board = await openProject(fixture('ecc83'), 'ecc83-pp');
 
     const flags = flagsOf(board);
@@ -141,7 +141,7 @@ describe('spot wiring oversights', () => {
     assert.equal(board.summary.filter((line) => line.check === 'No power').length, 1);
     assert.match(board.summary.find((line) => line.check === 'No power')?.text ?? '', /marked no power/);
   });
-  it("should say in words that the check was not made when the No power line of the ecc83-pp summary is read · REQ-VUE-w79b", async () => {
+  it("should say in words that the check was not made because the marked power net has no name when the No power line of the ecc83-pp summary is read · REQ-VUE-w79b", async () => {
     const board = await openProject(fixture('ecc83'), 'ecc83-pp');
 
     const line = board.summary.find((candidate) => candidate.check === 'No power');

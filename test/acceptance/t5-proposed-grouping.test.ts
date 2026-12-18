@@ -218,4 +218,6 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(shownNames.filter((name) => name !== 'CLK'), []);
     assert.ok(board.root.blocks.every((block) => !block.name.includes('CLK')));
   });
+  it.todo('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b');
+  it.todo('should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101, when the user opens "Outside sub-sheets" of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7');
 });
