@@ -127,7 +127,7 @@ function flagLines(level: Level, isRoot: boolean): SummaryLine[] {
 }
 
 function summaryOf(root: Level, isPowerMarked: boolean, hasUnnamedPowerFlag: boolean): SummaryLine[] {
-  const lines = flagLines(root, true);
+  const lines = flagLines(root, true).filter((line, index, all) => all.findIndex((other) => other.check === line.check && other.text === line.text) === index);
   const notChecked = hasUnnamedPowerFlag ? 'No power: not checked, the marked power net has no name' : 'No power: not checked, the author marked no power net other than ground';
   const quietChecks = CHECKS.filter((check) => !lines.some((line) => line.check === check)).map((check): SummaryLine =>
     check === 'No power' && !isPowerMarked ? { check, text: notChecked } : { check, text: `${check}: none found` },
