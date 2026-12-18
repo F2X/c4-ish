@@ -69,7 +69,6 @@ export interface Exchange {
   readonly exchanged: string;
 }
 
-const signalsOf = (link: Link) => [...link.signals, ...(link.unnamedSignals > 0 ? [`${link.unnamedSignals} unnamed`] : [])].join(', ');
 
 const inNaturalOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
@@ -78,7 +77,7 @@ const EMPTY_EXCHANGES = 'No exchange at this level';
 const exchangesOf = (level: Level): Exchange[] => [
   ...[...level.links]
     .sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]))
-    .map((link) => ({ between: link.blocks.join(' — '), exchanged: signalsOf(link) })),
+    .map((link) => ({ between: link.blocks.join(' — '), exchanged: linkLabel(link) })),
   ...[...level.supplies]
     .sort((first, second) => inNaturalOrder(first.net, second.net))
     .map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
