@@ -2026,9 +2026,9 @@ level. Without that line, the page tells her which line to add. A second `purpos
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-b8ch The blocks text accepts one line `purpose <sentence>`, shown under the board's title at every level. | |
-| REQ-VUE-645q Without a `purpose` line, the page shows the information "Purpose not written", saying which line to add; the tool never derives the purpose from the design files. | |
-| REQ-VUE-h7fd A second `purpose` line is ignored, with a text warning that gives its line number. | |
+| REQ-VUE-b8ch The blocks text accepts one line `purpose <sentence>`, shown under the board's title at every level. | M V1 |
+| REQ-VUE-645q Without a `purpose` line, the page shows the information "Purpose not written", saying which line to add; the tool never derives the purpose from the design files. | M V1 |
+| REQ-VUE-h7fd A second `purpose` line is ignored, with a text warning that gives its line number. | S V1 |
 | [REQ-VUE-180t] | |
 
 ## Case: a box says what its block does
@@ -2042,9 +2042,9 @@ role, and the small line names the file `ampli_ht.kicad_sch`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hh13 The box of a block shows its role under its name when one is written; the number of its components is not in the box. | |
-| REQ-VUE-297k Without a role, the box of a block shows the information "Role not written"; the tool never writes a role. | |
-| REQ-VUE-64rp The box of a block carries a small line saying what it is made of: the file of its sheet for a sheet block, the reference and value of the component the tool named it after for a drafted block. | |
+| REQ-VUE-hh13 The box of a block shows its role under its name when one is written; the number of its components is not in the box. | M V1 |
+| REQ-VUE-297k Without a role, the box of a block shows the information "Role not written"; the tool never writes a role. | M V1 |
+| REQ-VUE-64rp The box of a block carries a small line saying what it is made of: the file of its sheet for a sheet block, the reference and value of the component the tool named it after for a drafted block. | M V1 |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-2v14] | |
 | [REQ-VUE-180t] | |
@@ -2079,9 +2079,9 @@ and is ignored with a warning.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-w64q The blocks text accepts, under a block, a line `connector <reference> in` or `connector <reference> out` for any component of that block; the tool does not check that the component is a connector. | |
-| REQ-VUE-vfbx The links of a block that holds a connector written `in` are drawn with an arrowhead leaving that block, `out` with an arrowhead toward it; a link with no written direction has no arrowhead. | |
-| REQ-VUE-55eb A `connector` line that names a reference not held by its block is ignored, with a text warning naming the reference and the block. | |
+| REQ-VUE-w64q The blocks text accepts, under a block, a line `connector <reference> in` or `connector <reference> out` for any component of that block; the tool does not check that the component is a connector. | M V1 |
+| REQ-VUE-vfbx The links of a block that holds a connector written `in` are drawn with an arrowhead leaving that block, `out` with an arrowhead toward it; a link with no written direction has no arrowhead. | M V1 |
+| REQ-VUE-55eb A `connector` line that names a reference not held by its block is ignored, with a text warning naming the reference and the block. | S V1 |
 | [REQ-VUE-180t] | |
 
 ## Case: tell what kind of function a block is
@@ -2095,9 +2095,9 @@ processing", `drive` shows "💪 Power stage", `interface` shows "🔌 Interface
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1b37 The blocks text accepts, under a block, one line `category <word>`, the word taken from a short closed list. | |
-| REQ-VUE-tjs1 The box of a block shows its category as a word and a pictogram; a block with no category shows none. | |
-| REQ-VUE-pnnh A `category` line whose word is not in the list is ignored, with a text warning that gives the allowed words. | |
+| REQ-VUE-1b37 The blocks text accepts, under a block, one line `category <word>`, the word taken from a short closed list. | M V1 |
+| REQ-VUE-tjs1 The box of a block shows its category as a word and a pictogram; a block with no category shows none. | M V1 |
+| REQ-VUE-pnnh A `category` line whose word is not in the list is ignored, with a text warning that gives the allowed words. | S V1 |
 
 ## Case: split a shared sheet once
 
@@ -2109,8 +2109,8 @@ once, for that sheet file, a block "Low-pass filter" with `R201`, `R202`, `R203`
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-bf2q The blocks text can split a sheet file into blocks, written once with the references of one of its uses; every sheet block that uses that file opens onto the same blocks, with its own references. | |
-| REQ-VUE-rr36 A reference of the split that matches no component of one use of the sheet is shown in the warning "Not in this use", naming the sheet block. | |
+| REQ-VUE-bf2q The blocks text can split a sheet file into blocks, written once with the references of one of its uses; every sheet block that uses that file opens onto the same blocks, with its own references. | M V1 |
+| REQ-VUE-rr36 A reference of the split that matches no component of one use of the sheet is shown in the warning "Not in this use", naming the sheet block. | S V1 |
 | [REQ-VUE-43pv] | |
 | [REQ-VUE-1h6w] | |
 | [REQ-VUE-9k6v] | |
@@ -2138,8 +2138,8 @@ its signals, one row per rail with its source and the blocks it reaches.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-wxd9 Under the diagram of a level, a table lists its exchanges: one row per link, with its two blocks and its signals, then one row per rail, with its source and the blocks it reaches. | |
-| REQ-VUE-391a In the details of a selected block, each line says whether it was read from the schematic or written in the blocks text. | |
+| REQ-VUE-wxd9 Under the diagram of a level, a table lists its exchanges: one row per link, with its two blocks and its signals, then one row per rail, with its source and the blocks it reaches. | M V1 |
+| REQ-VUE-391a In the details of a selected block, each line says whether it was read from the schematic or written in the blocks text. | S V1 |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-hzpz] | |
 
@@ -2164,7 +2164,7 @@ connectors.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-egqs When the directions written for the connectors of one link disagree, the link has no arrowhead, and a text warning "Directions disagree" names the link and the connectors. | |
+| REQ-VUE-egqs When the directions written for the connectors of one link disagree, the link has no arrowhead, and a text warning "Directions disagree" names the link and the connectors. | S V1 |
 | [REQ-VUE-vfbx] | |
 
 ## Case: a connector that carries signals both ways
@@ -2175,7 +2175,7 @@ drawn with an arrowhead at each end.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-mn9p The blocks text accepts `connector <reference> both`; the links of that block are drawn with an arrowhead at each end. | |
+| REQ-VUE-mn9p The blocks text accepts `connector <reference> both`; the links of that block are drawn with an arrowhead at each end. | C V1 |
 
 ## Case: a direction seen from the level above
 
@@ -2185,7 +2185,7 @@ The links of `ampli_ht_vertical` that carry a signal of `P201` show the same arr
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-s01v A written direction holds at every level: a link carries the arrowhead when one of its signals reaches the connector, whichever block holds it at that level. | |
+| REQ-VUE-s01v A written direction holds at every level: a link carries the arrowhead when one of its signals reaches the connector, whichever block holds it at that level. | S V1 |
 
 ## Case: a connector renumbered in the schematic
 
@@ -2195,7 +2195,7 @@ she sees the same warning as for any reference of the text that was renumbered o
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-wnq4 The reference of a `connector` line follows the rules of the references of the blocks text: a renumbered connector keeps its direction until the text names its new reference, and a reference that names no component is pointed out as "Not in the schematic". | |
+| REQ-VUE-wnq4 The reference of a `connector` line follows the rules of the references of the blocks text: a renumbered connector keeps its direction until the text names its new reference, and a reference that names no component is pointed out as "Not in the schematic". | S V1 |
 | [REQ-VUE-nf7g] | |
 | [REQ-VUE-cqcv] | |
 
@@ -2208,7 +2208,7 @@ with a warning that gives its line number.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-fs5h A second `category` line for a block, or a second `connector` line for the same reference, is ignored, with a text warning giving its line number. | |
+| REQ-VUE-fs5h A second `category` line for a block, or a second `connector` line for the same reference, is ignored, with a text warning giving its line number. | S V1 |
 
 ## Case: a line outside any block
 
@@ -2228,7 +2228,7 @@ horizontal one. The split takes the use of the first reference it names; `R302` 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-q4mf A split of a sheet file follows the use of the first reference it names; a reference of another use of that file is ignored, with the text warning "Other use of the sheet" naming it. | |
+| REQ-VUE-q4mf A split of a sheet file follows the use of the first reference it names; a reference of another use of that file is ignored, with the text warning "Other use of the sheet" naming it. | S V1 |
 | [REQ-VUE-bf2q] | |
 
 ## Case: what is written once applies to every use
@@ -2240,7 +2240,7 @@ writes `connector P201 in`. In `ampli_ht_horizontal`, the same block shows the s
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-a2t8 The role, category and connector lines of a split sheet file apply to every use of that file, each connector through the component at the same place in the sheet. | |
+| REQ-VUE-a2t8 The role, category and connector lines of a split sheet file apply to every use of that file, each connector through the component at the same place in the sheet. | S V1 |
 | [REQ-VUE-bf2q] | |
 
 ## Case: a rail that comes from another level
@@ -2251,7 +2251,7 @@ the level from its edge, labelled `-VAA` and "from U102 · ICL7660", and reaches
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-y1bm A supply net whose source is not at the displayed level is drawn as a rail entering from the edge of the level, labelled with the net's name and its source block, and reaching each block of the level that receives it. | |
+| REQ-VUE-y1bm A supply net whose source is not at the displayed level is drawn as a rail entering from the edge of the level, labelled with the net's name and its source block, and reaching each block of the level that receives it. | S V1 |
 | [REQ-VUE-q88z] | |
 
 Source: the page of a copy of `complex_hierarchy`, 2026-12-18: `ampli_ht_vertical` receives `+12V`, `HT` and `-VAA`; the only supply with a source is `-VAA`, from `U102 · ICL7660` in "Outside sub-sheets"; `+12V` has no source.
@@ -2267,10 +2267,10 @@ exchanges nothing, the table gives way to the sentence "No exchange at this leve
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ya6h A row of the exchanges table shows the signals of its link as the link does, unnamed signals counted. | |
-| REQ-VUE-3p6h A level with no link and no rail shows "No exchange at this level" in place of the exchanges table. | |
-| REQ-VUE-0fya The link rows of the exchanges table come in the natural order of their first block, then of their second block; the rail rows in the natural order of their net. | |
-| REQ-VUE-6ed3 The exchanges table lists every link and every rail of the level, with no limit on their number. | |
+| REQ-VUE-ya6h A row of the exchanges table shows the signals of its link as the link does, unnamed signals counted. | S V1 |
+| REQ-VUE-3p6h A level with no link and no rail shows "No exchange at this level" in place of the exchanges table. | S V1 |
+| REQ-VUE-0fya The link rows of the exchanges table come in the natural order of their first block, then of their second block; the rail rows in the natural order of their net. | S V1 |
+| REQ-VUE-6ed3 The exchanges table lists every link and every rail of the level, with no limit on their number. | C V1 |
 | [REQ-VUE-wxd9] | |
 | [REQ-VUE-b1kp] | |
 
@@ -2283,7 +2283,7 @@ link lists them in the natural order of their smallest component reference, then
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ffnj In the details of a link, the unnamed signals come in the natural order of their smallest component reference, then of its pin number. | |
+| REQ-VUE-ffnj In the details of a link, the unnamed signals come in the natural order of their smallest component reference, then of its pin number. | C V1 |
 | [REQ-VUE-367c] | |
 
 ## Case: a long role
@@ -2294,7 +2294,7 @@ whole role.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vfpj A role longer than 80 characters is cut in the box after its 80th character, followed by "…"; the details of the block show it whole. | |
+| REQ-VUE-vfpj A role longer than 80 characters is cut in the box after its 80th character, followed by "…"; the details of the block show it whole. | S V1 |
 
 ## Case: the small line of the other blocks
 
@@ -2304,7 +2304,7 @@ A block written in the text whose components were all removed from the schematic
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-51ef A block that is neither a sheet block nor named after a component carries, on its small line, its first 3 references in natural order, then "+N" for the others; a block with no component carries "No component". | |
+| REQ-VUE-51ef A block that is neither a sheet block nor named after a component carries, on its small line, its first 3 references in natural order, then "+N" for the others; a block with no component carries "No component". | S V1 |
 | [REQ-VUE-64rp] | |
 
 ## Case: no role asked of "Ungrouped"
@@ -2315,7 +2315,7 @@ written".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-e3nk The block "Ungrouped" does not show "Role not written". | |
+| REQ-VUE-e3nk The block "Ungrouped" does not show "Role not written". | S V1 |
 | [REQ-VUE-297k] | |
 
 ## Case: a role written over several lines
@@ -2325,7 +2325,7 @@ An electronics engineer opens the KiCad demo `complex_hierarchy` and writes, und
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-mqna Several `role` lines of a block are joined, in their order, into one role. | |
+| REQ-VUE-mqna Several `role` lines of a block are joined, in their order, into one role. | S V1 |
 
 Source: `src/language/blocks-text.ts:40`, read on 2026-12-18: the role lines of a block are already joined with a space.
 
@@ -2339,9 +2339,9 @@ it is made of.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-9jv5 A `purpose` line with no sentence counts as no purpose, with a text warning giving its line number. | |
-| REQ-VUE-c8vq A `purpose` line is the board's purpose wherever it stands in the blocks text. | |
-| REQ-VUE-nw0y The purpose is never marked "To re-read". | |
+| REQ-VUE-9jv5 A `purpose` line with no sentence counts as no purpose, with a text warning giving its line number. | S V1 |
+| REQ-VUE-c8vq A `purpose` line is the board's purpose wherever it stands in the blocks text. | C V1 |
+| REQ-VUE-nw0y The purpose is never marked "To re-read". | C V1 |
 | [REQ-VUE-645q] | |
 
 ## Case: describing a sheet block
@@ -2352,7 +2352,7 @@ describing it changes nothing it holds: both lines apply, as a role does.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-zv4b The `role`, `category` and `connector` lines are accepted under a sheet block. | |
+| REQ-VUE-zv4b The `role`, `category` and `connector` lines are accepted under a sheet block. | S V1 |
 | [REQ-VUE-9k6v] | |
 | [REQ-VUE-2v14] | |
 
@@ -2363,7 +2363,7 @@ sub-sheets", which holds no component there. The block is not shown, and a warni
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-9pah A block of the text that holds no component of the schematic and carries a category is not shown, with the warning "Category ignored", naming the block. | |
+| REQ-VUE-9pah A block of the text that holds no component of the schematic and carries a category is not shown, with the warning "Category ignored", naming the block. | S V1 |
 | [REQ-VUE-e9y8] | |
 
 ## Case: where the lines of a drafted block come from
@@ -2374,6 +2374,6 @@ removes the mark "Proposed", its lines say "written in the blocks text".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ab79 In the details of a block still marked "Proposed", the lines the tool wrote say "drafted by the tool". | |
+| REQ-VUE-ab79 In the details of a block still marked "Proposed", the lines the tool wrote say "drafted by the tool". | C V1 |
 | [REQ-VUE-391a] | |
 | [REQ-VUE-rr3p] | |
