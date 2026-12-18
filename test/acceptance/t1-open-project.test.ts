@@ -98,7 +98,7 @@ describe('open a project and see its sheet blocks', () => {
     assert.equal(back, board.root);
     assert.equal(pathLabel(back), 'pic_programmer');
   });
-  it("should display 7 and list its 7 components when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5", async () => {
+  it("should list its 7 components and show 7 in its details, not in its box, when the block pic_sockets of pic_programmer is selected · REQ-VUE-rcm5", async () => {
     const folder = fixture('pic_programmer');
 
     const board = await openProject(folder);
