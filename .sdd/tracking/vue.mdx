@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T25.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T26.
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
@@ -236,6 +236,10 @@ Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The sli
 | T23 | A connector written under a drafted block also directs the links of the block that holds it one level up | [REQ-VUE-vfbx] says "a block that holds a connector"; a declared supply already reaches the root the same way | `connector J1 in` gives the root link `pic_sockets` — "Outside sub-sheets" an arrowhead leaving "Outside sub-sheets" |
 | T24 | The category is the first line of the box, right under the name, in bold | It tells what kind of block this is before what it does | "⚡ Power supply" above "Role not written" in U101 · 78L05 |
 | T24 | A word outside the list shows nothing for now; its warning comes with T27 ([REQ-VUE-pnnh]) | T27 delivers the warning | `category filter` gives no line in the box |
+| T25 | A split needs no new line: a block of the text whose components all belong to one sheet file with no sub-sheet is a split of that file | [REQ-VUE-bf2q] says "written once with the references of one of its uses"; the blocks text already writes blocks by references | `block "Low-pass filter"` then `R201 R202 R203 C201 C202 C203` |
+| T25 | The components of the sheet that no split block names go to "Ungrouped", as in a proposal | A sheet opened onto blocks must still show each of its components | 23 components of ampli_ht_vertical in "Ungrouped" |
+| T25 | A block that mixes components of a sheet with components from elsewhere is still a move into a sheet block, ignored with "Sheet block" | Keeps [REQ-VUE-9k6v] and its test (R14 moved into pic_sockets) | `block "Sockets"` with the 7 components of pic_sockets and R14 |
+| T25 | Seen at the demo, not asked by any rule: the "No power" information of "Low-pass filter" is listed twice under Checks, once per use | Both uses name the block the same; to look at in the final review | ampli_ht_horizontal, Checks panel |
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
@@ -246,7 +250,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 | T22 · read the supplies as rails, Demo reviewed: 2026-12-18, ok | In "Outside sub-sheets" of complex_hierarchy, one `VCC` rail leaves `U101 · 78L05` and reaches `U102 · ICL7660` and "Ungrouped". | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] |
 | T23 · see which way a connector carries its signals, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: in pic_programmer with `connector J1 in`, an arrowhead on U2 at the end of the link from J1, and at the root an arrowhead on pic_sockets) | With `connector J1 in` in pic_programmer, the link of `J1 · DB9-FEMAL` to `U2 · 74HC125` has an arrowhead leaving `J1`. | [REQ-VUE-w64q], [REQ-VUE-vfbx] |
 | T24 · tell what kind of function a block is, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: "⚡ Power supply" in bold under the name of U101 · 78L05, no category on the other boxes) | With `category power` under the block of `U101`, its box shows "⚡ Power supply". | [REQ-VUE-1b37], [REQ-VUE-tjs1] |
-| T25 · open the inside of an amplifier | A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`. | [REQ-VUE-bf2q], [REQ-VUE-43pv] |
+| T25 · open the inside of an amplifier, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: ampli_ht_horizontal opens onto "Low-pass filter" (6, small line C301 · 15nF) and "Ungrouped", linked by Vpil_0_3,3V, PIEZO_IN and 1 unnamed) | A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`. | [REQ-VUE-bf2q], [REQ-VUE-43pv] |
 | T26 · read the exchanges of a level | Under the root diagram of complex_hierarchy, a table lists the links, then the rail `-VAA`. | [REQ-VUE-wxd9] |
 | T27 · be told a description line is mistyped | A second `purpose`, `category filter`, a second `category`, an empty `purpose` or a `category` on an empty block each give their warning, and two `role` lines read as one role. | [REQ-VUE-h7fd], [REQ-VUE-pnnh], [REQ-VUE-fs5h], [REQ-VUE-9jv5], [REQ-VUE-9pah], [REQ-VUE-mqna] |
 | T28 · describe a sheet and its split | `category signal` shows under `ampli_ht_vertical`, and the category of "Low-pass filter" also shows in `ampli_ht_horizontal`. | [REQ-VUE-zv4b], [REQ-VUE-a2t8] |
@@ -291,6 +295,16 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T24 | should show "⚡ Power supply" in the box of U101 · 78L05 when `category power` is written under its block in complex_hierarchy · [REQ-VUE-tjs1] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T24 | should show "🔌 Interface" in the box of J1 · DB9-FEMAL, with no warning, when `category interface` is written under its block in pic_programmer · [REQ-VUE-1b37] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T24 | should show no category in the box of U102 · ICL7660 when only U101 · 78L05 has one in complex_hierarchy · [REQ-VUE-tjs1] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T25 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-bf2q], [REQ-VUE-43pv]. Commits de9af6f red, 1b15a23 green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T25 | should open ampli_ht_vertical onto "Low-pass filter" with R201 to C203 when the blocks text of complex_hierarchy splits ampli_ht.kicad_sch with them · [REQ-VUE-bf2q] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T25 | should open ampli_ht_horizontal onto "Low-pass filter" with R301 to C303, the components at the same place, when the split is written with R201 to C203 · [REQ-VUE-bf2q] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T25 | should draw "Low-pass filter" and "Ungrouped" inside ampli_ht_vertical, with no proposed block and no warning, when the blocks text splits ampli_ht.kicad_sch · [REQ-VUE-43pv] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 
 ### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
