@@ -642,6 +642,9 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
+  const everyBlock = (level: Level): Block[] => level.blocks.flatMap((block) => [block, ...(block.inside ? everyBlock(block.inside) : [])]);
+  const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));
+  for (const block of text ?? []) if (block.role !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
   const holders = [...root.blocks.filter((block) => block.name !== OUTSIDE_SUB_SHEETS), ...(proposal && proposal !== root ? proposal.blocks : [])];
   return { name, format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
