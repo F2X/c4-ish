@@ -2395,3 +2395,34 @@ removes the mark "Proposed", its lines say "written in the blocks text".
 | REQ-VUE-ab79 In the details of a block still marked "Proposed", the lines the tool wrote say "drafted by the tool". | C V1 |
 | [REQ-VUE-391a] | |
 | [REQ-VUE-rr3p] | |
+
+## Case: the board and its outside
+
+Looks like: [Level 1](assets/proto-level-1-board-and-outside.png) and the outside boxes of
+[Level 2](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and wants to know what the board is for and what it
+talks to, before its blocks. She wrote `connector P102 in` (the 12 V terminal), `connector P101 in` (the high voltage
+`HT`), and, in the amplifier sheet used twice, `connector P201 in` and `connector P202 out`, whose copies are `P301` and
+`P302`. The view opens on the board as one box, `Complex hierarchy: demo` with its 68 components, surrounded by six
+dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12Vext` and `HT`, `P201` and `P301` bring
+`PIEZO_IN`, `P202` and `P302` take `PIEZO_OUT`. Once she writes `outside P102 "12 V supply"`, that box reads
+"12 V supply". On the blocks level, the same boxes sit above the board frame: `P102` feeds "Entrée 12 V", `P202` leaves
+`ampli_ht_vertical`. `J1 · DB9-FEMAL` of `pic_programmer`, with no `connector` line, gives no box.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title, its purpose and its number of components; selecting it opens the blocks level. | |
+| REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | |
+| REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | |
+| REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line always reads "On connector <reference>". The tool never invents its name. | |
+| REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | |
+| REQ-VUE-n3pn On the blocks level, the outside boxes sit above the board frame, each linked to the block that holds its connector. | |
+| REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | |
+| REQ-VUE-aqsf A connector with no written direction gives no outside box. | |
+| [REQ-VUE-w64q] | |
+| [REQ-VUE-vfbx] | |
+| [REQ-VUE-egqs] | |
+| [REQ-VUE-s01v] | |
+
+To verify: `P201` carries `PIEZO_IN` and `P202` carries `PIEZO_OUT` in `ampli_ht.kicad_sch` — the netlist of `complex_hierarchy`, read when the tests are written
