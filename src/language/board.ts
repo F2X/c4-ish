@@ -698,6 +698,8 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const everyBlock = (level: Level): Block[] => level.blocks.flatMap((block) => [block, ...(block.inside ? everyBlock(block.inside) : [])]);
   const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.role !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
+  const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
+  for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = [...root.blocks.filter((block) => block.name !== OUTSIDE_SUB_SHEETS), ...(proposal && proposal !== root ? proposal.blocks : [])];
   return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
