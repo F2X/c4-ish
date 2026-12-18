@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T33.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: none (plan done).
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
@@ -257,6 +257,21 @@ Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The sli
 | T32 | "Named after a component" means: one of its components gave its name to a drafted block (the heaviest first); such a block keeps that component on its small line even once renamed | Keeps [REQ-VUE-64rp] (renamed "5 V regulator" still shows `U101 · 78L05`); a block the author makes up, like "Low-pass filter", gets its references | "Low-pass filter" shows `C201, C202, C203 +3` |
 | T32 | The references are separated by commas; the cut role drops a trailing space before "…" | The rules give neither | `C101, C102, C103 +2` |
 | T32 | A text block whose named components were all removed is now shown, with "No component"; one whose references never existed is still not shown | [REQ-VUE-51ef] says "whose components were all removed"; [REQ-VUE-9pah] keeps an empty block hidden | "5 V regulator" after U101 is removed |
+| T33 | A row keeps every signal name joined by ", " then "N unnamed"; no "+N" cap as on the diagram label | "As the link does" read as "unnamed counted"; the T26 test expects the 4 names | `VPP_ON, PC-DATA-OUT, PC-CLOCK-OUT, PC-DATA-IN` |
+| T33 | Natural order is numeric-aware, as for references; link rows by first then second block, rails by net; only the table is sorted, not the diagram | Same rule as references | `Stage 2 — Stage 3` before `Stage 10 — Stage 2`; `-VAA` before `VCC` |
+| T33 | "No exchange at this level" shows whenever the table has no row, under any "No signal between these blocks" | The rule names no condition on blocks | `ecc83-pp` |
+| T34 | Each detail line ends with ` · <origin>` | The spec words, one per line | `Power nets: GND, +12V, VCC · read from the schematic` |
+| T34 | Warnings and information lines say "read from the schematic" | Checks run on schematic data; the spec gives no origin for a check line | `⚠️ … · read from the schematic` |
+| T34 | Component lines of a block written in the text say "written in the blocks text"; every line of a sheet block and of "Outside sub-sheets" says "read from the schematic" | The `references` line decides membership; a sheet follows the schematic | `ampli_ht_vertical` |
+| T35 | `both` on a connector of a link wins: arrowhead at each end, no "Directions disagree" even next to an `in`/`out` at the other end | The spec does not say how `both` mixes with `in`/`out` | `connector J1 both` + `connector U2 in` |
+| T35 | `both` counts as the connector direction: a second `connector J1 in` warns "Second connector" | Same rule as `in`/`out` | `connector J1 both` then `connector J1 in` |
+| T36 | No red commit: both rules already held, the tests guard them | `purpose` is read on any line and is a board field with no re-read flag | none |
+| T36 | The [REQ-VUE-nw0y] test removes D101 from the root schematic after the text is saved (proposal) | No helper deletes the sheet of the spec case | removing D101 |
+| T37 | Only the unnamed signals are reordered, in the slots they held; named ones stay | The rule orders only unnamed ones | none |
+| T37 | A signal is placed by its smallest pin, reference then pin number, both numeric-aware | A signal is a net of `REF.PIN` | `R2.1` before `R4.1` before `R10.1` |
+| T37 | [REQ-VUE-6ed3] is a test only, no code: nothing ever cut the rows | Already true | 11 rows for 12 blocks |
+| T38 | On a Proposed block, only the component lines say "drafted by the tool"; a role written under it stays "written in the blocks text" | The tool writes only the header and references | `U101 · 78L05 · drafted by the tool` |
+| T38 | Ungrouped and "Outside sub-sheets" lines say "drafted" too when they carry the Proposed mark | The mark is the criterion | `C104 · 47uF/20V · drafted by the tool` |
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
@@ -275,12 +290,12 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 | T30 · see a direction at every level, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: pic_programmer with 'connector U2 out' under U2 · 74HC125: at the root, the link pic_sockets — Outside sub-sheets ends with an arrowhead on Outside sub-sheets; with 'connector U2 in' and 'connector J1 in', the warnings list reads 'Directions disagree: "U2 · 74HC125" — "J1 · DB9-FEMAL" (U2 in, J1 in)' and the root arrowhead turns toward pic_sockets) | `connector P201 in` gives an arrowhead from the root level, and two opposite directions on one link give "Directions disagree". | [REQ-VUE-s01v], [REQ-VUE-egqs], [REQ-VUE-wnq4], [REQ-VUE-55eb] |
 | T31 · see a rail that comes from another level, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: inside the split ampli_ht_vertical, the rail '⚡ -VAA · from U102 · ICL7660' comes down from the top edge to a point, then to Ungrouped; the exchanges table reads 'U102 · ICL7660 → Ungrouped') | Inside the split `ampli_ht_vertical`, the rail `-VAA` enters from the edge, labelled "from U102 · ICL7660". | [REQ-VUE-y1bm] |
 | T32 · read finished boxes, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: in 'Outside sub-sheets' of complex_hierarchy, the role of 300 characters of U101 · 78L05 shows its first 80 then '…'; the box Ungrouped shows 'C101, C102, C103 +2' and no 'Role not written') | A role of 300 characters is cut after 80 with "…", and "Ungrouped" shows its first 3 references then "+N", without "Role not written". | [REQ-VUE-vfpj], [REQ-VUE-51ef], [REQ-VUE-e3nk] |
-| T33 · read a finished exchanges table | The rows come in natural order with "1 unnamed", and ecc83 shows "No exchange at this level". | [REQ-VUE-ya6h], [REQ-VUE-3p6h], [REQ-VUE-0fya] |
-| T34 · know where each detail line comes from | Selecting `U101`, each line of its details says "read from the schematic" or "written in the blocks text". | [REQ-VUE-391a] |
-| T35 · write a connector carrying both ways | `connector J1 both` in pic_programmer gives an arrowhead at each end of its links. | [REQ-VUE-mn9p] |
-| T36 · keep a stable purpose | A `purpose` written inside a block is still the board's, and it is never marked "To re-read". | [REQ-VUE-c8vq], [REQ-VUE-nw0y] |
-| T37 · read complete and ordered lists | The exchanges table has no row limit, and unnamed signals come by smallest reference, then pin. | [REQ-VUE-6ed3], [REQ-VUE-ffnj] |
-| T38 · spot what the tool drafted | The details of `U101`, still "Proposed", say "drafted by the tool". | [REQ-VUE-ab79] |
+| T33 · read a finished exchanges table, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: seen by a subagent, read as page text: rows in natural order 'Stage 2 — Stage 3: 1 unnamed' before 'Stage 10 — Stage 2: DATA, 1 unnamed'; ecc83-pp shows 'No exchange at this level' and no table) | The rows come in natural order with "1 unnamed", and ecc83 shows "No exchange at this level". | [REQ-VUE-ya6h], [REQ-VUE-3p6h], [REQ-VUE-0fya] |
+| T34 · know where each detail line comes from, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: seen by a subagent: in complex_hierarchy, 'Outside sub-sheets', U101 · 78L05 unmarked: 'Role: … · written in the blocks text', 'U101 · 78L05 · written in the blocks text', 'Power nets: GND, +12V, VCC · read from the schematic') | Selecting `U101`, each line of its details says "read from the schematic" or "written in the blocks text". | [REQ-VUE-391a] |
+| T35 · write a connector carrying both ways, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: seen by a subagent: pic_programmer with 'connector J1 both', the link U2 · 74HC125 — J1 · DB9-FEMAL carries an arrowhead at both ends (marker-start and marker-end)) | `connector J1 both` in pic_programmer gives an arrowhead at each end of its links. | [REQ-VUE-mn9p] |
+| T36 · keep a stable purpose, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: seen by a subagent: complex_hierarchy with 'purpose Drives two piezo actuators.' inside 'U101 · 78L05': the purpose shows under the title, no 're-read' on the page) | A `purpose` written inside a block is still the board's, and it is never marked "To re-read". | [REQ-VUE-c8vq], [REQ-VUE-nw0y] |
+| T37 · read complete and ordered lists, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: seen by a subagent: a Sensor — Radio link with 3 unnamed signals lists 'R2.1, U5.1', then 'R4.1, U3.1', then 'R10.1, U2.1'; the no-limit rule is seen in a test only (12 blocks, 11 rows)) | The exchanges table has no row limit, and unnamed signals come by smallest reference, then pin. | [REQ-VUE-6ed3], [REQ-VUE-ffnj] |
+| T38 · spot what the tool drafted, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: seen by a subagent: U101 · 78L05 still Proposed reads 'U101 · 78L05 · drafted by the tool', its role 'written in the blocks text', power nets 'read from the schematic') | The details of `U101`, still "Proposed", say "drafted by the tool". | [REQ-VUE-ab79] |
 
 Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded; no current slice.
 
@@ -397,6 +412,66 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T32 | should show "C101, C102, C103 +2" on the small line of "Ungrouped" in "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-51ef] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T32 | should show "No component" in the box "5 V regulator" when its only component U101 is removed from a copy of complex_hierarchy · [REQ-VUE-51ef] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T32 | should not show "Role not written" in the box of "Ungrouped" in complex_hierarchy · [REQ-VUE-e3nk] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T33 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-ya6h], [REQ-VUE-3p6h], [REQ-VUE-0fya]. Commits b96fe50 red, 94d0d16 green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T33 | should show "DATA, 1 unnamed" on the row of Stage 10 and Stage 2 when their link carries DATA and one signal with no name · [REQ-VUE-ya6h] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T33 | should show "No exchange at this level" in place of the table when ecc83-pp has one block and no link or rail · [REQ-VUE-3p6h] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T33 | should show no sentence "No exchange at this level" when a level has a link · [REQ-VUE-3p6h] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T33 | should list the links by the natural order of their first block then of their second when the blocks are Stage 10, Stage 2 and Stage 3 · [REQ-VUE-0fya] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T33 | should list the rails of "Outside sub-sheets" of complex_hierarchy by the natural order of their net, -VAA before VCC · [REQ-VUE-0fya] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T34 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-391a]. Commits 553ad8d red, c86aac7 green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T34 | should say "written in the blocks text" on the role line of U101 · 78L05 when its role is written in the blocks text of complex_hierarchy · [REQ-VUE-391a] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T34 | should say "read from the schematic" on the power nets line of U101 · 78L05 when complex_hierarchy is opened · [REQ-VUE-391a] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T34 | should say "written in the blocks text" on the component line of U101 · 78L05 when the blocks text of complex_hierarchy lists U101 under it · [REQ-VUE-391a] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T34 | should say "read from the schematic" on every line of the block ampli_ht_vertical when complex_hierarchy is opened · [REQ-VUE-391a] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T35 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-mn9p]. Commits e10f543 red, 73b4e7e green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T35 | should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead at each end and no warning when `connector J1 both` is written under J1 in pic_programmer · [REQ-VUE-mn9p] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T36 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-c8vq], [REQ-VUE-nw0y]. Commits 87ecd65 (green from the start, no code).
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T36 | should show the purpose of the board on every level when `purpose` is written inside the section of U101 · 78L05 in complex_hierarchy · [REQ-VUE-c8vq] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T36 | should show the purpose with no "To re-read" when D101 was deleted from complex_hierarchy.kicad_sch since the user last saved the text · [REQ-VUE-nw0y] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T37 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-6ed3], [REQ-VUE-ffnj]. Commits 3d69011 red, c578db5 green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T37 | should list the 11 links of a level when 12 blocks are chained, with no limit on the rows · [REQ-VUE-6ed3] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T37 | should list R4 before R10 in the details of the link when R10 and R4 of Sensor each have an unnamed signal with U2 and U3 of Radio · [REQ-VUE-ffnj] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T37 | should list pin 1 of R4 before pin 2 in the details of the link when two unnamed signals both leave R4 for U2 · [REQ-VUE-ffnj] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T38 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-ab79]. Commits 421a6b0 red, 6af2376 green.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T38 | should say "drafted by the tool" on the component line of U101 · 78L05 when complex_hierarchy is opened for the first time · [REQ-VUE-ab79] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T38 | should keep "written in the blocks text" on the role line of U101 · 78L05 when she writes a role under the block still marked "Proposed" · [REQ-VUE-ab79] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+| T38 | should keep "read from the schematic" on the power nets line of U101 · 78L05 when the block is still marked "Proposed" · [REQ-VUE-ab79] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 
 ### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
