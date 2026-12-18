@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T31.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T32.
 
 Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
 
@@ -251,6 +251,9 @@ Slice mode: auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The sli
 | T30 | Demo moved to `connector U2 out` in pic_programmer | The plan demo uses `P201` in complex_hierarchy, whose root level has no link at all, only the rail -VAA | root link pic_sockets — Outside sub-sheets |
 | T30 | My T23 choice is reversed: `connector J1 in` no longer puts an arrowhead on the root link, since none of its signals reaches `J1`; the T23 test is rewritten under [REQ-VUE-s01v] | [REQ-VUE-s01v] asks for a signal that reaches the connector | `connector J1 in`, root link has no arrowhead |
 | T30 | Warning words: `Directions disagree: "A" — "B" (U2 in, J1 in)`, `Connector not in its block: P102 on "B", ignored`; a connector naming no component reuses `Not in the schematic: P999 on "B"` | [REQ-VUE-wnq4] asks for the same warning as a block reference | `connector P999 in` under U101 · 78L05 |
+| T31 | The entering rail comes straight down from the top edge of the drawing to its point; the label reads `⚡ -VAA · from U102 · ICL7660` | [REQ-VUE-y1bm] asks for "the edge" without naming one; the line can pass under a box | ampli_ht_vertical split |
+| T31 | The source named is the block that holds the producer at the deepest level where the rail has a source | The spec example names `U102 · ICL7660`, the block inside "Outside sub-sheets", not "Outside sub-sheets" | `from U102 · ICL7660` |
+| T31 | Seen at the demo: the exchanges row of an entering rail read ` → Ungrouped`; fixed to name the outside source | A row with no source names nothing | `U102 · ICL7660 → Ungrouped` |
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
@@ -267,7 +270,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 | T28 · describe a sheet and its split, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: '〰️ Signal processing' in the box of ampli_ht_vertical at the root, and in the box of 'Low-pass filter' once ampli_ht_horizontal is opened) | `category signal` shows under `ampli_ht_vertical`, and the category of "Low-pass filter" also shows in `ampli_ht_horizontal`. | [REQ-VUE-zv4b], [REQ-VUE-a2t8] |
 | T29 · be told a split is mistyped, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: complex_hierarchy with the split 'Low-pass filter' R201 R202 R302: the warnings list reads 'Other use of the sheet: R302 on "Low-pass filter", ignored') | `R302` in a split written with `R2xx` references gives "Other use of the sheet". | [REQ-VUE-q4mf], [REQ-VUE-rr36] |
 | T30 · see a direction at every level, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: pic_programmer with 'connector U2 out' under U2 · 74HC125: at the root, the link pic_sockets — Outside sub-sheets ends with an arrowhead on Outside sub-sheets; with 'connector U2 in' and 'connector J1 in', the warnings list reads 'Directions disagree: "U2 · 74HC125" — "J1 · DB9-FEMAL" (U2 in, J1 in)' and the root arrowhead turns toward pic_sockets) | `connector P201 in` gives an arrowhead from the root level, and two opposite directions on one link give "Directions disagree". | [REQ-VUE-s01v], [REQ-VUE-egqs], [REQ-VUE-wnq4], [REQ-VUE-55eb] |
-| T31 · see a rail that comes from another level | Inside the split `ampli_ht_vertical`, the rail `-VAA` enters from the edge, labelled "from U102 · ICL7660". | [REQ-VUE-y1bm] |
+| T31 · see a rail that comes from another level, Demo reviewed: skipped by the PM on 2026-12-18 (slice mode auto; the session saw: inside the split ampli_ht_vertical, the rail '⚡ -VAA · from U102 · ICL7660' comes down from the top edge to a point, then to Ungrouped; the exchanges table reads 'U102 · ICL7660 → Ungrouped') | Inside the split `ampli_ht_vertical`, the rail `-VAA` enters from the edge, labelled "from U102 · ICL7660". | [REQ-VUE-y1bm] |
 | T32 · read finished boxes | A role of 300 characters is cut after 80 with "…", and "Ungrouped" shows its first 3 references then "+N", without "Role not written". | [REQ-VUE-vfpj], [REQ-VUE-51ef], [REQ-VUE-e3nk] |
 | T33 · read a finished exchanges table | The rows come in natural order with "1 unnamed", and ecc83 shows "No exchange at this level". | [REQ-VUE-ya6h], [REQ-VUE-3p6h], [REQ-VUE-0fya] |
 | T34 · know where each detail line comes from | Selecting `U101`, each line of its details says "read from the schematic" or "written in the blocks text". | [REQ-VUE-391a] |
@@ -371,6 +374,14 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T30 | should keep the arrowhead leaving J1 · DB9-FEMAL when J1 is renumbered J9 in a copy of pic_programmer whose blocks text says `connector J1 in` · [REQ-VUE-wnq4] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T30 | should warn \'Not in the schematic: P999 on "U101 · 78L05"\' when `connector P999 in` is written under U101 · 78L05 in complex_hierarchy · [REQ-VUE-wnq4] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 | T30 | should ignore `connector P102 in` written under U101 · 78L05, which does not hold P102, with a warning naming both · [REQ-VUE-55eb] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
+
+### T31 acceptance tests (sdd-tests, slice mode auto, `ok pour tout` by the PM, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-y1bm]. Commits 7bc8f2e red, c0e13cb green, 00ef051 fix.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T31 | should draw inside the split ampli_ht_vertical the rail "⚡ -VAA · from U102 · ICL7660", entering from the edge and reaching each block that receives -VAA · [REQ-VUE-y1bm] | ✅ Implemented | intermediate: the placed level (`viewOf`), drawn by the page |
 
 ### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
