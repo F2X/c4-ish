@@ -1915,7 +1915,7 @@ block is for, and whether the sentence can still be trusted.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-2v14 The user can write, in the blocks text, one sentence stating the role of a block drafted by the tool or of a block that comes from a sheet; the view shows it under the name of the block. | S V1 |
-| REQ-VUE-q4tb The tool never writes a role itself: a block without a role sentence shows none, and is not flagged for it. | S V1 |
+| REQ-VUE-q4tb The tool never writes a role itself; a block without a role sentence carries no flag, only the information "Role not written" in its box. | S V1 |
 | REQ-VUE-9020 When a block that has a role sentence is marked "Changed in the schematic", or when one of its components has been added, removed or given another value since the user last saved the blocks text, the sentence is marked "To re-read" until the user next saves the blocks text. | S V1 |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
