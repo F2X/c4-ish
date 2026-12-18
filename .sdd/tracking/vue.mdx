@@ -30,6 +30,8 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
+Exploration (2026-12-18), back from the MVP phase: the living-doc gaps of `docs/living-doc-gaps.md` the PM kept (L1, L2, L3, L4 and the warning of L7) became cases C142–C145 and a rewording of [REQ-VUE-ysd7], accepted by the PM (`ok`); their 4 new rules have no priority yet. Conflict to settle: the new wording of [REQ-VUE-ysd7] contradicts [REQ-VUE-296b] for a component with a power output pin. Before that:
+
 MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); T12 to T17 are coded: the plan is finished. Before that:
 
 Spec V1 closed again (2026-12-14, PM `fin`) after the new intention (E3, "an equivalent of LikeC4"): cases C124–C137, gap evaluation no. 9 and MVP priority pass no. 2 done; M 62 · S 26 · C 9 · W 173, none without priority. Technical phase: D1 decided (PM: A, local command serving a page, `docs/decisions.md`); projection extended by the PM (static website, export, import, AI assistants, VS Code / Open VSX extension). D2 decided (PM: A, TypeScript everywhere). D3 decided (PM: A, npm package, Node required; To verify: whether target users have Node). D4 decided (PM: A, Graphviz WASM placement, own SVG). D5 decided (PM: A, line-based syntax of our own, after an enquête on a LikeC4 subset). D6 decided (PM: A, state folder `.c4-ish/` in the project folder, as LikeC4 does). REQ-VUE-yqsr reworded by the PM (marks belong to the folder). D7 decided (PM: A, one package, `node:test`, KiCad 10.0 demos as fixtures). Technical phase closed by the PM (`fin tech`, 2026-12-14): D1–D7 in `docs/decisions.md`; open: To verify on Node among target users (D3) and on stable placement (D4), one gap noted for the next gap evaluation (blocks text saved while the command is not running, D6). Next: implementation, test-first, from the V1 acceptance examples.
@@ -163,6 +165,11 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (auto, confirmed by the PM) | C139 · She writes what the block of `U4` is for; the value of `R16` changes later |
 | ✅ Done (auto, confirmed by the PM); [REQ-VUE-kr0n] reworded by the PM | C140 · She declares that the block of `U4` supplies `VPP`, which KiCad does not know |
 | ⏳ Played (auto), [REQ-VUE-s9nj] accepted by the PM | C141 · The serial connector `J1` is flagged "No power" although it needs none |
+| ✅ Done (PM `ok`, gap L1, 2026-12-18) | C142 · `complex_hierarchy`: `+12V` is under "Unknown source"; which blocks does it reach, and what line to write? [REQ-VUE-3pya] |
+| ✅ Done (PM `ok`, gap L2, 2026-12-18) | C143 · `complex_hierarchy`: `PIEZO_IN` and `PIEZO_OUT` stay inside `ampli_ht_vertical` [REQ-VUE-hzpz] |
+| ✅ Done (PM `ok`, gap L3, 2026-12-18) | C144 · `ecc83-pp`: a `PWR_FLAG` on the unnamed net of `C1` pin 1, `P3` pin 1, `U1` pin 6 [REQ-VUE-zjms] |
+| ✅ Done (PM `ok`, gap L4, 2026-12-18) | `complex_hierarchy`: the regulator `U101 · 78L05` leaves "Ungrouped" for its own proposed block; [REQ-VUE-ysd7] reworded by the PM |
+| ✅ Done (PM `ok`, gap L7, 2026-12-18) | C145 · `pic_programmer`: a role written on "Outside sub-sheets" is lost without a word [REQ-VUE-e9y8] |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -1201,9 +1208,13 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 - 0 open `Question:` lines
 - 1 `To verify:` line
 - 2 `Dismissed:` lines (C118, C93)
-- 286 rules, V1: M 64 · S 37 · C 12 · W 173, none without priority
+- 290 rules, V1: M 64 · S 37 · C 12 · W 173, 4 without priority
 
 ## The PM's move
+
+Settle the conflict between the new wording of [REQ-VUE-ysd7] and [REQ-VUE-296b]: reword [REQ-VUE-296b] with the same exception, or keep it as is.
+
+Gap rules answered by the PM on 2026-12-18 (`ok`): [REQ-VUE-3pya], [REQ-VUE-hzpz], [REQ-VUE-zjms] and [REQ-VUE-e9y8] accepted, [REQ-VUE-ysd7] reworded; connectors are not told apart, since nothing read in the schematic marks a component as a connector.
 
 Try V1 on a KiCad project of your own.
 

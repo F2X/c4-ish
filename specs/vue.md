@@ -849,7 +849,7 @@ everything.
 |---|---|
 | REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | M V1 |
 | REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | M V1 |
-| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block. | M V1 |
+| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block; a component with a pin marked as a power output gets its own proposed block instead. | M V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
 
@@ -1957,3 +1957,56 @@ waiting for power.
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-ge2v] | |
 | [REQ-VUE-jb6x] | |
+
+## Case: find where to declare a supply the schematic does not source
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The view lists `+12V`, the 12 V supply,
+under "Unknown source": no pin of the schematic is marked as its power output. The author's schematic shows
+that it comes in through the diode `D101`, but she does not know in which block of the view to declare it.
+She wants to see which blocks the net reaches, and the line to write, without the tool choosing the source
+for her.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-3pya Under "Unknown source", each power net lists the blocks that have a pin on it, with their components on that net, and the line `supplies <net>` ready to copy into the block of its source; the tool never picks that block. | |
+| [REQ-VUE-m08q] | |
+| [REQ-VUE-ygs9] | |
+| [REQ-VUE-9k6v] | |
+
+## Case: read the named signals that stay inside a block
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The author named the input `PIEZO_IN` and
+the output `PIEZO_OUT` of the amplifier drawn on the sub-sheet `ampli_ht_vertical`, which holds no sub-sheet
+and does not open. Both signals stay inside that block, so no link carries them, and the view shows neither
+name. She wants to find the names the author gave, on the block that holds them.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-hzpz A named signal whose pins all belong to one block, and that therefore shows on no link, is listed in the panel of the smallest block that holds it, in name order. | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-180t] | |
+
+## Case: see a supply the author marked on a net with no name
+
+An electronics engineer opens the KiCad demo `ecc83-pp`, a valve amplifier. The supply arrives on the
+connector `P3`, and the author placed the KiCad symbol `PWR_FLAG` on its net, which says the net is powered,
+but gave that net no name. The view states that the author marked no power. She wants to see that a supply
+was marked, and where, without the tool inventing a name for it.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-zjms A `PWR_FLAG` on a net with no name is listed under "Unknown source" by the pins of that net, and the "No power" summary line says the check was not made because the marked power net has no name; the tool gives that net no name. | |
+| [REQ-VUE-7vg5] | |
+| [REQ-VUE-jb6x] | |
+| [REQ-VUE-180t] | |
+
+## Case: write a role on a block that holds no component
+
+An electronics engineer opens the KiCad demo `pic_programmer` and writes, in the blocks text, a role on the
+block "Outside sub-sheets", which the tool builds from the components left on the root sheet. Nothing shows
+under the block, and nothing says why. She wants to know that her sentence was not used.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-e9y8 A block of the text that holds no component of the schematic and carries a role is not shown, with the warning "Role ignored", naming the block. | |
+| [REQ-VUE-2v14] | |
