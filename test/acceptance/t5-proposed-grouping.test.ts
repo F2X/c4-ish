@@ -218,6 +218,21 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(shownNames.filter((name) => name !== 'CLK'), []);
     assert.ok(board.root.blocks.every((block) => !block.name.includes('CLK')));
   });
-  it.todo('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b');
-  it.todo('should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101, when the user opens "Outside sub-sheets" of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7');
+  it('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b', async () => {
+    const board = await openProject(fixture('complex_hierarchy'));
+
+    const shown = (await viewOf(board)).levels.find((level) => level.path.at(-1) === 'Outside sub-sheets')?.blocks.map((block) => block.name) ?? [];
+
+    assert.ok(shown.includes('U101 · 78L05'));
+    assert.deepEqual(referencesOf(board.proposal!, 'U101 · 78L05'), ['U101']);
+    assert.ok(!referencesOf(board.proposal!, 'Ungrouped').includes('U101'));
+  });
+  it('should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101, when the user opens "Outside sub-sheets" of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7', async () => {
+    const board = await openProject(fixture('complex_hierarchy'));
+
+    const lines = await ungroupedLines(board);
+
+    assert.deepEqual([...referencesOf(board.proposal!, 'Ungrouped')].sort(), ['C101', 'C102', 'C103', 'C104', 'P101']);
+    assert.ok(lines.includes('Power only (5)'));
+  });
 });
