@@ -453,7 +453,7 @@ class SheetReader {
   #levelOf(path: readonly string[], blocks: readonly Block[], sheetNotes: readonly string[]): Level {
     const shared = netsAcross(blocks, this.#nets).filter(({ touched }) => touched.length > 2);
     const sharedNets = new Set(shared.map(({ net }) => net));
-    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net))).map((link) => ({ ...link, arrowheads: this.#arrowheadsOf(link.blocks, blocks) }));
+    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net))).map((link) => ({ ...link, arrowheads: this.#arrowheadsOf(link, blocks) }));
     const sharedSignals = shared.map(({ net, touched }) => ({ blocks: touched.map((index) => blocks[index]!.name), signal: signalOf(net) }));
     const isOnlyPowerShared = links.length === 0 && sharedSignals.length === 0 && sharesPower(blocks);
     return { title: this.#title, path, blocks, links, sharedSignals, ...(isOnlyPowerShared ? { notice: 'No signal between these blocks' } : {}), supplies: this.#supplies(blocks), sheetNotes };
@@ -519,16 +519,34 @@ class SheetReader {
     return supplies;
   }
 
-  #arrowheadsOf(pair: readonly [string, string], blocks: readonly Block[]): string[] {
-    const directionsOf = (name: string) => new Set(blocks.find((block) => block.name === name)?.components.map((component) => this.connectors.get(component.reference)).filter((direction) => direction !== undefined));
+  #arrowheadsOf({ blocks: pair, selection }: Omit<Link, 'arrowheads'>, blocks: readonly Block[]): string[] {
+    const reached = new Set(selection.flatMap((signal) => signal.pins.map((pin) => pin.slice(0, pin.lastIndexOf('.')))));
+    const connectorsOf = (name: string) => (blocks.find((block) => block.name === name)?.components ?? []).flatMap(({ reference }) => {
+      const direction = this.connectors.get(reference);
+      return direction !== undefined && reached.has(reference) ? [{ reference, direction }] : [];
+    });
     const [first, second] = pair;
     const toward = new Set<string>();
     for (const [holder, other] of [[first, second], [second, first]] as const) {
-      const directions = directionsOf(holder);
-      if (directions.has('in')) toward.add(other);
-      if (directions.has('out')) toward.add(holder);
+      for (const { direction } of connectorsOf(holder)) toward.add(direction === 'in' ? other : holder);
     }
-    return pair.filter((name) => toward.has(name));
+    if (toward.size < 2) return pair.filter((name) => toward.has(name));
+    const named = [...connectorsOf(first), ...connectorsOf(second)].map(({ reference, direction }) => `${reference} ${direction}`).join(', ');
+    const warning = `Directions disagree: "${first}" — "${second}" (${named})`;
+    if (!this.textWarnings.includes(warning)) this.textWarnings.push(warning);
+    return [];
+  }
+
+  sheetReferences(schematic: Schematic, instancePath: string, found = new Map<string, Set<string>>()): Map<string, Set<string>> {
+    for (const sheet of schematic.sheets) {
+      const path = `${instancePath}/${sheet.uuid}`;
+      const inside = this.schematic(sheet.fileName);
+      const references = found.get(sheet.name) ?? new Set<string>();
+      for (const component of this.allComponents(inside, path)) references.add(component.reference);
+      found.set(sheet.name, references);
+      this.sheetReferences(inside, path, found);
+    }
+    return found;
   }
 
   #isDriven(netName: string): boolean {
@@ -687,7 +705,18 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   reader.locateSheets(schematic, `/${schematic.uuid}`);
   if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
-  const designated = read && designate(read.blocks, reader.inventory, saved);
+  const connectorReferences = read && designate(read.blocks.map((block) => ({ ...block, references: block.connectors.map(({ reference }) => reference) })), reader.inventory, saved);
+  const heldBySheet = reader.sheetReferences(schematic, `/${schematic.uuid}`);
+  const designated = read && designate(read.blocks, reader.inventory, saved).map((block, index): DesignatedBlock => {
+    const held = new Set([...block.references.flatMap(({ current }) => (current === undefined ? [] : [current])), ...(heldBySheet.get(block.name) ?? [])]);
+    const connectors = block.connectors.flatMap(({ reference, direction }): Connector[] => {
+      const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
+      if (current === undefined) reader.textWarnings.push(`Not in the schematic: ${reference} on "${block.name}"`);
+      else if (!held.has(current)) reader.textWarnings.push(`Connector not in its block: ${current} on "${block.name}", ignored`);
+      return current !== undefined && held.has(current) ? [{ reference: current, direction }] : [];
+    });
+    return { ...block, connectors };
+  });
   const leafFileOf = new Map(reader.leafFiles(schematic, `/${schematic.uuid}`, rootFileName).filter(() => schematic.sheets.length > 0));
   const isSplit = (block: DesignatedBlock) => {
     const files = new Set(block.references.flatMap(({ current }) => (current === undefined ? [] : [leafFileOf.get(current)])));
@@ -710,7 +739,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   });
   const text = designated?.filter((block) => !isSplit(block));
   reader.textWarnings.push(...(read?.warnings ?? []));
-  reader.connectors = new Map((read?.blocks ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
+  reader.connectors = new Map((designated ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
