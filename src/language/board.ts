@@ -317,6 +317,7 @@ class SheetReader {
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
   connectors: ReadonlyMap<string, Connector['direction']> = new Map();
+  splits: readonly DesignatedBlock[] = [];
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
   readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly names: readonly string[] }[]>();
@@ -460,7 +461,9 @@ class SheetReader {
 
   #sheetBlock({ name, fileName }: SheetSymbol, instancePath: string, path: readonly string[], text: readonly DesignatedBlock[]): Block {
     const schematic = this.schematic(fileName);
-    const inside = this.level(schematic, instancePath, path, text);
+    const level = this.level(schematic, instancePath, path, text);
+    const split = schematic.sheets.length === 0 ? this.#splitFor(schematic, instancePath) : [];
+    const inside = split.length > 0 ? this.proposal(schematic, instancePath, path, split) : level;
     const components = this.allComponents(schematic, instancePath);
     const changes = this.#changes();
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
@@ -470,6 +473,25 @@ class SheetReader {
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
+  }
+
+  #splitFor(schematic: Schematic, instancePath: string): DesignatedBlock[] {
+    const instanceOf = (reference: string | undefined) => schematic.symbols.flatMap((symbol) => symbol.instances.filter((instance) => instance.reference === reference).map((instance) => ({ symbol, instance })))[0];
+    const mine = this.splits.filter((block) => instanceOf(block.references[0]?.current) !== undefined);
+    const usePath = instanceOf(mine[0]?.references[0]?.current)?.instance.path;
+    return mine.map((block) => ({
+      ...block,
+      references: block.references.map(({ written, current }) => {
+        const symbol = schematic.symbols.find((candidate) => candidate.instances.some((instance) => instance.path === usePath && instance.reference === current));
+        const reference = symbol?.instances.find((instance) => instance.path === instancePath)?.reference;
+        return reference === undefined ? { written } : { written: reference, current: reference };
+      }),
+    }));
+  }
+
+  leafFiles(schematic: Schematic, instancePath: string, fileName: string): (readonly [string, string])[] {
+    if (schematic.sheets.length === 0) return this.ownComponents(schematic, instancePath).map((component) => [component.reference, fileName] as const);
+    return schematic.sheets.flatMap((sheet) => this.leafFiles(this.schematic(sheet.fileName), `${instancePath}/${sheet.uuid}`, sheet.fileName));
   }
 
   #supplies(blocks: readonly Block[]): Supply[] {
@@ -660,7 +682,14 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   reader.locateSheets(schematic, `/${schematic.uuid}`);
   if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
-  const text = read && designate(read.blocks, reader.inventory, saved);
+  const designated = read && designate(read.blocks, reader.inventory, saved);
+  const leafFileOf = new Map(reader.leafFiles(schematic, `/${schematic.uuid}`, rootFileName).filter(() => schematic.sheets.length > 0));
+  const isSplit = (block: DesignatedBlock) => {
+    const files = new Set(block.references.flatMap(({ current }) => (current === undefined ? [] : [leafFileOf.get(current)])));
+    return files.size === 1 && !files.has(undefined);
+  };
+  reader.splits = designated?.filter(isSplit) ?? [];
+  const text = designated?.filter((block) => !isSplit(block));
   reader.textWarnings.push(...(read?.warnings ?? []));
   reader.connectors = new Map((read?.blocks ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
