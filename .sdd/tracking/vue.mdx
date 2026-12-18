@@ -30,6 +30,8 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
+Exploration (2026-12-18), back from the full acceptance pass: the PM found the living-doc goal not reached, the page not understandable without context, even approximately. A design prototype (`~/artefacts/c4-ish-proto.html`, never published, PM-validated rendering) led to decisions (purpose line, block kinds, shared sheet split once, supply rails with ground hidden, unnamed signal shown, connector direction written) that become cases C146–C153 (PM `ok pour la suite`). The 3 corrected blocks texts of `docs/living-doc-gaps.md` serve as their examples. Before that:
+
 Exploration (2026-12-18), back from the MVP phase: the living-doc gaps of `docs/living-doc-gaps.md` the PM kept (L1, L2, L3, L4 and the warning of L7) became cases C142–C145 and a rewording of [REQ-VUE-ysd7], accepted by the PM (`ok`); their 4 new rules have a priority (PM `ok`, 2026-12-18): 4 S. The conflict between the new wording of [REQ-VUE-ysd7] and [REQ-VUE-296b] is settled: [REQ-VUE-296b] reworded by the PM (`ok`) with the same exception. Before that:
 
 MVP phase (2026-12-15): the living documentation cases C138–C141 are explored and reviewed by the PM; their 14 rules have a priority (PM `ok`): 11 S, 3 C. Their slices T8–T11 are in the plan; T8 to T11 are coded. The 26 S and 9 C rules left out of the plan were on 2026-12-15: 16 followed, 2 followed in command-line form, 4 partly, 13 not; they are now slices T12–T17 (PM `ok pour tout`, 2026-12-15); T12 to T17 are coded: the plan is finished. Before that:
@@ -170,6 +172,14 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (PM `ok`, gap L3, 2026-12-18) | C144 · `ecc83-pp`: a `PWR_FLAG` on the unnamed net of `C1` pin 1, `P3` pin 1, `U1` pin 6 [REQ-VUE-zjms] |
 | ✅ Done (PM `ok`, gap L4, 2026-12-18) | `complex_hierarchy`: the regulator `U101 · 78L05` leaves "Ungrouped" for its own proposed block; [REQ-VUE-ysd7] reworded by the PM |
 | ✅ Done (PM `ok`, gap L7, 2026-12-18) | C145 · `pic_programmer`: a role written on "Outside sub-sheets" is lost without a word [REQ-VUE-e9y8] |
+| ✅ Done (PM `ok pour tout`, prototype, 2026-12-18) | C146 · `complex_hierarchy`: what the board does, written as a `purpose` line [REQ-VUE-b8ch] [REQ-VUE-645q] [REQ-VUE-h7fd] |
+| ⏳ Next | C147 · A box shows its functional name and role, not "29 components" |
+| ⏳ Next | C148 · Supplies drawn as rails, ground hidden ([REQ-VUE-q88z] to reword) |
+| ⏳ Next | C149 · A connector carries a written direction `in` / `out`; without it, a link with no arrowhead |
+| ⏳ Next | C150 · A block has a kind from a short closed list (power, signal processing, power stage, interface: to confirm) |
+| ⏳ Next | C151 · A shared sheet is split once per sheet file and applied to all its instances |
+| ⏳ Next | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
+| ⏳ Next | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -1240,11 +1250,13 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 - 0 open `Question:` lines
 - 1 `To verify:` line
 - 2 `Dismissed:` lines (C118, C93)
-- 290 rules, V1: M 64 · S 41 · C 12 · W 173, none without priority
+- 293 rules, V1: M 64 · S 41 · C 12 · W 173, 3 without priority (exploration)
 
 ## The PM's move
 
-Full acceptance pass on the MVP, with your remarks in your own words.
+C147: the boxes show the functional name and the role; R1 ok · R2 ? · R3 non per rule.
+
+Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
 T19 coded on 2026-12-18 (50d251f red, ceb6b03 green) and T20 (2eb5804 red, 29e6213 green): `sdd check contract --slice` exit 0 without `--listed` for T5, T18, T19 and T20, 197 tests pass with none pending, typecheck exit 0. Looked at on copies (static pages): ampli_ht_vertical shows "Inner signals: PIEZO_IN, PIEZO_OUT, S_OUT+, Vpil_0_3,3V"; D101 · 1N4007, under "Outside sub-sheets", shows "Inner signals: 12Vext"; pic_programmer with a role on "Outside sub-sheets" shows "⚠️ Role ignored: \"Outside sub-sheets\"" in Checks. Seen also, asked by no rule: ampli_ht_horizontal shows the same four inner signals, read from the shared sheet.
 

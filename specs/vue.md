@@ -2010,3 +2010,19 @@ under the block, and nothing says why. She wants to know that her sentence was n
 |---|---|
 | REQ-VUE-e9y8 A block of the text that holds no component of the schematic and carries a role is not shown, with the warning "Role ignored", naming the block. | S V1 |
 | [REQ-VUE-2v14] | |
+
+## Case: say what the board does
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` without knowing the board. The page shows
+only the schematic's title, "Complex hierarchy: demo"; nothing in the schematic says what the board is for.
+She writes in the blocks text the line `purpose Amplifies two commands to high voltage to drive two piezo
+actuators, one per channel (vertical and horizontal).` and the sentence shows under the title, at every
+level. Without that line, the page tells her which line to add. A second `purpose` line, for example on line
+12, is ignored with a warning naming line 12.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-b8ch The blocks text accepts one line `purpose <sentence>`, shown under the board's title at every level. | |
+| REQ-VUE-645q Without a `purpose` line, the page shows the information "Purpose not written", saying which line to add; the tool never derives the purpose from the design files. | |
+| REQ-VUE-h7fd A second `purpose` line is ignored, with a text warning that gives its line number. | |
+| [REQ-VUE-180t] | |
