@@ -10,12 +10,13 @@ export interface DetailLine {
 
 const FROM_SCHEMATIC = 'read from the schematic';
 const FROM_TEXT = 'written in the blocks text';
+const DRAFTED = 'drafted by the tool';
 
 const componentText = (component: Component) => `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`;
 
 export function detailLinesOf(block: Block): DetailLine[] {
   const isFromText = block.isProposed !== undefined;
-  const memberOrigin = isFromText ? FROM_TEXT : FROM_SCHEMATIC;
+  const memberOrigin = block.isProposed ? DRAFTED : isFromText ? FROM_TEXT : FROM_SCHEMATIC;
   const powerOnly = new Set(block.powerOnly.map((component) => component.reference));
   const lines: DetailLine[] = [];
   if (block.role !== undefined) lines.push({ kind: 'role', text: `Role: ${block.role}${block.isRoleToReread ? ' · 🔁 To re-read' : ''}`, origin: FROM_TEXT });
