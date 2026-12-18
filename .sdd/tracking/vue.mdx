@@ -259,6 +259,23 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded;
 | T19 · read the signals that stay inside a block, Demo reviewed: skipped by the PM on 2026-12-18 | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
 | T20 · be told a role was ignored, Demo reviewed: skipped by the PM on 2026-12-18 | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
 
+### T22 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
+
+`sdd contract confirm` run on [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9] and [REQ-VUE-etha]. One rail per supply: the tests read the rails the page draws, not the supply list of the model.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T22 | should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660 and "Ungrouped", and no ground, when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-q88z] | ⏳ Pending | user: the placed rails of "Outside sub-sheets" (`viewOf`) |
+
+Older tests to rewrite with T22 (titles already rewritten; bodies read the placed rails, `viewOf`):
+
+- `t2-links-between-blocks.test.ts`, [REQ-VUE-q88z]: one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and "Ungrouped", instead of one arrow per receiver.
+- `t2-links-between-blocks.test.ts`, [REQ-VUE-kr0n]: no rail for VPP; VPP stays in the power nets of U2, U4 and "Ungrouped".
+- `t9-declared-supplies.test.ts`, [REQ-VUE-ygs9]: one "Declared" rail VPP from U4 · LT1373 reaching U2 · 74HC125 and "Ungrouped".
+- `t9-declared-supplies.test.ts`, [REQ-VUE-ygs9]: a "Declared" rail VCC_PIC from "Outside sub-sheets" reaching pic_sockets at the root.
+- `t9-declared-supplies.test.ts`, [REQ-VUE-etha]: one rail VPP whose sources are U2 · 74HC125 and U4 · LT1373, reaching "Ungrouped", with no line between the two sources.
+- `t9-declared-supplies.test.ts`, [REQ-VUE-y6tz] and [REQ-VUE-6c0s]: "rail" in place of "arrow" in the title; same behaviour.
+
 ### T21 acceptance tests (sdd-tests, accepted by the PM `ok pour tout`, 2026-12-18)
 
 `sdd contract confirm` run on [REQ-VUE-b8ch], [REQ-VUE-645q], [REQ-VUE-hh13], [REQ-VUE-297k], [REQ-VUE-64rp] and [REQ-VUE-rcm5]. The 5 other rules reworded in exploration ([REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha], [REQ-VUE-43pv]) wait for the test lists of T22 and T25.
@@ -1381,7 +1398,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); T21 coded (7df50a0 red, 95e91b5 green) and its demo reviewed `ok` on 2026-12-18; current slice T22. Next step: the acceptance tests of T22 (sdd-tests).
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); T21 coded (7df50a0 red, 95e91b5 green) and its demo reviewed `ok` on 2026-12-18; current slice T22, its tests listed (PM `ok pour tout`). Next step: the code of T22.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
