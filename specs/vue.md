@@ -1968,7 +1968,7 @@ for her.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-3pya Under "Unknown source", each power net lists the blocks that have a pin on it, with their components on that net, and the line `supplies <net>` ready to copy into the block of its source; the tool never picks that block. | |
+| REQ-VUE-3pya Under "Unknown source", each power net lists the blocks that have a pin on it, with their components on that net, and the line `supplies <net>` ready to copy into the block of its source; the tool never picks that block. | S V1 |
 | [REQ-VUE-m08q] | |
 | [REQ-VUE-ygs9] | |
 | [REQ-VUE-9k6v] | |
@@ -1982,7 +1982,7 @@ name. She wants to find the names the author gave, on the block that holds them.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hzpz A named signal whose pins all belong to one block, and that therefore shows on no link, is listed in the panel of the smallest block that holds it, in name order. | |
+| REQ-VUE-hzpz A named signal whose pins all belong to one block, and that therefore shows on no link, is listed in the panel of the smallest block that holds it, in name order. | S V1 |
 | [REQ-VUE-g46d] | |
 | [REQ-VUE-180t] | |
 
@@ -1995,7 +1995,7 @@ was marked, and where, without the tool inventing a name for it.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-zjms A `PWR_FLAG` on a net with no name is listed under "Unknown source" by the pins of that net, and the "No power" summary line says the check was not made because the marked power net has no name; the tool gives that net no name. | |
+| REQ-VUE-zjms A `PWR_FLAG` on a net with no name is listed under "Unknown source" by the pins of that net, and the "No power" summary line says the check was not made because the marked power net has no name; the tool gives that net no name. | S V1 |
 | [REQ-VUE-7vg5] | |
 | [REQ-VUE-jb6x] | |
 | [REQ-VUE-180t] | |
@@ -2008,5 +2008,5 @@ under the block, and nothing says why. She wants to know that her sentence was n
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-e9y8 A block of the text that holds no component of the schematic and carries a role is not shown, with the warning "Role ignored", naming the block. | |
+| REQ-VUE-e9y8 A block of the text that holds no component of the schematic and carries a role is not shown, with the warning "Role ignored", naming the block. | S V1 |
 | [REQ-VUE-2v14] | |
