@@ -224,7 +224,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T22.
+Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: T23.
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
@@ -232,7 +232,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 | Slice | Demo | Delivers |
 |---|---|---|
 | T21 · read what the board and each block do, Demo reviewed: 2026-12-18, ok (the purpose inside ampli_ht_vertical is shown once that sheet opens, with T25) | In complex_hierarchy, the purpose shows under the title, the box "5 V regulator" shows its role and the small line `U101 · 78L05`, and a block without a role shows "Role not written". | [REQ-VUE-b8ch], [REQ-VUE-645q], [REQ-VUE-hh13], [REQ-VUE-297k], [REQ-VUE-64rp], [REQ-VUE-rcm5] |
-| T22 · read the supplies as rails | In "Outside sub-sheets" of complex_hierarchy, one `VCC` rail leaves `U101 · 78L05` and reaches `U102 · ICL7660` and "Ungrouped". | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] |
+| T22 · read the supplies as rails, Demo reviewed: 2026-12-18, ok | In "Outside sub-sheets" of complex_hierarchy, one `VCC` rail leaves `U101 · 78L05` and reaches `U102 · ICL7660` and "Ungrouped". | [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha] |
 | T23 · see which way a connector carries its signals | With `connector P102 in`, the links of the block that holds `P102` have an arrowhead leaving it. | [REQ-VUE-w64q], [REQ-VUE-vfbx] |
 | T24 · tell what kind of function a block is | With `category power` under the block of `U101`, its box shows "⚡ Power supply". | [REQ-VUE-1b37], [REQ-VUE-tjs1] |
 | T25 · open the inside of an amplifier | A block "Low-pass filter" written once with `R201` to `C203` opens in both amplifiers of complex_hierarchy, the horizontal one with `R301` to `C303`. | [REQ-VUE-bf2q], [REQ-VUE-43pv] |
@@ -1398,7 +1398,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); T21 coded (7df50a0 red, 95e91b5 green) and its demo reviewed `ok` on 2026-12-18; current slice T22, coded on 2026-12-18 (34756a5 red, 451d393 green), 204 tests pass. Next step: the demo review of T22.
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, the conflict C180 settled by the PM (option A, [REQ-VUE-q4tb] reworded). Auto runs reviewed; MVP pass done (PM `ok`, 2026-12-18): 11 M, 22 S, 6 C. Slices T21–T38 planned (PM `ok`); T21 coded (7df50a0 red, 95e91b5 green) and its demo reviewed `ok` on 2026-12-18; T22 coded (34756a5 red, 451d393 green) and its demo reviewed `ok` on 2026-12-18; current slice T23. Next step: the acceptance tests of T23 (sdd-tests).
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
