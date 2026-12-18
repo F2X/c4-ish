@@ -241,6 +241,7 @@ function blockDetails(level: Level): HTMLElement {
     }
     const power = [...new Set([...block.powerNets, ...block.groundNets])];
     if (power.length > 0) list.append(element('li', `Power nets: ${power.join(', ')}`, 'power'));
+    if (block.innerSignals.length > 0) list.append(element('li', `Inner signals: ${block.innerSignals.join(', ')}`));
     for (const flag of block.flags) list.append(element('li', `${flag.isInformation ? 'ℹ️' : '⚠️'} ${flag.text}`, 'flag'));
     for (const note of block.notes) list.append(element('li', `📝 Note: ${note}`, 'note'));
     details.append(list);

@@ -32,6 +32,7 @@ export interface Block {
   readonly isProposed?: boolean;
   readonly isChangedInSchematic?: boolean;
   readonly powerOnly: readonly Component[];
+  readonly innerSignals: readonly string[];
   readonly sharedFile?: SharedFile;
   readonly inside?: Level;
 }
@@ -413,7 +414,18 @@ class SheetReader {
     const powerNets = powerNetsOf(components, this.#nets);
     const receivesNoPower = !MADE_BY_THE_TOOL.includes(name) && this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
     const blockFlags: Flag[] = receivesNoPower ? [this.#noPowerFlag(name, components), ...flags] : flags;
-    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], ...(inside ? { inside } : {}) };
+    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], innerSignals: this.#innerSignals(components, inside), ...(inside ? { inside } : {}) };
+  }
+
+  #innerSignals(components: readonly Component[], inside?: Level): string[] {
+    const holds = (members: readonly Component[], net: Net) => {
+      const references = new Set(members.map((member) => member.reference));
+      return net.pins.length > 0 && net.pins.every((pin) => references.has(referenceOfPin(pin)));
+    };
+    const names = this.#nets
+      .filter((net) => powerName(net) === undefined && holds(components, net) && !(inside?.blocks ?? []).some((child) => holds(child.components, net)))
+      .flatMap((net) => signalOf(net).name ?? []);
+    return [...new Set(names)].sort(inReferenceOrder);
   }
 
   #noPowerFlag(name: string, components: readonly Component[]): Flag {
