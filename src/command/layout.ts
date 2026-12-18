@@ -29,13 +29,21 @@ export interface PlacedSharedSignal {
   readonly lines: readonly { readonly block: string; readonly points: readonly (readonly [number, number])[] }[];
 }
 
+export interface RailLine {
+  readonly block: string;
+  readonly isSource: boolean;
+  readonly points: readonly (readonly [number, number])[];
+  readonly end?: readonly [number, number];
+}
+
 export interface PlacedSupply {
   readonly net: string;
   readonly text: string;
-  readonly blocks: readonly [string, string];
-  readonly points: readonly (readonly [number, number])[];
-  readonly end?: readonly [number, number];
-  readonly label?: readonly [number, number];
+  readonly sources: readonly string[];
+  readonly receivers: readonly string[];
+  readonly x: number;
+  readonly y: number;
+  readonly lines: readonly RailLine[];
 }
 
 export interface PlacedLevel {
@@ -130,11 +138,13 @@ function dotOf(level: Level): string {
   const pointEdges = level.sharedSignals.flatMap((shared, position) =>
     shared.blocks.map((block, order) => (order % 2 === 0 ? `  b${index.get(block)} -- s${position} [headclip=false];` : `  s${position} -- b${index.get(block)} [tailclip=false];`)),
   );
-  const supplies = level.supplies.flatMap((supply) =>
-    supply.receivers.map((receiver) => `  b${index.get(supply.source)} -- b${index.get(receiver)} [label=${JSON.stringify(supplyLabel(supply))}, dir=forward];`),
-  );
+  const rails = level.supplies.map((supply, position) => `  r${position} [width=${(supplyLabel(supply).length * 6.5 + 20) / POINTS_PER_INCH}, height=${POINT_HEIGHT / POINTS_PER_INCH}];`);
+  const railEdges = level.supplies.flatMap((supply, position) => [
+    ...supply.sources.map((source) => `  b${index.get(source)} -- r${position} [headclip=false];`),
+    ...supply.receivers.map((receiver) => `  r${position} -- b${index.get(receiver)} [tailclip=false, dir=forward];`),
+  ]);
   return ['graph {', '  graph [rankdir=LR, nodesep=0.7, ranksep=0.8];', '  node [shape=box, fixedsize=true, label=""];',
-    '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...points, ...edges, ...pointEdges, ...supplies, '}'].join('\n');
+    '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...points, ...rails, ...edges, ...pointEdges, ...railEdges, '}'].join('\n');
 }
 
 const pair = (text: string): [number, number] => {
@@ -176,13 +186,15 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     const lines = shared.blocks.map((block) => ({ block, points: pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))) }));
     return { text: sharedSignalLabel(shared), x, y, lines };
   });
-  const receivers = level.supplies.flatMap((supply) => supply.receivers.map((receiver) => ({ net: supply.net, text: supplyLabel(supply), blocks: [supply.source, receiver] as const })));
-  const supplies = pointEdges.map((edge, position): PlacedSupply => {
-    const parts = edge.pos.split(' ');
+  const railLine = (block: string, isSource: boolean): RailLine => {
+    const parts = pointEdges.shift()!.pos.split(' ');
     const end = parts[0]?.startsWith('e,') ? flip(pair(parts.shift()!.slice(2))) : undefined;
-    const points = parts.map((point) => flip(pair(point)));
-    const label = middleOf(points);
-    return { ...receivers[position]!, points, ...(end ? { end } : {}), ...(label ? { label } : {}) };
+    return { block, isSource, points: parts.map((point) => flip(pair(point))), ...(end ? { end } : {}) };
+  };
+  const supplies = level.supplies.map((supply, position): PlacedSupply => {
+    const [x, y] = flip(pair(json.objects![level.blocks.length + level.sharedSignals.length + position]!.pos));
+    const lines = [...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
+    return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
   return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies };
 }

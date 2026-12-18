@@ -63,7 +63,7 @@ export interface SharedSignal {
 
 export interface Supply {
   readonly net: string;
-  readonly source: string;
+  readonly sources: readonly string[];
   readonly receivers: readonly string[];
   readonly isDeclared?: boolean;
 }
@@ -475,13 +475,13 @@ class SheetReader {
       const source = blocks.find((block) => block.components.some((component) => producers.has(component.reference)));
       if (!source) continue;
       const receivers = receiversOf(name, blocks, [source]);
-      if (receivers.length > 0) supplies.push({ net: name, source: source.name, receivers });
+      if (receivers.length > 0) supplies.push({ net: name, sources: [source.name], receivers });
     }
     for (const net of new Set(this.#declared.map((declared) => declared.net))) {
       const references = this.#declared.filter((declared) => declared.net === net).map((declared) => declared.references);
       const sources = blocks.filter((block) => block.components.some((component) => references.some((declared) => declared.has(component.reference))));
       const receivers = receiversOf(net, blocks, sources);
-      if (receivers.length > 0) supplies.push(...sources.map((source) => ({ net, source: source.name, receivers, isDeclared: true })));
+      if (receivers.length > 0) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true });
     }
     return supplies;
   }

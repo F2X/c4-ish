@@ -87,19 +87,19 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
   drawing.setAttribute('aria-label', `Blocks of ${level.path.join(' › ')}`);
 
   drawing.append(arrowHead());
-  for (const supply of placed.supplies ?? []) {
-    const d = pathOf(supply.points) + (supply.end ? ` L${supply.end[0]},${supply.end[1]}` : '');
+  for (const rail of placed.supplies ?? []) {
     const group = svg('g', { class: 'supply' });
-    const line = svg('path', { d, class: 'supply-line', 'marker-end': 'url(#supply-arrow)' });
     const title = svg('title', {});
-    title.textContent = `${supply.text}: from ${supply.blocks[0]} to ${supply.blocks[1]}`;
-    group.append(title, line);
-    const at = supply.label ?? supply.points[Math.floor(supply.points.length / 2)];
-    if (at) {
-      const label = svg('text', { x: at[0], y: at[1] + 4, class: 'supply-label', 'text-anchor': 'middle' });
-      label.textContent = supply.text;
-      group.append(label);
+    title.textContent = `${rail.text}: from ${rail.sources.join(', ')} to ${rail.receivers.join(', ')}`;
+    group.append(title);
+    for (const line of rail.lines) {
+      const d = pathOf(line.points) + (line.end ? ` L${line.end[0]},${line.end[1]}` : '');
+      group.append(svg('path', { d, class: 'supply-line', ...(line.isSource ? {} : { 'marker-end': 'url(#supply-arrow)' }) }));
     }
+    group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
+    const label = svg('text', { x: rail.x, y: rail.y - 9, class: 'supply-label', 'text-anchor': 'middle' });
+    label.textContent = rail.text;
+    group.append(label);
     drawing.append(group);
   }
 
