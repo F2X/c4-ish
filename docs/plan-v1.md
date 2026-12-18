@@ -136,7 +136,7 @@ Delivers: [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ygs9], [REQ-VUE-etha]
 
 ## T23 · See which way a connector carries its signals
 
-Demo: With `connector P102 in`, the links of the block that holds `P102` have an arrowhead leaving it.
+Demo: With `connector J1 in` in pic_programmer, the link of `J1 · DB9-FEMAL` to `U2 · 74HC125` has an arrowhead leaving `J1`.
 Depends on: T2
 Delivers: [REQ-VUE-w64q], [REQ-VUE-vfbx]
 
