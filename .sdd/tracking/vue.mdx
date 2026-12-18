@@ -175,7 +175,7 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
-Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: T19.
+Gap slices added on 2026-12-18 (PM `ok`), in this order of work. All four coded; no current slice.
 
 | Slice | Demo | Delivers |
 |---|---|---|
@@ -196,9 +196,9 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: 
 | T18 | should list for VCC_PIC pic_sockets, U2 · 74HC125, D12 · YELLOW-LED, "Ungrouped", with `supplies VCC_PIC` · [REQ-VUE-3pya] | ✅ Implemented | user: the page (`viewOf`) |
 | T18 | should list "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6" for ecc83-pp · [REQ-VUE-zjms] | ✅ Implemented | user: the page (`viewOf`) |
 | T18 | should say "No power: not checked, the marked power net has no name" for ecc83-pp · [REQ-VUE-zjms] | ✅ Implemented | intermediate: `board.summary`, shown in the "Checks" panel |
-| T19 | should list PIEZO_IN, PIEZO_OUT, S_OUT+, Vpil_0_3,3V in the panel of ampli_ht_vertical · [REQ-VUE-hzpz] | ⏳ Pending | user: the page (`viewOf`) |
-| T19 | should list 12Vext in the panel of D101 · 1N4007 · [REQ-VUE-hzpz] | ⏳ Pending | user: the page (`viewOf`) |
-| T20 | should warn 'Role ignored: "Outside sub-sheets"' on a copy of pic_programmer · [REQ-VUE-e9y8] | ⏳ Pending | user: the page (`viewOf`) |
+| T19 | should list PIEZO_IN, PIEZO_OUT, S_OUT+, Vpil_0_3,3V in the panel of ampli_ht_vertical · [REQ-VUE-hzpz] | ✅ Implemented | user: the page (`viewOf`) |
+| T19 | should list 12Vext in the panel of D101 · 1N4007 · [REQ-VUE-hzpz] | ✅ Implemented | user: the page (`viewOf`) |
+| T20 | should warn 'Role ignored: "Outside sub-sheets"' on a copy of pic_programmer · [REQ-VUE-e9y8] | ✅ Implemented | user: the page (`viewOf`) |
 
 Older tests rewritten with T18 (titles and bodies, cba8ba0 and 9bbd33d):
 
@@ -1244,7 +1244,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Code T19 then T20, test first, with no demo review in between; then the PM's full acceptance pass on the MVP.
+Full acceptance pass on the MVP, with your remarks in your own words.
+
+T19 coded on 2026-12-18 (50d251f red, ceb6b03 green) and T20 (2eb5804 red, 29e6213 green): `sdd check contract --slice` exit 0 without `--listed` for T5, T18, T19 and T20, 197 tests pass with none pending, typecheck exit 0. Looked at on copies (static pages): ampli_ht_vertical shows "Inner signals: PIEZO_IN, PIEZO_OUT, S_OUT+, Vpil_0_3,3V"; D101 · 1N4007, under "Outside sub-sheets", shows "Inner signals: 12Vext"; pic_programmer with a role on "Outside sub-sheets" shows "⚠️ Role ignored: \"Outside sub-sheets\"" in Checks. Seen also, asked by no rule: ampli_ht_horizontal shows the same four inner signals, read from the shared sheet.
 
 Demo of T18 reviewed by the PM on 2026-12-18: `ok`. The PM asked to go on and will run one full acceptance pass with their remarks once the MVP is built, so T19 and T20 get no demo review of their own.
 
