@@ -57,6 +57,7 @@ export interface PlacedLevel {
   readonly sharedSignals: readonly PlacedSharedSignal[];
   readonly supplies: readonly PlacedSupply[];
   readonly exchanges: readonly Exchange[];
+  readonly exchangesNotice?: string;
 }
 
 export interface Exchange {
@@ -66,9 +67,17 @@ export interface Exchange {
 
 const signalsOf = (link: Link) => [...link.signals, ...(link.unnamedSignals > 0 ? [`${link.unnamedSignals} unnamed`] : [])].join(', ');
 
+const inNaturalOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
+
+const EMPTY_EXCHANGES = 'No exchange at this level';
+
 const exchangesOf = (level: Level): Exchange[] => [
-  ...level.links.map((link) => ({ between: link.blocks.join(' — '), exchanged: signalsOf(link) })),
-  ...level.supplies.map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
+  ...[...level.links]
+    .sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]))
+    .map((link) => ({ between: link.blocks.join(' — '), exchanged: signalsOf(link) })),
+  ...[...level.supplies]
+    .sort((first, second) => inNaturalOrder(first.net, second.net))
+    .map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
 ];
 
 interface GraphvizJson {
@@ -221,7 +230,8 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     const lines = [...entering, ...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
     return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
-  return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies, exchanges: exchangesOf(level) };
+  const exchanges = exchangesOf(level);
+  return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies, exchanges, ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {

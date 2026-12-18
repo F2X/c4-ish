@@ -345,6 +345,7 @@ function render(): void {
   else canvas.append(element('p', 'No block at this level.', 'empty'));
   if (level.notice) canvas.append(element('p', level.notice, 'notice'));
   if (placed && placed.exchanges.length > 0) canvas.append(exchangesTable(placed));
+  else if (placed?.exchangesNotice) canvas.append(element('p', placed.exchangesNotice, 'notice'));
   main.append(canvas);
   const side = element('aside');
   const selection = selectionPanel(level);
