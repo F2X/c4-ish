@@ -175,6 +175,15 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 ## Implementation plan V1 (sdd-plan, accepted by the PM `ok`, 2026-12-15)
 
+Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: T5.
+
+| Slice | Demo | Delivers |
+|---|---|---|
+| T5 · reopened, demo to review again | In complex_hierarchy, the regulator `U101` becomes the proposed block `U101 · 78L05`, and the `VCC` arrow goes from it to `U102 · ICL7660` | Unchanged; [REQ-VUE-ysd7] and [REQ-VUE-296b] reworded, their new tests join the T5 list |
+| T18 · find where a supply comes from | `+12V` of complex_hierarchy lists its 4 blocks and `supplies +12V`; ecc83-pp lists its unnamed supply by `C1` pin 1, `P3` pin 1, `U1` pin 6 | [REQ-VUE-3pya], [REQ-VUE-zjms] |
+| T19 · read the signals that stay inside a block | The panel of `ampli_ht_vertical` lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+`, `Vpil_0_3,3V` | [REQ-VUE-hzpz] |
+| T20 · be told a role was ignored | A role on "Outside sub-sheets" in pic_programmer gives "Role ignored" | [REQ-VUE-e9y8] |
+
 Plan file: `docs/plan-v1.md` (`sdd check plan` exit 0). T1–T17 done, no slice left in the plan. Slices T8–T11 (living documentation, 11 S and 3 C rules) added on 2026-12-15 (PM `ok`), and [REQ-VUE-q88z] and [REQ-VUE-kr0n], already coded, attached to T2. The other S and C rules are not attached yet.
 
 Conflict found by the T1 test list: [REQ-VUE-ex5f] against D6 (state folder). Reworded by the PM on 2026-12-15 (anchor kept): the tool writes only the blocks text and a state folder of its own; D6 now cites it.
@@ -1212,7 +1221,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Slice of the plan for the gap rules: `ok` for the proposal, or the exceptions only.
+Test list of T5 reopened: `ok` for the proposal, or the exceptions only.
+
+Slices answered by the PM on 2026-12-18 (`ok`): T5 reopened for [REQ-VUE-ysd7] and [REQ-VUE-296b], T18–T20 added.
 
 MVP priorities answered by the PM on 2026-12-18 (`ok`): S V1 for [REQ-VUE-3pya], [REQ-VUE-hzpz], [REQ-VUE-zjms] and [REQ-VUE-e9y8].
 

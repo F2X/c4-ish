@@ -103,3 +103,21 @@ Delivers: [REQ-VUE-5fq4], [REQ-VUE-radn], [REQ-VUE-1e2d], [REQ-VUE-ng7v], [REQ-V
 Demo: The engineer reopens an unchanged project and finds the same blocks in the same place.
 Depends on: T7, T9
 Delivers: [REQ-VUE-t608], [REQ-VUE-37mg], [REQ-VUE-kse7], [REQ-VUE-ztdt], [REQ-VUE-35yv], [REQ-VUE-7xp9], [REQ-VUE-fvax], [REQ-VUE-b1kp], [REQ-VUE-ygd3], [REQ-VUE-5s82], [REQ-VUE-gakw], [REQ-VUE-841f], [REQ-VUE-j70k], [REQ-VUE-zthj], [REQ-VUE-yqsr], [REQ-VUE-nyj8], [REQ-VUE-gjkk], [REQ-VUE-qjb2]
+
+## T18 · Find where a supply comes from
+
+Demo: Under "Unknown source", `+12V` of complex_hierarchy lists its 4 blocks with the line `supplies +12V`, and ecc83-pp lists its unnamed supply by its pins `C1` pin 1, `P3` pin 1 and `U1` pin 6.
+Depends on: T9
+Delivers: [REQ-VUE-3pya], [REQ-VUE-zjms]
+
+## T19 · Read the signals that stay inside a block
+
+Demo: The panel of `ampli_ht_vertical` in complex_hierarchy lists `PIEZO_IN`, `PIEZO_OUT`, `S_OUT+` and `Vpil_0_3,3V`.
+Depends on: T2
+Delivers: [REQ-VUE-hzpz]
+
+## T20 · Be told a role was ignored
+
+Demo: A role written on "Outside sub-sheets" in the blocks text of pic_programmer gives the warning "Role ignored".
+Depends on: T10, T12
+Delivers: [REQ-VUE-e9y8]
