@@ -192,15 +192,15 @@ Gap slices added on 2026-12-18 (PM `ok`), in this order of work. Current slice: 
 |---|---|---|---|
 | T5 | should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy · [REQ-VUE-296b] | ✅ Implemented | user: the page (`viewOf`) |
 | T5 | should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101 · [REQ-VUE-ysd7] | ✅ Implemented | user: the page (`viewOf`) |
-| T18 | should list for +12V the 5 blocks ampli_ht_vertical, ampli_ht_horizontal, D101 · 1N4007, U101 · 78L05, "Ungrouped", with `supplies +12V` · [REQ-VUE-3pya] | ⏳ Pending | user: the page (`viewOf`) |
-| T18 | should list for VCC_PIC pic_sockets, U2 · 74HC125, D12 · YELLOW-LED, "Ungrouped", with `supplies VCC_PIC` · [REQ-VUE-3pya] | ⏳ Pending | user: the page (`viewOf`) |
-| T18 | should list "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6" for ecc83-pp · [REQ-VUE-zjms] | ⏳ Pending | user: the page (`viewOf`) |
-| T18 | should say "No power: not checked, the marked power net has no name" for ecc83-pp · [REQ-VUE-zjms] | ⏳ Pending | intermediate: `board.summary`, shown in the "Checks" panel |
+| T18 | should list for +12V the 5 blocks ampli_ht_vertical, ampli_ht_horizontal, D101 · 1N4007, U101 · 78L05, "Ungrouped", with `supplies +12V` · [REQ-VUE-3pya] | ✅ Implemented | user: the page (`viewOf`) |
+| T18 | should list for VCC_PIC pic_sockets, U2 · 74HC125, D12 · YELLOW-LED, "Ungrouped", with `supplies VCC_PIC` · [REQ-VUE-3pya] | ✅ Implemented | user: the page (`viewOf`) |
+| T18 | should list "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6" for ecc83-pp · [REQ-VUE-zjms] | ✅ Implemented | user: the page (`viewOf`) |
+| T18 | should say "No power: not checked, the marked power net has no name" for ecc83-pp · [REQ-VUE-zjms] | ✅ Implemented | intermediate: `board.summary`, shown in the "Checks" panel |
 | T19 | should list PIEZO_IN, PIEZO_OUT, S_OUT+, Vpil_0_3,3V in the panel of ampli_ht_vertical · [REQ-VUE-hzpz] | ⏳ Pending | user: the page (`viewOf`) |
 | T19 | should list 12Vext in the panel of D101 · 1N4007 · [REQ-VUE-hzpz] | ⏳ Pending | user: the page (`viewOf`) |
 | T20 | should warn 'Role ignored: "Outside sub-sheets"' on a copy of pic_programmer · [REQ-VUE-e9y8] | ⏳ Pending | user: the page (`viewOf`) |
 
-Older tests to rewrite with T18 (titles rewritten, bodies to change with the code):
+Older tests rewritten with T18 (titles and bodies, cba8ba0 and 9bbd33d):
 
 | File | Old expected result | New expected result |
 |---|---|---|
@@ -1244,7 +1244,9 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Code T18, test first, then its demo review.
+Demo review of T18: `ok`, or what surprises you, in your own words.
+
+T18 coded on 2026-12-18 (9bbd33d red, cba8ba0 green): `sdd check contract --slice T18` exit 0 without `--listed`, 194 tests pass, typecheck exit 0. Demo played on copies (static pages): under "Unknown source", `+12V` of complex_hierarchy lists its 5 blocks with their components and `supplies +12V`; ecc83-pp lists "Unnamed power net: C1 pin 1, P3 pin 1, U1 pin 6", and its Checks panel says "No power: not checked, the marked power net has no name". Seen also, asked by no rule of T18: `HT` gets the same detail (3 blocks, `supplies HT`). The tests of T9 and T17 now read the net name from the new shape (body only).
 
 Demo of T5 reopened reviewed by the PM on 2026-12-18: `ok`, no surprise.
 
