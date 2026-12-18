@@ -76,7 +76,9 @@ function arrowHead(): SVGDefsElement {
   const defs = svg('defs', {});
   const marker = svg('marker', { id: 'supply-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' });
   marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'supply-arrow' }));
-  defs.append(marker);
+  const linkMarker = svg('marker', { id: 'link-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+  linkMarker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'link-arrow' }));
+  defs.append(marker, linkMarker);
   return defs;
 }
 
@@ -109,7 +111,11 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     const points = placedLink.points;
     const d = pathOf(points);
     const group = svg('g', { class: `link${selected === linkKey(link) ? ' is-selected' : ''}` });
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line' }));
+    const ends = {
+      ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
+      ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
+    };
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line', ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
       const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });

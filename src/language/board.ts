@@ -1,4 +1,4 @@
-import { readBlocksText } from './blocks-text.ts';
+import { type Connector, readBlocksText } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -54,6 +54,7 @@ export interface Link {
   readonly signals: readonly string[];
   readonly unnamedSignals: number;
   readonly selection: readonly Signal[];
+  readonly arrowheads: readonly string[];
 }
 
 export interface SharedSignal {
@@ -234,7 +235,7 @@ const sharesPower = (blocks: readonly Block[]) =>
   blocks.some((block, index) => blocks.slice(index + 1).some((other) => other.powerNets.some((net) => block.powerNets.includes(net))));
 
 export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net[]): Link[] {
-  const links = new Map<string, { blocks: [string, string]; signals: string[]; unnamedSignals: number; selection: Signal[] }>();
+  const links = new Map<string, { blocks: [string, string]; signals: string[]; unnamedSignals: number; selection: Signal[]; arrowheads: string[] }>();
   for (const { net, touched } of netsAcross(blocks, nets)) {
     const signal = signalOf(net);
     for (let first = 0; first < touched.length; first += 1) {
@@ -242,7 +243,7 @@ export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net
         const pair: [string, string] = [blocks[touched[first]!]!.name, blocks[touched[second]!]!.name];
         const key = pair.join('\u0000');
         let link = links.get(key);
-        if (!link) links.set(key, (link = { blocks: pair, signals: [], unnamedSignals: 0, selection: [] }));
+        if (!link) links.set(key, (link = { blocks: pair, signals: [], unnamedSignals: 0, selection: [], arrowheads: [] }));
         if (signal.name === undefined) {
           link.unnamedSignals += 1;
           link.selection.push(signal);
@@ -312,6 +313,7 @@ class SheetReader {
   readonly isPowerMarked: boolean;
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
+  connectors: ReadonlyMap<string, Connector['direction']> = new Map();
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
   readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly names: readonly string[] }[]>();
@@ -447,7 +449,7 @@ class SheetReader {
   #levelOf(path: readonly string[], blocks: readonly Block[], sheetNotes: readonly string[]): Level {
     const shared = netsAcross(blocks, this.#nets).filter(({ touched }) => touched.length > 2);
     const sharedNets = new Set(shared.map(({ net }) => net));
-    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net)));
+    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net))).map((link) => ({ ...link, arrowheads: this.#arrowheadsOf(link.blocks, blocks) }));
     const sharedSignals = shared.map(({ net, touched }) => ({ blocks: touched.map((index) => blocks[index]!.name), signal: signalOf(net) }));
     const isOnlyPowerShared = links.length === 0 && sharedSignals.length === 0 && sharesPower(blocks);
     return { title: this.#title, path, blocks, links, sharedSignals, ...(isOnlyPowerShared ? { notice: 'No signal between these blocks' } : {}), supplies: this.#supplies(blocks), sheetNotes };
@@ -484,6 +486,18 @@ class SheetReader {
       if (receivers.length > 0) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true });
     }
     return supplies;
+  }
+
+  #arrowheadsOf(pair: readonly [string, string], blocks: readonly Block[]): string[] {
+    const directionsOf = (name: string) => new Set(blocks.find((block) => block.name === name)?.components.map((component) => this.connectors.get(component.reference)).filter((direction) => direction !== undefined));
+    const [first, second] = pair;
+    const toward = new Set<string>();
+    for (const [holder, other] of [[first, second], [second, first]] as const) {
+      const directions = directionsOf(holder);
+      if (directions.has('in')) toward.add(other);
+      if (directions.has('out')) toward.add(holder);
+    }
+    return pair.filter((name) => toward.has(name));
   }
 
   #isDriven(netName: string): boolean {
@@ -643,6 +657,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const text = read && designate(read.blocks, reader.inventory, saved);
   reader.textWarnings.push(...(read?.warnings ?? []));
+  reader.connectors = new Map((read?.blocks ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
   const sheets = reader.level(schematic, `/${schematic.uuid}`, [name], text);
   const root = sheets.blocks.length > 0 ? sheets : reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text);
   const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;

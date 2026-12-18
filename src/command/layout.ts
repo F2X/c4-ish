@@ -17,6 +17,7 @@ export interface PlacedBlock {
 
 export interface PlacedLink {
   readonly blocks: readonly [string, string];
+  readonly arrowheads: readonly string[];
   readonly points: readonly (readonly [number, number])[];
   readonly text: string;
   readonly label?: readonly [number, number];
@@ -177,7 +178,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     (edge, position): PlacedLink => {
       const points = edge.pos.split(' ').map((point) => flip(pair(point)));
       const label = middleOf(points);
-      return { blocks: level.links[position]!.blocks, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
+      return { blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
