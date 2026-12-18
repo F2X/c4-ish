@@ -1806,6 +1806,8 @@ She reopens the project; her text does not name `R22`.
 | REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "Ungrouped"; the tool does not add it to the text. | M V1 |
 | REQ-VUE-a40w When a component has been added to the schematic since the user last saved the blocks text, it is marked "New", and the blocks it connects to are marked "Changed in the schematic"; the marks stay at each opening until the user next saves the blocks text. | M V1 |
 | [REQ-VUE-rr3p] | |
+
+Source: `src/language/blocks-text.ts:37` and `src/language/board.ts:614`, read on 2026-12-18: the mark "Proposed" is kept per block and reaches the page.
 | [REQ-VUE-me43] | |
 
 ## Case: the author deletes a component the user had moved
@@ -2077,7 +2079,7 @@ and is ignored with a warning.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-w64q The blocks text accepts, under a block, a line `connector <reference> in` or `connector <reference> out` for a connector of that block. | |
+| REQ-VUE-w64q The blocks text accepts, under a block, a line `connector <reference> in` or `connector <reference> out` for any component of that block; the tool does not check that the component is a connector. | |
 | REQ-VUE-vfbx The links of a block that holds a connector written `in` are drawn with an arrowhead leaving that block, `out` with an arrowhead toward it; a link with no written direction has no arrowhead. | |
 | REQ-VUE-55eb A `connector` line that names a reference not held by its block is ignored, with a text warning naming the reference and the block. | |
 | [REQ-VUE-180t] | |
@@ -2140,3 +2142,238 @@ its signals, one row per rail with its source and the blocks it reaches.
 | REQ-VUE-391a In the details of a selected block, each line says whether it was read from the schematic or written in the blocks text. | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-hzpz] | |
+
+## Case: a connector line on any part
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and writes `connector U101 in` under the block
+"5 V regulator", which holds the regulator `U101`. `U101` is not a connector, but she knows that the 12 V comes
+in there. The tool has no rule for telling a connector in V1, so it takes her word: the links of that block are
+drawn with an arrowhead leaving it.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-w64q] | |
+| [REQ-VUE-vfbx] | |
+
+## Case: two connectors disagree on one link
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. She writes `connector P102 in` under the block
+that holds `P102`, and, under the block across the link, a connector of that block written `out`. Each line
+says the signals go one way, and they disagree. The link is drawn with no arrowhead, and a warning names both
+connectors.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-egqs When the directions written for the connectors of one link disagree, the link has no arrowhead, and a text warning "Directions disagree" names the link and the connectors. | |
+| [REQ-VUE-vfbx] | |
+
+## Case: a connector that carries signals both ways
+
+An electronics engineer opens the KiCad demo `pic_programmer`. The serial connector `J1 · DB9-FEMAL` carries
+signals from the computer and back. She writes `connector J1 both` under its block: the links of that block are
+drawn with an arrowhead at each end.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-mn9p The blocks text accepts `connector <reference> both`; the links of that block are drawn with an arrowhead at each end. | |
+
+## Case: a direction seen from the level above
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. She writes `connector P201 in` under a block of
+the split `ampli_ht_vertical`. At the root level, the box `ampli_ht_vertical` holds `P201` through that block.
+The links of `ampli_ht_vertical` that carry a signal of `P201` show the same arrowhead at the root level.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-s01v A written direction holds at every level: a link carries the arrowhead when one of its signals reaches the connector, whichever block holds it at that level. | |
+
+## Case: a connector renumbered in the schematic
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`, whose blocks text holds `connector P102 in`.
+The author renumbers `P102` to `P110` (assumption) in the schematic. The direction stays on the connector, and
+she sees the same warning as for any reference of the text that was renumbered or removed.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-wnq4 The reference of a `connector` line follows the rules of the references of the blocks text: a renumbered connector keeps its direction until the text names its new reference, and a reference that names no component is pointed out as "Not in the schematic". | |
+| [REQ-VUE-nf7g] | |
+| [REQ-VUE-cqcv] | |
+
+## Case: the same line written twice
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. Under the block of `U101`, she writes
+`category power` on line 4 (assumption) and `category signal` on line 6. Under another block she writes
+`connector P102 in` and later `connector P102 out`. The first line of each pair applies; the second is ignored,
+with a warning that gives its line number.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-fs5h A second `category` line for a block, or a second `connector` line for the same reference, is ignored, with a text warning giving its line number. | |
+
+## Case: a line outside any block
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and writes `connector P102 in` at the top of the
+blocks text, before any `block` line. No block is there to hold it: the line is unreadable, and pointed out as
+such with its number.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-cjbn] | |
+
+## Case: a shared sheet split with both uses mixed
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. She splits the sheet file `ampli_ht.kicad_sch`
+and, in its block "Low-pass filter", writes `R201` and `R302`: `R201` belongs to the vertical use, `R302` to the
+horizontal one. The split takes the use of the first reference it names; `R302` is ignored, with a warning.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-q4mf A split of a sheet file follows the use of the first reference it names; a reference of another use of that file is ignored, with the text warning "Other use of the sheet" naming it. | |
+| [REQ-VUE-bf2q] | |
+
+## Case: what is written once applies to every use
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. In the split of `ampli_ht.kicad_sch`, written
+with the references of `ampli_ht_vertical`, she gives "Low-pass filter" a role and the category `signal`, and
+writes `connector P201 in`. In `ampli_ht_horizontal`, the same block shows the same role and category, and
+`P301`, the connector at the same place, carries the direction.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-a2t8 The role, category and connector lines of a split sheet file apply to every use of that file, each connector through the component at the same place in the sheet. | |
+| [REQ-VUE-bf2q] | |
+
+## Case: a rail that comes from another level
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and opens `ampli_ht_vertical`, split into
+blocks. Some of them receive `-VAA`, whose source, `U102 · ICL7660`, sits in "Outside sub-sheets". The rail enters
+the level from its edge, labelled `-VAA` and "from U102 · ICL7660", and reaches each block that receives it.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-y1bm A supply net whose source is not at the displayed level is drawn as a rail entering from the edge of the level, labelled with the net's name and its source block, and reaching each block of the level that receives it. | |
+| [REQ-VUE-q88z] | |
+
+Source: the page of a copy of `complex_hierarchy`, 2026-12-18: `ampli_ht_vertical` receives `+12V`, `HT` and `-VAA`; the only supply with a source is `-VAA`, from `U102 · ICL7660` in "Outside sub-sheets"; `+12V` has no source.
+
+## Case: the rows of the exchanges table
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` at its root level. Under the diagram, the
+exchanges table lists the links between "Outside sub-sheets", `ampli_ht_vertical` and `ampli_ht_horizontal`, then
+the rail `VCC`. Each link row shows its signals as the link does, unnamed signals counted ("1 unnamed"). The link
+rows come in the natural order of their first block, then of their second; the rail rows in the natural order
+of their net. Every link and rail is listed, whatever their number. On `ecc83`, whose one block `U1 · ECC83`
+exchanges nothing, the table gives way to the sentence "No exchange at this level".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ya6h A row of the exchanges table shows the signals of its link as the link does, unnamed signals counted. | |
+| REQ-VUE-3p6h A level with no link and no rail shows "No exchange at this level" in place of the exchanges table. | |
+| REQ-VUE-0fya The link rows of the exchanges table come in the natural order of their first block, then of their second block; the rail rows in the natural order of their net. | |
+| REQ-VUE-6ed3 The exchanges table lists every link and every rail of the level, with no limit on their number. | |
+| [REQ-VUE-wxd9] | |
+| [REQ-VUE-b1kp] | |
+
+Source: the page of a copy of `ecc83`, 2026-12-18: its two projects have one block `U1 · ECC83` at the top level, 0 links and 0 supplies.
+
+## Case: several unnamed signals on one link
+
+An electronics engineer opens a KiCad project where a link carries 3 unnamed signals (assumption). Selecting the
+link lists them in the natural order of their smallest component reference, then of its pin number.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ffnj In the details of a link, the unnamed signals come in the natural order of their smallest component reference, then of its pin number. | |
+| [REQ-VUE-367c] | |
+
+## Case: a long role
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and writes a role of 300 characters (assumption)
+for "5 V regulator". The box shows its first 80 characters followed by "…"; the details of the block show the
+whole role.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-vfpj A role longer than 80 characters is cut in the box after its 80th character, followed by "…"; the details of the block show it whole. | |
+
+## Case: the small line of the other blocks
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The block "Ungrouped" is neither a sheet nor
+named after a component. Its small line gives its first 3 references in natural order, then "+N" for the others.
+A block written in the text whose components were all removed from the schematic shows "No component".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-51ef A block that is neither a sheet block nor named after a component carries, on its small line, its first 3 references in natural order, then "+N" for the others; a block with no component carries "No component". | |
+| [REQ-VUE-64rp] | |
+
+## Case: no role asked of "Ungrouped"
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The block "Ungrouped" gathers what the tool
+could not tie to a function: it is not a function, and no role is expected of it. Its box shows no "Role not
+written".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-e3nk The block "Ungrouped" does not show "Role not written". | |
+| [REQ-VUE-297k] | |
+
+## Case: a role written over several lines
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and writes, under "5 V regulator",
+`role Makes VCC (5 V)` and, on the next line, `role from +12V`. The role reads "Makes VCC (5 V) from +12V".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-mqna Several `role` lines of a block are joined, in their order, into one role. | |
+
+Source: `src/language/blocks-text.ts:40`, read on 2026-12-18: the role lines of a block are already joined with a space.
+
+## Case: an empty or misplaced purpose
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. She writes `purpose` with no sentence: the page
+shows "Purpose not written", and a warning gives the line number of the empty line. Later she writes the
+`purpose` line inside the section of "5 V regulator": it is still the board's purpose. When the author deletes
+the sheet `ampli_ht_horizontal`, the purpose is not marked "To re-read": it says what the board is for, not what
+it is made of.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-9jv5 A `purpose` line with no sentence counts as no purpose, with a text warning giving its line number. | |
+| REQ-VUE-c8vq A `purpose` line is the board's purpose wherever it stands in the blocks text. | |
+| REQ-VUE-nw0y The purpose is never marked "To re-read". | |
+| [REQ-VUE-645q] | |
+
+## Case: describing a sheet block
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` and writes `category signal` under the sheet
+block `ampli_ht_vertical`, then `connector P201 in`. A sheet block follows the schematic for what it holds, but
+describing it changes nothing it holds: both lines apply, as a role does.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-zv4b The `role`, `category` and `connector` lines are accepted under a sheet block. | |
+| [REQ-VUE-9k6v] | |
+| [REQ-VUE-2v14] | |
+
+## Case: a category on an empty block
+
+An electronics engineer opens the KiCad demo `pic_programmer` and writes `category power` under the block "Outside
+sub-sheets", which holds no component there. The block is not shown, and a warning names it, as for a role.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-9pah A block of the text that holds no component of the schematic and carries a category is not shown, with the warning "Category ignored", naming the block. | |
+| [REQ-VUE-e9y8] | |
+
+## Case: where the lines of a drafted block come from
+
+An electronics engineer opens the KiCad demo `complex_hierarchy` for the first time. The tool writes the block
+`U101 · 78L05` in the blocks text, marked "Proposed". She selects it: its lines say "drafted by the tool". Once she
+removes the mark "Proposed", its lines say "written in the blocks text".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ab79 In the details of a block still marked "Proposed", the lines the tool wrote say "drafted by the tool". | |
+| [REQ-VUE-391a] | |
+| [REQ-VUE-rr3p] | |
