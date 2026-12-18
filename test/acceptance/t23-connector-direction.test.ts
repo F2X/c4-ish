@@ -26,12 +26,12 @@ describe('T23 · see which way a connector carries its signals', () => {
     assert.deepEqual(link.arrowheads, [U2]);
   });
 
-  it('should draw the root link of pic_sockets and "Outside sub-sheets" with an arrowhead leaving "Outside sub-sheets" when `connector J1 in` is written under J1 · DB9-FEMAL · REQ-VUE-vfbx', async () => {
+  it('should draw the root link of pic_sockets and "Outside sub-sheets" with no arrowhead, none of its signals reaching J1, when `connector J1 in` is written under J1 · DB9-FEMAL · REQ-VUE-s01v', async () => {
     const board = await withLine(J1, 'connector J1 in');
 
     const link = await linkAt(board, 'pic_programmer', 'pic_sockets', 'Outside sub-sheets');
 
-    assert.deepEqual(link.arrowheads, ['pic_sockets']);
+    assert.deepEqual(link.arrowheads, []);
   });
 
   it('should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead toward J1 when `connector J1 out` is written under J1 · DB9-FEMAL · REQ-VUE-vfbx', async () => {
