@@ -479,11 +479,13 @@ class SheetReader {
     const instanceOf = (reference: string | undefined) => schematic.symbols.flatMap((symbol) => symbol.instances.filter((instance) => instance.reference === reference).map((instance) => ({ symbol, instance })))[0];
     const mine = this.splits.filter((block) => instanceOf(block.references[0]?.current) !== undefined);
     const usePath = instanceOf(mine[0]?.references[0]?.current)?.instance.path;
+    const inThisUse = (written: string | undefined) => schematic.symbols.find((candidate) => candidate.instances.some((instance) => instance.path === usePath && instance.reference === written))?.instances.find((instance) => instance.path === instancePath)?.reference;
+    const connectors = mine.flatMap((block) => block.connectors.flatMap(({ reference, direction }) => (inThisUse(reference) === undefined ? [] : [[inThisUse(reference)!, direction] as const])));
+    this.connectors = new Map([...this.connectors, ...connectors]);
     return mine.map((block) => ({
       ...block,
       references: block.references.map(({ written, current }) => {
-        const symbol = schematic.symbols.find((candidate) => candidate.instances.some((instance) => instance.path === usePath && instance.reference === current));
-        const reference = symbol?.instances.find((instance) => instance.path === instancePath)?.reference;
+        const reference = inThisUse(current);
         return reference === undefined ? { written } : { written: reference, current: reference };
       }),
     }));
