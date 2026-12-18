@@ -848,7 +848,7 @@ everything.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | M V1 |
-| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block. | M V1 |
+| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block, unless it has a pin marked as a power output. | M V1 |
 | REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block; a component with a pin marked as a power output gets its own proposed block instead. | M V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
