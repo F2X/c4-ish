@@ -187,6 +187,33 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C151 · A shared sheet is split once per sheet file and applied to all its instances |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C152 · An unnamed signal shown as "unnamed" ([REQ-VUE-dea6] maybe to reword) |
 | ✅ Done (auto, PM `ok`, 2026-12-18) | C153 · Details in a card opened on the block, exchanges in a table under the diagram |
+| ⏳ Next (gap G1, no. 10) | C154 · T1 · Connector criterion in V1: [REQ-VUE-tyst] is W: `connector U101 in` on the regulator: accepted, or ignored as not a connector? |
+| ⏳ Next (gap G2, no. 10) | C155 · T1 · Two ends of a link disagree: One block writes its connector `in`, the block across writes `out`: which arrowhead? |
+| ⏳ Next (gap G3, no. 10) | C156 · T1 · Connector carrying signals both ways: `J1` of `pic_programmer`: is `inout` expressible, or no direction? |
+| ⏳ Next (gap G4, no. 10) | C157 · T1 · Arrowhead at the level above: `connector P201 in` inside the split `ampli_ht_vertical`: arrowhead on the root-level links too? |
+| ⏳ Next (gap G5, no. 10) | C158 · T1 · Connector renumbered or deleted in the schematic: `P102` renumbered: follows [REQ-VUE-nf7g], or warned by [REQ-VUE-55eb]? |
+| ⏳ Next (gap G6, no. 10) | C159 · T1 · One connector written both `in` and `out`: `connector P102 in` and `connector P102 out`: which applies, which warning? |
+| ⏳ Next (gap G7, no. 10) | C160 · T1 · A `connector`, `category` or `role` line outside any block: `connector P102 in` before the first `block`: unreadable line or own warning? |
+| ⏳ Next (gap G8, no. 10) | C161 · T2 · Split written twice, or mixing both uses: A block with `R201` and `R302`: which use, which warning? |
+| ⏳ Next (gap G9, no. 10) | C162 · T2 · Role, category and connector lines of a split: `connector P201 in` in the split: applies to `P301` in `ampli_ht_horizontal`? |
+| ⏳ Next (gap G10, no. 10) | C163 · T3 · Rail whose source is outside the level: Inside `ampli_ht_vertical`, `+12V` comes from `D101` at the root: entry rail, none, or the list only? |
+| ⏳ Next (gap G11, no. 10) | C164 · T3 · Unnamed signals in the exchanges table: A link reading "1 unnamed": a count, the pins, or left out of the row? |
+| ⏳ Next (gap G12, no. 10) | C165 · T3 · Level with no exchange: `ecc83`, one block `U1 · ECC83`: table hidden, empty, or a sentence? |
+| ⏳ Next (gap G13, no. 10) | C166 · T3 · Row order of the exchanges table: Root of `complex_hierarchy`: links and the `VCC` rail sorted by what? |
+| ⏳ Next (gap G14, no. 10) | C167 · T3 · Size of the exchanges table: A level split into 10 blocks (assumption): every row, or collapsed past a number? |
+| ⏳ Next (gap G15, no. 10) | C168 · T3 · Order of several unnamed signals in a link's details: 3 unnamed signals (assumption): by smallest reference and pin? |
+| ⏳ Next (gap G16, no. 10) | C169 · T4 · Role longer than the box: A 300-character role (assumption) on "5 V regulator": cut, full, or warned? |
+| ⏳ Next (gap G17, no. 10) | C170 · T4 · Small line of a block neither sheet nor named after a component: "Ungrouped" of `complex_hierarchy`: what does its small line show? |
+| ⏳ Next (gap G18, no. 10) | C171 · T4 · "Role not written" on blocks the tool makes: "Ungrouped", "Outside sub-sheets": shown there too? |
+| ⏳ Next (gap G19, no. 10) | C172 · T4 · Second `role` line on a block: `role Makes VCC…` then `role Regulator`: ignored with its line number, like `purpose`? |
+| ⏳ Next (gap G20, no. 10) | C173 · T5 · Empty `purpose` line: `purpose` with no sentence: missing, unreadable, or empty? |
+| ⏳ Next (gap G21, no. 10) | C174 · T5 · Place of the `purpose` line: `purpose` written inside the section of "5 V regulator": still the board's? |
+| ⏳ Next (gap G22, no. 10) | C175 · T5 · Purpose after the schematic changes: `ampli_ht_horizontal` deleted: is the purpose marked "To re-read"? |
+| ⏳ Next (gap G23, no. 10) | C176 · T5 · Second `category` line on a block: `category power` then `category signal` under `U101`: which wins, which warning? |
+| ⏳ Next (gap G24, no. 10) | C177 · T5 · `category` and `connector` lines under a sheet block: `category signal` under `ampli_ht_vertical`: accepted, or "Sheet block: follows the schematic"? |
+| ⏳ Next (gap G25, no. 10) | C178 · T5 · Category or connector on a block with no component: `category power` on an empty "Outside sub-sheets" of `pic_programmer`: warned or silent? |
+| ⏳ Next (gap G26, no. 10) | C179 · T5 · Origin of the lines of a drafted block never edited: `U101 · 78L05` written by the tool, still "Proposed": read from the schematic or written in the text? |
+| ⏳ Next (conflict, no. 10) | C180 · [REQ-VUE-q4tb] against [REQ-VUE-297k]: `U102 · ICL7660` without a role shows nothing, or "Role not written"? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
 
@@ -1276,7 +1303,7 @@ None. C93 (target number or size of proposed blocks) was closed by the PM on 202
 
 ## The PM's move
 
-Next step: the MVP pass on the 16 rules without priority, a gap evaluation first, or one more case.
+Gap evaluation no. 10 done; the PM took all 26 gaps (`prend tout`): candidate cases C154–C180, played next in auto mode, starting with the conflict C180.
 
 Acceptance pass on 2026-12-18 (PM, in their words): the living-doc goal is not reached, the rendering is not understandable without context, even approximately. Routed to a design prototype, then to cases C146–C153.
 
@@ -1348,6 +1375,43 @@ MVP intent (V1) rewritten by the PM on 2026-12-14: blocks corrected by editing t
 | [REQ-VUE-mebh], [REQ-VUE-pqyy] | W V1, reworded to "since the user last saved the blocks text" | Same reference point as [REQ-VUE-a40w] (PM K B) |
 
 Status: ✅ Written (PM `ok`, 2026-12-14).
+
+## Gap evaluation no. 10 (sdd-gaps, 2026-12-18, cases C146–C153)
+
+Fresh subagent, spec and the 3 demos only. 26 gaps (bounds 3, empty or missing values 5, duplicates 5, order and concurrency 5, rights and roles 0, dates and time zones 0, volumes 1, cancellations and rollbacks 1, errors 6), framed in 5 themes: T1 connector direction, T2 shared sheet split, T3 rails and exchanges table, T4 what the box shows, T5 robustness of the text lines. The PM took them all (`prend tout`, 2026-12-18): each gap is a candidate case.
+
+| Gap | Theme | Example and question | Status |
+|---|---|---|---|
+| G1 | T1 · Connector criterion in V1: [REQ-VUE-tyst] is W | `connector U101 in` on the regulator: accepted, or ignored as not a connector? | ⏳ To do · C154 |
+| G2 | T1 · Two ends of a link disagree | One block writes its connector `in`, the block across writes `out`: which arrowhead? | ⏳ To do · C155 |
+| G3 | T1 · Connector carrying signals both ways | `J1` of `pic_programmer`: is `inout` expressible, or no direction? | ⏳ To do · C156 |
+| G4 | T1 · Arrowhead at the level above | `connector P201 in` inside the split `ampli_ht_vertical`: arrowhead on the root-level links too? | ⏳ To do · C157 |
+| G5 | T1 · Connector renumbered or deleted in the schematic | `P102` renumbered: follows [REQ-VUE-nf7g], or warned by [REQ-VUE-55eb]? | ⏳ To do · C158 |
+| G6 | T1 · One connector written both `in` and `out` | `connector P102 in` and `connector P102 out`: which applies, which warning? | ⏳ To do · C159 |
+| G7 | T1 · A `connector`, `category` or `role` line outside any block | `connector P102 in` before the first `block`: unreadable line or own warning? | ⏳ To do · C160 |
+| G8 | T2 · Split written twice, or mixing both uses | A block with `R201` and `R302`: which use, which warning? | ⏳ To do · C161 |
+| G9 | T2 · Role, category and connector lines of a split | `connector P201 in` in the split: applies to `P301` in `ampli_ht_horizontal`? | ⏳ To do · C162 |
+| G10 | T3 · Rail whose source is outside the level | Inside `ampli_ht_vertical`, `+12V` comes from `D101` at the root: entry rail, none, or the list only? | ⏳ To do · C163 |
+| G11 | T3 · Unnamed signals in the exchanges table | A link reading "1 unnamed": a count, the pins, or left out of the row? | ⏳ To do · C164 |
+| G12 | T3 · Level with no exchange | `ecc83`, one block `U1 · ECC83`: table hidden, empty, or a sentence? | ⏳ To do · C165 |
+| G13 | T3 · Row order of the exchanges table | Root of `complex_hierarchy`: links and the `VCC` rail sorted by what? | ⏳ To do · C166 |
+| G14 | T3 · Size of the exchanges table | A level split into 10 blocks (assumption): every row, or collapsed past a number? | ⏳ To do · C167 |
+| G15 | T3 · Order of several unnamed signals in a link's details | 3 unnamed signals (assumption): by smallest reference and pin? | ⏳ To do · C168 |
+| G16 | T4 · Role longer than the box | A 300-character role (assumption) on "5 V regulator": cut, full, or warned? | ⏳ To do · C169 |
+| G17 | T4 · Small line of a block neither sheet nor named after a component | "Ungrouped" of `complex_hierarchy`: what does its small line show? | ⏳ To do · C170 |
+| G18 | T4 · "Role not written" on blocks the tool makes | "Ungrouped", "Outside sub-sheets": shown there too? | ⏳ To do · C171 |
+| G19 | T4 · Second `role` line on a block | `role Makes VCC…` then `role Regulator`: ignored with its line number, like `purpose`? | ⏳ To do · C172 |
+| G20 | T5 · Empty `purpose` line | `purpose` with no sentence: missing, unreadable, or empty? | ⏳ To do · C173 |
+| G21 | T5 · Place of the `purpose` line | `purpose` written inside the section of "5 V regulator": still the board's? | ⏳ To do · C174 |
+| G22 | T5 · Purpose after the schematic changes | `ampli_ht_horizontal` deleted: is the purpose marked "To re-read"? | ⏳ To do · C175 |
+| G23 | T5 · Second `category` line on a block | `category power` then `category signal` under `U101`: which wins, which warning? | ⏳ To do · C176 |
+| G24 | T5 · `category` and `connector` lines under a sheet block | `category signal` under `ampli_ht_vertical`: accepted, or "Sheet block: follows the schematic"? | ⏳ To do · C177 |
+| G25 | T5 · Category or connector on a block with no component | `category power` on an empty "Outside sub-sheets" of `pic_programmer`: warned or silent? | ⏳ To do · C178 |
+| G26 | T5 · Origin of the lines of a drafted block never edited | `U101 · 78L05` written by the tool, still "Proposed": read from the schematic or written in the text? | ⏳ To do · C179 |
+
+Conflict → facilitator: [REQ-VUE-q4tb] ("a block without a role sentence shows none, and is not flagged for it") against [REQ-VUE-297k] ("Role not written" in the box); candidate case C180. Overlap noted, no conflict in substance: [REQ-VUE-rcm5] and [REQ-VUE-hh13] both say the component count is not in the box.
+
+Out of scope, projection: purpose, roles and categories in an export or a static website; one purpose per product across several boards; direction of the links between two boards. Out of scope: a category list the user extends.
 
 ## Gap evaluation no. 9 (sdd-gaps, 2026-12-14, V1 scope after the new intent: blocks kept as text)
 
