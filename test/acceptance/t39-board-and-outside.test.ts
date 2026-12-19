@@ -64,7 +64,7 @@ describe('see the board and its outside', () => {
     assert.ok(level.links.every((candidate) => !/GND/.test(candidate.text)));
   });
 
-  it('should draw six dashed outside boxes `P102 · CONN_2`, `P101 · CONN_2`, `P201`, `P301`, `P202` and `P302`, each with the pictogram ┄ and the words "Outside the board", when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-gerw', async () => {
+  it('should draw six dashed outside boxes `P102 · CONN_2`, `P101 · CONN_2`, `P201 · CONN_2`, `P301 · CONN_2`, `P202 · CONN_2` and `P302 · CONN_2`, each with the pictogram ┄ and the words "Outside the board", when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-gerw', async () => {
     const board = await prototype();
 
     const level = await boardLevelOf(board);
