@@ -476,7 +476,9 @@ class SheetReader {
   #shownCategoryOf(components: readonly Component[], written: string | undefined): { shownCategory?: ShownCategory } {
     if (written !== undefined) return { shownCategory: { name: written, origin: 'written' } };
     const holdsPowerOutput = components.some((component) => this.#circuit.symbols.get(component.reference)?.pins.some(({ pin }) => this.#circuit.powerOutputPins.has(pin)));
-    return holdsPowerOutput ? { shownCategory: { name: 'power', origin: 'read' } } : {};
+    if (holdsPowerOutput) return { shownCategory: { name: 'power', origin: 'read' } };
+    const isOnlyConnectors = components.length > 0 && components.every((component) => this.connectors.has(component.reference));
+    return isOnlyConnectors ? { shownCategory: { name: 'interface', origin: 'written' } } : {};
   }
 
   #innerSignals(components: readonly Component[], inside?: Level): string[] {
