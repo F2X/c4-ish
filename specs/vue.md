@@ -2973,3 +2973,16 @@ component line. The tables of exchanges are folded, their title giving their num
 | REQ-VUE-15yx A rail that reaches one block only has no middle point. | S V1 |
 | REQ-VUE-ewvc The shared file line of a block names the other blocks only, the file name being on its component line. | S V1 |
 | REQ-VUE-n02v A table of exchanges is folded by default, its title giving its number of rows; one click opens it. | S V1 |
+
+## Case: a link that passes under another block
+
+An electronics engineer opens `pic_programmer` with no blocks text. Its eight blocks sit on one row. The link from
+`U2 · 74HC125` to `J1 · DB9-FEMAL` carries `VPP_ON`, `PC-DATA-OUT`, `PC-CLOCK-OUT` and 1 more; the link from
+`pic_sockets` to `U2 · 74HC125` carries `DATA-RB7`, `CLOCK-RB6` and `VPP-MCLR`. Both run along the row: the first
+passes under `U4 · LT1373`, the second under `J1 · DB9-FEMAL` and `U4 · LT1373`, and their labels are half hidden by
+`U4 · LT1373` and "Ungrouped". She sees each link reach its two blocks only, and reads each label in full.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-te1g A link never passes under a block other than its two ends. | |
+| REQ-VUE-4mqp A link label is never covered, even in part, by a block. | |
