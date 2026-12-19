@@ -413,15 +413,6 @@ function middleOf(points: readonly Point[]): Point | undefined {
   return [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
 }
 
-const BRANCH_DOT_AT = 0.45;
-
-function along(points: readonly Point[]): [number, number] {
-  const [p0, p1, p2, p3] = [points[0]!, points[1] ?? points[0]!, points[2] ?? points[0]!, points[3] ?? points[0]!];
-  const t = BRANCH_DOT_AT;
-  const mix = (axis: 0 | 1) => (1 - t) ** 3 * p0[axis] + 3 * (1 - t) ** 2 * t * p1[axis] + 3 * (1 - t) * t ** 2 * p2[axis] + t ** 3 * p3[axis];
-  return [mix(0), mix(1)];
-}
-
 const ARROW_LENGTH = 10;
 const STRAIGHT_OVERLAP = 16;
 const RAIL_GAP = 14;
@@ -718,9 +709,8 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
     const lines = [...entering, ...supply.sources.map((source) => lineTo(source, true)), ...supply.receivers.map((receiver) => lineTo(receiver, false))];
     const hasPoint = lines.length > 2;
-    const branches = hasPoint ? lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) })) : [];
     const arrowheads = lines.filter((line) => !line.isSource).map((line) => line.block);
-    return { kind: 'power', stroke: STROKES.power, branches, arrowheads, net: supply.net, text: supplyLabel(supply, showsOrigin), sources: supply.sources, receivers: supply.receivers, x, y, lines, hasPoint };
+    return { kind: 'power', stroke: STROKES.power, branches: [], arrowheads, net: supply.net, text: supplyLabel(supply, showsOrigin), sources: supply.sources, receivers: supply.receivers, x, y, lines, hasPoint };
   });
   const exchanges = exchangesOf(level);
   const placedOutside = outsides.map(({ box, name, lines }, position): PlacedOutside => {
