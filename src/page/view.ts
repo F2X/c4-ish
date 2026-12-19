@@ -77,9 +77,12 @@ function arrowHead(): SVGDefsElement {
   const defs = svg('defs', {});
   const marker = svg('marker', { id: 'supply-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse' });
   marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'supply-arrow' }));
-  const linkMarker = svg('marker', { id: 'link-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 10, markerHeight: 10, orient: 'auto-start-reverse' });
-  linkMarker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'link-arrow' }));
-  defs.append(marker, linkMarker);
+  const linkMarkers = (['power', 'signal'] as const).map((kind) => {
+    const linkMarker = svg('marker', { id: `link-arrow-${kind}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 10, markerHeight: 10, orient: 'auto-start-reverse' });
+    linkMarker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: `link-arrow is-${kind}` }));
+    return linkMarker;
+  });
+  defs.append(marker, ...linkMarkers);
   return defs;
 }
 
@@ -132,11 +135,12 @@ const outsideKey = (reference: string) => `outside\u0000${reference}`;
 
 const LABEL_LINE_HEIGHT = 13;
 
-function linkLabel(middle: readonly [number, number], lines: readonly string[]): SVGTextElement {
-  const label = svg('text', { x: middle[0], y: middle[1] + 4 - ((lines.length - 1) * LABEL_LINE_HEIGHT) / 2, class: 'link-label', 'text-anchor': 'middle' });
-  lines.forEach((line, index) => {
-    const row = svg('tspan', { x: middle[0], dy: index === 0 ? 0 : LABEL_LINE_HEIGHT });
-    row.textContent = line;
+function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string): SVGTextElement {
+  const rows = [...lines.map((text) => ({ text, kind: 'names' })), { text: kindLine, kind: 'kind' }];
+  const label = svg('text', { x: middle[0], y: middle[1] + 4 - ((rows.length - 1) * LABEL_LINE_HEIGHT) / 2, class: 'link-label', 'text-anchor': 'middle' });
+  rows.forEach((line, index) => {
+    const row = svg('tspan', { x: middle[0], dy: index === 0 ? 0 : LABEL_LINE_HEIGHT, class: `link-${line.kind}` });
+    row.textContent = line.text;
     label.append(row);
   });
   return label;
@@ -147,13 +151,13 @@ function outsideLink(link: PlacedLink): SVGGElement {
   const d = pathOf(link.points);
   const group = svg('g', { class: `link${selected === key ? ' is-selected' : ''}` });
   const ends = {
-    ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
-    ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
+    ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#link-arrow-${link.kind})` } : {}),
+    ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
   };
-  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
+  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
   const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
   if (middle) {
-    group.append(linkLabel(middle, link.lines));
+    group.append(linkLabel(middle, link.lines, link.kindLine));
   }
   asButton(group, `Link ${link.blocks.join(' – ')}: ${link.text}`, () => {
     selected = selected === key ? undefined : key;
@@ -215,13 +219,13 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const d = pathOf(points);
     const group = svg('g', { class: `link${selected === linkKey(link) ? ' is-selected' : ''}` });
     const ends = {
-      ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
-      ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
+      ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#link-arrow-${placedLink.kind})` } : {}),
+      ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
-      group.append(linkLabel(middle, placedLink.lines));
+      group.append(linkLabel(middle, placedLink.lines, placedLink.kindLine));
     }
     asButton(group, `Link ${link.blocks.join(' – ')}: ${placedLink.text}`, () => {
       selected = selected === linkKey(link) ? undefined : linkKey(link);

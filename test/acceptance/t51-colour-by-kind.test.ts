@@ -34,7 +34,7 @@ const TEXT_P = [
 const page = async () => readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
 const stylesheet = async () => (await page()).match(/<style>(.*?)<\/style>/s)?.[1] ?? '';
 const declarationsOf = (css: string, selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selectors]) => selectors!.split(',').map((part) => part.trim()).includes(selector)).map(([, , body]) => body!).join(';');
-const themeBlocks = (css: string) => [...css.matchAll(/(:root[^{]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ isDark: selector!.includes('dark'), body: body! }));
+const themeBlocks = (css: string) => [...css.matchAll(/(:root[^{]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ isDark: selector!.includes('dark') || selector!.includes('light"])'), body: body! }));
 const variableIn = (body: string, name: string) => body.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim();
 const prototype = async () => placedLevels(await editedBoard('complex_hierarchy', () => TEXT_P));
 const blocksLevel = (levels: readonly PlacedLevel[]) => levels.find((level) => level.blocks.some((block) => block.name === 'Entrée 12 V'))!;
@@ -86,7 +86,7 @@ describe('tell power from signal by colour too', () => {
     const css = await stylesheet();
 
     const link = level.links.find((candidate) => candidate.outside === 'P102');
-    assert.deepEqual([link?.lines, (link as { kindLine?: string } | undefined)?.kindLine], [['12Vext'], 'power · in']);
+    assert.deepEqual([link?.lines, link?.kindLine], [['12Vext'], 'power · in']);
     assert.match(declarationsOf(css, '.link-names'), /font-weight:\s*(600|700|bold)/);
     assert.match(declarationsOf(css, '.link-kind'), /font-size:\s*(9|10)px/);
   });

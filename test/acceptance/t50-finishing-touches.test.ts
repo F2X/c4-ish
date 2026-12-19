@@ -66,12 +66,13 @@ describe('finishing touches', () => {
     const [first, last] = [link.points[0]!, link.points.at(-1)!];
     const linkLength = Math.hypot(last[0] - first[0], last[1] - first[1]);
 
+    const rows = [...link.lines, link.kindLine];
     assert.ok(link.text.length * 6.5 > linkLength);
-    assert.ok(link.lines.length > 1);
-    assert.ok(link.lines.some((line) => line.includes('Vpil_0_3,3V')));
-    assert.ok(link.lines.every((line) => !line.startsWith('Vpil_0_3,3V') || line.startsWith('Vpil_0_3,3V,')));
-    assert.equal(link.lines.join(' ').replaceAll(/[\s·]/g, ''), link.text.replaceAll(/[\s·]/g, ''));
-    for (const line of link.lines) assert.ok(line.length * 6.5 <= linkLength || !line.includes(' '), line);
+    assert.ok(rows.length > 1);
+    assert.ok(rows.some((line) => line.includes('Vpil_0_3,3V')));
+    assert.ok(rows.every((line) => !line.startsWith('Vpil_0_3,3V') || line.startsWith('Vpil_0_3,3V,')));
+    assert.equal(rows.join(' ').replaceAll(/[\s·]/g, ''), link.text.replaceAll(/[\s·]/g, ''));
+    for (const line of rows) assert.ok(line.length * 6.5 <= linkLength || !line.includes(' '), line);
     assert.match(await pageScript(), /\.lines/);
   });
 });
