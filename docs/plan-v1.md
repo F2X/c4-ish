@@ -337,3 +337,11 @@ Delivers: [REQ-VUE-pjcx], [REQ-VUE-3gsm], [REQ-VUE-bxxs], [REQ-VUE-15yx], [REQ-V
 Demo: the engineer opens `pic_programmer` with no blocks text and sees each link reach its two blocks only and each link label in full; with the blocks text of `docs/living-doc-gaps.md`, no label sits under `pic_sockets`.
 Depends on: T55
 Delivers: [REQ-VUE-te1g], [REQ-VUE-4mqp]
+
+## T57 · Unnamed signals read by their pins
+
+Demo: the engineer opens `pic_programmer` with the blocks text of `docs/living-doc-gaps.md` and reads `R8.1 – U2.3` on the link of "Level buffers" and "VPP switch" instead of "1 unnamed"; the non-regression suite opens the four projects of the test set as she does.
+Depends on: T56
+Delivers: none
+
+It reopens the four reworded rules [REQ-VUE-dea6], [REQ-VUE-69wm], [REQ-VUE-ya6h] and [REQ-VUE-0j82], which stay delivered by their first slices.
