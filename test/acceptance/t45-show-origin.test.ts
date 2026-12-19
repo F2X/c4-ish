@@ -72,7 +72,7 @@ describe('see where each part of a box comes from', () => {
     const script = await pageScript();
 
     assert.match(script, /let showsOrigin = false/);
-    assert.match(script, /'Show origin'/);
+    assert.match(script, / Show origin/);
     assert.equal(script.match(/originSwitch\(\)/g)?.length, 3);
     assert.ok(levels.length >= 2);
     for (const level of levels) assert.ok(level.withOrigin !== undefined, level.path.join('/'));

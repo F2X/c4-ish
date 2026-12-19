@@ -21,6 +21,7 @@ let view: View;
 let path: readonly string[] = [];
 let selected: string | undefined;
 let shownBlock: string | undefined;
+let showsOrigin = false;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -89,6 +90,25 @@ function shapes(): { readonly sprite: Node; readonly legend: Node } {
   return { sprite: parts.querySelector('svg.sprite')!, legend: parts.querySelector('.legend')! };
 }
 
+const SHOW_ORIGIN_ID = 'show-origin';
+
+function originSwitch(): HTMLElement {
+  const label = element('label', undefined, 'origin-switch');
+  const box = element('input');
+  box.type = 'checkbox';
+  box.id = SHOW_ORIGIN_ID;
+  box.checked = showsOrigin;
+  box.addEventListener('change', () => {
+    showsOrigin = box.checked;
+    render();
+    document.getElementById(SHOW_ORIGIN_ID)?.focus();
+  });
+  label.append(box, ' Show origin');
+  return label;
+}
+
+const drawnLevel = (placed: PlacedLevel) => (showsOrigin && placed.withOrigin ? placed.withOrigin : placed);
+
 const PICTOGRAM_SIZE = 14;
 
 function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
@@ -148,7 +168,8 @@ function boardFrame(frame: PlacedFrame): SVGGElement {
   return group;
 }
 
-function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
+function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
+  const placed = drawnLevel(shown);
   const width = placed.width + MARGIN * 2;
   const height = placed.height + MARGIN * 2;
   const drawing = svg('svg', { viewBox: `${-MARGIN} ${-MARGIN} ${width} ${height}`, width, height, class: 'drawing' });
@@ -249,7 +270,8 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
   return drawing;
 }
 
-function drawBoardLevel(placed: PlacedLevel): SVGSVGElement {
+function drawBoardLevel(shown: PlacedLevel): SVGSVGElement {
+  const placed = drawnLevel(shown);
   const width = placed.width + MARGIN * 2;
   const height = placed.height + MARGIN * 2;
   const drawing = svg('svg', { viewBox: `${-MARGIN} ${-MARGIN} ${width} ${height}`, width, height, class: 'drawing' });
@@ -296,6 +318,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   header.append(element('h1', title));
   if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
   if (projectNames.length > 1) header.append(projectPicker());
+  header.append(originSwitch());
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
@@ -447,10 +470,12 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
   table.append(element('caption', 'Exchanges at this level'));
   const head = element('tr');
   head.append(element('th', 'Between'), element('th', 'Exchanged'), element('th', 'Kind'));
+  if (showsOrigin) head.append(element('th', 'Origin'));
   table.append(head);
   for (const row of placed.exchanges) {
     const line = element('tr');
     line.append(element('td', row.between), element('td', row.exchanged), element('td', row.kind));
+    if (showsOrigin) line.append(element('td', row.origin));
     table.append(line);
   }
   return table;
@@ -461,10 +486,12 @@ function outsideExchangesTable(placed: PlacedLevel): HTMLElement {
   table.append(element('caption', 'Exchanges with the outside'));
   const head = element('tr');
   head.append(element('th', 'From'), element('th', 'To'), element('th', 'Signal'), element('th', 'Direction'), element('th', 'Kind'));
+  if (showsOrigin) head.append(element('th', 'Origin'));
   table.append(head);
   for (const row of placed.outsideExchanges) {
     const line = element('tr');
     line.append(element('td', row.from), element('td', row.to), element('td', row.signal), element('td', row.direction), element('td', row.kind));
+    if (showsOrigin) line.append(element('td', row.origin));
     table.append(line);
   }
   return table;
@@ -480,6 +507,7 @@ function render(): void {
   header.append(element('h1', level.title), breadcrumb(level));
   if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
   if (projectNames.length > 1) header.append(projectPicker());
+  header.append(originSwitch());
   if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));

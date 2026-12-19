@@ -74,6 +74,7 @@ export interface Supply {
   readonly sources: readonly string[];
   readonly receivers: readonly string[];
   readonly isDeclared?: boolean;
+  readonly producers?: readonly string[];
   readonly from?: string;
 }
 
@@ -561,11 +562,11 @@ class SheetReader {
       const source = blocks.find((block) => block.components.some((component) => producers.has(component.reference)));
       if (!source && producers.size > 0) {
         const receivers = receiversOf(name, blocks, []);
-        if (receivers.length > 0) supplies.push({ net: name, sources: [], receivers });
+        if (receivers.length > 0) supplies.push({ net: name, sources: [], receivers, producers: [...producers] });
       }
       if (!source) continue;
       const receivers = receiversOf(name, blocks, [source]);
-      if (receivers.length > 0) supplies.push({ net: name, sources: [source.name], receivers });
+      if (receivers.length > 0) supplies.push({ net: name, sources: [source.name], receivers, producers: [...producers] });
     }
     for (const net of new Set(this.#declared.map((declared) => declared.net))) {
       const references = this.#declared.filter((declared) => declared.net === net).map((declared) => declared.references);
