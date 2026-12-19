@@ -45,7 +45,7 @@ component one by one.
 | REQ-VUE-ymes The blocks text is read at each opening: the user's corrections are found again from one opening to the next. | M V1 |
 | REQ-VUE-pccw A group that contains other groups becomes a block that opens onto one block per sub-group, like a sub-sheet. | W V1 |
 | REQ-VUE-9pp9 In such a block, the components that are in none of its sub-groups form a separate block "Outside sub-groups". | W V1 |
-| REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link carries the number of unnamed signals, next to the names of the others. | M V1 |
+| REQ-VUE-dea6 A net that links two blocks without a label placed by the author is an unnamed signal: the link shows each unnamed signal by the pins it connects, as component reference and pin number (`R8.1 – U2.3`), next to the names of the others. | M V1 |
 | REQ-VUE-367c Selecting a link shows, for each unnamed signal, the pins it connects, by component reference and pin number. | M V1 |
 | REQ-VUE-180t The tool never invents a name for a signal that the author has not named. | M V1 |
 | [REQ-VUE-ex5f] | |
