@@ -51,7 +51,7 @@ describe('tell power from signal by colour too', () => {
 
     assertColour(css, 'power', '#b45f00', '#f0a83a');
     for (const selector of ['.link-line.is-power', '.supply-line']) assert.match(declarationsOf(css, selector), /stroke:\s*var\(--power\)/, selector);
-    for (const selector of ['.link-arrow.is-power', '.supply-arrow', '.branch-dot']) assert.match(declarationsOf(css, selector), /fill:\s*var\(--power\)/, selector);
+    for (const selector of ['.link-arrow.is-power', '.supply-arrow', '.branch-dot', '.supply-point']) assert.match(declarationsOf(css, selector), /fill:\s*var\(--power\)/, selector);
     assert.match(declarationsOf(css, '.link-line.is-thick'), /stroke-width:\s*4/);
   });
 
@@ -75,7 +75,7 @@ describe('tell power from signal by colour too', () => {
   it('should colour the bar of a "Power supply" block orange, the legend stroke "power" orange and the legend stroke "signal" blue, when the page is opened · REQ-VUE-a01t', async () => {
     const css = await stylesheet();
 
-    assert.match(declarationsOf(css, '.category-bar'), /fill:\s*var\(--power\)/);
+    assert.match(declarationsOf(css, '.block rect.category-bar'), /fill:\s*var\(--power\)/);
     assert.match(declarationsOf(css, '.legend .sample .category-bar'), /fill:\s*var\(--power\)/);
     assert.match(declarationsOf(css, '.legend .stroke-power'), /stroke:\s*var\(--power\)/);
     assert.match(declarationsOf(css, '.legend .stroke-signal'), /stroke:\s*var\(--signal\)/);
