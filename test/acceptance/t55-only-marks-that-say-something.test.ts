@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { PAGE_FOLDER } from '../../src/command/static-page.ts';
 import { editedBoard, placedLevels } from '../support/placed-boxes.ts';
+import { LIVING_DOC_PIC_PROGRAMMER_TEXT } from '../support/living-doc-text.ts';
 import { PROTOTYPE_TEXT } from '../support/prototype-text.ts';
 
 const stylesheet = async () => (await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8')).match(/<style>(.*?)<\/style>/s)?.[1] ?? '';
@@ -18,6 +19,15 @@ describe('T55 · only the marks that say something', () => {
 
     assert.deepEqual(twelve.branches.map((branch) => branch.block), ['ampli_ht_vertical', 'ampli_ht_horizontal']);
     assert.deepEqual(high.branches, []);
+  });
+
+  it('should draw no branch point on VCC, whose lines all leave its middle point, when pic_programmer is opened with the blocks text of the living doc gaps · REQ-VUE-pjcx', async () => {
+    const level = (await placedLevels(await editedBoard('pic_programmer', () => LIVING_DOC_PIC_PROGRAMMER_TEXT))).find((candidate) => candidate.path.at(-1) === 'pic_programmer')!;
+
+    const rail = level.supplies.find((supply) => supply.net === 'VCC')!;
+
+    assert.equal(rail.hasPoint, true);
+    assert.deepEqual(rail.branches, []);
   });
 
   it('should title the board frame "Complex hierarchy: demo" alone, when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-3gsm', async () => {
