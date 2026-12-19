@@ -2761,7 +2761,7 @@ several lines in one column, they come in the natural order of their smallest re
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-7ah0 The outside boxes above the board frame, those below it, and the lines of each first-level column come in the natural order of their smallest connector reference. | S V1 |
+| REQ-VUE-7ah0 The outside boxes below the board frame and the lines of each first-level column come in the natural order of their smallest connector reference; each outside box above the frame sits over the block that holds it. | S V1 |
 | [REQ-VUE-n3pn] | |
 | [REQ-VUE-hra2] | |
 | [REQ-VUE-j8zd] | |
