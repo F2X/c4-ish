@@ -592,11 +592,13 @@ function columnsOf(board: Board): PlacedColumn[] {
   const entryHolders = new Set(board.outsideBoxes.filter((box) => box.direction !== 'out' && box.holder !== undefined).map((box) => box.holder));
   const declared = board.root.supplies.filter((supply) => supply.isDeclared);
   const entering = declared.filter((supply) => supply.sources.some((source) => entryHolders.has(source)));
+  const incoming = board.outsideBoxes.filter((box) => box.direction !== 'out');
+  const carriedIn = new Set(incoming.flatMap((box) => box.selection.map((signal) => signal.name)));
   const made = board.root.supplies.filter((supply) => !entering.includes(supply));
   const keyOf = (supply: Supply) => board.root.blocks.filter((block) => supply.sources.includes(block.name)).map(blockKey).sort(inNaturalOrder)[0] ?? supply.net;
   const byKey = (first: Supply, second: Supply) => inNaturalOrder(keyOf(first), keyOf(second)) || inNaturalOrder(first.net, second.net);
   return [
-    { title: 'What comes in', rows: [...outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'out')), ...[...entering].sort(byKey).map(railRow)], emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What comes in', rows: [...outsideRows(incoming), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map(railRow)], emptyNotice: WRITE_A_CONNECTOR },
     { title: 'What it makes', rows: [...made].sort(byKey).map(railRow), emptyNotice: NO_POWER_OUTPUT },
     { title: 'What goes out', rows: outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'in')), emptyNotice: WRITE_A_CONNECTOR },
   ];
