@@ -2798,3 +2798,51 @@ never shown as "Vpil_0_3…".
 | REQ-VUE-a9xa A link label never cuts a name: when it is longer than its link, it goes on several lines, broken between names. | |
 | [REQ-VUE-69wm] | |
 | [REQ-VUE-6yzw] | |
+
+## Case: two sources that supply each other
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype, where "Entrée 12 V" declares
+`+12V`, and by mistake also declares `+12V` under `U101 · 78L05`, which makes `VCC` from `+12V` (assumption: no
+file of the fixed test set holds such a loop). Each of the two sources now supplies the other, so no order keeps one
+to the left of the other. They sit in the natural order of their smallest reference, "Entrée 12 V" (`D101`) then
+`U101 · 78L05`, and a text warning "Supply loop: Entrée 12 V, U101 · 78L05" names them.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-a4f3 Sources of rails that supply each other, directly or through other sources, sit in the natural order of their smallest reference, with a text warning "Supply loop" naming them. | |
+| [REQ-VUE-8bmc] | |
+| [REQ-VUE-9w0k] | |
+| [REQ-VUE-ygs9] | |
+
+## Case: a rail that reaches many blocks
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `pic_programmer`. On the first level, `VCC`, made by `U3 · 7805`, reaches four
+blocks: `D9 · GREEN-LED`, `U2 · 74HC125`, `U4 · LT1373` and "Ungrouped". It stays one thick line from its source,
+with a filled dot at each branch and an arrowhead toward each block; it is never turned into a point bearing its
+name, as a signal shared by more than two blocks is.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-w85g] | |
+| [REQ-VUE-jpn9] | |
+| [REQ-VUE-4d8c] | |
+
+## Case: the origin switch across levels
+
+Looks like: [Level 2, origin shown](assets/proto-level-2-origin-shown.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy`, goes into `ampli_ht_vertical` and turns "Show origin" on. She
+then opens "Low-pass filter" one level down: the switch is still on, and stays so when she goes back up. When she
+opens the page again, or a colleague opens it on another computer, the switch is off. The position belongs to the
+page while it stays open, never to the project folder.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-96td The switch "Show origin" keeps its position when the user moves to another level, and is off again each time the page opens. | |
+| [REQ-VUE-tct1] | |
+| [REQ-VUE-6sbq] | |
