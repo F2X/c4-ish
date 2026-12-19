@@ -14,6 +14,7 @@ export interface TextBlock {
 export interface OutsideName {
   readonly reference: string;
   readonly name: string;
+  readonly line: number;
 }
 
 export interface Connector {
@@ -34,6 +35,8 @@ const PURPOSE_LINE = /^purpose(?:\s+(.*))?$/;
 const CATEGORY_WORDS = ['power', 'signal', 'drive', 'interface'];
 const CATEGORY_LINE = /^category\s+(\S+)$/;
 const CONNECTOR_LINE = /^connector\s+(\S+)\s+(in|out|both)$/;
+const ANY_CONNECTOR_LINE = /^connector\s+(\S+)\s+(\S+)$/;
+const DIRECTION_WORDS = ['in', 'out', 'both'];
 const OUTSIDE_LINE = /^outside\s+(\S+)\s+"([^"]*)"$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
 
@@ -45,6 +48,7 @@ export function readBlocksText(text: string): BlocksText {
   let current: (typeof blocks)[number] | undefined;
   let purpose: string | undefined;
   const directed = new Set<string>();
+  const named = new Set<string>();
   text.split('\n').forEach((raw, index) => {
     const line = raw.trim();
     if (line === '' || line.startsWith('#')) return;
@@ -57,6 +61,7 @@ export function readBlocksText(text: string): BlocksText {
     const connector = CONNECTOR_LINE.exec(line);
     const category = CATEGORY_LINE.exec(line)?.[1];
     const outside = OUTSIDE_LINE.exec(line);
+    const wrongDirection = connector ? undefined : ANY_CONNECTOR_LINE.exec(line);
     if (purposeLine === '') warnings.push(`Empty purpose on line ${index + 1}, ignored`);
     else if (purposeLine !== undefined && purpose !== undefined) warnings.push(`Second purpose on line ${index + 1}, ignored`);
     else if (purposeLine !== undefined) purpose = purposeLine;
@@ -74,8 +79,12 @@ export function readBlocksText(text: string): BlocksText {
       directed.add(connector[1]!);
       current.connectors.push({ reference: connector[1]!, direction: connector[2] as Connector['direction'] });
     }
+    else if (current && wrongDirection) warnings.push(`Unknown direction "${wrongDirection[2]}" on line ${index + 1} for ${wrongDirection[1]}, ignored (allowed: ${DIRECTION_WORDS.join(', ')})`);
+    else if (current && outside && outside[2] === '') warnings.push(`Empty outside name on line ${index + 1} for ${outside[1]}, ignored`);
+    else if (current && outside && named.has(outside[1]!)) warnings.push(`Second outside name on line ${index + 1} for ${outside[1]}, ignored`);
     else if (current && outside) {
-      if (outside[2] !== '' && !current.outsides.some(({ reference }) => reference === outside[1])) current.outsides.push({ reference: outside[1]!, name: outside[2]! });
+      named.add(outside[1]!);
+      current.outsides.push({ reference: outside[1]!, name: outside[2]!, line: index + 1 });
     }
     else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/));
     else if (current && !/^(block|connector|category|outside)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);

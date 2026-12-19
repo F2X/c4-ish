@@ -305,7 +305,7 @@ export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net
   return [...links.values()].map((link) => ({ ...link, selection: unnamedInReferenceOrder(link.selection) }));
 }
 
-function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[]): Group[] {
+function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[], isNotAComponent: (reference: string) => boolean): Group[] {
   const byName = new Map(components.map((component) => [component.reference, component]));
   const placed = new Map<string, string>();
   const editable = text.filter((block) => {
@@ -318,7 +318,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
     const members = block.references.flatMap(({ written, current: reference = '' }) => {
       const component = byName.get(reference);
       const first = placed.get(reference);
-      if (!component) warnings.push(`Not in the schematic: ${written} on "${block.name}"`);
+      if (!component) warnings.push(`${isNotAComponent(written) ? 'Not a component' : 'Not in the schematic'}: ${written} on "${block.name}"`);
       else if (first !== undefined && first !== block.name) warnings.push(`In two blocks: ${reference} on "${first}" and "${block.name}", shown in "${first}"`);
       if (!component || first !== undefined) return [];
       placed.set(reference, block.name);
@@ -366,6 +366,7 @@ class SheetReader {
   outsideNames: ReadonlyMap<string, string> = new Map();
   splits: readonly DesignatedBlock[] = [];
   rootProposal: Level | undefined;
+  readonly #nonComponents = new Set<string>();
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
   readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly names: readonly string[] }[]>();
@@ -377,6 +378,10 @@ class SheetReader {
 
   get inventory(): SavedComponent[] {
     return [...this.#identities].map(([reference, identities]) => ({ reference, value: this.#values.get(reference) ?? '', identities }));
+  }
+
+  isNotAComponent(reference: string): boolean {
+    return this.#nonComponents.has(reference);
   }
 
   #changes(): Changes | undefined {
@@ -419,7 +424,7 @@ class SheetReader {
         this.#values.set(reference, symbol.value);
         const known = this.#identities.get(reference) ?? [];
         if (!known.includes(identity)) this.#identities.set(reference, [...known, identity]);
-      }
+      } else if (!reference.startsWith('#')) this.#nonComponents.add(reference);
     }
     return [...byReference.values()];
   }
@@ -746,7 +751,7 @@ class SheetReader {
     ];
     const isSheetEdit = (block: DesignatedBlock) =>
       sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
-    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings) : drafted;
+    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings, (reference) => this.#nonComponents.has(reference)) : drafted;
     const draftedNames = new Set(drafted.filter((group) => group.name !== UNGROUPED).map((group) => group.name));
     this.#declareSupplies(groups);
     const changes = this.#changes();
@@ -832,17 +837,19 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
     const held = new Set([...block.references.flatMap(({ current }) => (current === undefined ? [] : [current])), ...(heldBySheet.get(block.name) ?? [])]);
     const connectors = block.connectors.flatMap(({ reference, direction }): Connector[] => {
       const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
-      if (current === undefined) reader.textWarnings.push(`Not in the schematic: ${reference} on "${block.name}"`);
+      if (current === undefined) reader.textWarnings.push(`${reader.isNotAComponent(reference) ? 'Not a component' : 'Not in the schematic'}: ${reference} on "${block.name}"`);
       else if (!held.has(current)) reader.textWarnings.push(`Connector not in its block: ${current} on "${block.name}", ignored`);
       return current !== undefined && held.has(current) ? [{ reference: current, direction }] : [];
     });
     return { ...block, connectors };
   });
   const outsideNames = new Map<string, string>();
+  const directedReferences = new Set((designated ?? []).flatMap((block) => block.connectors.map(({ reference }) => reference)));
   for (const [index, block] of (designated ?? []).entries()) {
-    for (const { reference, name } of block.outsides) {
+    for (const { reference, name, line } of block.outsides) {
       const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
-      if (current !== undefined && !outsideNames.has(current)) outsideNames.set(current, name);
+      if (current === undefined || !directedReferences.has(current)) reader.textWarnings.push(`Outside name ignored: ${reference} on line ${line} has no direction, add the line \`connector ${reference} in\`, \`connector ${reference} out\` or \`connector ${reference} both\``);
+      else if (!outsideNames.has(current)) outsideNames.set(current, name);
     }
   }
   reader.outsideNames = outsideNames;
