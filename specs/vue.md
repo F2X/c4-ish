@@ -2413,14 +2413,14 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title, its purpose and its number of components; selecting it opens the blocks level. | |
-| REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | |
-| REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | |
-| REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line always reads "On connector <reference>". The tool never invents its name. | |
-| REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | |
-| REQ-VUE-n3pn On the blocks level, an outside box that is a power entry (its connector written `in` or `both`, in a block that is the source of a rail, read or declared) sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | |
-| REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | |
-| REQ-VUE-aqsf A connector with no written direction gives no outside box. | |
+| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title, its purpose and its number of components; selecting it opens the blocks level. | M V1 |
+| REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | M V1 |
+| REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | M V1 |
+| REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line always reads "On connector <reference>". The tool never invents its name. | M V1 |
+| REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | M V1 |
+| REQ-VUE-n3pn On the blocks level, an outside box that is a power entry (its connector written `in` or `both`, in a block that is the source of a rail, read or declared) sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | M V1 |
+| REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | S V1 |
+| REQ-VUE-aqsf A connector with no written direction gives no outside box. | M V1 |
 | [REQ-VUE-w64q] | |
 | [REQ-VUE-vfbx] | |
 | [REQ-VUE-egqs] | |
@@ -2463,12 +2463,12 @@ line: the shapes appear only once the user writes one.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ptxt The box of a block with the category `power` has a thick bar on its left edge. | |
-| REQ-VUE-22kc The box of a block with the category `drive` has a very thick border all around. | |
-| REQ-VUE-9rwf The box of a block with the category `interface` has rounded corners. | |
-| REQ-VUE-e6f4 The box of a block with the category `signal`, or with no category, has a thin border and square corners. | |
-| REQ-VUE-x6z3 The page shows a legend: each category shape with its word and pictogram, the dashed box "Outside the board", and each kind of stroke with its word. | |
-| REQ-VUE-f7y3 The four category pictograms are drawn in one colour: a lightning bolt for `power`, a wave ∿ for `signal`, a triangle ▷ for `drive`, a plug for `interface`. | |
+| REQ-VUE-ptxt The box of a block with the category `power` has a thick bar on its left edge. | M V1 |
+| REQ-VUE-22kc The box of a block with the category `drive` has a very thick border all around. | M V1 |
+| REQ-VUE-9rwf The box of a block with the category `interface` has rounded corners. | M V1 |
+| REQ-VUE-e6f4 The box of a block with the category `signal`, or with no category, has a thin border and square corners. | M V1 |
+| REQ-VUE-x6z3 The page shows a legend: each category shape with its word and pictogram, the dashed box "Outside the board", and each kind of stroke with its word. | M V1 |
+| REQ-VUE-f7y3 The four category pictograms are drawn in one colour: a lightning bolt for `power`, a wave ∿ for `signal`, a triangle ▷ for `drive`, a plug for `interface`. | M V1 |
 | [REQ-VUE-1b37] | |
 | [REQ-VUE-tjs1] | |
 | [REQ-VUE-gerw] | |
@@ -2488,13 +2488,13 @@ link that carries only unnamed signals is dotted; in the fixed test set, no link
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-4d8c A rail and the link of a power entry are drawn with a thick stroke, a link of signals with a thin stroke. | |
-| REQ-VUE-6yzw Each link and each rail carries, under its name, the word of its kind, "power" or "signal", so the kind never rests on the stroke alone; the link of a power entry is of kind "power". | |
-| REQ-VUE-4j1x When a direction is written, the word of the direction, "in", "out" or "both", follows the word of the kind. | |
-| REQ-VUE-w85g A rail has an arrowhead toward each block it reaches. | |
-| REQ-VUE-jpn9 A filled dot marks each point where a rail branches; two strokes that cross without a dot are not connected. | |
-| REQ-VUE-rmez A link that carries only unnamed signals is drawn dotted. | |
-| REQ-VUE-gxx9 The exchanges table has a column "Kind" that reads "power" or "signal" on each row. | |
+| REQ-VUE-4d8c A rail and the link of a power entry are drawn with a thick stroke, a link of signals with a thin stroke. | M V1 |
+| REQ-VUE-6yzw Each link and each rail carries, under its name, the word of its kind, "power" or "signal", so the kind never rests on the stroke alone; the link of a power entry is of kind "power". | M V1 |
+| REQ-VUE-4j1x When a direction is written, the word of the direction, "in", "out" or "both", follows the word of the kind. | S V1 |
+| REQ-VUE-w85g A rail has an arrowhead toward each block it reaches. | S V1 |
+| REQ-VUE-jpn9 A filled dot marks each point where a rail branches; two strokes that cross without a dot are not connected. | M V1 |
+| REQ-VUE-rmez A link that carries only unnamed signals is drawn dotted. | S V1 |
+| REQ-VUE-gxx9 The exchanges table has a column "Kind" that reads "power" or "signal" on each row. | S V1 |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-xqb1] | |
 | [REQ-VUE-vfbx] | |
@@ -2518,9 +2518,9 @@ enters from above the frame; the commands `PIEZO_IN` and the outputs `PIEZO_OUT`
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-efsf The diagram of a level reads from top to bottom: the blocks that are the source of a rail sit on the top row, the other blocks below. | |
-| REQ-VUE-8bmc On the top row, a source sits to the left of a source it supplies. | |
-| REQ-VUE-pd9z A rail between two sources of the top row runs along that row. | |
+| REQ-VUE-efsf The diagram of a level reads from top to bottom: the blocks that are the source of a rail sit on the top row, the other blocks below. | M V1 |
+| REQ-VUE-8bmc On the top row, a source sits to the left of a source it supplies. | S V1 |
+| REQ-VUE-pd9z A rail between two sources of the top row runs along that row. | C V1 |
 | [REQ-VUE-n3pn] | |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-ygs9] | |
@@ -2539,11 +2539,11 @@ A block still marked "Proposed" shows "◇ drafted" for what the tool wrote. Whe
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-tct1 Each level has a switch "Show origin", off when the page opens. | |
-| REQ-VUE-6sbq With the switch on, each block box gains a last line giving the origin of each of its parts: name, role, category, components and supply. | |
-| REQ-VUE-62db With the switch on, each outside box gives the origin of its name and of its connector. | |
-| REQ-VUE-ydww An origin is shown as a word with a pictogram of its own shape, never by colour alone: "■ read", "▲ written", "◇ drafted". | |
-| REQ-VUE-71q4 With the switch on, the exchanges table has a column "Origin" giving the origin of the source and of the receivers of each row. | |
+| REQ-VUE-tct1 Each level has a switch "Show origin", off when the page opens. | S V1 |
+| REQ-VUE-6sbq With the switch on, each block box gains a last line giving the origin of each of its parts: name, role, category, components and supply. | S V1 |
+| REQ-VUE-62db With the switch on, each outside box gives the origin of its name and of its connector. | S V1 |
+| REQ-VUE-ydww An origin is shown as a word with a pictogram of its own shape, never by colour alone: "■ read", "▲ written", "◇ drafted". | S V1 |
+| REQ-VUE-71q4 With the switch on, the exchanges table has a column "Origin" giving the origin of the source and of the receivers of each row. | S V1 |
 | [REQ-VUE-391a] | |
 | [REQ-VUE-ab79] | |
 | [REQ-VUE-ygs9] | |
@@ -2567,12 +2567,12 @@ of `P102` sits above the frame, its link "12Vext · power" drawn thick, although
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" lists each connector written `in` or `both`: the name of its outside box, its signals and its reference. | |
-| REQ-VUE-gndm "What it makes" lists each rail whose source is a pin marked as a power output, with its source block. | |
-| REQ-VUE-mcgv "What goes out" lists each connector written `out` or `both`, as "What comes in" does. | |
-| REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | |
-| REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | |
-| REQ-VUE-3z5m A rail declared in the blocks text sits under "What comes in" when the block that declares it holds a power entry, and under "What it makes" otherwise. | |
+| REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" lists each connector written `in` or `both`: the name of its outside box, its signals and its reference. | M V1 |
+| REQ-VUE-gndm "What it makes" lists each rail whose source is a pin marked as a power output, with its source block. | M V1 |
+| REQ-VUE-mcgv "What goes out" lists each connector written `out` or `both`, as "What comes in" does. | M V1 |
+| REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | S V1 |
+| REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | M V1 |
+| REQ-VUE-3z5m A rail declared in the blocks text sits under "What comes in" when the block that declares it holds a power entry, and under "What it makes" otherwise. | S V1 |
 | [REQ-VUE-b8ch] | |
 | [REQ-VUE-645q] | |
 | [REQ-VUE-0kdr] | |
@@ -2596,9 +2596,9 @@ only power output is a `PWR_FLAG`; the default `interface` goes to no block.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-s84r A block with no `category` line that holds a component with a pin marked as a power output shows the category `power`, its origin "read". | |
-| REQ-VUE-t5pn A block with no `category` line whose components all have a `connector` line shows the category `interface`, its origin "written". | |
-| REQ-VUE-d3n5 A `category` line replaces the category by default. | |
+| REQ-VUE-s84r A block with no `category` line that holds a component with a pin marked as a power output shows the category `power`, its origin "read". | M V1 |
+| REQ-VUE-t5pn A block with no `category` line whose components all have a `connector` line shows the category `interface`, its origin "written". | S V1 |
+| REQ-VUE-d3n5 A `category` line replaces the category by default. | M V1 |
 | [REQ-VUE-tjs1] | |
 | [REQ-VUE-1b37] | |
 | [REQ-VUE-q88z] | |
@@ -2619,8 +2619,8 @@ so they do not share a line.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals counted. | |
-| REQ-VUE-j8zd Two connectors carry the same signals when they carry the same names; unnamed signals are the same only when they are on the same nets. | |
+| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals counted. | S V1 |
+| REQ-VUE-j8zd Two connectors carry the same signals when they carry the same names; unnamed signals are the same only when they are on the same nets. | S V1 |
 | [REQ-VUE-8txh] | |
 | [REQ-VUE-hra2] | |
 | [REQ-VUE-rmez] | |
@@ -2638,7 +2638,7 @@ its box sits below the board frame, and its link, drawn thin, reads "signal" and
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-dpm0 The link of an outside box that is not a power entry is of kind "signal", even when it carries a power net, which it names among its signals. | |
+| REQ-VUE-dpm0 The link of an outside box that is not a power entry is of kind "signal", even when it carries a power net, which it names among its signals. | S V1 |
 | [REQ-VUE-n3pn] | |
 | [REQ-VUE-6yzw] | |
 | [REQ-VUE-4d8c] | |
@@ -2658,7 +2658,7 @@ reorders the blocks text.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-9w0k Sources of rails that do not supply each other sit on the top row in the natural order of their smallest reference. | |
+| REQ-VUE-9w0k Sources of rails that do not supply each other sit on the top row in the natural order of their smallest reference. | S V1 |
 | [REQ-VUE-efsf] | |
 | [REQ-VUE-8bmc] | |
 | [REQ-VUE-ygs9] | |
@@ -2673,7 +2673,7 @@ reads "12 V". The second line is ignored, and a text warning gives its line numb
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-n18s A second `outside` line for the same reference is ignored, with a text warning giving its line number. | |
+| REQ-VUE-n18s A second `outside` line for the same reference is ignored, with a text warning giving its line number. | S V1 |
 | [REQ-VUE-374g] | |
 | [REQ-VUE-fs5h] | |
 
@@ -2688,7 +2688,7 @@ number and says which line to add: `connector P101 in`, `out` or `both`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-r0at An `outside` line for a reference with no written direction is ignored, with the text warning "Outside name ignored" naming the reference, giving its line number and the `connector` line to add. | |
+| REQ-VUE-r0at An `outside` line for a reference with no written direction is ignored, with the text warning "Outside name ignored" naming the reference, giving its line number and the `connector` line to add. | S V1 |
 | [REQ-VUE-aqsf] | |
 | [REQ-VUE-374g] | |
 
@@ -2702,7 +2702,7 @@ outside box, and a text warning gives its line number and the allowed words, `in
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1mt4 A `connector` line whose direction is not `in`, `out` or `both` is ignored, with a text warning giving its line number and the allowed words. | |
+| REQ-VUE-1mt4 A `connector` line whose direction is not `in`, `out` or `both` is ignored, with a text warning giving its line number and the allowed words. | S V1 |
 | [REQ-VUE-w64q] | |
 | [REQ-VUE-mn9p] | |
 | [REQ-VUE-aqsf] | |
@@ -2745,7 +2745,7 @@ block that holds `P102`, the 12 V input connector, of value `CONN_2`. An empty n
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-h6wn An `outside` line with an empty name counts as no name, with a text warning giving its line number. | |
+| REQ-VUE-h6wn An `outside` line with an empty name counts as no name, with a text warning giving its line number. | S V1 |
 | [REQ-VUE-374g] | |
 | [REQ-VUE-9jv5] | |
 
@@ -2761,7 +2761,7 @@ several lines in one column, they come in the natural order of their smallest re
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-7ah0 The outside boxes above the board frame, those below it, and the lines of each first-level column come in the natural order of their smallest connector reference. | |
+| REQ-VUE-7ah0 The outside boxes above the board frame, those below it, and the lines of each first-level column come in the natural order of their smallest connector reference. | S V1 |
 | [REQ-VUE-n3pn] | |
 | [REQ-VUE-hra2] | |
 | [REQ-VUE-j8zd] | |
@@ -2778,8 +2778,8 @@ whole list is in the details of the link.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ebeg Each connector with a written direction gets its own outside box, with no limit on their number. | |
-| REQ-VUE-69wm A link carries the first 3 names of its signals in natural order, then "+N" for the other names, then the count of its unnamed signals. | |
+| REQ-VUE-ebeg Each connector with a written direction gets its own outside box, with no limit on their number. | S V1 |
+| REQ-VUE-69wm A link carries the first 3 names of its signals in natural order, then "+N" for the other names, then the count of its unnamed signals. | S V1 |
 | [REQ-VUE-dea6] | |
 | [REQ-VUE-5pnh] | |
 | [REQ-VUE-ya6h] | |
@@ -2795,7 +2795,7 @@ never shown as "Vpil_0_3…".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-a9xa A link label never cuts a name: when it is longer than its link, it goes on several lines, broken between names. | |
+| REQ-VUE-a9xa A link label never cuts a name: when it is longer than its link, it goes on several lines, broken between names. | C V1 |
 | [REQ-VUE-69wm] | |
 | [REQ-VUE-6yzw] | |
 
@@ -2811,7 +2811,7 @@ to the left of the other. They sit in the natural order of their smallest refere
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-a4f3 Sources of rails that supply each other, directly or through other sources, sit in the natural order of their smallest reference, with a text warning "Supply loop" naming them. | |
+| REQ-VUE-a4f3 Sources of rails that supply each other, directly or through other sources, sit in the natural order of their smallest reference, with a text warning "Supply loop" naming them. | W V1 |
 | [REQ-VUE-8bmc] | |
 | [REQ-VUE-9w0k] | |
 | [REQ-VUE-ygs9] | |
@@ -2843,7 +2843,7 @@ page while it stays open, never to the project folder.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-96td The switch "Show origin" keeps its position when the user moves to another level, and is off again each time the page opens. | |
+| REQ-VUE-96td The switch "Show origin" keeps its position when the user moves to another level, and is off again each time the page opens. | C V1 |
 | [REQ-VUE-tct1] | |
 | [REQ-VUE-6sbq] | |
 
@@ -2858,7 +2858,7 @@ panel stays in place beside it.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-st00 A diagram larger than its area keeps every box and the size of its text; the area scrolls. | |
+| REQ-VUE-st00 A diagram larger than its area keeps every box and the size of its text; the area scrolls. | S V1 |
 | [REQ-VUE-ebeg] | |
 
 ## Case: two outside boxes with the same name
@@ -2888,7 +2888,7 @@ all, such as `P99`, still gives "Not in the schematic".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1wa6 A reference of the blocks text that names a mounting hole, a logo or a fiducial is ignored, with the warning "Not a component" naming it and its block. | |
+| REQ-VUE-1wa6 A reference of the blocks text that names a mounting hole, a logo or a fiducial is ignored, with the warning "Not a component" naming it and its block. | S V1 |
 | [REQ-VUE-cqcv] | |
 | [REQ-VUE-we3m] | |
 | [REQ-VUE-vjse] | |
