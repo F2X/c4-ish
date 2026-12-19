@@ -33,7 +33,7 @@ describe('T27 · be told a description line is mistyped', () => {
     assert.deepEqual(board.textWarnings, [`Second purpose on line ${lineNumber(text, 'purpose Something else.')}, ignored`]);
   });
 
-  it('should show no category on U101 · 78L05 and warn with the allowed words when `category filter` is written under it in complex_hierarchy · REQ-VUE-pnnh', async () => {
+  it('should keep no written category on U101 · 78L05 and warn with the allowed words when `category filter` is written under it in complex_hierarchy · REQ-VUE-pnnh', async () => {
     const { board, text } = await written('complex_hierarchy', below(REGULATOR, 'category filter'));
 
     assert.deepEqual(board.textWarnings, [`Unknown category "filter" on line ${lineNumber(text, 'category filter')}, ignored (allowed: power, signal, drive, interface)`]);
