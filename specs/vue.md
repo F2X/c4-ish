@@ -2605,3 +2605,60 @@ only power output is a `PWR_FLAG`; the default `interface` goes to no block.
 | [REQ-VUE-w64q] | |
 | [REQ-VUE-6sbq] | |
 | [REQ-VUE-ydww] | |
+
+## Case: a connector with only unnamed signals
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `ecc83-pp`, a tube preamplifier. Its input connector `P1`, of value `IN`, has two pins:
+one on `GND`, the other on a net with no name. She writes `connector P1 in` and `connector P2 in` under the block
+that holds them; `P2` also has one pin on `GND` and one on another net with no name. On the blocks level, the box
+"P1 · IN" is linked to the board by a dotted link reading "1 unnamed". On the first level, "What comes in" shows the
+row "P1 · IN — 1 unnamed — P1", and a second row for `P2`: both read "1 unnamed", but they are not on the same net,
+so they do not share a line.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals counted. | |
+| REQ-VUE-j8zd Two connectors carry the same signals only when they are on the same nets: two unnamed signals counted alike are not the same signals. | |
+| [REQ-VUE-8txh] | |
+| [REQ-VUE-hra2] | |
+| [REQ-VUE-rmez] | |
+| [REQ-VUE-ya6h] | |
+| [REQ-VUE-374g] | |
+
+## Case: a connector that carries a power net among its signals
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `pic_programmer`, a PIC programmer. The socket `P2`, in the sheet `pic_sockets`,
+hands the chip under programming its supply `VCC_PIC` together with `DATA-RB7`, `CLOCK-RB6` and `VPP-MCLR`. She
+writes `connector P2 out` under `pic_sockets`. That block makes no rail and declares none, so `P2` is no power entry:
+its box sits below the board frame, and its link, drawn thin, reads "signal" and names `VCC_PIC` among its signals.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-dpm0 The link of an outside box that is not a power entry is of kind "signal", even when it carries a power net, which it names among its signals. | |
+| [REQ-VUE-n3pn] | |
+| [REQ-VUE-6yzw] | |
+| [REQ-VUE-4d8c] | |
+| [REQ-VUE-5pnh] | |
+| [REQ-VUE-zv4b] | |
+
+## Case: sources of rails that do not supply each other
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype. "Entrée 12 V" (`D101`,
+`P102`) declares `+12V`; `U101 · 78L05` makes `VCC` from `+12V`; `U102 · ICL7660` makes `-VAA` from `VCC`;
+"Entrée haute tension" (`P101`) declares `HT` and is supplied by none of them. On the top row, each source stays to
+the left of the sources it supplies, and the others follow the natural order of their smallest reference: "Entrée 12 V"
+(`D101`), "Entrée haute tension" (`P101`), `U101 · 78L05`, `U102 · ICL7660`. The order does not move when she
+reorders the blocks text.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-9w0k Sources of rails that do not supply each other sit on the top row in the natural order of their smallest reference. | |
+| [REQ-VUE-efsf] | |
+| [REQ-VUE-8bmc] | |
+| [REQ-VUE-ygs9] | |
