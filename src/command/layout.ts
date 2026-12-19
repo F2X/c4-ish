@@ -108,7 +108,7 @@ function wrapped(text: string): string[] {
 
 const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, kind: 'note' }));
 
-const CATEGORIES: Readonly<Record<string, string>> = { power: '⚡ Power supply', signal: '〰️ Signal processing', drive: '💪 Power stage', interface: '🔌 Interface' };
+const CATEGORIES: Readonly<Record<string, string>> = { power: 'Power supply', signal: 'Signal processing', drive: 'Power stage', interface: 'Interface' };
 
 const categoryLines = (block: Block): BlockLine[] => {
   const text = block.category === undefined ? undefined : CATEGORIES[block.category];
