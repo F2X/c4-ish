@@ -1644,7 +1644,7 @@ the schematic is either wired to another pin or marked no connect by the author,
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ed3b When a check ran and found nothing, the flag summary says so in one line for that check, for example "Unconnected pin: none found". | M V1 |
+| REQ-VUE-ed3b The checks that ran and found nothing are said in one line of the flag summary, with their number and their names, for example "3 checks found nothing: Unconnected, Unconnected pin, No power". | M V1 |
 | [REQ-VUE-jsxp] | |
 | [REQ-VUE-nq7r] | |
 
@@ -1953,7 +1953,7 @@ sub-sheet `pic_sockets`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net's rail, marked "Declared". | S V1 |
+| REQ-VUE-ygs9 The user can declare, in the blocks text, that a block drafted by the tool supplies a power net other than ground; at every level, the block that is or contains it is then drawn as the source of that net's rail, marked "Declared" when "Show origin" is on. | S V1 |
 | REQ-VUE-y6tz A supply declared on a block that has no pin on that power net is ignored, with the warning "Supply not found in this block". | S V1 |
 | REQ-VUE-6c0s A supply declared for a power net that a pin marked as a power output already drives is ignored, with the warning "Source already in the schematic". | C V1 |
 | REQ-VUE-etha When several blocks declare the same power net, each is drawn as a source of its rail, which reaches each block that receives the net and does not declare it. | C V1 |
@@ -2045,7 +2045,7 @@ level. Without that line, the page tells her which line to add. A second `purpos
 | Rule | Priority |
 |---|---|
 | REQ-VUE-b8ch The blocks text accepts one line `purpose <sentence>`, shown under the board's title at every level. | M V1 |
-| REQ-VUE-645q Without a `purpose` line, the page shows the information "Purpose not written", saying which line to add; the tool never derives the purpose from the design files. | M V1 |
+| REQ-VUE-645q Without a `purpose` line, the page shows the information "Purpose not written" once, under its title, saying which line to add; the board box then shows no purpose line; the tool never derives the purpose from the design files. | M V1 |
 | REQ-VUE-h7fd A second `purpose` line is ignored, with a text warning that gives its line number. | S V1 |
 | [REQ-VUE-180t] | |
 
@@ -2416,7 +2416,7 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 | REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title, its purpose and its number of components; selecting it opens the blocks level. | M V1 |
 | REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | M V1 |
 | REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | M V1 |
-| REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line always reads "On connector <reference>". The tool never invents its name. | M V1 |
+| REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line reads "On connector <reference>", unless its name already starts with that reference. The tool never invents its name. | M V1 |
 | REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | M V1 |
 | REQ-VUE-n3pn On the blocks level, an outside box that is a power entry (its connector written `in` or `both`, in a block that is the source of a rail, read or declared) sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | M V1 |
 | REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | S V1 |
@@ -2467,7 +2467,7 @@ line: the shapes appear only once the user writes one.
 | REQ-VUE-22kc The box of a block with the category `drive` has a very thick border all around. | M V1 |
 | REQ-VUE-9rwf The box of a block with the category `interface` has rounded corners. | M V1 |
 | REQ-VUE-e6f4 The box of a block with the category `signal`, or with no category, has a thin border and square corners. | M V1 |
-| REQ-VUE-x6z3 The page shows a legend: each category shape with its word and pictogram, the dashed box "Outside the board", and each kind of stroke with its word. | M V1 |
+| REQ-VUE-x6z3 The page shows a legend of what the shown level draws: each category shape drawn, with its word and pictogram, the dashed box "Outside the board" when an outside box is drawn, and each kind of stroke drawn, with its word. | M V1 |
 | REQ-VUE-f7y3 The four category pictograms are drawn in one colour: a lightning bolt for `power`, a wave ∿ for `signal`, a triangle ▷ for `drive`, a plug for `interface`. | M V1 |
 | [REQ-VUE-1b37] | |
 | [REQ-VUE-tjs1] | |
@@ -2925,15 +2925,14 @@ outside box of `P102` reads "┄ OUTSIDE THE BOARD" in small capitals, then "Ali
 | Rule | Priority |
 |---|---|
 | REQ-VUE-1dzx The text of a block is left-aligned: its category word in small capitals with its pictogram above the name, the name in bold, then its lines, the line of its components in a fixed-width font. | S V1 |
-| REQ-VUE-nr1s An outside box starts with "┄ Outside the board" in small capitals, then its name in bold, then "On connector <reference>", all left-aligned. | S V1 |
+| REQ-VUE-nr1s An outside box starts with "┄ Outside the board" in small capitals, then its name in bold, then "On connector <reference>" when it shows, all left-aligned. | S V1 |
 
 ## Case: the board frame in dashes
 
 Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
 
 An electronics engineer opens `complex_hierarchy`. The frame around the blocks of the board is dashed, like the
-outside boxes it holds apart, and its title "Board frame · Complex hierarchy: demo" sits centred at its top, in small
-capitals.
+outside boxes it holds apart, and its title "Complex hierarchy: demo" sits centred at its top, in small capitals.
 
 | Rule | Priority |
 |---|---|
@@ -2953,3 +2952,24 @@ with one arrow down to each amplifier.
 |---|---|
 | REQ-VUE-mqms Links are drawn in horizontal and vertical segments only. | S V1 |
 | REQ-VUE-8s3e A rail that reaches blocks on a lower row is one horizontal line between the two rows, its name in bold at its end, with one arrow down to each block it reaches. | S V1 |
+
+## Case: only the marks that say something
+
+Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype. On the rail `+12V`, the
+descents to the two amplifiers leave the line in its middle and keep their branch point; the rise to "Régulateur 5 V",
+where the line turns at its end, has none, and `HT`, whose two descents sit at its ends, has no point at all. The
+frame title reads "Complex hierarchy: demo" alone. The labels `12Vext` and "power · in" stay readable over the top
+edge of the frame. The rail `VCC`, from "Régulateur 5 V" to "Alimentation négative" only, has no middle point. The
+box of `ampli_ht_vertical` reads "♻️ Shared file, also used by ampli_ht_horizontal", its file name already on its
+component line. The tables of exchanges are folded, their title giving their number of rows.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-pjcx A branch point is drawn only where a line leaves a rail or a link in its middle, never where the line turns at its end. | S V1 |
+| REQ-VUE-3gsm The title of the board frame is the name of the board alone. | S V1 |
+| REQ-VUE-bxxs A link label that crosses the board frame keeps a background that hides the frame line under it. | S V1 |
+| REQ-VUE-15yx A rail that reaches one block only has no middle point. | S V1 |
+| REQ-VUE-ewvc The shared file line of a block names the other blocks only, the file name being on its component line. | S V1 |
+| REQ-VUE-n02v A table of exchanges is folded by default, its title giving its number of rows; one click opens it. | S V1 |
