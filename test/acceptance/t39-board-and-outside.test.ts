@@ -87,8 +87,8 @@ describe('see the board and its outside', () => {
     const unnamed = await boardLevelOf(await editedBoard('complex_hierarchy', under(DIODE_BLOCK, 'connector P102 in')));
     const named = await boardLevelOf(await editedBoard('complex_hierarchy', (text) => under(DIODE_BLOCK, 'outside P102 "12 V supply"')(under(DIODE_BLOCK, 'connector P102 in')(text))));
 
-    assert.deepEqual([unnamed.outside.length, unnamed.outside[0]!.name, unnamed.outside[0]!.lines[0]!.text], [1, 'P102 · CONN_2', 'On connector P102']);
-    assert.deepEqual([named.outside.length, named.outside[0]!.name, named.outside[0]!.lines[0]!.text], [1, '12 V supply', 'On connector P102']);
+    assert.deepEqual([unnamed.outside.length, unnamed.outside[0]!.name, unnamed.outside[0]!.lines.find((line) => line.kind !== 'category')!.text], [1, 'P102 · CONN_2', 'On connector P102']);
+    assert.deepEqual([named.outside.length, named.outside[0]!.name, named.outside[0]!.lines.find((line) => line.kind !== 'category')!.text], [1, '12 V supply', 'On connector P102']);
   });
 
   it('should read "Capteur" on both boxes of P201 and P301, told apart by "On connector P201" and "On connector P301", when `outside P201 "Capteur"` and `outside P301 "Capteur"` are written with their `connector` lines `in` in complex_hierarchy · REQ-VUE-374g', async () => {
@@ -96,7 +96,7 @@ describe('see the board and its outside', () => {
 
     const level = await boardLevelOf(await editedBoard('complex_hierarchy', (draft) => `${draft}${text}`));
 
-    assert.deepEqual(level.outside.map((box) => [box.name, box.lines[0]!.text]), [['Capteur', 'On connector P201'], ['Capteur', 'On connector P301']]);
+    assert.deepEqual(level.outside.map((box) => [box.name, box.lines.find((line) => line.kind !== 'category')!.text]), [['Capteur', 'On connector P201'], ['Capteur', 'On connector P301']]);
   });
 
   it('should draw no outside box for J1 · DB9-FEMAL when pic_programmer is opened with no `connector` line · REQ-VUE-aqsf', async () => {

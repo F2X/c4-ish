@@ -7,7 +7,7 @@ export type { DetailLine };
 
 export interface BlockLine {
   readonly text: string;
-  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'origin';
+  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'origin';
   readonly pictogram?: string;
 }
 
@@ -221,7 +221,7 @@ function blockLines(block: Block, originLine?: string): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'small' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
+  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
 }
 
 const widthOf = (name: string, lines: readonly BlockLine[]) => Math.max(170, name.length * 8 + 40, ...lines.map((line) => line.text.length * 6.5 + 20));
@@ -570,7 +570,7 @@ const BOARD_LEVEL_TITLE = 'The board and its outside';
 const OUTSIDE_TAG = '┄ Outside the board';
 
 const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
-const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: `On connector ${box.reference}`, kind: 'role' }, { text: OUTSIDE_TAG, kind: 'small' }, ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
+const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, { text: `On connector ${box.reference}`, kind: 'role' }, ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
 
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
 const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';

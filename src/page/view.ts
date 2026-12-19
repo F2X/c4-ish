@@ -1,4 +1,4 @@
-import type { PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside } from '../command/layout.ts';
+import type { BlockLine, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside } from '../command/layout.ts';
 import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 
 interface View {
@@ -114,21 +114,29 @@ const drawnLevel = (placed: PlacedLevel) => (showsOrigin && placed.withOrigin ? 
 
 const PICTOGRAM_SIZE = 14;
 
+const BOX_PADDING = 12;
+const BAR_WIDTH = 8;
+
 function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
-  const y = placedBlock.y - placedBlock.height / 2;
-  const heading = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
-  heading.textContent = title;
-  group.append(heading);
-  placedBlock.lines.forEach((line, index) => {
-    const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: `block-line is-${line.kind}`, 'text-anchor': 'middle' });
+  const top = placedBlock.y - placedBlock.height / 2;
+  const left = placedBlock.x - placedBlock.width / 2 + BOX_PADDING + (placedBlock.shape.hasBar ? BAR_WIDTH : 0);
+  const headers = placedBlock.lines.filter((line) => line.kind === 'category');
+  const body = placedBlock.lines.filter((line) => line.kind !== 'category');
+  const drawLine = (line: BlockLine, y: number) => {
+    const text = svg('text', { x: left + (line.pictogram === undefined ? 0 : PICTOGRAM_SIZE + 4), y, class: `block-line is-${line.kind}` });
     text.textContent = line.text;
     group.append(text);
     if (line.pictogram !== undefined) {
-      const icon = svg('svg', { x: placedBlock.x - line.text.length * 3.3 - PICTOGRAM_SIZE - 6, y: y + 40 + index * 14 - 11, width: PICTOGRAM_SIZE, height: PICTOGRAM_SIZE, class: 'pictogram' });
+      const icon = svg('svg', { x: left, y: y - 11, width: PICTOGRAM_SIZE, height: PICTOGRAM_SIZE, class: 'pictogram' });
       icon.append(svg('use', { href: `#i-${line.pictogram}` }));
       group.append(icon);
     }
-  });
+  };
+  headers.forEach((line, index) => drawLine(line, top + 20 + index * 14));
+  const heading = svg('text', { x: left, y: top + 22 + headers.length * 14, class: 'block-name' });
+  heading.textContent = title;
+  group.append(heading);
+  body.forEach((line, index) => drawLine(line, top + 40 + (headers.length + index) * 14));
 }
 
 const outsideKey = (reference: string) => `outside\u0000${reference}`;
