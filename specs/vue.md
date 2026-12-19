@@ -2525,3 +2525,28 @@ enters from above the frame; the commands `PIEZO_IN` and the outputs `PIEZO_OUT`
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-ygs9] | |
 | [REQ-VUE-7xp9] | |
+
+## Case: see where each part of a box comes from
+
+Looks like: [Level 2, origin shown](assets/proto-level-2-origin-shown.png) and
+[Read or written](assets/proto-read-or-written.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with its blocks written, and turns on "Show origin". Each box gains
+a last line: "Régulateur 5 V" reads `Name: ▲ written · Role: ▲ written · Components: ■ read · Supply: ■ read`, the
+outside box "Alimentation 12 V" reads `Name: ▲ written · Connector: ■ read`. In the exchanges table, the row of `VCC`
+reads "Source: ■ read (power output pin of U101)", and the row of `+12V`, declared in the text, "Source: ▲ written".
+A block still marked "Proposed" shows "◇ drafted" for what the tool wrote. When the page opens, the switch is off.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-tct1 Each level has a switch "Show origin", off when the page opens. | |
+| REQ-VUE-6sbq With the switch on, each block box gains a last line giving the origin of each of its parts: name, role, category, components and supply. | |
+| REQ-VUE-62db With the switch on, each outside box gives the origin of its name and of its connector. | |
+| REQ-VUE-ydww An origin is shown as a word with a pictogram of its own shape, never by colour alone: "■ read", "▲ written", "◇ drafted". | |
+| REQ-VUE-71q4 With the switch on, the exchanges table has a column "Origin" giving the origin of the source and of the receivers of each row. | |
+| [REQ-VUE-391a] | |
+| [REQ-VUE-ab79] | |
+| [REQ-VUE-ygs9] | |
+
+Question: Should the blocks text be able to mark a line as an assumption, shown "? assumption" in a dashed frame? The
+prototype shows some (−5 V on `U102`), and the tool cannot guess them.
