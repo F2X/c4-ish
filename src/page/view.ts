@@ -118,7 +118,7 @@ function outsideLink(link: PlacedLink): SVGGElement {
     ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
     ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
   };
-  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke}`, ...ends }));
+  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
   const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
   if (middle) {
     const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
@@ -163,7 +163,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     group.append(title);
     for (const line of rail.lines) {
       const d = pathOf(line.points) + (line.end ? ` L${line.end[0]},${line.end[1]}` : '');
-      group.append(svg('path', { d, class: 'supply-line', ...(line.isSource ? {} : { 'marker-end': 'url(#supply-arrow)' }) }));
+      group.append(svg('path', { d, class: 'supply-line', ...(!line.isSource && rail.arrowheads.includes(line.block) ? { 'marker-end': 'url(#supply-arrow)' } : {}) }));
     }
     group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
     for (const branch of rail.branches) group.append(svg('circle', { cx: branch.point[0], cy: branch.point[1], r: 4.5, class: 'branch-dot' }));
@@ -187,7 +187,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
       ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke}`, ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
       const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
@@ -299,6 +299,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
+  if (placed && placed.outsideExchanges.length > 0) canvas.append(outsideExchangesTable(placed));
   main.append(canvas);
   const side = element('aside');
   const selection = placed && boardSelectionPanel(placed);
@@ -445,11 +446,25 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
   const table = element('table', undefined, 'exchanges');
   table.append(element('caption', 'Exchanges at this level'));
   const head = element('tr');
-  head.append(element('th', 'Between'), element('th', 'Exchanged'));
+  head.append(element('th', 'Between'), element('th', 'Exchanged'), element('th', 'Kind'));
   table.append(head);
   for (const row of placed.exchanges) {
     const line = element('tr');
-    line.append(element('td', row.between), element('td', row.exchanged));
+    line.append(element('td', row.between), element('td', row.exchanged), element('td', row.kind));
+    table.append(line);
+  }
+  return table;
+}
+
+function outsideExchangesTable(placed: PlacedLevel): HTMLElement {
+  const table = element('table', undefined, 'exchanges');
+  table.append(element('caption', 'Exchanges with the outside'));
+  const head = element('tr');
+  head.append(element('th', 'From'), element('th', 'To'), element('th', 'Signal'), element('th', 'Direction'), element('th', 'Kind'));
+  table.append(head);
+  for (const row of placed.outsideExchanges) {
+    const line = element('tr');
+    line.append(element('td', row.from), element('td', row.to), element('td', row.signal), element('td', row.direction), element('td', row.kind));
     table.append(line);
   }
   return table;

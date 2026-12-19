@@ -56,9 +56,9 @@ describe('see the board and its outside', () => {
 
     const link = (reference: string) => level.links.find((candidate) => candidate.outside === reference)!;
 
-    assert.equal(link('P102').text, '12Vext · power');
+    assert.equal(link('P102').text, '12Vext · power · in');
     assert.deepEqual(link('P102').arrowheads, ['Complex hierarchy: demo']);
-    assert.equal(link('P202').text, 'PIEZO_OUT · signal');
+    assert.equal(link('P202').text, 'PIEZO_OUT · signal · out');
     assert.deepEqual(link('P202').arrowheads, [outsideOf(level, 'P202').name]);
     assert.equal(level.links.length, 6);
     assert.ok(level.links.every((candidate) => !/GND/.test(candidate.text)));

@@ -62,8 +62,8 @@ describe('tell a rail from a signal by its stroke', () => {
     const power = level.links.find((candidate) => candidate.outside === 'P102')!;
     const signal = level.links.find((candidate) => candidate.outside === 'P202')!;
 
-    assert.equal(power.text, '12Vext · power');
-    assert.equal(signal.text, 'PIEZO_OUT · signal');
+    assert.equal(power.text, '12Vext · power · in');
+    assert.equal(signal.text, 'PIEZO_OUT · signal · out');
   });
 
   it('should draw the rail VCC from U3 · 7805 thick and the links pic_sockets — U2 · 74HC125 and U2 · 74HC125 — J1 · DB9-FEMAL thin when pic_programmer is opened · REQ-VUE-4d8c', async () => {
