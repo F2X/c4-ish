@@ -2108,8 +2108,9 @@ An electronics engineer opens the KiCad demo `complex_hierarchy`. Among the boxe
 a signal stage. She writes `category power` under the block of `U101`, and `category signal` under the sheet
 `ampli_ht_vertical`: each box shows its category as a word and a pictogram. A line `category filter`, which
 is not in the list, is ignored with a warning that gives the allowed words. A block with no category shows
-none. The list, decided by the PM on 2026-12-18: `power` shows "⚡ Power supply", `signal` shows "〰️ Signal
-processing", `drive` shows "💪 Power stage", `interface` shows "🔌 Interface".
+none. The list, decided by the PM on 2026-12-18: `power` shows "Power supply", `signal` shows "Signal processing",
+`drive` shows "Power stage", `interface` shows "Interface"; their pictograms, changed by the PM on 2026-12-19
+(case "tell a category by its shape"), are drawn in one colour: a lightning bolt, a wave ∿, a triangle ▷ and a plug.
 
 | Rule | Priority |
 |---|---|
@@ -2446,3 +2447,28 @@ sit there instead. On `pic_programmer`, the 50 components of the root sheet give
 | [REQ-VUE-w3a8] | |
 | [REQ-VUE-d8dv] | |
 | [REQ-VUE-g46d] | |
+
+## Case: tell a category by its shape
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. She writes `category power` under the block of
+`U101`, the 5 V regulator, and `category signal` under the sheet `ampli_ht_vertical`. At a glance, before reading
+any text, she tells the supply from the signal stage: the box of `U101` has a thick bar on its left edge, the box of
+`ampli_ht_vertical` a plain thin border. A block with `category drive` has a very thick border, a block with
+`category interface` rounded corners, and a block with no category a plain thin border. The shape adds to the word
+and the pictogram, never replaces them, and reads without colour. A legend on the page shows each shape with its word
+and pictogram, and the dashed box "Outside the board". In the fixed test set, no blocks text holds a `category`
+line: the shapes appear only once the user writes one.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ptxt The box of a block with the category `power` has a thick bar on its left edge. | |
+| REQ-VUE-22kc The box of a block with the category `drive` has a very thick border all around. | |
+| REQ-VUE-9rwf The box of a block with the category `interface` has rounded corners. | |
+| REQ-VUE-e6f4 The box of a block with the category `signal`, or with no category, has a thin border and square corners. | |
+| REQ-VUE-x6z3 The page shows a legend: each category shape with its word and pictogram, and the dashed box "Outside the board". | |
+| REQ-VUE-f7y3 The four category pictograms are drawn in one colour: a lightning bolt for `power`, a wave ∿ for `signal`, a triangle ▷ for `drive`, a plug for `interface`. | |
+| [REQ-VUE-1b37] | |
+| [REQ-VUE-tjs1] | |
+| [REQ-VUE-gerw] | |
