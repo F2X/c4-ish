@@ -82,8 +82,10 @@ function arrowHead(): SVGDefsElement {
   return defs;
 }
 
+const shapesTemplate = document.getElementById('c4-ish-shapes') as HTMLTemplateElement;
+
 function shapes(): { readonly sprite: Node; readonly legend: Node } {
-  const parts = (document.getElementById('c4-ish-shapes') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+  const parts = shapesTemplate.content.cloneNode(true) as DocumentFragment;
   return { sprite: parts.querySelector('svg.sprite')!, legend: parts.querySelector('.legend')! };
 }
 
