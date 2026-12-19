@@ -2620,7 +2620,7 @@ so they do not share a line.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals counted. | |
-| REQ-VUE-j8zd Two connectors carry the same signals only when they are on the same nets: two unnamed signals counted alike are not the same signals. | |
+| REQ-VUE-j8zd Two connectors carry the same signals when they carry the same names; unnamed signals are the same only when they are on the same nets. | |
 | [REQ-VUE-8txh] | |
 | [REQ-VUE-hra2] | |
 | [REQ-VUE-rmez] | |
@@ -2748,3 +2748,53 @@ block that holds `P102`, the 12 V input connector, of value `CONN_2`. An empty n
 | REQ-VUE-h6wn An `outside` line with an empty name counts as no name, with a text warning giving its line number. | |
 | [REQ-VUE-374g] | |
 | [REQ-VUE-9jv5] | |
+
+## Case: the order of the outside boxes and of the first-level lines
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and writes `connector P201 in`, `connector P202 out`,
+`connector P301 in` and `connector P302 out`, the piezo inputs and outputs of the two amplifiers. Below the board
+frame, the boxes come from left to right as `P201`, `P202`, `P301`, `P302`, whatever the order of the blocks text.
+On the first level, "What comes in" reads "PIEZO_IN (P201, P301)" and "What goes out" "PIEZO_OUT (P202, P302)": with
+several lines in one column, they come in the natural order of their smallest reference.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-7ah0 The outside boxes above the board frame, those below it, and the lines of each first-level column come in the natural order of their smallest connector reference. | |
+| [REQ-VUE-n3pn] | |
+| [REQ-VUE-hra2] | |
+| [REQ-VUE-j8zd] | |
+
+## Case: many connectors and many signals
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `ecc83-pp` and writes `connector P1 in` to `connector P4 in` under the block that holds
+them. Each gets its own outside box, with no limit on their number: `P1`, `P2` and `P3` each read "1 unnamed",
+`P4` "2 unnamed". On `pic_programmer`, she writes `connector J1 both`, the DB9 serial connector: its link carries
+`PC-CLOCK-OUT`, `PC-DATA-IN`, `PC-DATA-OUT`, then "+1" for `VPP_ON`, then the count of its unnamed signals. The
+whole list is in the details of the link.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ebeg Each connector with a written direction gets its own outside box, with no limit on their number. | |
+| REQ-VUE-69wm A link carries the first 3 names of its signals in natural order, then "+N" for the other names, then the count of its unnamed signals. | |
+| [REQ-VUE-dea6] | |
+| [REQ-VUE-5pnh] | |
+| [REQ-VUE-ya6h] | |
+
+## Case: a long link label
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and goes into an amplifier, where the link between "Low-pass
+filter" and "Ungrouped" carries `Vpil_0_3,3V`, `PIEZO_IN` and 1 unnamed signal, under them "signal". When the label
+is longer than its link, it goes on several lines, broken between two names, never inside one: `Vpil_0_3,3V` is
+never shown as "Vpil_0_3…".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-a9xa A link label never cuts a name: when it is longer than its link, it goes on several lines, broken between names. | |
+| [REQ-VUE-69wm] | |
+| [REQ-VUE-6yzw] | |
