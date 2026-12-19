@@ -1,4 +1,4 @@
-import type { BlockLine, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside } from '../command/layout.ts';
+import type { BlockLine, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside } from '../command/layout.ts';
 import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 
 interface View {
@@ -147,12 +147,13 @@ const LABEL_LINE_HEIGHT = 13;
 
 const LABEL_CHARACTER_WIDTH = 6.6;
 
-function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string): SVGGElement {
+function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string, area?: PlacedArea): SVGGElement {
   const rows = [...lines.map((text) => ({ text, kind: 'names' })), { text: kindLine, kind: 'kind' }];
   const top = middle[1] + 4 - ((rows.length - 1) * LABEL_LINE_HEIGHT) / 2;
   const width = Math.max(...rows.map((row) => row.text.length)) * LABEL_CHARACTER_WIDTH + 8;
   const group = svg('g', {});
-  group.append(svg('rect', { x: middle[0] - width / 2, y: top - LABEL_LINE_HEIGHT + 1, width, height: rows.length * LABEL_LINE_HEIGHT + 4, rx: 3, class: 'label-background' }));
+  const background = area ?? { x: middle[0], y: top - LABEL_LINE_HEIGHT + 1 + (rows.length * LABEL_LINE_HEIGHT + 4) / 2, width, height: rows.length * LABEL_LINE_HEIGHT + 4 };
+  group.append(svg('rect', { x: background.x - background.width / 2, y: background.y - background.height / 2, width: background.width, height: background.height, rx: 3, class: 'label-background' }));
   const label = svg('text', { x: middle[0], y: top, class: 'link-label', 'text-anchor': 'middle' });
   rows.forEach((line, index) => {
     const row = svg('tspan', { x: middle[0], dy: index === 0 ? 0 : LABEL_LINE_HEIGHT, class: `link-${line.kind}` });
@@ -174,7 +175,7 @@ function outsideLink(link: PlacedLink): SVGGElement {
   group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
   const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
   if (middle) {
-    group.append(linkLabel(middle, link.lines, link.kindLine));
+    group.append(linkLabel(middle, link.lines, link.kindLine, link.labelBox));
   }
   asButton(group, `Link ${link.blocks.join(' – ')}: ${link.text}`, () => {
     selected = selected === key ? undefined : key;
@@ -245,7 +246,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
-      group.append(linkLabel(middle, placedLink.lines, placedLink.kindLine));
+      group.append(linkLabel(middle, placedLink.lines, placedLink.kindLine, placedLink.labelBox));
     }
     asButton(group, `Link ${link.blocks.join(' – ')}: ${placedLink.text}`, () => {
       selected = selected === linkKey(link) ? undefined : linkKey(link);

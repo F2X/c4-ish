@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { PlacedLevel, PlacedLink } from '../../src/command/layout.ts';
+import type { PlacedArea, PlacedLevel, PlacedLink } from '../../src/command/layout.ts';
 import { startProject } from '../../src/command/project-folder.ts';
 import { copyFixture } from '../support/kicad-edit.ts';
 import { LIVING_DOC_PIC_PROGRAMMER_TEXT } from '../support/living-doc-text.ts';
@@ -20,14 +20,7 @@ const boxesOf = (level: PlacedLevel) => [
   ...level.blocks.map((box) => ({ name: box.name, area: areaOf(box) })),
   ...level.outside.map((box) => ({ name: box.reference, area: areaOf(box) })),
 ];
-interface PlacedBox {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-const areaOf = (box: PlacedBox): Area => ({ left: box.x - box.width / 2, right: box.x + box.width / 2, top: box.y - box.height / 2, bottom: box.y + box.height / 2 });
+const areaOf = (box: PlacedArea): Area => ({ left: box.x - box.width / 2, right: box.x + box.width / 2, top: box.y - box.height / 2, bottom: box.y + box.height / 2 });
 const overlaps = (a: Area, b: Area) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 const shrunk = (area: Area, by: number): Area => ({ left: area.left + by, right: area.right - by, top: area.top + by, bottom: area.bottom - by });
 const segmentArea = (from: readonly [number, number], to: readonly [number, number]): Area => ({ left: Math.min(from[0], to[0]), right: Math.max(from[0], to[0]), top: Math.min(from[1], to[1]), bottom: Math.max(from[1], to[1]) });
@@ -43,7 +36,7 @@ const linesUnderBlocks = (level: PlacedLevel) =>
 const labelsUnderBlocks = (level: PlacedLevel) =>
   level.links.flatMap((link) =>
     boxesOf(level)
-      .filter((box) => overlaps(areaOf((link as unknown as { labelBox: PlacedBox }).labelBox), box.area))
+      .filter((box) => overlaps(areaOf(link.labelBox!), box.area))
       .map((box) => `"${link.lines.join(' ')}" under ${box.name}`),
   );
 

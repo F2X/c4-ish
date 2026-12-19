@@ -46,7 +46,15 @@ export interface PlacedLink {
   readonly lines: readonly string[];
   readonly kindLine: string;
   readonly label?: readonly [number, number];
+  readonly labelBox?: PlacedArea;
   readonly outside?: string;
+}
+
+export interface PlacedArea {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 export interface PlacedOutside extends PlacedBlock {
@@ -458,6 +466,74 @@ function squaredBetween(from: Box, to: Box, hints: readonly Point[] = []): Point
   return asCurve([at(start, first), at(middle, first), at(middle, last), at(end, last)]);
 }
 
+const LABEL_BOX_CHARACTER = 6.6;
+const LABEL_ROW = 13;
+const LANE_GAP = 16;
+const LANE_STEP = 4;
+const LEG_SPACING = 14;
+
+function labelBoxOf(middle: Point, lines: readonly string[], kindLine: string): Box {
+  const rows = [...lines, kindLine];
+  const width = Math.max(...rows.map((row) => row.length)) * LABEL_BOX_CHARACTER + 8;
+  const height = rows.length * LABEL_ROW + 4;
+  const top = middle[1] + 4 - ((rows.length - 1) * LABEL_ROW) / 2 - LABEL_ROW + 1;
+  return { x: middle[0], y: top + height / 2, width, height };
+}
+
+const overlapsBox = (a: Box, b: Box) => Math.abs(a.x - b.x) < (a.width + b.width) / 2 && Math.abs(a.y - b.y) < (a.height + b.height) / 2;
+const shrunk = (box: Box, by: number): Box => ({ ...box, width: Math.max(0, box.width - 2 * by), height: Math.max(0, box.height - 2 * by) });
+
+function crossesBox(from: Point, to: Point, box: Box): boolean {
+  const [[x0, x1], [y0, y1]] = [spanOf(box, 0), spanOf(box, 1)];
+  return Math.min(from[0], to[0]) <= x1 && Math.max(from[0], to[0]) >= x0 && Math.min(from[1], to[1]) <= y1 && Math.max(from[1], to[1]) >= y0;
+}
+
+interface Route {
+  readonly points: Point[];
+  readonly lines: string[];
+  readonly label?: Point;
+  readonly labelBox?: Box;
+}
+
+interface RouteContext {
+  readonly boxes: readonly (Box & { readonly name: string })[];
+  readonly labels: Box[];
+  readonly legs: Map<string, number>;
+}
+
+function routeOf(context: RouteContext, ends: readonly [string, string], parts: readonly string[], kindLine: string, from: Box, to: Box, hinted: readonly Point[]): Route {
+  const routed = (points: Point[]): Route => {
+    const label = middleOf(points);
+    const lines = wrapLabel(parts, lengthOf(points));
+    return { points, lines, ...(label ? { label, labelBox: labelBoxOf(label, lines, kindLine) } : {}) };
+  };
+  const others = context.boxes.filter((box) => !ends.includes(box.name)).map((box) => shrunk(box, 1));
+  const isClear = (route: Route, labels: readonly Box[]) =>
+    !route.points.some((point, index) => index > 0 && others.some((box) => crossesBox(route.points[index - 1]!, point, box))) &&
+    (route.labelBox === undefined || ![...context.boxes, ...labels].some((box) => overlapsBox(route.labelBox!, box)));
+  const direct = routed(squaredBetween(from, to, hinted));
+  if (isClear(direct, [])) return keep(context, direct);
+  const legOf = (name: string, box: Box, toward: number) => {
+    const uses = context.legs.get(name) ?? 0;
+    return box.x + Math.sign(toward - box.x || 1) * (box.width / 4 + uses * LEG_SPACING);
+  };
+  const [fromX, toX] = [legOf(ends[0], from, to.x), legOf(ends[1], to, from.x)];
+  const [fromTop, toTop] = [from.y - from.height / 2, to.y - to.height / 2];
+  for (let lane = Math.min(fromTop, toTop) - LANE_GAP; lane > 0; lane -= LANE_STEP) {
+    const route = routed(asCurve([[fromX, fromTop], [fromX, lane], [toX, lane], [toX, toTop]]));
+    if (route.labelBox !== undefined && route.labelBox.y - route.labelBox.height / 2 < 0) break;
+    if (!isClear(route, context.labels)) continue;
+    ends.forEach((name) => context.legs.set(name, (context.legs.get(name) ?? 0) + 1));
+    return keep(context, route);
+  }
+  return keep(context, direct);
+}
+
+function keep(context: RouteContext, route: Route): Route {
+  if (route.labelBox) context.labels.push(route.labelBox);
+  return route;
+}
+
 function withArrow(points: readonly Point[]): { readonly points: Point[]; readonly end: Point } {
   const end = points.at(-1)!;
   const before = points.at(-4) ?? points[0]!;
@@ -563,12 +639,13 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
   });
   const edges = json.edges ?? [];
   const boxOf = (name: string): Box => blocks.find((block) => block.name === name)!;
+  const placedOutsideBoxes = outsides.map((_, position) => geometryOf(`o${position}`));
+  const routes: RouteContext = { boxes: [...blocks.map((block) => ({ ...block })), ...outsides.map(({ name }, position) => ({ ...placedOutsideBoxes[position]!, name }))], labels: [], legs: new Map() };
   const links = edges.slice(0, level.links.length).map(
     (edge, position): PlacedLink => {
       const [fromName, toName] = level.links[position]!.blocks;
-      const points = squaredBetween(boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
-      const label = middleOf(points);
-      return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines: wrapLabel(signalNameParts(level.links[position]!), lengthOf(points)), kindLine: kindLineOf('signal'), points, ...(label ? { label } : {}) };
+      const { points, lines, label, labelBox } = routeOf(routes, [fromName, toName], signalNameParts(level.links[position]!), kindLineOf('signal'), boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
+      return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines, kindLine: kindLineOf('signal'), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
@@ -651,11 +728,10 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     return { name, lines, details: [], originLine: outsideOriginLine(box), shape: PLAIN_SHAPE, x, y, width: boxWidth, height: boxHeight, reference: box.reference, direction: box.direction };
   });
   const outsideLinks = outsides.map(({ box, name }, position): PlacedLink => {
-    const points = squaredBetween(placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
-    const label = middleOf(points);
     const kind: Kind = board !== undefined && isPowerEntry(board, box) ? 'power' : 'signal';
+    const { points, lines, label, labelBox } = routeOf(routes, [name, box.holder!], signalNameParts(box), kindLineOf(kind, box.direction), placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
+    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines, kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
   });
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
