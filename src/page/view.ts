@@ -184,7 +184,7 @@ function outsideBox(box: PlacedOutside): SVGGElement {
 function boardFrame(frame: PlacedFrame): SVGGElement {
   const group = svg('g', { class: 'board-frame' });
   group.append(svg('rect', { x: frame.x - frame.width / 2, y: frame.y - frame.height / 2, width: frame.width, height: frame.height, rx: 12 }));
-  const title = svg('text', { x: frame.x - frame.width / 2 + 14, y: frame.y - frame.height / 2 + 24, class: 'frame-title' });
+  const title = svg('text', { x: frame.x, y: frame.y - frame.height / 2 + 20, class: 'frame-title' });
   title.textContent = `▭ Board frame · ${frame.title}`;
   group.append(title);
   return group;
