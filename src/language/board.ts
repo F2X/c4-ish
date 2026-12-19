@@ -335,6 +335,7 @@ class SheetReader {
   readonly #declared: DeclaredSupply[] = [];
   connectors: ReadonlyMap<string, Connector['direction']> = new Map();
   splits: readonly DesignatedBlock[] = [];
+  rootProposal: Level | undefined;
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
   readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly names: readonly string[] }[]>();
@@ -716,6 +717,11 @@ class SheetReader {
     if (sheetBlocks.length === 0) return this.#levelOf(path, [], []);
     const outside = this.ownComponents(schematic, instancePath);
     if (outside.length === 0) return this.#levelOf(path, sheetBlocks, this.#placeNotes(schematic, instancePath, []).sheetNotes);
+    if (path.length === 1) {
+      const proposal = this.proposal(schematic, instancePath, path, text);
+      this.rootProposal = proposal;
+      return this.#levelOf(path, [...sheetBlocks, ...proposal.blocks], proposal.sheetNotes);
+    }
     return this.#levelOf(path, [...sheetBlocks, this.block(OUTSIDE_SUB_SHEETS, outside, this.proposal(schematic, instancePath, [...path, OUTSIDE_SUB_SHEETS], text))], []);
   }
 }
@@ -786,13 +792,13 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   reader.connectors = new Map((designated ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
   const sheets = withRailSources(reader.level(schematic, `/${schematic.uuid}`, [name], text));
   const root = sheets.blocks.length > 0 ? sheets : withRailSources(reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text));
-  const proposal = root === sheets ? root.blocks.find((block) => block.name === OUTSIDE_SUB_SHEETS)?.inside : root;
+  const proposal = root === sheets ? reader.rootProposal : root;
   const everyBlock = (level: Level): Block[] => level.blocks.flatMap((block) => [block, ...(block.inside ? everyBlock(block.inside) : [])]);
   const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.role !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
-  const holders = [...root.blocks.filter((block) => block.name !== OUTSIDE_SUB_SHEETS), ...(proposal && proposal !== root ? proposal.blocks : [])];
+  const holders = root.blocks;
   return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
