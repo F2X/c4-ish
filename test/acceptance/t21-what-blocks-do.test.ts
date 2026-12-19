@@ -32,10 +32,11 @@ const levelAt = (levels: readonly PlacedLevel[], last: string) => levels.find((l
 const componentCount = /^\d+ components?$/;
 
 describe('T21 · read what the board and each block do', () => {
-  it('should show "Purpose not written: add the line `purpose <sentence>` to the blocks text" when the blocks text of complex_hierarchy has no purpose line · REQ-VUE-645q', async () => {
+  it('should show "Purpose not written: add the line `purpose <sentence>` to the blocks text" once, under the title, and no purpose line in the board box, when the blocks text of complex_hierarchy has no purpose line · REQ-VUE-645q', async () => {
     const levels = await openedWith((text) => text);
 
     for (const level of levels) assert.equal(level.purpose.text, 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text');
+    assert.deepEqual(levels[0]!.blocks.map((block) => block.lines.map((line) => line.text)), [['68 components']]);
   });
 
   it('should show "Role not written" in the box of U102 · ICL7660 and write no role line when complex_hierarchy is opened · REQ-VUE-297k', async () => {

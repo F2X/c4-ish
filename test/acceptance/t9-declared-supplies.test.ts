@@ -19,20 +19,22 @@ async function withSupplies(...declarations: readonly (readonly [block: string, 
 }
 
 describe('T9 · declare where a supply comes from', () => {
-  it('should draw one "Declared" rail VPP from U4 · LT1373 reaching U2 · 74HC125 and "Ungrouped" when VPP is declared on the block of U4 · REQ-VUE-ygs9', async () => {
+  it('should draw one rail VPP from U4 · LT1373 reaching U2 · 74HC125 and "Ungrouped", marked "Declared" when "Show origin" is on, when VPP is declared on the block of U4 · REQ-VUE-ygs9', async () => {
     const board = await withSupplies(['U4 · LT1373', 'VPP']);
 
-    const rails = await railsAt(board, 'pic_programmer', 'VPP');
+    const [rails, withOrigin] = [await railsAt(board, 'pic_programmer', 'VPP'), await railsAt(board, 'pic_programmer', 'VPP', true)];
 
-    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: 'VPP · power · Declared', sources: ['U4 · LT1373'], receivers: ['U2 · 74HC125', 'Ungrouped'] }]);
+    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: 'VPP · power', sources: ['U4 · LT1373'], receivers: ['U2 · 74HC125', 'Ungrouped'] }]);
+    assert.deepEqual(withOrigin.map(({ text }) => text), ['VPP · power · Declared']);
   });
 
-  it('should draw a "Declared" rail VCC_PIC from U2 · 74HC125 reaching pic_sockets, D12 · YELLOW-LED and Ungrouped at the root when VCC_PIC is declared on the block of U2 · REQ-VUE-ygs9', async () => {
+  it('should draw a rail VCC_PIC from U2 · 74HC125 reaching pic_sockets, D12 · YELLOW-LED and Ungrouped at the root, marked "Declared" when "Show origin" is on, when VCC_PIC is declared on the block of U2 · REQ-VUE-ygs9', async () => {
     const board = await withSupplies(['U2 · 74HC125', 'VCC_PIC']);
 
-    const rails = await railsAt(board, 'pic_programmer', 'VCC_PIC');
+    const [rails, withOrigin] = [await railsAt(board, 'pic_programmer', 'VCC_PIC'), await railsAt(board, 'pic_programmer', 'VCC_PIC', true)];
 
-    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: 'VCC_PIC · power · Declared', sources: ['U2 · 74HC125'], receivers: ['pic_sockets', 'D12 · YELLOW-LED', 'Ungrouped'] }]);
+    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: 'VCC_PIC · power', sources: ['U2 · 74HC125'], receivers: ['pic_sockets', 'D12 · YELLOW-LED', 'Ungrouped'] }]);
+    assert.deepEqual(withOrigin.map(({ text }) => text), ['VCC_PIC · power · Declared']);
   });
 
   it('should draw no rail and warn "Supply not found in this block" when VPP is declared on the block of U3, which has no pin on it · REQ-VUE-y6tz', async () => {

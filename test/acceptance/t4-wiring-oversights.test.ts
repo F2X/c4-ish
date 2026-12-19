@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { openProject } from '../../src/command/project-folder.ts';
 import { type Board, openBlock } from '../../src/language/board.ts';
 import { writeProject } from '../support/kicad-schematic.ts';
+import { PROTOTYPE_TEXT } from '../support/prototype-text.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
@@ -185,11 +186,11 @@ describe('spot wiring oversights', () => {
     assert.deepEqual(lines.map((line) => [line.check, line.text]), [['Unconnected pin', 'Unconnected pin: R1 has 1 pin left unconnected']]);
     assert.deepEqual(chosen.path, ['board', 'Sensor']);
   });
-  it("should say \"Unconnected pin: none found\" in one line when the check of ecc83-pp ran and found every pin wired or marked no connect · REQ-VUE-ed3b", async () => {
-    const board = await openProject(fixture('ecc83'), 'ecc83-pp');
+  it("should say \"3 checks found nothing: Unconnected, Unconnected pin, No power\" in one line when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-ed3b", async () => {
+    const board = await openProject(fixture('complex_hierarchy'), undefined, PROTOTYPE_TEXT);
 
-    const lines = board.summary.filter((line) => line.check === 'Unconnected pin');
+    const lines = board.summary.filter((line) => line.text.includes('found nothing') || line.text.includes('none found'));
 
-    assert.deepEqual(lines.map((line) => line.text), ['Unconnected pin: none found']);
+    assert.deepEqual(lines.map((line) => line.text), ['3 checks found nothing: Unconnected, Unconnected pin, No power']);
   });
 });

@@ -83,11 +83,11 @@ describe('see the board and its outside', () => {
     assert.deepEqual(board.outsideBoxes.map((box) => [box.reference, box.holder]), [['P201', 'ampli_ht_vertical'], ['P202', 'ampli_ht_vertical'], ['P301', 'ampli_ht_horizontal'], ['P302', 'ampli_ht_horizontal']]);
   });
 
-  it('should read `P102 · CONN_2` with the second line "On connector P102" and no invented name, then "12 V supply" with the same second line once `outside P102 "12 V supply"` is written, when `connector P102 in` is written in complex_hierarchy · REQ-VUE-374g', async () => {
+  it('should read `P102 · CONN_2` with no "On connector" line, its name starting with the reference, and no invented name, then "12 V supply" with the second line "On connector P102" once `outside P102 "12 V supply"` is written, when `connector P102 in` is written in complex_hierarchy · REQ-VUE-374g', async () => {
     const unnamed = await boardLevelOf(await editedBoard('complex_hierarchy', under(DIODE_BLOCK, 'connector P102 in')));
     const named = await boardLevelOf(await editedBoard('complex_hierarchy', (text) => under(DIODE_BLOCK, 'outside P102 "12 V supply"')(under(DIODE_BLOCK, 'connector P102 in')(text))));
 
-    assert.deepEqual([unnamed.outside.length, unnamed.outside[0]!.name, unnamed.outside[0]!.lines.find((line) => line.kind !== 'category')!.text], [1, 'P102 · CONN_2', 'On connector P102']);
+    assert.deepEqual([unnamed.outside.length, unnamed.outside[0]!.name, unnamed.outside[0]!.lines.filter((line) => line.kind !== 'category')], [1, 'P102 · CONN_2', []]);
     assert.deepEqual([named.outside.length, named.outside[0]!.name, named.outside[0]!.lines.find((line) => line.kind !== 'category')!.text], [1, '12 V supply', 'On connector P102']);
   });
 
