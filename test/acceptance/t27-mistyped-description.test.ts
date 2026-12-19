@@ -45,7 +45,10 @@ describe('T27 · be told a description line is mistyped', () => {
 
     const levels = await placedLevels(board);
 
-    assert.ok(boxOf(levels, 'U101 · 78L05').includes('⚡ Power supply'));
+    const box = boxOf(levels, 'U101 · 78L05');
+
+    assert.ok(box.includes('Power supply'));
+    assert.ok(!box.includes('⚡'));
     assert.deepEqual(board.textWarnings, [`Second category on line ${lineNumber(text, 'category signal')} for "U101 · 78L05", ignored`]);
   });
 

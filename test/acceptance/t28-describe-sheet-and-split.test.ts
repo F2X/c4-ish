@@ -22,7 +22,10 @@ describe('T28 · describe a sheet and its split', () => {
     const levels = await placedLevels(board);
 
     assert.deepEqual(board.textWarnings, []);
-    assert.ok(boxOf(levels, 'ampli_ht_vertical').includes('〰️ Signal processing'));
+    const box = boxOf(levels, 'ampli_ht_vertical');
+
+    assert.ok(box.includes('Signal processing'));
+    assert.ok(!box.includes('〰️'));
   });
 
   it('should give ampli_ht_vertical the role "Drives the vertical piezo" when it is written under its sheet block in complex_hierarchy · REQ-VUE-zv4b', async () => {
@@ -37,7 +40,10 @@ describe('T28 · describe a sheet and its split', () => {
     const levels = await placedLevels(board);
 
     assert.equal(openBlock(board.root, 'ampli_ht_horizontal').blocks.find((block) => block.name === 'Low-pass filter')?.role, 'Filters the command');
-    assert.ok(boxOf(levels, 'Low-pass filter', 'ampli_ht_horizontal').includes('〰️ Signal processing'));
+    const box = boxOf(levels, 'Low-pass filter', 'ampli_ht_horizontal');
+
+    assert.ok(box.includes('Signal processing'));
+    assert.ok(!box.includes('〰️'));
   });
 
   it('should draw the link of "Input" and "Low-pass filter" inside ampli_ht_horizontal with an arrowhead leaving "Input" when `connector P201 in` is written in the split · REQ-VUE-a2t8', async () => {
