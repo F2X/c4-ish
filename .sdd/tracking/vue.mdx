@@ -256,6 +256,21 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 Plan closed: 2026-12-19, every slice T1 to T50 coded and its demo reviewed, 330 tests pass, `check plan` and `check contract` 0 with no M, S or C rule left out of the plan (PM `Clos le plan`). Open, for later: the fact to verify on a component renumbered in place, and the questions on `feedback &lt;signal>` (L8) and on lines marked as an assumption (L9).
 
+Plan reopened: 2026-12-19, the PM asked to come as close as possible to the prototype's rendering (PM `rapproche toi le plus possible du rendu du proto`, then `ok`): 9 S rules in 4 new cases, slices T51–T54. Current slice: T51.
+
+| Slice | Test | State | Observed on |
+|---|---|---|---|
+| T51 | should draw power links, rails, their arrowheads and their branch points in orange, #b45f00 / #f0a83a · [REQ-VUE-hrba] | ⏳ Pending | user: the page's stylesheet |
+| T51 | should draw the rail HT and its branch points with the power stroke · [REQ-VUE-hrba] | ⏳ Pending | intermediate: the placed rails, drawn by the page |
+| T51 | should draw signal links and their arrowheads in blue, #0b5cad / #6db3f2 · [REQ-VUE-kjte] | ⏳ Pending | user: the page's stylesheet |
+| T51 | should colour the bar of a "Power supply" block and the legend strokes · [REQ-VUE-a01t] | ⏳ Pending | user: the page's stylesheet and legend |
+| T51 | should label the link from "Alimentation 12 V" with "12Vext" in bold and "power · in" under it · [REQ-VUE-kb3y] | ⏳ Pending | intermediate: the placed link's label lines, drawn by the page |
+| T52 | should write "Power supply" above "Régulateur 5 V", then "U101 · 78L05" in a fixed-width font, left-aligned · [REQ-VUE-1dzx] | ⏳ Pending | intermediate: the placed block's lines, and the stylesheet |
+| T52 | should start the outside box of P102 with "┄ Outside the board" · [REQ-VUE-nr1s] | ⏳ Pending | intermediate: the placed outside box's lines, and the stylesheet |
+| T53 | should draw the board frame dashed, its title centred · [REQ-VUE-f2nw] | ⏳ Pending | user: the page's stylesheet |
+| T54 | should draw every link in horizontal and vertical segments · [REQ-VUE-mqms] | ⏳ Pending | intermediate: the placed links' points, drawn by the page |
+| T54 | should draw HT, -VAA and +12V each as one horizontal line between the rows · [REQ-VUE-8s3e] | ⏳ Pending | intermediate: the placed rails, drawn by the page |
+
 Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: none (plan done).
 
 Slice mode: auto again for T40 to T50 (PM `passe en mode auto`, 2026-12-19): each slice is coded, its demo played and checked by the session, its choices logged below, and the PM reviews them once after T50. Before: slice mode auto (PM `passe en mode auto, et ok pour tout`, 2026-12-18). The slices are chained up to T38: each test list is taken as `ok pour tout`, each demo is played and checked by the session, its review skipped by the PM, and every choice the session made in the PM's place goes to "Slice choices, not reviewed" below, for one review at the end.
