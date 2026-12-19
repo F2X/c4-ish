@@ -251,7 +251,7 @@ function middleOf(points: readonly Point[]): Point | undefined {
   return [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
 }
 
-const BRANCH_DOT_AT = 0.2;
+const BRANCH_DOT_AT = 0.45;
 
 function along(points: readonly Point[]): [number, number] {
   const [p0, p1, p2, p3] = [points[0]!, points[1] ?? points[0]!, points[2] ?? points[0]!, points[3] ?? points[0]!];
