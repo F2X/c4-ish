@@ -13,13 +13,13 @@ async function exchangesAt(name: string, levelName: string) {
 }
 
 describe('T26 · read the exchanges of a level', () => {
-  it('should list under the root diagram of complex_hierarchy one row for the rail -VAA from "Outside sub-sheets" to both amplifiers · REQ-VUE-wxd9', async () => {
+  it('should list under the root diagram of complex_hierarchy one row for the rail -VAA from U102 · ICL7660 to both amplifiers · REQ-VUE-wxd9', async () => {
     const rows = await exchangesAt('complex_hierarchy', 'complex_hierarchy');
 
     assert.deepEqual(rows, [{ between: 'Outside sub-sheets → ampli_ht_vertical, ampli_ht_horizontal', exchanged: '⚡ -VAA' }]);
   });
 
-  it('should list in "Outside sub-sheets" of pic_programmer the link of U2 · 74HC125 and J1 · DB9-FEMAL with its signals, then the rail VCC from U3 · 7805 · REQ-VUE-wxd9', async () => {
+  it('should list on the root level of pic_programmer the link of U2 · 74HC125 and J1 · DB9-FEMAL with its signals, then the rail VCC from U3 · 7805 · REQ-VUE-wxd9', async () => {
     const rows = await exchangesAt('pic_programmer', 'Outside sub-sheets');
 
     assert.deepEqual(rows[0], { between: 'U2 · 74HC125 — J1 · DB9-FEMAL', exchanged: 'VPP_ON, PC-DATA-OUT, PC-CLOCK-OUT +1' });

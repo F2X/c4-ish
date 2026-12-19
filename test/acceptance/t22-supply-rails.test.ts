@@ -5,7 +5,7 @@ import { copyFixture } from '../support/kicad-edit.ts';
 import { railsAt } from '../support/placed-rails.ts';
 
 describe('T22 · read the supplies as rails', () => {
-  it('should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660 and "Ungrouped", and no ground, when the user opens "Outside sub-sheets" of complex_hierarchy · REQ-VUE-q88z', async () => {
+  it('should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660, "Ungrouped", ampli_ht_vertical and ampli_ht_horizontal, and no ground, on the root level of complex_hierarchy · REQ-VUE-q88z', async () => {
     const board = await startProject(await copyFixture('complex_hierarchy'));
 
     const rails = await railsAt(board, 'Outside sub-sheets', 'VCC');

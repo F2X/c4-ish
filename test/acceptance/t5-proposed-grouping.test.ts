@@ -84,7 +84,7 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(board.root.blocks.map((block) => block.components.length), [60, 60, 60, 60, 60]);
     assert.deepEqual(board.root.blocks.map((block) => referencesOf(board.root, block.name).filter((reference) => reference.startsWith('U'))), [['U1'], ['U2'], ['U3'], ['U4'], ['U5']]);
   });
-  it("should give the serial connector J1 · DB9-FEMAL its own block, linked to U2 · 74HC125 by PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT and VPP_ON, when the user opens \"Outside sub-sheets\" of pic_programmer, which has no blocks text · REQ-VUE-dhm0", async () => {
+  it("should give the serial connector J1 · DB9-FEMAL its own block, linked to U2 · 74HC125 by PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT and VPP_ON, on the root level of pic_programmer, which has no blocks text · REQ-VUE-dhm0", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const outside = openBlock(board.root, 'Outside sub-sheets');
@@ -143,7 +143,7 @@ describe('receive a proposed grouping', () => {
     assert.ok(referencesOf(reopened.root, 'Q1 · BC547').includes('R1'));
     assert.ok((await ungroupedLines(reopened)).includes('Power only (5)'));
   });
-  it("should draw \"Power only (3)\" on the \"Ungrouped\" block when the user opens \"Outside sub-sheets\" of pic_programmer, where C1, C3 and JP1 touch only power nets or ground · REQ-VUE-ysd7", async () => {
+  it("should draw \"Power only (3)\" on the \"Ungrouped\" block on the root level of pic_programmer, where C1, C3 and JP1 touch only power nets or ground · REQ-VUE-ysd7", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const lines = await ungroupedLines(board);
@@ -187,7 +187,7 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(sockets.blocks, []);
     assert.equal(board.root.blocks.find((block) => block.name === 'pic_sockets')?.components.length, 7);
   });
-  it("should propose a grouping of its components marked \"Proposed\" when the user opens \"Outside sub-sheets\" of a root sheet with 3 sub-sheets and 40 components placed on it · REQ-VUE-ke63", async () => {
+  it("should show on the root level, next to its 3 sub-sheet blocks, the proposed blocks of the 40 components placed on a root sheet, marked \"Proposed\" · REQ-VUE-ke63", async () => {
     const placed = clusterSheet([
       { integratedCircuit: { reference: 'U1', value: 'MCU' }, resistors: 19 },
       { integratedCircuit: { reference: 'U2', value: 'LDO' }, resistors: 19 },
@@ -220,7 +220,7 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(shownNames.filter((name) => name !== 'CLK'), []);
     assert.ok(board.root.blocks.every((block) => !block.name.includes('CLK')));
   });
-  it('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", when the user opens "Outside sub-sheets" of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b', async () => {
+  it('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", on the root level of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b', async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
     const shown = (await viewOf(board)).levels.find((level) => level.path.at(-1) === 'Outside sub-sheets')?.blocks.map((block) => block.name) ?? [];
@@ -229,7 +229,7 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(referencesOf(board.proposal!, 'U101 · 78L05'), ['U101']);
     assert.ok(!referencesOf(board.proposal!, 'Ungrouped').includes('U101'));
   });
-  it('should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101, when the user opens "Outside sub-sheets" of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7', async () => {
+  it('should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101, on the root level of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7', async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
     const lines = await ungroupedLines(board);
@@ -237,4 +237,6 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual([...referencesOf(board.proposal!, 'Ungrouped')].sort(), ['C101', 'C102', 'C103', 'C104', 'P101']);
     assert.ok(lines.includes('Power only (5)'));
   });
+
+  it.todo('should show the proposed blocks D101 · 1N4007, U101 · 78L05, U102 · ICL7660 and "Ungrouped" next to ampli_ht_vertical and ampli_ht_horizontal on the root level when complex_hierarchy is opened with no blocks text · REQ-VUE-ke63');
 });

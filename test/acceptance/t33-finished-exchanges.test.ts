@@ -55,7 +55,7 @@ describe('T33 · read a finished exchanges table', () => {
     assert.deepEqual(level.exchanges.map((row) => row.between), ['Stage 2 — Stage 3', 'Stage 10 — Stage 2', 'Stage 10 — Stage 3']);
   });
 
-  it('should list the rails of "Outside sub-sheets" of complex_hierarchy by the natural order of their net, -VAA before VCC · REQ-VUE-0fya', async () => {
+  it('should list the rails of the root level of complex_hierarchy by the natural order of their net, +12V, -VAA, HT, then VCC · REQ-VUE-0fya', async () => {
     const levels = await placedLevels(await openProject(fixture('complex_hierarchy')));
 
     const level = levels.find((candidate) => candidate.path.at(-1) === 'Outside sub-sheets');

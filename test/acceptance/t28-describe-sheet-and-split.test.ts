@@ -16,7 +16,7 @@ const SPLIT = [
 ].join('\n');
 
 describe('T28 · describe a sheet and its split', () => {
-  it('should show "〰️ Signal processing" in the box of ampli_ht_vertical, with no warning, when `category signal` is written under block "ampli_ht_vertical" in complex_hierarchy · REQ-VUE-zv4b', async () => {
+  it('should show "Signal processing", with no emoji, in the box of ampli_ht_vertical, with no warning, when `category signal` is written under block "ampli_ht_vertical" in complex_hierarchy · REQ-VUE-zv4b', async () => {
     const board = await editedBoard('complex_hierarchy', (text) => `${text}block "ampli_ht_vertical"\n  category signal\n`);
 
     const levels = await placedLevels(board);
@@ -31,7 +31,7 @@ describe('T28 · describe a sheet and its split', () => {
     assert.equal(board.root.blocks.find((block) => block.name === 'ampli_ht_vertical')?.role, 'Drives the vertical piezo');
   });
 
-  it('should show the role and "〰️ Signal processing" of "Low-pass filter" inside ampli_ht_horizontal when they are written once for the split of ampli_ht.kicad_sch · REQ-VUE-a2t8', async () => {
+  it('should show the role and "Signal processing", with no emoji, of "Low-pass filter" inside ampli_ht_horizontal when they are written once for the split of ampli_ht.kicad_sch · REQ-VUE-a2t8', async () => {
     const board = await editedBoard('complex_hierarchy', (text) => `${text}${SPLIT}`);
 
     const levels = await placedLevels(board);

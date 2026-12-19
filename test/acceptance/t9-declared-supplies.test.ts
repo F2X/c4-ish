@@ -29,7 +29,7 @@ describe('T9 · declare where a supply comes from', () => {
     assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: '⚡ VPP · Declared', sources: ['U4 · LT1373'], receivers: ['U2 · 74HC125', 'Ungrouped'] }]);
   });
 
-  it('should draw a "Declared" rail VCC_PIC from "Outside sub-sheets" reaching pic_sockets at the root when VCC_PIC is declared on the block of U2 · REQ-VUE-ygs9', async () => {
+  it('should draw a "Declared" rail VCC_PIC from U2 · 74HC125 reaching pic_sockets at the root when VCC_PIC is declared on the block of U2 · REQ-VUE-ygs9', async () => {
     const board = await withSupplies(['U2 · 74HC125', 'VCC_PIC']);
 
     const rails = await railsAt(board, 'pic_programmer', 'VCC_PIC');

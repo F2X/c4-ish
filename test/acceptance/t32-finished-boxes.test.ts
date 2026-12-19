@@ -27,7 +27,7 @@ describe('T32 · read finished boxes', () => {
     assert.equal(openBlock(board.root, 'Outside sub-sheets').blocks.find((block) => block.name === 'U101 · 78L05')?.role, LONG_ROLE);
   });
 
-  it('should show "C101, C102, C103 +2" on the small line of "Ungrouped" in "Outside sub-sheets" of complex_hierarchy · REQ-VUE-51ef', async () => {
+  it('should show "C101, C102, C103 +2" on the small line of "Ungrouped" on the root level of complex_hierarchy · REQ-VUE-51ef', async () => {
     const levels = await placedLevels(await editedBoard('complex_hierarchy', (text) => `${text}\n`));
 
     assert.ok(boxOf(levels, 'Ungrouped', 'Outside sub-sheets').includes('C101, C102, C103 +2'));

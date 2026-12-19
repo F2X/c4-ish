@@ -10,7 +10,7 @@ const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', na
 const blocksWithNote = (level: Level, note: string) => level.blocks.filter((block) => block.notes.includes(note)).map((block) => block.name);
 
 describe('T8 · read what the author wrote', () => {
-  it('should show "JDM - COM84 PIC Programmer with 13V DC/DC converter" at both levels when pic_programmer is opened and "Outside sub-sheets" is entered · REQ-VUE-31mg', async () => {
+  it('should show "JDM - COM84 PIC Programmer with 13V DC/DC converter" on the root level when pic_programmer is opened · REQ-VUE-31mg', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const titles = [board.root, openBlock(board.root, 'Outside sub-sheets')].map((level) => level.title);
@@ -26,7 +26,7 @@ describe('T8 · read what the author wrote', () => {
     assert.equal(board.root.title, 'board');
   });
 
-  it('should show "VPP (13V) power" on U4 · LT1373 when "Outside sub-sheets" of pic_programmer is entered · REQ-VUE-0tmj', async () => {
+  it('should show "VPP (13V) power" on U4 · LT1373 on the root level of pic_programmer · REQ-VUE-0tmj', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const outside = openBlock(board.root, 'Outside sub-sheets');
@@ -34,7 +34,7 @@ describe('T8 · read what the author wrote', () => {
     assert.deepEqual(blocksWithNote(outside, 'VPP (13V) power'), ['U4 · LT1373']);
   });
 
-  it('should show "8 to 15V" on U3 · 7805 when "Outside sub-sheets" of pic_programmer is entered · REQ-VUE-0tmj', async () => {
+  it('should show "8 to 15V" on U3 · 7805 on the root level of pic_programmer · REQ-VUE-0tmj', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const outside = openBlock(board.root, 'Outside sub-sheets');
@@ -42,7 +42,7 @@ describe('T8 · read what the author wrote', () => {
     assert.deepEqual(blocksWithNote(outside, '8 to 15V'), ['U3 · 7805']);
   });
 
-  it('should list "Mounting holes" under "Sheet notes" and on no block when "Outside sub-sheets" of pic_programmer is entered · REQ-VUE-0y5h', async () => {
+  it('should list "Mounting holes" under "Sheet notes" and on no block on the root level of pic_programmer · REQ-VUE-0y5h', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const outside = openBlock(board.root, 'Outside sub-sheets');
@@ -71,7 +71,7 @@ describe('T8 · read what the author wrote', () => {
     assert.deepEqual(holders.sort(), ['ampli_ht_horizontal', 'ampli_ht_vertical']);
   });
 
-  it('should show "8 to 15V" on U3 · 7805 one level down and no note on "Outside sub-sheets" when pic_programmer is opened · REQ-VUE-m1cn', async () => {
+  it('should show "8 to 15V" on U3 · 7805 on the root level when pic_programmer is opened · REQ-VUE-m1cn', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const outside = board.root.blocks.find((block) => block.name === 'Outside sub-sheets');

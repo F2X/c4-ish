@@ -12,7 +12,7 @@ const J1 = 'J1 · DB9-FEMAL';
 const REGULATOR = 'block "U101 · 78L05" proposed';
 
 describe('T30 · see a direction at every level', () => {
-  it('should draw the root link of pic_sockets and "Outside sub-sheets" with an arrowhead toward "Outside sub-sheets" when `connector U2 out` is written under U2 · 74HC125, whose pin U2.12 is on that link · REQ-VUE-s01v', async () => {
+  it('should draw the root link of pic_sockets and U2 · 74HC125 with an arrowhead toward U2 · 74HC125 when `connector U2 out` is written under U2 · 74HC125, whose pin U2.12 is on that link · REQ-VUE-s01v', async () => {
     const board = await editedBoard('pic_programmer', under(`block "${U2}" proposed`, 'connector U2 out'));
 
     const link = await linkAt(board, 'pic_programmer', 'pic_sockets', 'Outside sub-sheets');

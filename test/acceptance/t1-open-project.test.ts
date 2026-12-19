@@ -81,7 +81,7 @@ describe('open a project and see its sheet blocks', () => {
 
     assert.ok(board.root.blocks.some((block) => block.name === 'pic_sockets'));
   });
-  it("should show R14 in the block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx", async () => {
+  it("should show R14 in a block of the root level, next to pic_sockets, and no block \"Outside sub-sheets\" when pic_programmer, where R14 sits on the root sheet, is opened · REQ-VUE-vabx", async () => {
     const folder = fixture('pic_programmer');
 
     const board = await openProject(folder);
@@ -143,4 +143,6 @@ describe('open a project and see its sheet blocks', () => {
     const created = [...after.keys()].filter((file) => !before.has(file));
     assert.deepEqual(created.filter((file) => !file.startsWith('.c4-ish/')), []);
   });
+
+  it.todo('should show "Entrée 12 V", "Régulateur 5 V", "Alimentation négative" and "Entrée haute tension" next to ampli_ht_vertical and ampli_ht_horizontal, and no block "Outside sub-sheets", when the engineer groups the 10 root-sheet components of complex_hierarchy into these four blocks · REQ-VUE-vabx');
 });

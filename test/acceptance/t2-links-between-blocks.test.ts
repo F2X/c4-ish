@@ -253,7 +253,7 @@ describe('see the links between blocks', () => {
 });
 
 describe('see which block supplies the others', () => {
-  it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and Ungrouped when the user opens \"Outside sub-sheets\" of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
+  it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED, Ungrouped and pic_sockets on the root level of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const rails = await railsAt(board, 'Outside sub-sheets', 'VCC');
@@ -262,7 +262,7 @@ describe('see which block supplies the others', () => {
     assert.deepEqual(rails[0]?.sources, ['U3 · 7805']);
     assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['D9 · GREEN-LED', 'U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
   });
-  it("should draw no rail for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and Ungrouped when the user opens \"Outside sub-sheets\" of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
+  it("should draw no rail for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and Ungrouped on the root level of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const outside = openBlock(board.root, 'Outside sub-sheets');

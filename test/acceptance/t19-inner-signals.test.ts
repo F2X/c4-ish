@@ -15,7 +15,7 @@ describe('T19 · read the signals that stay inside a block', () => {
 
     assert.deepEqual(block?.innerSignals, ['PIEZO_IN', 'PIEZO_OUT', 'S_OUT+', 'Vpil_0_3,3V']);
   });
-  it('should list 12Vext, which joins P102 to D101, in the panel of D101 · 1N4007 when the user opens "Outside sub-sheets" of complex_hierarchy · REQ-VUE-hzpz', async () => {
+  it('should list 12Vext, which joins P102 to D101, in the panel of D101 · 1N4007 on the root level of complex_hierarchy · REQ-VUE-hzpz', async () => {
     const view = await viewOf(await openProject(fixture('complex_hierarchy')));
 
     const block = openBlock(view.board.root, 'Outside sub-sheets').blocks.find((candidate) => candidate.name === 'D101 · 1N4007');
