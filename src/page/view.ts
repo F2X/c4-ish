@@ -82,6 +82,13 @@ function arrowHead(): SVGDefsElement {
   return defs;
 }
 
+function shapes(): { readonly sprite: Node; readonly legend: Node } {
+  const parts = (document.getElementById('c4-ish-shapes') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+  return { sprite: parts.querySelector('svg.sprite')!, legend: parts.querySelector('.legend')! };
+}
+
+const PICTOGRAM_SIZE = 14;
+
 function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
   const y = placedBlock.y - placedBlock.height / 2;
   const heading = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
@@ -91,6 +98,11 @@ function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): v
     const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: `block-line is-${line.kind}`, 'text-anchor': 'middle' });
     text.textContent = line.text;
     group.append(text);
+    if (line.pictogram !== undefined) {
+      const icon = svg('svg', { x: placedBlock.x - line.text.length * 3.3 - PICTOGRAM_SIZE - 6, y: y + 40 + index * 14 - 11, width: PICTOGRAM_SIZE, height: PICTOGRAM_SIZE, class: 'pictogram' });
+      icon.append(svg('use', { href: `#i-${line.pictogram}` }));
+      group.append(icon);
+    }
   });
 }
 
@@ -167,9 +179,10 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     const x = placedBlock.x - placedBlock.width / 2;
     const y = placedBlock.y - placedBlock.height / 2;
     const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
-    const classes = ['block', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', shownBlock === block.name ? 'is-shown' : ''];
+    const classes = ['block', placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', shownBlock === block.name ? 'is-shown' : ''];
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
-    group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: 8 }));
+    group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: placedBlock.shape.corners === 'rounded' ? 14 : 0 }));
+    if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));
     boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
     const tooltip = svg('title', {});
     tooltip.textContent = block.components.map((component) => `${component.reference} ${component.value}${component.isNew ? ' (New)' : ''}`).join('\n');
@@ -269,8 +282,10 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const selection = placed && boardSelectionPanel(placed);
   if (selection) side.append(selection);
   side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
+  const { sprite, legend } = shapes();
+  side.append(legend);
   main.append(side);
-  document.body.replaceChildren(main);
+  document.body.replaceChildren(main, sprite);
   document.title = `${title} · c4-ish`;
 }
 
@@ -443,8 +458,10 @@ function render(): void {
   if (selection) side.append(selection);
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   side.append(blockDetails(level, placed));
+  const { sprite, legend } = shapes();
+  side.append(legend);
   main.append(side);
-  document.body.replaceChildren(main);
+  document.body.replaceChildren(main, sprite);
   document.title = `${level.title} · c4-ish`;
 }
 

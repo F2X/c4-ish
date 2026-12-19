@@ -59,7 +59,7 @@ describe('T21 · read what the board and each block do', () => {
 
     const box = boxOf(levels, '5 V regulator');
 
-    assert.equal(box.join(' ').startsWith(ROLE), true);
+    assert.equal(box.filter((line) => line !== 'Power supply').join(' ').startsWith(ROLE), true);
     assert.equal(box.some((line) => componentCount.test(line)), false);
   });
 

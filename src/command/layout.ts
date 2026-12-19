@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Supply, UNGROUPED } from '../language/board.ts';
+import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type ShownCategory, type Supply, UNGROUPED } from '../language/board.ts';
 import { type DetailLine, detailLinesOf } from './detail-lines.ts';
 
 export type { DetailLine };
@@ -7,12 +7,21 @@ export type { DetailLine };
 export interface BlockLine {
   readonly text: string;
   readonly kind: 'category' | 'role' | 'status' | 'note' | 'small';
+  readonly pictogram?: string;
+}
+
+export interface BlockShape {
+  readonly border: 'thin' | 'very-thick';
+  readonly corners: 'square' | 'rounded';
+  readonly hasBar: boolean;
 }
 
 export interface PlacedBlock {
   readonly name: string;
   readonly lines: readonly BlockLine[];
   readonly details: readonly DetailLine[];
+  readonly category?: ShownCategory;
+  readonly shape: BlockShape;
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -123,12 +132,21 @@ function wrapped(text: string): string[] {
 
 const noteLines = (note: string) => `📝 ${note.trim()}`.split('\n').flatMap(wrapped).map((text): BlockLine => ({ text, kind: 'note' }));
 
-const CATEGORIES: Readonly<Record<string, string>> = { power: 'Power supply', signal: 'Signal processing', drive: 'Power stage', interface: 'Interface' };
+const PLAIN_SHAPE: BlockShape = { border: 'thin', corners: 'square', hasBar: false };
+
+const CATEGORIES: Readonly<Record<string, { readonly word: string; readonly pictogram: string; readonly shape: BlockShape }>> = {
+  power: { word: 'Power supply', pictogram: 'bolt', shape: { ...PLAIN_SHAPE, hasBar: true } },
+  signal: { word: 'Signal processing', pictogram: 'wave', shape: PLAIN_SHAPE },
+  drive: { word: 'Power stage', pictogram: 'triangle', shape: { ...PLAIN_SHAPE, border: 'very-thick' } },
+  interface: { word: 'Interface', pictogram: 'plug', shape: { ...PLAIN_SHAPE, corners: 'rounded' } },
+};
 
 const categoryLines = (block: Block): BlockLine[] => {
-  const text = block.category === undefined ? undefined : CATEGORIES[block.category];
-  return text === undefined ? [] : [{ text, kind: 'category' }];
+  const shown = block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name];
+  return shown === undefined ? [] : [{ text: shown.word, kind: 'category', pictogram: shown.pictogram }];
 };
+
+const shapeOf = (block: Block): BlockShape => (block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name]?.shape) ?? PLAIN_SHAPE;
 
 const ROLE_IN_BOX = 80;
 
@@ -223,7 +241,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
   const blocks = (json.objects ?? []).slice(0, level.blocks.length).map((object): PlacedBlock => {
     const [x, y] = flip(pair(object.pos));
     const block = level.blocks[object._gvid]!;
-    return { name: block.name, lines: blockLines(block), details: detailLinesOf(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+    return { name: block.name, lines: blockLines(block), details: detailLinesOf(block), ...(block.shownCategory === undefined ? {} : { category: block.shownCategory }), shape: shapeOf(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
   });
   const edges = json.edges ?? [];
   const links = edges.slice(0, level.links.length).map(
@@ -290,7 +308,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine): Place
   const placed = (index: number, name: string, lines: readonly BlockLine[]): PlacedBlock => {
     const object = objects[index]!;
     const [x, y] = flip(pair(object.pos));
-    return { name, lines, details: [], x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+    return { name, lines, details: [], shape: PLAIN_SHAPE, x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
   };
   const links = (json.edges ?? []).map((edge, index): PlacedLink => {
     const { box, name } = outsides[index]!;

@@ -29,6 +29,7 @@ export interface Block {
   readonly notes: readonly string[];
   readonly role?: string;
   readonly category?: string;
+  readonly shownCategory?: ShownCategory;
   readonly smallLine?: string;
   readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
@@ -37,6 +38,11 @@ export interface Block {
   readonly innerSignals: readonly string[];
   readonly sharedFile?: SharedFile;
   readonly inside?: Level;
+}
+
+export interface ShownCategory {
+  readonly name: string;
+  readonly origin: 'read' | 'written';
 }
 
 export interface SharedFile {
@@ -466,6 +472,12 @@ class SheetReader {
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], innerSignals: this.#innerSignals(components, inside), ...(inside ? { inside } : {}) };
   }
 
+  #shownCategoryOf(components: readonly Component[], written: string | undefined): { shownCategory?: ShownCategory } {
+    if (written !== undefined) return { shownCategory: { name: written, origin: 'written' } };
+    const holdsPowerOutput = components.some((component) => this.#circuit.symbols.get(component.reference)?.pins.some(({ pin }) => this.#circuit.powerOutputPins.has(pin)));
+    return holdsPowerOutput ? { shownCategory: { name: 'power', origin: 'read' } } : {};
+  }
+
   #innerSignals(components: readonly Component[], inside?: Level): string[] {
     const holds = (members: readonly Component[], net: Net) => {
       const references = new Set(members.map((member) => member.reference));
@@ -510,7 +522,7 @@ class SheetReader {
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
     const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
     const category = text.find((candidate) => candidate.name === name && candidate.category !== undefined)?.category;
-    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category) };
+    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category), ...this.#shownCategoryOf(components, category) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -760,6 +772,7 @@ class SheetReader {
           ...(isChanged ? { isChangedInSchematic: true } : {}),
           ...roleOf(group.role, isStale),
           ...categoryOf(group.category),
+          ...this.#shownCategoryOf(group.members, group.category),
           powerOnly: group.name === UNGROUPED ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
         };
       });

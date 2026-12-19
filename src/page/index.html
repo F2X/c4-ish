@@ -46,6 +46,19 @@ th, td { text-align: left; padding: 0.2rem 0.4rem; border-bottom: 1px solid var(
 details + details { margin-top: 0.25rem; }
 .drawing { display: block; max-width: none; }
 .block rect { fill: var(--block); stroke: var(--block-border); stroke-width: 1.5; }
+.block.shape-very-thick rect { stroke-width: 4; }
+.category-bar { fill: var(--block-border); stroke: none; }
+.pictogram { color: var(--text); }
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.legend li { display: flex; align-items: center; gap: 0.5rem; }
+.legend svg { flex: none; }
+.legend .sample rect { fill: var(--block); stroke: var(--block-border); stroke-width: 1.5; }
+.legend .sample.shape-very-thick rect { stroke-width: 4; }
+.legend .sample.is-outside rect { stroke-dasharray: 3 4; }
+.legend .sample .category-bar { fill: var(--block-border); stroke: none; }
+.legend .stroke-line { stroke: var(--line); fill: none; }
+.legend .stroke-power { stroke-width: 4; }
+.legend .stroke-signal { stroke-width: 1.5; }
 .block.is-proposed rect { stroke-dasharray: 6 4; }
 .is-outside rect { fill: var(--surface); stroke: var(--block-border); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .is-outside.can-show { cursor: default; }
@@ -89,6 +102,26 @@ details.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; border
 </style>
 </head>
 <body>
+<template id="c4-ish-shapes">
+<svg class="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9.5 0.5 3 9h4l-1 6.5L13 7H9z" fill="currentColor"/></symbol>
+<symbol id="i-wave" viewBox="0 0 16 16"><path d="M0.5 8c2-7 4-7 5.5 0s3.5 7 5.5 0 3-5 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-triangle" viewBox="0 0 16 16"><path d="M2 1.5 14 8 2 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-plug" viewBox="0 0 16 16"><rect x="2" y="5" width="8" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6.5h4M10 9.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs></svg>
+<section class="panel legend" aria-label="Legend">
+  <h2>Legend</h2>
+  <ul>
+      <li data-legend="power"><svg class="sample " viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="0"/><rect class="category-bar" x="3" y="3" width="6" height="20"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-bolt"/></svg><span>Power supply</span></li>
+      <li data-legend="signal"><svg class="sample " viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-wave"/></svg><span>Signal processing</span></li>
+      <li data-legend="drive"><svg class="sample shape-very-thick" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-triangle"/></svg><span>Power stage</span></li>
+      <li data-legend="interface"><svg class="sample " viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="8"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-plug"/></svg><span>Interface</span></li>
+      <li data-legend="outside"><svg class="sample is-outside" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="3" stroke-dasharray="3 4"/></svg><span>Outside the board</span></li>
+      <li data-legend="stroke-power"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-power" x1="3" y1="13" x2="37" y2="13"/></svg><span>power</span></li>
+      <li data-legend="stroke-signal"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-signal" x1="3" y1="13" x2="37" y2="13"/></svg><span>signal</span></li>
+  </ul>
+</section>
+</template>
 <p>Loading…</p>
 <script type="module" src="/view.js"></script>
 </body>
