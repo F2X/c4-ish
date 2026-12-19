@@ -50,7 +50,7 @@ details + details { margin-top: 0.25rem; }
 .drawing { display: block; max-width: none; }
 .block rect { fill: var(--block); stroke: var(--block-border); stroke-width: 1.5; }
 .block.shape-very-thick rect { stroke-width: 4; }
-.category-bar { fill: var(--power); stroke: none; }
+.block rect.category-bar { fill: var(--power); stroke: none; }
 .pictogram { color: var(--text); }
 .legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
 .legend li { display: flex; align-items: center; gap: 0.5rem; }
@@ -105,7 +105,7 @@ details.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; border
 .link-arrow { fill: var(--line); }
 .link-arrow.is-power { fill: var(--power); }
 .link-arrow.is-signal { fill: var(--signal); }
-.supply-point { fill: var(--muted); }
+.supply-point { fill: var(--power); }
 .supply-label { fill: var(--muted); font-size: 11px; font-style: italic; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .link-label { fill: var(--muted); font-size: 11px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .link-names { fill: var(--text); font-weight: 600; }
