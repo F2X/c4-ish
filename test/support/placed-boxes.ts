@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { PlacedLevel } from '../../src/command/layout.ts';
+import type { PlacedBlock, PlacedLevel } from '../../src/command/layout.ts';
 import { startProject } from '../../src/command/project-folder.ts';
 import { viewOf } from '../../src/command/static-page.ts';
 import type { Board } from '../../src/language/board.ts';
@@ -27,3 +27,9 @@ export function boxOf(levels: readonly PlacedLevel[], name: string, levelName?: 
 }
 
 export const under = (header: string, line: string) => (text: string) => text.replace(`${header}\n`, `${header}\n  ${line}\n`);
+
+export function placedBlockOf(levels: readonly PlacedLevel[], name: string): PlacedBlock {
+  const block = levels.flatMap((level) => level.blocks).find((candidate) => candidate.name === name);
+  assert.ok(block, `${name} is not drawn`);
+  return block;
+}
