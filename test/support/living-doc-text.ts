@@ -1,0 +1,18 @@
+export const LIVING_DOC_PIC_PROGRAMMER_TEXT = [
+  'block "Serial port"',
+  '  J1 R2 R4 R6',
+  '  role RS-232 to the PC',
+  'block "Level buffers"',
+  '  U2 R1 D2 D3 R3 D4 D5 R5 D6 D7 R12 R13',
+  'block "VPP switch"',
+  '  R8 Q1 R11 R7 Q2 R9 D8 R17 R18 C9',
+  'block "VCC_PIC switch"',
+  '  Q3 R19 R20 D11 JP1 R21 D12',
+  '  supplies VCC_PIC',
+  'block "5 V supply"',
+  '  P1 D1 C2 U3 C1 R14 D9',
+  'block "VPP converter"',
+  '  L1 C5 R15 R16 U4 C4 R10 D10 RV1 C3',
+  '  supplies VPP',
+  '',
+].join('\n');
