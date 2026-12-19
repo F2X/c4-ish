@@ -331,3 +331,9 @@ Delivers: [REQ-VUE-mqms], [REQ-VUE-8s3e]
 Demo: In `complex_hierarchy`, the page shows only the marks that say something: no branch point where a rail turns at its end, the frame titled with the board's name alone, folded tables of exchanges with their number of rows.
 Depends on: T54
 Delivers: [REQ-VUE-pjcx], [REQ-VUE-3gsm], [REQ-VUE-bxxs], [REQ-VUE-15yx], [REQ-VUE-ewvc], [REQ-VUE-n02v]
+
+## T56 · Links clear of the blocks
+
+Demo: the engineer opens `pic_programmer` with no blocks text and sees each link reach its two blocks only and each link label in full; with the blocks text of `docs/living-doc-gaps.md`, no label sits under `pic_sockets`.
+Depends on: T55
+Delivers: [REQ-VUE-te1g], [REQ-VUE-4mqp]
