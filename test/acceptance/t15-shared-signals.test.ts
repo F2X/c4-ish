@@ -32,7 +32,7 @@ describe('T15 · read a signal shared by many blocks', () => {
   it('should draw one point RESET linked to each block and no direct link when RESET connects the 3 blocks Processor, Radio and Memory · REQ-VUE-3eqh', async () => {
     const board = await resetBoard(['Processor', 'Radio', 'Memory']);
 
-    const [placed] = await placeLevels(board);
+    const placed = (await placeLevels(board)).find((level) => level.path.length === 1);
 
     assert.deepEqual(placed?.sharedSignals.map((point) => [point.text, point.lines.map((line) => line.block)]), [['RESET', ['Processor', 'Radio', 'Memory']]]);
     assert.deepEqual(board.root.links, []);
@@ -41,7 +41,7 @@ describe('T15 · read a signal shared by many blocks', () => {
   it('should draw one point and 10 links instead of 45 when RESET connects 10 blocks · REQ-VUE-3eqh', async () => {
     const board = await resetBoard(Array.from({ length: 10 }, (_, index) => `Block ${index + 1}`));
 
-    const [placed] = await placeLevels(board);
+    const placed = (await placeLevels(board)).find((level) => level.path.length === 1);
 
     assert.equal(placed?.sharedSignals.length, 1);
     assert.equal(placed?.sharedSignals[0]?.lines.length, 10);

@@ -71,6 +71,17 @@ export interface Supply {
   readonly from?: string;
 }
 
+export interface OutsideBox {
+  readonly reference: string;
+  readonly value: string;
+  readonly name?: string;
+  readonly direction: Connector['direction'];
+  readonly signals: readonly string[];
+  readonly unnamedSignals: number;
+  readonly selection: readonly Signal[];
+  readonly holder?: string;
+}
+
 export interface Level {
   readonly title: string;
   readonly path: readonly string[];
@@ -109,6 +120,7 @@ export interface Board {
   readonly marks: readonly string[];
   readonly root: Level;
   readonly proposal?: Level;
+  readonly outsideBoxes: readonly OutsideBox[];
   readonly summary: readonly SummaryLine[];
   readonly textWarnings: readonly string[];
   readonly unknownSources: readonly UnknownSource[];
@@ -253,6 +265,22 @@ function netsAcross(blocks: readonly BlockMembers[], nets: readonly Net[]): Carr
 const sharesPower = (blocks: readonly Block[]) =>
   blocks.some((block, index) => blocks.slice(index + 1).some((other) => other.powerNets.some((net) => block.powerNets.includes(net))));
 
+interface Carried {
+  readonly signals: string[];
+  unnamedSignals: number;
+  readonly selection: Signal[];
+}
+
+function carry(link: Carried, signal: Signal): void {
+  if (signal.name === undefined) {
+    link.unnamedSignals += 1;
+    link.selection.push(signal);
+  } else if (!link.signals.includes(signal.name)) {
+    link.signals.push(signal.name);
+    link.selection.push(signal);
+  }
+}
+
 export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net[]): Link[] {
   const links = new Map<string, { blocks: [string, string]; signals: string[]; unnamedSignals: number; selection: Signal[]; arrowheads: string[] }>();
   for (const { net, touched } of netsAcross(blocks, nets)) {
@@ -263,13 +291,7 @@ export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net
         const key = pair.join('\u0000');
         let link = links.get(key);
         if (!link) links.set(key, (link = { blocks: pair, signals: [], unnamedSignals: 0, selection: [], arrowheads: [] }));
-        if (signal.name === undefined) {
-          link.unnamedSignals += 1;
-          link.selection.push(signal);
-        } else if (!link.signals.includes(signal.name)) {
-          link.signals.push(signal.name);
-          link.selection.push(signal);
-        }
+        carry(link, signal);
       }
     }
   }
@@ -334,6 +356,7 @@ class SheetReader {
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
   connectors: ReadonlyMap<string, Connector['direction']> = new Map();
+  outsideNames: ReadonlyMap<string, string> = new Map();
   splits: readonly DesignatedBlock[] = [];
   rootProposal: Level | undefined;
   readonly #identities = new Map<string, string[]>();
@@ -559,6 +582,38 @@ class SheetReader {
     return [];
   }
 
+  #signalsOf(reference: string): Signal[] {
+    return this.#nets
+      .filter((net) => net.pins.length >= 2 && net.pins.some((pin) => referenceOfPin(pin) === reference))
+      .flatMap((net): Signal[] => {
+        const power = powerName(net);
+        if (power === undefined) return [signalOf(net)];
+        return isGround(power) ? [] : [{ name: power, otherNames: [], pins: net.pins }];
+      });
+  }
+
+  outsideBoxes(blocks: readonly Block[]): OutsideBox[] {
+    return [...this.connectors]
+      .filter(([reference]) => this.#circuit.symbols.has(reference))
+      .sort(([first], [second]) => inReferenceOrder(first, second))
+      .map(([reference, direction]): OutsideBox => {
+        const carried: Carried = { signals: [], unnamedSignals: 0, selection: [] };
+        for (const signal of this.#signalsOf(reference)) carry(carried, signal);
+        const name = this.outsideNames.get(reference);
+        const holder = blocks.find((block) => block.components.some((component) => component.reference === reference))?.name;
+        return {
+          reference,
+          value: this.#values.get(reference) ?? '',
+          ...(name === undefined ? {} : { name }),
+          direction,
+          signals: carried.signals,
+          unnamedSignals: carried.unnamedSignals,
+          selection: unnamedInReferenceOrder(carried.selection),
+          ...(holder === undefined ? {} : { holder }),
+        };
+      });
+  }
+
   sheetReferences(schematic: Schematic, instancePath: string, found = new Map<string, Set<string>>()): Map<string, Set<string>> {
     for (const sheet of schematic.sheets) {
       const path = `${instancePath}/${sheet.uuid}`;
@@ -755,7 +810,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   reader.locateSheets(schematic, `/${schematic.uuid}`);
   if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
-  const connectorReferences = read && designate(read.blocks.map((block) => ({ ...block, references: block.connectors.map(({ reference }) => reference) })), reader.inventory, saved);
+  const connectorReferences = read && designate(read.blocks.map((block) => ({ ...block, references: [...block.connectors, ...block.outsides].map(({ reference }) => reference) })), reader.inventory, saved);
   const heldBySheet = reader.sheetReferences(schematic, `/${schematic.uuid}`);
   const designated = read && designate(read.blocks, reader.inventory, saved).map((block, index): DesignatedBlock => {
     const held = new Set([...block.references.flatMap(({ current }) => (current === undefined ? [] : [current])), ...(heldBySheet.get(block.name) ?? [])]);
@@ -767,6 +822,14 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
     });
     return { ...block, connectors };
   });
+  const outsideNames = new Map<string, string>();
+  for (const [index, block] of (designated ?? []).entries()) {
+    for (const { reference, name } of block.outsides) {
+      const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
+      if (current !== undefined && !outsideNames.has(current)) outsideNames.set(current, name);
+    }
+  }
+  reader.outsideNames = outsideNames;
   const leafFileOf = new Map(reader.leafFiles(schematic, `/${schematic.uuid}`, rootFileName).filter(() => schematic.sheets.length > 0));
   const isSplit = (block: DesignatedBlock) => {
     const files = new Set(block.references.flatMap(({ current }) => (current === undefined ? [] : [leafFileOf.get(current)])));
@@ -799,7 +862,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

@@ -21,7 +21,7 @@ describe('serveProject', () => {
 
     assert.match(page, /<html lang="en">/);
     assert.equal(view.board.name, 'ecc83-pp');
-    assert.deepEqual(view.levels.map((level) => [level.path, level.blocks.map((block) => block.name)]), [[['ecc83-pp'], ['U1 · ECC83']]]);
+    assert.deepEqual(view.levels.map((level) => [level.path, level.blocks.map((block) => block.name)]), [[[], ['ECC Push-Pull']], [['ecc83-pp'], ['U1 · ECC83']]]);
   });
 
   it('should serve the corrected blocks when the blocks text is saved while the project is served', async () => {

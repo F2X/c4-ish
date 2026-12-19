@@ -1,4 +1,4 @@
-import type { PlacedLevel } from '../command/layout.ts';
+import type { PlacedBlock, PlacedLevel } from '../command/layout.ts';
 import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 
 interface View {
@@ -82,6 +82,18 @@ function arrowHead(): SVGDefsElement {
   return defs;
 }
 
+function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
+  const y = placedBlock.y - placedBlock.height / 2;
+  const heading = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
+  heading.textContent = title;
+  group.append(heading);
+  placedBlock.lines.forEach((line, index) => {
+    const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: `block-line is-${line.kind}`, 'text-anchor': 'middle' });
+    text.textContent = line.text;
+    group.append(text);
+  });
+}
+
 function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
   const width = placed.width + MARGIN * 2;
   const height = placed.height + MARGIN * 2;
@@ -158,14 +170,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
     const classes = ['block', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', shownBlock === block.name ? 'is-shown' : ''];
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: 8 }));
-    const title = svg('text', { x: placedBlock.x, y: y + 22, class: 'block-name', 'text-anchor': 'middle' });
-    title.textContent = canOpen ? `${block.name} ›` : block.name;
-    group.append(title);
-    placedBlock.lines.forEach((line, index) => {
-      const text = svg('text', { x: placedBlock.x, y: y + 40 + index * 14, class: `block-line is-${line.kind}`, 'text-anchor': 'middle' });
-      text.textContent = line.text;
-      group.append(text);
-    });
+    boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
     const tooltip = svg('title', {});
     tooltip.textContent = block.components.map((component) => `${component.reference} ${component.value}${component.isNew ? ' (New)' : ''}`).join('\n');
     group.append(tooltip);
@@ -182,9 +187,83 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
   return drawing;
 }
 
+const outsideKey = (reference: string) => `outside\u0000${reference}`;
+
+function drawBoardLevel(placed: PlacedLevel): SVGSVGElement {
+  const width = placed.width + MARGIN * 2;
+  const height = placed.height + MARGIN * 2;
+  const drawing = svg('svg', { viewBox: `${-MARGIN} ${-MARGIN} ${width} ${height}`, width, height, class: 'drawing' });
+  drawing.setAttribute('aria-label', placed.title);
+  drawing.append(arrowHead());
+  for (const link of placed.links) {
+    const key = outsideKey(link.outside ?? '');
+    const d = pathOf(link.points);
+    const group = svg('g', { class: `link${selected === key ? ' is-selected' : ''}` });
+    const ends = {
+      ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
+      ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
+    };
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line', ...ends }));
+    const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
+    if (middle) {
+      const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
+      label.textContent = link.text;
+      group.append(label);
+    }
+    asButton(group, `Link ${link.blocks.join(' – ')}: ${link.text}`, () => {
+      selected = selected === key ? undefined : key;
+      render();
+    });
+    drawing.append(group);
+  }
+  for (const box of placed.outside) {
+    const group = svg('g', { class: 'block is-outside' });
+    group.append(svg('rect', { x: box.x - box.width / 2, y: box.y - box.height / 2, width: box.width, height: box.height, rx: 8 }));
+    boxText(group, box, box.name);
+    drawing.append(group);
+  }
+  for (const box of placed.blocks) {
+    const group = svg('g', { class: 'block can-open' });
+    group.append(svg('rect', { x: box.x - box.width / 2, y: box.y - box.height / 2, width: box.width, height: box.height, rx: 8 }));
+    boxText(group, box, `${box.name} ›`);
+    asButton(group, `Open the blocks of ${box.name}`, () => go(view.board.root.path));
+    drawing.append(group);
+  }
+  return drawing;
+}
+
+function boardSelectionPanel(placed: PlacedLevel): HTMLElement | undefined {
+  const link = placed.links.find((candidate) => outsideKey(candidate.outside ?? '') === selected);
+  const box = view.board.outsideBoxes.find((candidate) => candidate.reference === link?.outside);
+  return link && box && signalsPanel(link.blocks, box.selection);
+}
+
+function renderBoardLevel(placed: PlacedLevel | undefined): void {
+  const title = placed?.title ?? view.board.root.title;
+  const main = element('main');
+  const header = element('header');
+  header.append(element('h1', title));
+  if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
+  if (projectNames.length > 1) header.append(projectPicker());
+  main.append(header);
+  const canvas = element('div', undefined, 'canvas');
+  if (placed) canvas.append(drawBoardLevel(placed));
+  main.append(canvas);
+  const side = element('aside');
+  const selection = placed && boardSelectionPanel(placed);
+  if (selection) side.append(selection);
+  side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
+  main.append(side);
+  document.body.replaceChildren(main);
+  document.title = `${title} · c4-ish`;
+}
+
 function breadcrumb(level: Level): HTMLElement {
   const nav = element('nav');
   nav.setAttribute('aria-label', 'Level');
+  const boardCrumb = element('button', view.levels.find((candidate) => candidate.path.length === 0)?.title ?? 'The board and its outside', 'crumb');
+  boardCrumb.addEventListener('click', () => go([]));
+  nav.append(boardCrumb, element('span', ' › ', 'separator'));
   level.path.forEach((name, index) => {
     if (index > 0) nav.append(element('span', ' › ', 'separator'));
     if (index === level.path.length - 1) {
@@ -321,6 +400,7 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
 }
 
 function render(): void {
+  if (path.length === 0) return renderBoardLevel(view.levels.find((candidate) => candidate.path.length === 0));
   const level = levelAt(path) ?? view.board.root;
   path = level.path;
   const placed = view.levels.find((candidate) => keyOf(candidate.path) === keyOf(level.path));
@@ -329,7 +409,7 @@ function render(): void {
   header.append(element('h1', level.title), breadcrumb(level));
   if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
   if (projectNames.length > 1) header.append(projectPicker());
-  if (level.path.length > 1) {
+  if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));
     header.append(up);
@@ -369,7 +449,6 @@ function projectPicker(): HTMLElement {
 
 async function load(): Promise<void> {
   view = views && shownProject !== undefined ? views[shownProject]! : ((await (await fetch('/api/view')).json()) as View);
-  if (path.length === 0) path = view.board.root.path;
   render();
 }
 

@@ -173,7 +173,7 @@ describe('T17 · find the same view again', () => {
   it('should show no "Ungrouped" block when every component of ecc83-pp is in a proposed block · REQ-VUE-841f', async () => {
     const view = await viewOf(await startProject(await copyFixture('ecc83'), 'ecc83-pp'));
 
-    const names = view.levels.flatMap((level) => level.blocks).map((block) => block.name);
+    const names = view.levels.filter((level) => level.path.length > 0).flatMap((level) => level.blocks).map((block) => block.name);
 
     assert.deepEqual(names, ['U1 · ECC83']);
   });

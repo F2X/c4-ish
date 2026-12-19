@@ -109,7 +109,7 @@ describe('open a project and see its sheet blocks', () => {
     const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
     assert.equal(sockets?.components.length, 7);
     assert.deepEqual(sockets.components.map((component) => component.reference).sort(), ['C6', 'C7', 'P2', 'P3', 'U1', 'U5', 'U6']);
-    const box = (await viewOf(board)).levels[0]?.blocks.find((block) => block.name === 'pic_sockets')?.lines.map((line) => line.text) ?? [];
+    const box = (await viewOf(board)).levels.find((level) => level.path.length === 1)?.blocks.find((block) => block.name === 'pic_sockets')?.lines.map((line) => line.text) ?? [];
     assert.equal(box.some((line) => /^\d+ components?$/.test(line)), false);
   });
   it("should show each component of the schematic in exactly one block when pic_programmer is opened · REQ-VUE-me43", async () => {

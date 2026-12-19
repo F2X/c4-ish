@@ -46,6 +46,8 @@ details + details { margin-top: 0.25rem; }
 .drawing { display: block; max-width: none; }
 .block rect { fill: var(--block); stroke: var(--block-border); stroke-width: 1.5; }
 .block.is-proposed rect { stroke-dasharray: 6 4; }
+.is-outside rect { fill: var(--surface); stroke: var(--block-border); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.is-outside.can-show { cursor: default; }
 .block.is-changed rect { stroke-width: 3; }
 .block.can-open, .block.can-show { cursor: pointer; }
 .block.can-show:hover rect, .block.can-show:focus rect { stroke: var(--accent); }

@@ -47,6 +47,6 @@ describe('T36 · keep a stable purpose', () => {
     const levels = await placedLevels(board);
     assert.ok(levels.length > 0);
     for (const level of levels) assert.deepEqual(level.purpose, { text: PURPOSE, kind: 'role' });
-    assert.ok(!levels[0]!.blocks.some((block) => block.name === 'ampli_ht_horizontal'));
+    assert.ok(!levels.find((level) => level.path.length === 1)!.blocks.some((block) => block.name === 'ampli_ht_horizontal'));
   });
 });

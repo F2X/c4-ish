@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import { type Block, type Board, type Level, type Link, type SharedSignal, type Supply, UNGROUPED } from '../language/board.ts';
+import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Supply, UNGROUPED } from '../language/board.ts';
 import { type DetailLine, detailLinesOf } from './detail-lines.ts';
 
 export type { DetailLine };
@@ -25,6 +25,12 @@ export interface PlacedLink {
   readonly points: readonly (readonly [number, number])[];
   readonly text: string;
   readonly label?: readonly [number, number];
+  readonly outside?: string;
+}
+
+export interface PlacedOutside extends PlacedBlock {
+  readonly reference: string;
+  readonly direction: OutsideBox['direction'];
 }
 
 export interface PlacedSharedSignal {
@@ -52,11 +58,13 @@ export interface PlacedSupply {
 }
 
 export interface PlacedLevel {
+  readonly title: string;
   readonly path: readonly string[];
   readonly purpose: BlockLine;
   readonly width: number;
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
+  readonly outside: readonly PlacedOutside[];
   readonly links: readonly PlacedLink[];
   readonly sharedSignals: readonly PlacedSharedSignal[];
   readonly supplies: readonly PlacedSupply[];
@@ -145,10 +153,12 @@ function blockLines(block: Block): BlockLine[] {
   return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'small' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines)];
 }
 
-const blockWidth = (block: Block) => Math.max(170, block.name.length * 8 + 40, ...blockLines(block).map((line) => line.text.length * 6.5 + 20));
-const blockHeight = (block: Block) => Math.max(MINIMUM_HEIGHT, NAME_HEIGHT + blockLines(block).length * LINE_HEIGHT);
+const widthOf = (name: string, lines: readonly BlockLine[]) => Math.max(170, name.length * 8 + 40, ...lines.map((line) => line.text.length * 6.5 + 20));
+const heightOf = (lines: readonly BlockLine[]) => Math.max(MINIMUM_HEIGHT, NAME_HEIGHT + lines.length * LINE_HEIGHT);
+const blockWidth = (block: Block) => widthOf(block.name, blockLines(block));
+const blockHeight = (block: Block) => heightOf(blockLines(block));
 
-function linkLabel(link: Link): string {
+function linkLabel(link: Pick<Link, 'signals' | 'unnamedSignals'>): string {
   const names = link.signals.slice(0, 3).join(', ');
   const more = link.signals.length > 3 ? ` +${link.signals.length - 3}` : '';
   const unnamed = link.unnamedSignals > 0 ? `${names ? ' · ' : ''}${link.unnamedSignals} unnamed` : '';
@@ -234,11 +244,57 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
   const exchanges = exchangesOf(level);
-  return { path: level.path, purpose, width, height, blocks, links, sharedSignals, supplies, exchanges, ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  return { title: level.title, path: level.path, purpose, outside: [], width, height, blocks, links, sharedSignals, supplies, exchanges, ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+}
+
+const BOARD_LEVEL_TITLE = 'The board and its outside';
+const OUTSIDE_TAG = '┄ Outside the board';
+
+const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
+const outsideLines = ({ reference }: OutsideBox): BlockLine[] => [{ text: `On connector ${reference}`, kind: 'role' }, { text: OUTSIDE_TAG, kind: 'small' }];
+
+function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine): PlacedLevel {
+  const title = board.root.title;
+  const count = board.componentCount;
+  const boardLines: BlockLine[] = [...wrapped(purpose.text).map((text): BlockLine => ({ text, kind: purpose.kind })), { text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
+  const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box) }));
+  const size = (name: string, lines: readonly BlockLine[]) => `width=${widthOf(name, lines) / POINTS_PER_INCH}, height=${heightOf(lines) / POINTS_PER_INCH}`;
+  const edges = outsides.map(({ box }, index) => (box.direction === 'out' ? `  b -- o${index}` : `  o${index} -- b`) + ` [label=${JSON.stringify(linkLabel(box))}];`);
+  const dot = ['graph {', '  graph [rankdir=LR, nodesep=0.5, ranksep=0.9];', '  node [shape=box, fixedsize=true, label=""];', '  edge [fontsize=11, fontname="sans-serif"];',
+    `  b [${size(title, boardLines)}];`, ...outsides.map(({ name, lines }, index) => `  o${index} [${size(name, lines)}];`), ...edges, '}'].join('\n');
+  const json = JSON.parse(graphviz.layout(dot, 'json', 'dot')) as GraphvizJson;
+  const [, , width, height] = json.bb.split(',').map(Number) as [number, number, number, number];
+  const flip = ([x, y]: [number, number]): [number, number] => [x, height - y];
+  const objects = json.objects ?? [];
+  const placed = (index: number, name: string, lines: readonly BlockLine[]): PlacedBlock => {
+    const object = objects[index]!;
+    const [x, y] = flip(pair(object.pos));
+    return { name, lines, details: [], x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+  };
+  const links = (json.edges ?? []).map((edge, index): PlacedLink => {
+    const { box, name } = outsides[index]!;
+    const points = edge.pos.split(' ').map((point) => flip(pair(point)));
+    const label = middleOf(points);
+    const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
+    return { blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box), outside: box.reference, ...(label ? { label } : {}) };
+  });
+  return {
+    title: BOARD_LEVEL_TITLE,
+    path: [],
+    purpose,
+    width,
+    height,
+    blocks: [placed(0, title, boardLines)],
+    outside: outsides.map(({ box, name, lines }, index): PlacedOutside => ({ ...placed(index + 1, name, lines), reference: box.reference, direction: box.direction })),
+    links,
+    sharedSignals: [],
+    supplies: [],
+    exchanges: [],
+  };
 }
 
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
   const graphviz = await Graphviz.load();
   const purpose: BlockLine = board.purpose === undefined ? { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' } : { text: board.purpose, kind: 'role' };
-  return levelsOf(board.root).map((level) => place(graphviz, level, purpose));
+  return [placeBoard(graphviz, board, purpose), ...levelsOf(board.root).map((level) => place(graphviz, level, purpose))];
 }

@@ -39,7 +39,7 @@ describe('T33 · read a finished exchanges table', () => {
   it('should show "No exchange at this level" in place of the table when ecc83-pp has one block and no link or rail · REQ-VUE-3p6h', async () => {
     const levels = await placedLevels(await openProject(fixture('ecc83'), 'ecc83-pp'));
 
-    assert.deepEqual(levels.map((level) => [level.blocks.length, level.exchanges.length, level.exchangesNotice]), [[1, 0, 'No exchange at this level']]);
+    assert.deepEqual(levels.filter((level) => level.path.length > 0).map((level) => [level.blocks.length, level.exchanges.length, level.exchangesNotice]), [[1, 0, 'No exchange at this level']]);
   });
 
   it('should show no sentence "No exchange at this level" when a level has a link · REQ-VUE-3p6h', async () => {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
 import { staticPage, viewOf } from '../../src/command/static-page.ts';
 import { editedBoard, under } from '../support/placed-boxes.ts';
-import { boardLevelOf, outsideBoxesOf, outsideOf } from '../support/placed-outside.ts';
+import { boardLevelOf, outsideOf } from '../support/placed-outside.ts';
 
 const PURPOSE = 'Amplifies two piezo commands';
 
@@ -69,7 +69,7 @@ describe('see the board and its outside', () => {
 
     const level = await boardLevelOf(board);
 
-    assert.deepEqual(level.outside.map((box) => box.name).sort(), ['P101 · CONN_2', 'P102 · CONN_2', 'P201', 'P202', 'P301', 'P302']);
+    assert.deepEqual(level.outside.map((box) => box.name).sort(), ['P101 · CONN_2', 'P102 · CONN_2', 'P201 · CONN_2', 'P202 · CONN_2', 'P301 · CONN_2', 'P302 · CONN_2']);
     for (const box of level.outside) assert.ok(box.lines.some((line) => line.text === '┄ Outside the board'), box.name);
     assert.match(await staticPage({ complex_hierarchy: await viewOf(board) }), /\.is-outside rect\s*\{[^}]*stroke-dasharray/);
   });
@@ -80,7 +80,7 @@ describe('see the board and its outside', () => {
     const level = await boardLevelOf(board);
 
     assert.deepEqual(level.outside.map((box) => box.reference), ['P201', 'P202', 'P301', 'P302']);
-    assert.deepEqual(outsideBoxesOf(board).map((box) => [box.reference, box.holder]), [['P201', 'ampli_ht_vertical'], ['P202', 'ampli_ht_vertical'], ['P301', 'ampli_ht_horizontal'], ['P302', 'ampli_ht_horizontal']]);
+    assert.deepEqual(board.outsideBoxes.map((box) => [box.reference, box.holder]), [['P201', 'ampli_ht_vertical'], ['P202', 'ampli_ht_vertical'], ['P301', 'ampli_ht_horizontal'], ['P302', 'ampli_ht_horizontal']]);
   });
 
   it('should read `P102 · CONN_2` with the second line "On connector P102" and no invented name, then "12 V supply" with the same second line once `outside P102 "12 V supply"` is written, when `connector P102 in` is written in complex_hierarchy · REQ-VUE-374g', async () => {
@@ -105,7 +105,7 @@ describe('see the board and its outside', () => {
     const level = await boardLevelOf(board);
 
     assert.deepEqual([level.outside, level.links], [[], []]);
-    assert.deepEqual(level.blocks.map((block) => block.name), ['pic_programmer']);
+    assert.deepEqual(level.blocks.map((block) => block.name), [board.root.title]);
   });
 
   it('should draw no outside box for P101, the other five boxes unchanged, when the blocks text of the prototype has no `connector` line for P101 in complex_hierarchy · REQ-VUE-aqsf', async () => {
