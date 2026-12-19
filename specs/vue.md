@@ -2846,3 +2846,33 @@ page while it stays open, never to the project folder.
 | REQ-VUE-96td The switch "Show origin" keeps its position when the user moves to another level, and is off again each time the page opens. | |
 | [REQ-VUE-tct1] | |
 | [REQ-VUE-6sbq] | |
+
+## Case: a crowded diagram
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens a board with 8 outside boxes and 6 blocks on its blocks level (assumption: the fixed
+test set has at most 4 connectors written on one level). The diagram is drawn at its natural size: no box is hidden,
+grouped or shrunk, and the text keeps its size. When it is larger than its area, the area scrolls, and the details
+panel stays in place beside it.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-st00 A diagram larger than its area keeps every box and the size of its text; the area scrolls. | |
+| [REQ-VUE-ebeg] | |
+
+## Case: two outside boxes with the same name
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and names both piezo inputs alike: `outside P201 "Capteur"` and
+`outside P301 "Capteur"`, each with its `connector` line `in`. The two boxes read "Capteur", and their second lines
+tell them apart: "On connector P201", "On connector P301". On the first level, they carry the same signal name,
+`PIEZO_IN`, so "What comes in" shows one line "Capteur — PIEZO_IN — P201, P301".
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-374g] | |
+| [REQ-VUE-hra2] | |
+| [REQ-VUE-j8zd] | |
+| [REQ-VUE-7ah0] | |
