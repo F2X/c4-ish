@@ -57,6 +57,12 @@ export interface PlacedSupply {
   readonly lines: readonly RailLine[];
 }
 
+export interface PlacedColumn {
+  readonly title: string;
+  readonly rows: readonly string[];
+  readonly emptyNotice: string;
+}
+
 export interface PlacedLevel {
   readonly title: string;
   readonly path: readonly string[];
@@ -65,6 +71,7 @@ export interface PlacedLevel {
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
   readonly outside: readonly PlacedOutside[];
+  readonly columns: readonly PlacedColumn[];
   readonly links: readonly PlacedLink[];
   readonly sharedSignals: readonly PlacedSharedSignal[];
   readonly supplies: readonly PlacedSupply[];
@@ -244,7 +251,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
   const exchanges = exchangesOf(level);
-  return { title: level.title, path: level.path, purpose, outside: [], width, height, blocks, links, sharedSignals, supplies, exchanges, ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  return { title: level.title, path: level.path, purpose, outside: [], columns: [], width, height, blocks, links, sharedSignals, supplies, exchanges, ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 const BOARD_LEVEL_TITLE = 'The board and its outside';
@@ -252,6 +259,20 @@ const OUTSIDE_TAG = '┄ Outside the board';
 
 const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
 const outsideLines = ({ reference }: OutsideBox): BlockLine[] => [{ text: `On connector ${reference}`, kind: 'role' }, { text: OUTSIDE_TAG, kind: 'small' }];
+
+const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
+const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';
+
+const outsideRow = (box: OutsideBox) => `${outsideName(box)} — ${linkLabel(box)} (${box.reference})`;
+
+function columnsOf(board: Board): PlacedColumn[] {
+  const rails = board.root.supplies.filter((supply) => !supply.isDeclared).map((supply) => `${supply.net} — ${supply.sources.length > 0 ? supply.sources.join(', ') : supply.from}`);
+  return [
+    { title: 'What comes in', rows: board.outsideBoxes.filter((box) => box.direction !== 'out').map(outsideRow), emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What it makes', rows: rails, emptyNotice: NO_POWER_OUTPUT },
+    { title: 'What goes out', rows: board.outsideBoxes.filter((box) => box.direction !== 'in').map(outsideRow), emptyNotice: WRITE_A_CONNECTOR },
+  ];
+}
 
 function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine): PlacedLevel {
   const title = board.root.title;
@@ -285,6 +306,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine): Place
     width,
     height,
     blocks: [placed(0, title, boardLines)],
+    columns: columnsOf(board),
     outside: outsides.map(({ box, name, lines }, index): PlacedOutside => ({ ...placed(index + 1, name, lines), reference: box.reference, direction: box.direction })),
     links,
     sharedSignals: [],

@@ -1,4 +1,4 @@
-import type { PlacedLevel, PlacedOutside } from '../../src/command/layout.ts';
+import type { PlacedColumn, PlacedLevel, PlacedOutside } from '../../src/command/layout.ts';
 import { viewOf } from '../../src/command/static-page.ts';
 import type { Board } from '../../src/language/board.ts';
 
@@ -14,12 +14,6 @@ export const outsideOf = (level: PlacedLevel, reference: string): PlacedOutside 
   return box;
 };
 
-interface PlacedColumn {
-  readonly title: string;
-  readonly rows: readonly string[];
-  readonly emptyNotice: string;
-}
-
 export async function columnsOf(board: Board): Promise<Readonly<Record<string, PlacedColumn>>> {
-  return Object.fromEntries(((await boardLevelOf(board)) as PlacedLevel & { readonly columns?: readonly PlacedColumn[] }).columns?.map((column) => [column.title, column]) ?? []);
+  return Object.fromEntries((await boardLevelOf(board)).columns.map((column) => [column.title, column]));
 }

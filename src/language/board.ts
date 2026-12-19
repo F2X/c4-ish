@@ -606,7 +606,7 @@ class SheetReader {
           value: this.#values.get(reference) ?? '',
           ...(name === undefined ? {} : { name }),
           direction,
-          signals: carried.signals,
+          signals: [...carried.signals].sort(inReferenceOrder),
           unnamedSignals: carried.unnamedSignals,
           selection: unnamedInReferenceOrder(carried.selection),
           ...(holder === undefined ? {} : { holder }),
