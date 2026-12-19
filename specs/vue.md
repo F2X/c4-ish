@@ -1790,7 +1790,7 @@ reopens the project.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-cqcv A reference in the blocks text that names no component of the schematic, and no component renumbered since the text named it, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | S V1 |
+| REQ-VUE-cqcv A reference in the blocks text that names no symbol of the schematic, and no component renumbered since the text named it, is ignored and pointed out with the warning "Not in the schematic", naming the reference and its block; the rest of the text still applies. | S V1 |
 
 ## Case: one component named in two blocks of the text
 
@@ -2876,3 +2876,20 @@ tell them apart: "On connector P201", "On connector P301". On the first level, t
 | [REQ-VUE-hra2] | |
 | [REQ-VUE-j8zd] | |
 | [REQ-VUE-7ah0] | |
+
+## Case: a connector line on a mounting hole
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `ecc83-pp` and writes `connector P5 in`. `P5`, of value `MOUNTING_HOLE`, is a mounting
+hole whose only pin reaches nothing: it is in the schematic, but it is not a component. The line is ignored, no
+outside box appears, and the warning "Not a component" names `P5` and its block. A reference that names nothing at
+all, such as `P99`, still gives "Not in the schematic".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1wa6 A reference of the blocks text that names a mounting hole, a logo or a fiducial is ignored, with the warning "Not a component" naming it and its block. | |
+| [REQ-VUE-cqcv] | |
+| [REQ-VUE-we3m] | |
+| [REQ-VUE-vjse] | |
+| [REQ-VUE-wnq4] | |
