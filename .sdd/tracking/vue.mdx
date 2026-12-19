@@ -256,13 +256,15 @@ Writing format (chosen: B): one `## Case: <title>` heading per case, the case to
 
 Plan closed: 2026-12-19, every slice T1 to T50 coded and its demo reviewed, 330 tests pass, `check plan` and `check contract` 0 with no M, S or C rule left out of the plan (PM `Clos le plan`). Open, for later: the fact to verify on a component renumbered in place, and the questions on `feedback &lt;signal>` (L8) and on lines marked as an assumption (L9).
 
-Plan reopened: 2026-12-19, the PM asked to come as close as possible to the prototype's rendering (PM `rapproche toi le plus possible du rendu du proto`, then `ok`): 9 S rules in 4 new cases, slices T51–T54. Current slice: T54.
+Plan reopened: 2026-12-19, the PM asked to come as close as possible to the prototype's rendering (PM `rapproche toi le plus possible du rendu du proto`, then `ok`): 9 S rules in 4 new cases, slices T51–T54. All four slices reviewed.
 
 T51 coded (`5bd6654` red, `573e8f0` green; bar and rail point fixed at the demo, `d0578ab` red, `c76bbcc` green: the bar had been hidden since T41 by a more specific rule). Demo reviewed: 2026-12-19, ok. Older test adapted: `t50-finishing-touches.test.ts` [REQ-VUE-a9xa] counts the kind line in the label rows, title unchanged.
 
 T52 coded (`1ab84bb` red, `8a10dee` green). Demo reviewed: 2026-12-19, ok. Older test adapted: `t39-board-and-outside.test.ts` [REQ-VUE-374g] reads "On connector" on the first line that is not the tag, title unchanged.
 
 T53 coded (`5aefb4f` red, `4e0c1ee` green). Demo reviewed: 2026-12-19, ok.
+
+T54 coded (`1add691` red, `06e03fa` green; links squared after the Graphviz placement, not with its orthogonal mode). Demo reviewed: 2026-12-19, ok.
 
 | Slice | Test | State | Observed on |
 |---|---|---|---|
@@ -274,8 +276,8 @@ T53 coded (`5aefb4f` red, `4e0c1ee` green). Demo reviewed: 2026-12-19, ok.
 | T52 | should write "Power supply" above "Régulateur 5 V", then "U101 · 78L05" in a fixed-width font, left-aligned · [REQ-VUE-1dzx] | ✅ Implemented | intermediate: the placed block's lines, and the stylesheet |
 | T52 | should start the outside box of P102 with "┄ Outside the board" · [REQ-VUE-nr1s] | ✅ Implemented | intermediate: the placed outside box's lines, and the stylesheet |
 | T53 | should draw the board frame dashed, its title centred · [REQ-VUE-f2nw] | ✅ Implemented | user: the page's stylesheet |
-| T54 | should draw every link in horizontal and vertical segments · [REQ-VUE-mqms] | ⏳ Pending | intermediate: the placed links' points, drawn by the page |
-| T54 | should draw HT, -VAA and +12V each as one horizontal line between the rows · [REQ-VUE-8s3e] | ⏳ Pending | intermediate: the placed rails, drawn by the page |
+| T54 | should draw every link in horizontal and vertical segments · [REQ-VUE-mqms] | ✅ Implemented | intermediate: the placed links' points, drawn by the page |
+| T54 | should draw HT, -VAA and +12V each as one horizontal line between the rows · [REQ-VUE-8s3e] | ✅ Implemented | intermediate: the placed rails, drawn by the page |
 
 Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: none (plan done).
 
