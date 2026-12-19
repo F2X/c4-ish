@@ -4,7 +4,7 @@ Spec: specs/vue.md
 
 ## T1 · Open a project and see its sheet blocks
 
-Demo: The engineer opens pic_programmer without KiCad and sees one block per sub-sheet plus "Outside sub-sheets", each with its component count, and the path back up.
+Demo: The engineer opens pic_programmer without KiCad and sees one block per sub-sheet and the blocks of its root-sheet components, each with its component count, and the path back up.
 Depends on: none
 Delivers: [REQ-VUE-0jvk], [REQ-VUE-0cx8], [REQ-VUE-anfm], [REQ-VUE-41ey], [REQ-VUE-d8dv], [REQ-VUE-vabx], [REQ-VUE-0dmc], [REQ-VUE-me43], [REQ-VUE-w5w7], [REQ-VUE-ex5f]
 
@@ -229,3 +229,75 @@ Delivers: [REQ-VUE-6ed3], [REQ-VUE-ffnj]
 Demo: The details of `U101`, still "Proposed", say "drafted by the tool".
 Depends on: T34
 Delivers: [REQ-VUE-ab79]
+
+## T39 · See the board and its outside
+
+Demo: complex_hierarchy, with its `connector` lines, opens on the board as one box surrounded by dashed outside boxes, each named and linked to it by its signals; selecting the board opens its blocks.
+Depends on: T21, T23
+Delivers: [REQ-VUE-0kdr], [REQ-VUE-gerw], [REQ-VUE-374g], [REQ-VUE-5pnh], [REQ-VUE-aqsf], [REQ-VUE-mqp5]
+
+## T40 · Read what comes in, what the board makes, what goes out
+
+Demo: Under the purpose of the board, the three columns list its inputs, the rails it makes and its outputs; on a project with no blocks text, each column says which line to write.
+Depends on: T39
+Delivers: [REQ-VUE-8txh], [REQ-VUE-gndm], [REQ-VUE-mcgv], [REQ-VUE-mcs4]
+
+## T41 · Tell a category by its shape
+
+Demo: Each block box takes the shape of its category, read by default (`U101` and `U102` as `power`) or written, and the legend explains each shape.
+Depends on: T24
+Delivers: [REQ-VUE-ptxt], [REQ-VUE-22kc], [REQ-VUE-9rwf], [REQ-VUE-e6f4], [REQ-VUE-x6z3], [REQ-VUE-f7y3], [REQ-VUE-s84r], [REQ-VUE-d3n5]
+
+## T42 · Tell a rail from a signal by its stroke
+
+Demo: In pic_programmer, `VCC` leaves `U3` as a thick stroke reading "power", with a dot at each branch, and the signals are thin strokes reading "signal".
+Depends on: T26
+Delivers: [REQ-VUE-4d8c], [REQ-VUE-6yzw], [REQ-VUE-jpn9]
+
+## T43 · Read the diagram from top to bottom
+
+Demo: With the blocks text of the prototype, the sources of rails sit on the top row, `P101` and `P102` above the board frame, the other outside boxes below it.
+Depends on: T39, T42
+Delivers: [REQ-VUE-efsf], [REQ-VUE-n3pn]
+
+## T44 · Read the kind and the direction everywhere
+
+Demo: The first-level exchanges table has a "Kind" column, each link reads its direction, rails carry their arrowheads and a link of unnamed signals is dotted.
+Depends on: T39, T42
+Delivers: [REQ-VUE-nr5f], [REQ-VUE-gxx9], [REQ-VUE-4j1x], [REQ-VUE-w85g], [REQ-VUE-rmez]
+
+## T45 · See where each part of a box comes from
+
+Demo: The switch "Show origin" adds "■ read", "▲ written" or "◇ drafted" to each part of the boxes and to the exchanges table.
+Depends on: T39, T41
+Delivers: [REQ-VUE-tct1], [REQ-VUE-6sbq], [REQ-VUE-62db], [REQ-VUE-ydww], [REQ-VUE-71q4]
+
+## T46 · Read grouped columns
+
+Demo: "PIEZO_OUT (P202, P302)" sits on one line, and a declared `+12V` moves under "What comes in".
+Depends on: T40, T43
+Delivers: [REQ-VUE-hra2], [REQ-VUE-j8zd], [REQ-VUE-0j82], [REQ-VUE-3z5m]
+
+## T47 · Read what each connector carries
+
+Demo: `J1` reads "PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT +1", `P2` reads "signal" with `VCC_PIC` among its signals, and a block made only of connectors is "interface".
+Depends on: T39, T41
+Delivers: [REQ-VUE-ebeg], [REQ-VUE-69wm], [REQ-VUE-dpm0], [REQ-VUE-t5pn]
+
+## T48 · Keep a stable and whole diagram
+
+Demo: Reordering the blocks text moves no box, and a large diagram scrolls without hiding any box.
+Depends on: T43
+Delivers: [REQ-VUE-8bmc], [REQ-VUE-9w0k], [REQ-VUE-7ah0], [REQ-VUE-st00]
+
+## T49 · Be told about wrong outside and connector lines
+
+Demo: A second `outside` line, an `outside` line with no direction, an unknown direction word, an empty name and a mounting hole each give their warning.
+Depends on: T39
+Delivers: [REQ-VUE-n18s], [REQ-VUE-r0at], [REQ-VUE-1mt4], [REQ-VUE-h6wn], [REQ-VUE-1wa6]
+
+## T50 · Finishing touches
+
+Demo: A rail between two sources runs along the top row, "Show origin" keeps its position across levels, and a link label never cuts a name.
+Depends on: T43, T45
+Delivers: [REQ-VUE-pd9z], [REQ-VUE-96td], [REQ-VUE-a9xa]
