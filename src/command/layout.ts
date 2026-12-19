@@ -81,6 +81,14 @@ export interface PlacedSupply {
   readonly lines: readonly RailLine[];
 }
 
+export interface PlacedFrame {
+  readonly title: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface PlacedColumn {
   readonly title: string;
   readonly rows: readonly string[];
@@ -95,6 +103,7 @@ export interface PlacedLevel {
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
   readonly outside: readonly PlacedOutside[];
+  readonly frame?: PlacedFrame;
   readonly columns: readonly PlacedColumn[];
   readonly links: readonly PlacedLink[];
   readonly sharedSignals: readonly PlacedSharedSignal[];
