@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import { type Level, openBlock } from '../../src/language/board.ts';
+import { type Level } from '../../src/language/board.ts';
 import { writeProject } from '../support/kicad-schematic.ts';
 
 const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', name);
@@ -13,9 +13,7 @@ describe('T8 · read what the author wrote', () => {
   it('should show "JDM - COM84 PIC Programmer with 13V DC/DC converter" on the root level when pic_programmer is opened · REQ-VUE-31mg', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const titles = [board.root, openBlock(board.root, 'Outside sub-sheets')].map((level) => level.title);
-
-    assert.deepEqual(titles, ['JDM - COM84 PIC Programmer with 13V DC/DC converter', 'JDM - COM84 PIC Programmer with 13V DC/DC converter']);
+    assert.equal(board.root.title, 'JDM - COM84 PIC Programmer with 13V DC/DC converter');
   });
 
   it('should show the project name "board" when the title of its root sheet is empty · REQ-VUE-31mg', async () => {
@@ -29,26 +27,20 @@ describe('T8 · read what the author wrote', () => {
   it('should show "VPP (13V) power" on U4 · LT1373 on the root level of pic_programmer · REQ-VUE-0tmj', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
-
-    assert.deepEqual(blocksWithNote(outside, 'VPP (13V) power'), ['U4 · LT1373']);
+    assert.deepEqual(blocksWithNote(board.root, 'VPP (13V) power'), ['U4 · LT1373']);
   });
 
   it('should show "8 to 15V" on U3 · 7805 on the root level of pic_programmer · REQ-VUE-0tmj', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
-
-    assert.deepEqual(blocksWithNote(outside, '8 to 15V'), ['U3 · 7805']);
+    assert.deepEqual(blocksWithNote(board.root, '8 to 15V'), ['U3 · 7805']);
   });
 
   it('should list "Mounting holes" under "Sheet notes" and on no block on the root level of pic_programmer · REQ-VUE-0y5h', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
-
-    assert.deepEqual(outside.sheetNotes, ['Mounting holes']);
-    assert.deepEqual(blocksWithNote(outside, 'Mounting holes'), []);
+    assert.deepEqual(board.root.sheetNotes, ['Mounting holes']);
+    assert.deepEqual(blocksWithNote(board.root, 'Mounting holes'), []);
   });
 
   it('should list a note under "Sheet notes" when it is 10 mm from the block of U1 and 15 mm from the block of U2 · REQ-VUE-0y5h', async () => {
@@ -74,10 +66,7 @@ describe('T8 · read what the author wrote', () => {
   it('should show "8 to 15V" on U3 · 7805 on the root level when pic_programmer is opened · REQ-VUE-m1cn', async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = board.root.blocks.find((block) => block.name === 'Outside sub-sheets');
-
-    assert.deepEqual(outside?.notes, []);
-    assert.deepEqual(blocksWithNote(board.root, '8 to 15V'), []);
-    assert.deepEqual(blocksWithNote(openBlock(board.root, 'Outside sub-sheets'), '8 to 15V'), ['U3 · 7805']);
+    assert.deepEqual(blocksWithNote(board.root, '8 to 15V'), ['U3 · 7805']);
+    assert.ok(!board.root.blocks.some((block) => block.name === 'Outside sub-sheets'));
   });
 });

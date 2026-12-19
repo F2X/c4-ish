@@ -86,8 +86,10 @@ describe('open a project and see its sheet blocks', () => {
 
     const board = await openProject(folder);
 
-    const outside = board.root.blocks.find((block) => block.name === 'Outside sub-sheets');
-    assert.ok(outside?.components.some((component) => component.reference === 'R14'));
+    const holder = board.root.blocks.find((block) => block.components.some((component) => component.reference === 'R14'));
+    assert.equal(holder?.name, 'D9 · GREEN-LED');
+    assert.ok(board.root.blocks.some((block) => block.name === 'pic_sockets'));
+    assert.ok(!board.root.blocks.some((block) => block.name === 'Outside sub-sheets'));
   });
   it("should show the path pic_programmer › pic_sockets then return to the top level when the block pic_sockets is opened and the user goes back up one level · REQ-VUE-0dmc", async () => {
     const board = await openProject(fixture('pic_programmer'));
@@ -144,5 +146,16 @@ describe('open a project and see its sheet blocks', () => {
     assert.deepEqual(created.filter((file) => !file.startsWith('.c4-ish/')), []);
   });
 
-  it.todo('should show "Entrée 12 V", "Régulateur 5 V", "Alimentation négative" and "Entrée haute tension" next to ampli_ht_vertical and ampli_ht_horizontal, and no block "Outside sub-sheets", when the engineer groups the 10 root-sheet components of complex_hierarchy into these four blocks · REQ-VUE-vabx');
+  it('should show "Entrée 12 V", "Régulateur 5 V", "Alimentation négative" and "Entrée haute tension" next to ampli_ht_vertical and ampli_ht_horizontal, and no block "Outside sub-sheets", when the engineer groups the 10 root-sheet components of complex_hierarchy into these four blocks · REQ-VUE-vabx', async () => {
+    const written = [
+      'block "Entrée 12 V"\n  P102 D101\n',
+      'block "Régulateur 5 V"\n  U101 C101 C102\n',
+      'block "Alimentation négative"\n  U102 C105 C103\n',
+      'block "Entrée haute tension"\n  P101 C104\n',
+    ].join('');
+
+    const board = await openProject(fixture('complex_hierarchy'), undefined, written);
+
+    assert.deepEqual(board.root.blocks.map((block) => block.name), ['ampli_ht_vertical', 'ampli_ht_horizontal', 'Entrée 12 V', 'Régulateur 5 V', 'Alimentation négative', 'Entrée haute tension']);
+  });
 });

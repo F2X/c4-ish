@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
 import { viewOf } from '../../src/command/static-page.ts';
-import { openBlock } from '../../src/language/board.ts';
 
 const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', name);
 
@@ -18,7 +17,7 @@ describe('T19 · read the signals that stay inside a block', () => {
   it('should list 12Vext, which joins P102 to D101, in the panel of D101 · 1N4007 on the root level of complex_hierarchy · REQ-VUE-hzpz', async () => {
     const view = await viewOf(await openProject(fixture('complex_hierarchy')));
 
-    const block = openBlock(view.board.root, 'Outside sub-sheets').blocks.find((candidate) => candidate.name === 'D101 · 1N4007');
+    const block = view.board.root.blocks.find((candidate) => candidate.name === 'D101 · 1N4007');
 
     assert.deepEqual(block?.innerSignals, ['12Vext']);
   });

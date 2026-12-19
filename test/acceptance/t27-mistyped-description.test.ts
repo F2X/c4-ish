@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import { type Board, openBlock } from '../../src/language/board.ts';
+import { type Board } from '../../src/language/board.ts';
 import { draftBlocksText } from '../../src/language/blocks-text.ts';
 import { boxOf, placedLevels } from '../support/placed-boxes.ts';
 
@@ -37,7 +37,7 @@ describe('T27 · be told a description line is mistyped', () => {
     const { board, text } = await written('complex_hierarchy', below(REGULATOR, 'category filter'));
 
     assert.deepEqual(board.textWarnings, [`Unknown category "filter" on line ${lineNumber(text, 'category filter')}, ignored (allowed: power, signal, drive, interface)`]);
-    assert.equal(openBlock(board.root, 'Outside sub-sheets').blocks.find((block) => block.name === 'U101 · 78L05')?.category, undefined);
+    assert.equal(board.root.blocks.find((block) => block.name === 'U101 · 78L05')?.category, undefined);
   });
 
   it('should keep `category power` on U101 · 78L05 and warn with the line number of `category signal` when both are written under it · REQ-VUE-fs5h', async () => {
@@ -71,6 +71,6 @@ describe('T27 · be told a description line is mistyped', () => {
   it('should read the role "Makes VCC (5 V) from +12V" when U101 · 78L05 has `role Makes VCC (5 V)` then `role from +12V` · REQ-VUE-mqna', async () => {
     const { board } = await written('complex_hierarchy', below(REGULATOR, 'role Makes VCC (5 V)', 'role from +12V'));
 
-    assert.equal(openBlock(board.root, 'Outside sub-sheets').blocks.find((block) => block.name === 'U101 · 78L05')?.role, 'Makes VCC (5 V) from +12V');
+    assert.equal(board.root.blocks.find((block) => block.name === 'U101 · 78L05')?.role, 'Makes VCC (5 V) from +12V');
   });
 });

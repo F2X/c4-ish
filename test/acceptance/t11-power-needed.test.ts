@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import { type Board, type Level, openBlock } from '../../src/language/board.ts';
+import { type Board, type Level } from '../../src/language/board.ts';
 import { copyFixture } from '../support/kicad-edit.ts';
 import { writeProject } from '../support/kicad-schematic.ts';
 
@@ -38,7 +38,7 @@ describe('T11 · warn about power only where it is needed', () => {
     const board = await openProject(await copyFixture('pic_programmer'));
 
     const text = 'No power: no component of J1 · DB9-FEMAL is marked as needing power';
-    assert.deepEqual(noPowerOf(openBlock(board.root, 'Outside sub-sheets'), 'J1 · DB9-FEMAL'), [{ check: 'No power', isInformation: true, text }]);
+    assert.deepEqual(noPowerOf(board.root, 'J1 · DB9-FEMAL'), [{ check: 'No power', isInformation: true, text }]);
     assert.deepEqual(summaryOf(board).map((line) => [line.text, line.isInformation]), [[text, true]]);
   });
 

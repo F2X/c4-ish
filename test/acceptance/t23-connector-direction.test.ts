@@ -21,7 +21,7 @@ describe('T23 · see which way a connector carries its signals', () => {
   it('should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead leaving J1 when `connector J1 in` is written under J1 · DB9-FEMAL in pic_programmer · REQ-VUE-vfbx', async () => {
     const board = await withLine(J1, 'connector J1 in');
 
-    const link = await linkAt(board, 'Outside sub-sheets', U2, J1);
+    const link = await linkAt(board, 'pic_programmer', U2, J1);
 
     assert.deepEqual(link.arrowheads, [U2]);
   });
@@ -29,7 +29,7 @@ describe('T23 · see which way a connector carries its signals', () => {
   it('should draw the root link of pic_sockets and U2 · 74HC125 with no arrowhead, none of its signals reaching J1, when `connector J1 in` is written under J1 · DB9-FEMAL · REQ-VUE-s01v', async () => {
     const board = await withLine(J1, 'connector J1 in');
 
-    const link = await linkAt(board, 'pic_programmer', 'pic_sockets', 'Outside sub-sheets');
+    const link = await linkAt(board, 'pic_programmer', 'pic_sockets', U2);
 
     assert.deepEqual(link.arrowheads, []);
   });
@@ -37,7 +37,7 @@ describe('T23 · see which way a connector carries its signals', () => {
   it('should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with an arrowhead toward J1 when `connector J1 out` is written under J1 · DB9-FEMAL · REQ-VUE-vfbx', async () => {
     const board = await withLine(J1, 'connector J1 out');
 
-    const link = await linkAt(board, 'Outside sub-sheets', U2, J1);
+    const link = await linkAt(board, 'pic_programmer', U2, J1);
 
     assert.deepEqual(link.arrowheads, [J1]);
   });
@@ -45,7 +45,7 @@ describe('T23 · see which way a connector carries its signals', () => {
   it('should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with no arrowhead when no connector line is written · REQ-VUE-vfbx', async () => {
     const board = await openProject(PIC_PROGRAMMER, undefined, draftBlocksText(await openProject(PIC_PROGRAMMER)));
 
-    const link = await linkAt(board, 'Outside sub-sheets', U2, J1);
+    const link = await linkAt(board, 'pic_programmer', U2, J1);
 
     assert.deepEqual(link.arrowheads, []);
   });
@@ -53,7 +53,7 @@ describe('T23 · see which way a connector carries its signals', () => {
   it('should accept `connector U2 out` under U2 · 74HC125, which is not a connector, with no warning and an arrowhead toward U2 · REQ-VUE-w64q', async () => {
     const board = await withLine(U2, 'connector U2 out');
 
-    const link = await linkAt(board, 'Outside sub-sheets', U2, J1);
+    const link = await linkAt(board, 'pic_programmer', U2, J1);
 
     assert.deepEqual(board.textWarnings, []);
     assert.deepEqual(link.arrowheads, [U2]);

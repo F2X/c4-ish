@@ -87,11 +87,10 @@ describe('receive a proposed grouping', () => {
   it("should give the serial connector J1 · DB9-FEMAL its own block, linked to U2 · 74HC125 by PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT and VPP_ON, on the root level of pic_programmer, which has no blocks text · REQ-VUE-dhm0", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
-    const link = outside.links.find((candidate) => candidate.blocks.includes('J1 · DB9-FEMAL'));
+    const link = board.root.links.find((candidate) => candidate.blocks.includes('J1 · DB9-FEMAL'));
 
-    assert.ok(referencesOf(outside, 'J1 · DB9-FEMAL').includes('J1'));
-    assert.ok(!referencesOf(outside, 'U2 · 74HC125').includes('J1'));
+    assert.ok(referencesOf(board.root, 'J1 · DB9-FEMAL').includes('J1'));
+    assert.ok(!referencesOf(board.root, 'U2 · 74HC125').includes('J1'));
     assert.deepEqual([...(link?.blocks ?? [])].sort(), ['J1 · DB9-FEMAL', 'U2 · 74HC125']);
     assert.deepEqual([...(link?.signals ?? [])].sort(), ['PC-CLOCK-OUT', 'PC-DATA-IN', 'PC-DATA-OUT', 'VPP_ON']);
   });
@@ -172,8 +171,7 @@ describe('receive a proposed grouping', () => {
   it("should make VCC and GND enter the block when a proposed block of pic_programmer holds D9 and R14, with pins on VCC and GND and the power symbols drawn elsewhere · REQ-VUE-wcq0", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const proposal = openBlock(board.root, 'Outside sub-sheets');
-    const block = proposal.blocks.find((candidate) => ['D9', 'R14'].every((reference) => candidate.components.some((component) => component.reference === reference)));
+    const block = board.root.blocks.find((candidate) => ['D9', 'R14'].every((reference) => candidate.components.some((component) => component.reference === reference)));
 
     assert.equal(block?.isProposed, true);
     assert.ok(block.powerNets.includes('VCC'));
@@ -195,10 +193,11 @@ describe('receive a proposed grouping', () => {
     const sheet = (name: string, reference: string) => ({ name, content: { components: [{ reference, at: [0, 3.81] as Position }], noConnects: [[0, 0], [0, 7.62]] as Position[] } });
     const board = await openProject(await writeProject('board', { ...placed, sheets: [sheet('Power', 'R1'), sheet('Radio', 'R2'), sheet('Sensor', 'R3')] }));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
+    const proposed = board.root.blocks.filter((block) => block.isProposed);
 
-    assert.equal(board.root.blocks.find((block) => block.name === 'Outside sub-sheets')?.components.length, 40);
-    assert.deepEqual(outside.blocks.map((block) => [block.name, block.isProposed]), [['U1 · MCU', true], ['U2 · LDO', true]]);
+    assert.deepEqual(board.root.blocks.filter((block) => !block.isProposed).map((block) => block.name), ['Power', 'Radio', 'Sensor']);
+    assert.deepEqual(proposed.map((block) => block.name), ['U1 · MCU', 'U2 · LDO']);
+    assert.equal(proposed.reduce((total, block) => total + block.components.length, 0), 40);
   });
   it("should show U1 · ECC83 marked \"Proposed\" and drop the mark once the user removes it from the text when ecc83-pp is opened for the first time · REQ-VUE-j9t0", async () => {
     const folder = fixture('ecc83');
@@ -223,7 +222,7 @@ describe('receive a proposed grouping', () => {
   it('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", on the root level of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b', async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
-    const shown = (await viewOf(board)).levels.find((level) => level.path.at(-1) === 'Outside sub-sheets')?.blocks.map((block) => block.name) ?? [];
+    const shown = (await viewOf(board)).levels.find((level) => level.path.at(-1) === 'complex_hierarchy')?.blocks.map((block) => block.name) ?? [];
 
     assert.ok(shown.includes('U101 · 78L05'));
     assert.deepEqual(referencesOf(board.proposal!, 'U101 · 78L05'), ['U101']);
@@ -238,5 +237,12 @@ describe('receive a proposed grouping', () => {
     assert.ok(lines.includes('Power only (5)'));
   });
 
-  it.todo('should show the proposed blocks D101 · 1N4007, U101 · 78L05, U102 · ICL7660 and "Ungrouped" next to ampli_ht_vertical and ampli_ht_horizontal on the root level when complex_hierarchy is opened with no blocks text · REQ-VUE-ke63');
+  it('should show the proposed blocks D101 · 1N4007, U101 · 78L05, U102 · ICL7660 and "Ungrouped" next to ampli_ht_vertical and ampli_ht_horizontal on the root level when complex_hierarchy is opened with no blocks text · REQ-VUE-ke63', async () => {
+    const board = await openProject(fixture('complex_hierarchy'));
+
+    const shown = (await viewOf(board)).levels.find((level) => level.path.length === 1)?.blocks.map((block) => block.name);
+
+    assert.deepEqual(shown, ['ampli_ht_vertical', 'ampli_ht_horizontal', 'D101 · 1N4007', 'U102 · ICL7660', 'U101 · 78L05', 'Ungrouped']);
+    assert.deepEqual(board.root.blocks.filter((block) => block.isProposed).map((block) => block.name), ['D101 · 1N4007', 'U102 · ICL7660', 'U101 · 78L05', 'Ungrouped']);
+  });
 });

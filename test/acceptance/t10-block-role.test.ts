@@ -21,7 +21,7 @@ async function savedWithRole(blockName: string, role = ROLE): Promise<string> {
   return folder;
 }
 
-const blocksOf = (board: Board) => [...board.root.blocks, ...(board.proposal?.blocks ?? [])];
+const blocksOf = (board: Board) => board.root.blocks;
 
 function blockNamed(board: Board, name: string): Block {
   const block = blocksOf(board).find((candidate) => candidate.name === name);

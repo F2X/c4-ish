@@ -15,15 +15,15 @@ describe('T30 · see a direction at every level', () => {
   it('should draw the root link of pic_sockets and U2 · 74HC125 with an arrowhead toward U2 · 74HC125 when `connector U2 out` is written under U2 · 74HC125, whose pin U2.12 is on that link · REQ-VUE-s01v', async () => {
     const board = await editedBoard('pic_programmer', under(`block "${U2}" proposed`, 'connector U2 out'));
 
-    const link = await linkAt(board, 'pic_programmer', 'pic_sockets', 'Outside sub-sheets');
+    const link = await linkAt(board, 'pic_programmer', 'pic_sockets', U2);
 
-    assert.deepEqual(link.arrowheads, ['Outside sub-sheets']);
+    assert.deepEqual(link.arrowheads, [U2]);
   });
 
   it('should draw the link of U2 · 74HC125 and J1 · DB9-FEMAL with no arrowhead and warn "Directions disagree" when `connector U2 in` and `connector J1 in` are both written · REQ-VUE-egqs', async () => {
     const board = await editedBoard('pic_programmer', (text) => under(`block "${J1}" proposed`, 'connector J1 in')(under(`block "${U2}" proposed`, 'connector U2 in')(text)));
 
-    const link = await linkAt(board, 'Outside sub-sheets', U2, J1);
+    const link = await linkAt(board, 'pic_programmer', U2, J1);
 
     assert.deepEqual(link.arrowheads, []);
     assert.deepEqual(board.textWarnings, [`Directions disagree: "${U2}" — "${J1}" (U2 in, J1 in)`]);
@@ -39,7 +39,7 @@ describe('T30 · see a direction at every level', () => {
 
     const board = await startProject(folder);
 
-    const link = await linkAt(board, 'Outside sub-sheets', U2, J1);
+    const link = await linkAt(board, 'pic_programmer', U2, J1);
     assert.deepEqual(link.arrowheads, [U2]);
     assert.ok(board.textWarnings.some((warning) => warning.startsWith('Renumbered in the schematic: J1 is now J9')), board.textWarnings.join(' | '));
   });

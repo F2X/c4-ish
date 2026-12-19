@@ -5,7 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openProject } from '../../src/command/project-folder.ts';
 import { type Net, readNets } from '../../src/language/nets.ts';
-import { linksBetween, openBlock } from '../../src/language/board.ts';
+import { linksBetween } from '../../src/language/board.ts';
 import { type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 import type { Level } from '../../src/language/board.ts';
 import { railsAt } from '../support/placed-rails.ts';
@@ -47,7 +47,7 @@ describe('see the links between blocks', () => {
   it("should show a link carrying DATA-RB7 between pic_sockets and the root-sheet block when pic_programmer is opened and both blocks share the net DATA-RB7 · REQ-VUE-g46d", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+    const link = linkBetween(board.root, 'pic_sockets', 'U2 · 74HC125');
 
     assert.ok(link?.signals.includes('DATA-RB7'));
   });
@@ -141,7 +141,7 @@ describe('see the links between blocks', () => {
   it("should treat both pins as connected when a pin of pic_sockets is wired only to the hierarchical label DATA-RB7 and its partner on the root sheet only to the sheet pin DATA-RB7 · REQ-VUE-vcpb", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+    const link = linkBetween(board.root, 'pic_sockets', 'U2 · 74HC125');
     const signal = link?.selection.find((candidate) => candidate.name === 'DATA-RB7');
 
     assert.ok(signal?.pins.includes('U5.13'));
@@ -166,7 +166,7 @@ describe('see the links between blocks', () => {
 
     const board = await openProject(folder);
 
-    assert.equal(linkBetween(board.root, 'Sub', 'Outside sub-sheets'), undefined);
+    assert.deepEqual(board.root.links.filter((link) => link.blocks.includes('Sub')), []);
   });
   it("should make the two blocks share the net +12V when ampli_ht_vertical and ampli_ht_horizontal of complex_hierarchy each carry +12V with no wire between them · REQ-VUE-aajx", async () => {
     const board = await openProject(fixture('complex_hierarchy'));
@@ -220,7 +220,7 @@ describe('see the links between blocks', () => {
   it("should show VPP-MCLR once on the link and list VPP/MCLR when the link is selected when the net crosses the sheet pin VPP-MCLR of pic_programmer under several names · REQ-VUE-wtcj", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+    const link = linkBetween(board.root, 'pic_sockets', 'U2 · 74HC125');
 
     assert.equal(link?.signals.filter((name) => name.startsWith('VPP')).join(), 'VPP-MCLR');
     assert.deepEqual(link?.selection.find((signal) => signal.name === 'VPP-MCLR')?.otherNames, ['VPP/MCLR']);
@@ -228,7 +228,7 @@ describe('see the links between blocks', () => {
   it("should show the net name VPP/MCLR when the root-sheet label of pic_programmer is stored as VPP{slash}MCLR · REQ-VUE-2m9t", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const link = linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets');
+    const link = linkBetween(board.root, 'pic_sockets', 'U2 · 74HC125');
     const names = link?.selection.flatMap((signal) => [...(signal.name === undefined ? [] : [signal.name]), ...signal.otherNames]) ?? [];
 
     assert.ok(names.includes('VPP/MCLR'));
@@ -248,15 +248,15 @@ describe('see the links between blocks', () => {
     const sockets = board.root.blocks.find((block) => block.name === 'pic_sockets');
 
     assert.ok(sockets?.powerNets.includes('VCC_PIC'));
-    assert.ok(!linkBetween(board.root, 'pic_sockets', 'Outside sub-sheets')?.signals.includes('VCC_PIC'));
+    assert.deepEqual(board.root.links.filter((link) => link.signals.includes('VCC_PIC')), []);
   });
 });
 
 describe('see which block supplies the others', () => {
-  it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED, Ungrouped and pic_sockets on the root level of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
+  it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and Ungrouped on the root level of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const rails = await railsAt(board, 'Outside sub-sheets', 'VCC');
+    const rails = await railsAt(board, 'pic_programmer', 'VCC');
 
     assert.equal(rails.length, 1);
     assert.deepEqual(rails[0]?.sources, ['U3 · 7805']);
@@ -265,10 +265,9 @@ describe('see which block supplies the others', () => {
   it("should draw no rail for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and Ungrouped on the root level of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
-    const outside = openBlock(board.root, 'Outside sub-sheets');
-    const receivingVpp = outside.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name);
+    const receivingVpp = board.root.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name);
 
-    assert.deepEqual(await railsAt(board, 'Outside sub-sheets', 'VPP'), []);
+    assert.deepEqual(await railsAt(board, 'pic_programmer', 'VPP'), []);
     assert.deepEqual(receivingVpp.sort(), ['U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
   });
 });
