@@ -2662,3 +2662,48 @@ reorders the blocks text.
 | [REQ-VUE-efsf] | |
 | [REQ-VUE-8bmc] | |
 | [REQ-VUE-ygs9] | |
+
+## Case: two outside names for one connector
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy`. Under the block that holds `P102`, the 12 V input connector, she
+writes `connector P102 in`, then `outside P102 "12 V"`, and further down `outside P102 "Alim"`. The box of `P102`
+reads "12 V". The second line is ignored, and a text warning gives its line number.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-n18s A second `outside` line for the same reference is ignored, with a text warning giving its line number. | |
+| [REQ-VUE-374g] | |
+| [REQ-VUE-fs5h] | |
+
+## Case: an outside name with no direction
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy`. Under the block that holds `P101`, the high-voltage input
+connector, she writes `outside P101 "HT"` and no `connector` line. `P101` has no written direction, so it gives no
+outside box, and the name "HT" is shown nowhere. A text warning "Outside name ignored" names `P101`, gives the line
+number and says which line to add: `connector P101 in`, `out` or `both`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-r0at An `outside` line for a reference with no written direction is ignored, with the text warning "Outside name ignored" naming the reference, giving its line number and the `connector` line to add. | |
+| [REQ-VUE-aqsf] | |
+| [REQ-VUE-374g] | |
+
+## Case: an unknown direction word
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and writes `connector P102 inward` under the block that holds
+`P102`. The word `inward` is not a direction: the line is ignored, so `P102` has no written direction and gives no
+outside box, and a text warning gives its line number and the allowed words, `in`, `out` and `both`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1mt4 A `connector` line whose direction is not `in`, `out` or `both` is ignored, with a text warning giving its line number and the allowed words. | |
+| [REQ-VUE-w64q] | |
+| [REQ-VUE-mn9p] | |
+| [REQ-VUE-aqsf] | |
+| [REQ-VUE-pnnh] | |
