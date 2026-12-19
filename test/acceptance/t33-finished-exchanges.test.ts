@@ -60,6 +60,6 @@ describe('T33 · read a finished exchanges table', () => {
 
     const level = levels.find((candidate) => candidate.path.at(-1) === 'complex_hierarchy');
 
-    assert.deepEqual(level?.exchanges.map((row) => row.exchanged), ['⚡ -VAA', '⚡ VCC']);
+    assert.deepEqual(level?.exchanges.map((row) => row.exchanged), ['-VAA · power', 'VCC · power']);
   });
 });

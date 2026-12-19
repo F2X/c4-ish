@@ -11,7 +11,7 @@ describe('T22 · read the supplies as rails', () => {
     const rails = await railsAt(board, 'complex_hierarchy', 'VCC');
 
     assert.equal(rails.length, 1);
-    assert.equal(rails[0]?.text, '⚡ VCC');
+    assert.equal(rails[0]?.text, 'VCC · power');
     assert.deepEqual(rails[0]?.sources, ['U101 · 78L05']);
     assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['U102 · ICL7660', 'Ungrouped']);
     assert.deepEqual(await railsAt(board, 'complex_hierarchy', 'GND'), []);

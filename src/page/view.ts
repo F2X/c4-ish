@@ -74,9 +74,9 @@ const pathOf = (points: readonly (readonly [number, number])[]) =>
 
 function arrowHead(): SVGDefsElement {
   const defs = svg('defs', {});
-  const marker = svg('marker', { id: 'supply-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' });
+  const marker = svg('marker', { id: 'supply-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse' });
   marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'supply-arrow' }));
-  const linkMarker = svg('marker', { id: 'link-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+  const linkMarker = svg('marker', { id: 'link-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 10, markerHeight: 10, orient: 'auto-start-reverse' });
   linkMarker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'link-arrow' }));
   defs.append(marker, linkMarker);
   return defs;
@@ -125,6 +125,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
       group.append(svg('path', { d, class: 'supply-line', ...(line.isSource ? {} : { 'marker-end': 'url(#supply-arrow)' }) }));
     }
     group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
+    for (const branch of rail.branches) group.append(svg('circle', { cx: branch.point[0], cy: branch.point[1], r: 4.5, class: 'branch-dot' }));
     const label = svg('text', { x: rail.x, y: rail.y - 9, class: 'supply-label', 'text-anchor': 'middle' });
     label.textContent = rail.text;
     group.append(label);
@@ -141,7 +142,7 @@ function drawLevel(level: Level, placed: PlacedLevel): SVGSVGElement {
       ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line', ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
       const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
@@ -218,7 +219,7 @@ function drawBoardLevel(placed: PlacedLevel): SVGSVGElement {
       ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': 'url(#link-arrow)' } : {}),
       ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': 'url(#link-arrow)' } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line', ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke}`, ...ends }));
     const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
     if (middle) {
       const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });

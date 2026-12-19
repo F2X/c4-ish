@@ -24,7 +24,7 @@ describe('T9 · declare where a supply comes from', () => {
 
     const rails = await railsAt(board, 'pic_programmer', 'VPP');
 
-    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: '⚡ VPP · Declared', sources: ['U4 · LT1373'], receivers: ['U2 · 74HC125', 'Ungrouped'] }]);
+    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: 'VPP · power · Declared', sources: ['U4 · LT1373'], receivers: ['U2 · 74HC125', 'Ungrouped'] }]);
   });
 
   it('should draw a "Declared" rail VCC_PIC from U2 · 74HC125 reaching pic_sockets, D12 · YELLOW-LED and Ungrouped at the root when VCC_PIC is declared on the block of U2 · REQ-VUE-ygs9', async () => {
@@ -32,7 +32,7 @@ describe('T9 · declare where a supply comes from', () => {
 
     const rails = await railsAt(board, 'pic_programmer', 'VCC_PIC');
 
-    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: '⚡ VCC_PIC · Declared', sources: ['U2 · 74HC125'], receivers: ['pic_sockets', 'D12 · YELLOW-LED', 'Ungrouped'] }]);
+    assert.deepEqual(rails.map(({ text, sources, receivers }) => ({ text, sources, receivers })), [{ text: 'VCC_PIC · power · Declared', sources: ['U2 · 74HC125'], receivers: ['pic_sockets', 'D12 · YELLOW-LED', 'Ungrouped'] }]);
   });
 
   it('should draw no rail and warn "Supply not found in this block" when VPP is declared on the block of U3, which has no pin on it · REQ-VUE-y6tz', async () => {

@@ -78,7 +78,8 @@ details.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; border
 .purpose.is-status { color: var(--muted); }
 .note { white-space: pre-line; }
 .link { cursor: pointer; }
-.link-line { fill: none; stroke: var(--line); stroke-width: 2; }
+.link-line { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.link-line.is-thick { stroke-width: 4; }
 .link-hit { fill: none; stroke: transparent; stroke-width: 14; }
 .link:hover .link-line, .link:focus .link-line { stroke: var(--accent); }
 .link.is-selected .link-line { stroke: var(--selected); stroke-width: 4; stroke-dasharray: 10 3; }
@@ -88,7 +89,8 @@ details.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; border
 .exchanges { border-collapse: collapse; margin-top: 1rem; font-size: 0.85rem; }
 .exchanges caption { text-align: left; font-weight: 600; margin-bottom: 0.25rem; }
 .exchanges th, .exchanges td { text-align: left; padding: 0.25rem 0.75rem 0.25rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.supply-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
+.supply-line { fill: none; stroke: var(--muted); stroke-width: 4; }
+.branch-dot { fill: var(--muted); stroke: var(--bg); stroke-width: 1.5; }
 .supply-arrow { fill: var(--muted); }
 .link-arrow { fill: var(--line); }
 .supply-point { fill: var(--muted); }

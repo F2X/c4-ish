@@ -28,7 +28,14 @@ export interface PlacedBlock {
   readonly height: number;
 }
 
+export type Kind = 'power' | 'signal';
+export type Stroke = 'thick' | 'thin';
+
+const STROKES: Readonly<Record<Kind, Stroke>> = { power: 'thick', signal: 'thin' };
+
 export interface PlacedLink {
+  readonly kind: Kind;
+  readonly stroke: Stroke;
   readonly blocks: readonly [string, string];
   readonly arrowheads: readonly string[];
   readonly points: readonly (readonly [number, number])[];
@@ -56,7 +63,15 @@ export interface RailLine {
   readonly end?: readonly [number, number];
 }
 
+export interface PlacedBranch {
+  readonly block: string;
+  readonly point: readonly [number, number];
+}
+
 export interface PlacedSupply {
+  readonly kind: 'power';
+  readonly stroke: Stroke;
+  readonly branches: readonly PlacedBranch[];
   readonly net: string;
   readonly text: string;
   readonly sources: readonly string[];
@@ -101,7 +116,7 @@ const EMPTY_EXCHANGES = 'No exchange at this level';
 const exchangesOf = (level: Level): Exchange[] => [
   ...[...level.links]
     .sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]))
-    .map((link) => ({ between: link.blocks.join(' — '), exchanged: linkLabel(link) })),
+    .map((link) => ({ between: link.blocks.join(' — '), exchanged: signalNames(link) })),
   ...[...level.supplies]
     .sort((first, second) => inNaturalOrder(first.net, second.net))
     .map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply) })),
@@ -183,17 +198,19 @@ const heightOf = (lines: readonly BlockLine[]) => Math.max(MINIMUM_HEIGHT, NAME_
 const blockWidth = (block: Block) => widthOf(block.name, blockLines(block));
 const blockHeight = (block: Block) => heightOf(blockLines(block));
 
-function linkLabel(link: Pick<Link, 'signals' | 'unnamedSignals'>): string {
+function signalNames(link: Pick<Link, 'signals' | 'unnamedSignals'>): string {
   const names = link.signals.slice(0, 3).join(', ');
   const more = link.signals.length > 3 ? ` +${link.signals.length - 3}` : '';
   const unnamed = link.unnamedSignals > 0 ? `${names ? ' · ' : ''}${link.unnamedSignals} unnamed` : '';
   return `${names}${more}${unnamed}`;
 }
 
+const linkLabel = (link: Pick<Link, 'signals' | 'unnamedSignals'>, kind: Kind = 'signal') => `${signalNames(link)} · ${kind}`;
+
 const sharedSignalLabel = ({ signal }: SharedSignal) => signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
-const supplyLabel = (supply: Supply) => `⚡ ${supply.net}${supply.isDeclared ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;
+const supplyLabel = (supply: Supply) => `${supply.net} · power${supply.isDeclared ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;
 
 const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
 
@@ -234,6 +251,15 @@ function middleOf(points: readonly Point[]): Point | undefined {
   return [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
 }
 
+const BRANCH_DOT_AT = 0.2;
+
+function along(points: readonly Point[]): [number, number] {
+  const [p0, p1, p2, p3] = [points[0]!, points[1] ?? points[0]!, points[2] ?? points[0]!, points[3] ?? points[0]!];
+  const t = BRANCH_DOT_AT;
+  const mix = (axis: 0 | 1) => (1 - t) ** 3 * p0[axis] + 3 * (1 - t) ** 2 * t * p1[axis] + 3 * (1 - t) * t ** 2 * p2[axis] + t ** 3 * p3[axis];
+  return [mix(0), mix(1)];
+}
+
 function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLevel {
   const json = JSON.parse(graphviz.layout(dotOf(level), 'json', 'dot')) as GraphvizJson;
   const [, , width, height] = json.bb.split(',').map(Number) as [number, number, number, number];
@@ -248,7 +274,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     (edge, position): PlacedLink => {
       const points = edge.pos.split(' ').map((point) => flip(pair(point)));
       const label = middleOf(points);
-      return { blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
+      return { kind: 'signal', stroke: STROKES.signal, blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
@@ -266,7 +292,8 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine): PlacedLeve
     const [x, y] = flip(pair(json.objects![level.blocks.length + level.sharedSignals.length + position]!.pos));
     const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
     const lines = [...entering, ...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
-    return { net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
+    const branches = lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) }));
+    return { kind: 'power', stroke: STROKES.power, branches, net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
   const exchanges = exchangesOf(level);
   return { title: level.title, path: level.path, purpose, outside: [], columns: [], width, height, blocks, links, sharedSignals, supplies, exchanges, ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
@@ -281,7 +308,7 @@ const outsideLines = ({ reference }: OutsideBox): BlockLine[] => [{ text: `On co
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
 const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';
 
-const outsideRow = (box: OutsideBox) => `${outsideName(box)} — ${linkLabel(box)} (${box.reference})`;
+const outsideRow = (box: OutsideBox) => `${outsideName(box)} — ${signalNames(box)} (${box.reference})`;
 
 function columnsOf(board: Board): PlacedColumn[] {
   const rails = board.root.supplies.filter((supply) => !supply.isDeclared).map((supply) => `${supply.net} — ${supply.sources.length > 0 ? supply.sources.join(', ') : supply.from}`);
@@ -298,7 +325,8 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine): Place
   const boardLines: BlockLine[] = [...wrapped(purpose.text).map((text): BlockLine => ({ text, kind: purpose.kind })), { text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box) }));
   const size = (name: string, lines: readonly BlockLine[]) => `width=${widthOf(name, lines) / POINTS_PER_INCH}, height=${heightOf(lines) / POINTS_PER_INCH}`;
-  const edges = outsides.map(({ box }, index) => (box.direction === 'out' ? `  b -- o${index}` : `  o${index} -- b`) + ` [label=${JSON.stringify(linkLabel(box))}];`);
+  const kindOf = (box: OutsideBox): Kind => (box.direction !== 'out' && box.holder !== undefined && board.root.supplies.some((supply) => supply.isDeclared && supply.sources.includes(box.holder!)) ? 'power' : 'signal');
+  const edges = outsides.map(({ box }, index) => (box.direction === 'out' ? `  b -- o${index}` : `  o${index} -- b`) + ` [label=${JSON.stringify(linkLabel(box, kindOf(box)))}];`);
   const dot = ['graph {', '  graph [rankdir=LR, nodesep=0.5, ranksep=0.9];', '  node [shape=box, fixedsize=true, label=""];', '  edge [fontsize=11, fontname="sans-serif"];',
     `  b [${size(title, boardLines)}];`, ...outsides.map(({ name, lines }, index) => `  o${index} [${size(name, lines)}];`), ...edges, '}'].join('\n');
   const json = JSON.parse(graphviz.layout(dot, 'json', 'dot')) as GraphvizJson;
@@ -315,7 +343,8 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine): Place
     const points = edge.pos.split(' ').map((point) => flip(pair(point)));
     const label = middleOf(points);
     const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
-    return { blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box), outside: box.reference, ...(label ? { label } : {}) };
+    const kind = kindOf(box);
+    return { kind, stroke: STROKES[kind], blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind), outside: box.reference, ...(label ? { label } : {}) };
   });
   return {
     title: BOARD_LEVEL_TITLE,
