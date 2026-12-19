@@ -2467,8 +2467,41 @@ line: the shapes appear only once the user writes one.
 | REQ-VUE-22kc The box of a block with the category `drive` has a very thick border all around. | |
 | REQ-VUE-9rwf The box of a block with the category `interface` has rounded corners. | |
 | REQ-VUE-e6f4 The box of a block with the category `signal`, or with no category, has a thin border and square corners. | |
-| REQ-VUE-x6z3 The page shows a legend: each category shape with its word and pictogram, and the dashed box "Outside the board". | |
+| REQ-VUE-x6z3 The page shows a legend: each category shape with its word and pictogram, the dashed box "Outside the board", and each kind of stroke with its word. | |
 | REQ-VUE-f7y3 The four category pictograms are drawn in one colour: a lightning bolt for `power`, a wave ∿ for `signal`, a triangle ▷ for `drive`, a plug for `interface`. | |
 | [REQ-VUE-1b37] | |
 | [REQ-VUE-tjs1] | |
 | [REQ-VUE-gerw] | |
+
+## Case: tell a rail from a signal by its stroke
+
+Looks like: [Legend](assets/proto-legend.png) and [Level 2](assets/proto-level-2-functional-blocks.png), in
+"Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with its blocks written. The rail `VCC` leaves "Régulateur 5 V"
+as a thick stroke labelled "VCC · power", and splits toward the two amplifiers: a filled dot marks each branch, and
+an arrowhead each amplifier it reaches. The signal `PIEZO_IN` comes from outside the board onto `ampli_ht_vertical`
+as a thin stroke labelled "PIEZO_IN · signal · in". Where two strokes cross without a dot, they are not connected. A
+link that carries only unnamed signals is dotted; in the fixed test set, no link does (`complex_hierarchy` 0 links,
+`ecc83-pp` 0, `pic_programmer` 2 links, both with named signals). In the exchanges table, the row of `VCC` reads
+"power" in a column "Kind".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-4d8c A rail is drawn with a thick stroke, a link of signals with a thin stroke. | |
+| REQ-VUE-6yzw Each link and each rail carries, under its name, the word of its kind, "power" or "signal", so the kind never rests on the stroke alone. | |
+| REQ-VUE-4j1x When a direction is written, the word of the direction, "in", "out" or "both", follows the word of the kind. | |
+| REQ-VUE-w85g A rail has an arrowhead toward each block it reaches. | |
+| REQ-VUE-jpn9 A filled dot marks each point where a rail branches; two strokes that cross without a dot are not connected. | |
+| REQ-VUE-rmez A link that carries only unnamed signals is drawn dotted. | |
+| REQ-VUE-gxx9 The exchanges table has a column "Kind" that reads "power" or "signal" on each row. | |
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-xqb1] | |
+| [REQ-VUE-vfbx] | |
+| [REQ-VUE-s01v] | |
+| [REQ-VUE-dea6] | |
+| [REQ-VUE-3eqh] | |
+| [REQ-VUE-x6z3] | |
+
+Question: Should the blocks text accept `feedback <signal>`, so that a link carrying only feedback signals is drawn
+dashed? The schematic does not say which signal is a measure, and no project of the test set has one.
