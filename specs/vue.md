@@ -2115,7 +2115,7 @@ none. The list, decided by the PM on 2026-12-18: `power` shows "Power supply", `
 | Rule | Priority |
 |---|---|
 | REQ-VUE-1b37 The blocks text accepts, under a block, one line `category <word>`, the word taken from a short closed list. | M V1 |
-| REQ-VUE-tjs1 The box of a block shows its category as a word and a pictogram; a block with no category shows none. | M V1 |
+| REQ-VUE-tjs1 The box of a block shows its category as a word and a pictogram; a block with no category, written or by default, shows none. | M V1 |
 | REQ-VUE-pnnh A `category` line whose word is not in the list is ignored, with a text warning that gives the allowed words. | S V1 |
 
 ## Case: split a shared sheet once
@@ -2579,3 +2579,28 @@ U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V`, de
 | [REQ-VUE-374g] | |
 | [REQ-VUE-q88z] | |
 | [REQ-VUE-180t] | |
+
+## Case: a category read by default
+
+Looks like: [Read or written](assets/proto-read-or-written.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and writes nothing. The proposed block `U101 · 78L05` shows
+"Power supply" with its thick bar, its origin "■ read": the 78L05 has a pin marked as a power output. She then writes
+`category signal` under that block, and that line wins. Under a block "Connecteurs" holding only `P201` and
+`P202`, she writes `connector P201 in` and `connector P202 out`: the block shows "Interface". Nothing in the
+schematic tells a connector apart (the fixed test set names them `CONN_1`, `CONN_2`, `DB9`), so only the written
+`connector` lines count. In the fixed test set, with no blocks text, the default `power` goes to `U101 · 78L05` and
+`U102 · ICL7660` on `complex_hierarchy`, to `U3 · 7805` on `pic_programmer`, and to no block on `ecc83-pp`, whose
+only power output is a `PWR_FLAG`; the default `interface` goes to no block.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-s84r A block with no `category` line that holds a component with a pin marked as a power output shows the category `power`, its origin "read". | |
+| REQ-VUE-t5pn A block with no `category` line whose components all have a `connector` line shows the category `interface`, its origin "written". | |
+| REQ-VUE-d3n5 A `category` line replaces the category by default. | |
+| [REQ-VUE-tjs1] | |
+| [REQ-VUE-1b37] | |
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-w64q] | |
+| [REQ-VUE-6sbq] | |
+| [REQ-VUE-ydww] | |
