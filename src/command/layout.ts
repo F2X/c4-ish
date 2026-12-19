@@ -151,7 +151,7 @@ const exchangesOf = (level: Level): Exchange[] => [
 
 interface GraphvizJson {
   readonly bb: string;
-  readonly objects?: readonly { readonly _gvid: number; readonly pos: string; readonly width: string; readonly height: string }[];
+  readonly objects?: readonly { readonly _gvid: number; readonly name: string; readonly pos: string; readonly width: string; readonly height: string }[];
   readonly edges?: readonly { readonly tail: number; readonly head: number; readonly pos: string }[];
 }
 
@@ -258,36 +258,72 @@ const isPowerEntry = (board: Board, box: OutsideBox) => box.direction !== 'out' 
 
 const sizeOf = (name: string, lines: readonly BlockLine[]) => `width=${widthOf(name, lines) / POINTS_PER_INCH}, height=${heightOf(lines) / POINTS_PER_INCH}`;
 
-function dotOf(level: Level, outsides: readonly RootOutside[] = [], showsOrigin = false): string {
+interface RowMember {
+  readonly row: string;
+  readonly offset: number;
+  readonly width: number;
+  readonly height: number;
+  readonly total: number;
+}
+
+const ROW_GAP = 50;
+
+function rowOf(name: string, members: readonly { readonly id: string; readonly width: number; readonly height: number }[]): { readonly node: string; readonly places: ReadonlyMap<string, RowMember> } {
+  const sized = members.map(({ id, width, height }) => ({ id, width: Math.ceil(width), height: Math.ceil(height) }));
+  const total = sized.reduce((sum, { width }) => sum + width, 0) + ROW_GAP * Math.max(0, sized.length - 1);
+  const cells = sized.map(({ id, width, height }) => `<TD><TABLE PORT="${id}" BORDER="0" CELLSPACING="0" CELLPADDING="0" FIXEDSIZE="TRUE" WIDTH="${width}" HEIGHT="${height}"><TR><TD></TD></TR></TABLE></TD>`);
+  const label = `<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR>${cells.join(`<TD WIDTH="${ROW_GAP}"></TD>`)}</TR></TABLE>>`;
+  let offset = 0;
+  const places = new Map(sized.map(({ id, width, height }): [string, RowMember] => {
+    const place: RowMember = { row: name, offset, width, height, total };
+    offset += width + ROW_GAP;
+    return [id, place];
+  }));
+  return { node: `  ${name} [shape=plaintext, fixedsize=false, margin=0, label=${label}];`, places };
+}
+
+interface Dot {
+  readonly text: string;
+  readonly rows: ReadonlyMap<string, RowMember>;
+}
+
+function dotOf(level: Level, outsides: readonly RootOutside[] = [], showsOrigin = false): Dot {
   const originOf = (block: Block) => (showsOrigin ? blockOriginLine(block, level) : undefined);
   const index = new Map(level.blocks.map((block, position) => [block.name, position]));
-  const nodes = level.blocks.map(
-    (block, position) => `  b${position} [width=${blockWidth(block, originOf(block)) / POINTS_PER_INCH}, height=${blockHeight(block, originOf(block)) / POINTS_PER_INCH}];`,
+  const sources = sourceNames(level.supplies);
+  const topIds = level.blocks.flatMap((block, position) => (sources.has(block.name) ? [`b${position}`] : []));
+  const isJoined = level.links.some((link) => link.blocks.every((name) => sources.has(name)));
+  const belowIds = outsides.flatMap(({ isAbove }, position) => (isAbove ? [] : [`o${position}`]));
+  const topRow = rowOf('top', level.blocks.flatMap((block, position) => (sources.has(block.name) && !isJoined ? [{ id: `b${position}`, width: blockWidth(block, originOf(block)), height: blockHeight(block, originOf(block)) }] : [])));
+  const belowRow = rowOf('below', outsides.flatMap(({ name, lines, isAbove }, position) => (isAbove ? [] : [{ id: `o${position}`, width: widthOf(name, lines), height: heightOf(lines) }])));
+  const places = new Map([...topRow.places, ...belowRow.places]);
+  const end = (id: string) => (places.has(id) ? `${places.get(id)!.row}:${id}` : id);
+  const nodes = level.blocks.flatMap((block, position) =>
+    places.has(`b${position}`) ? [] : [`  b${position} [width=${blockWidth(block, originOf(block)) / POINTS_PER_INCH}, height=${blockHeight(block, originOf(block)) / POINTS_PER_INCH}];`],
   );
-  const edges = level.links.map((link) => `  b${index.get(link.blocks[0])} -- b${index.get(link.blocks[1])} [label=${JSON.stringify(linkLabel(link))}];`);
+  const edges = level.links.map((link) => `  ${end(`b${index.get(link.blocks[0])}`)} -- ${end(`b${index.get(link.blocks[1])}`)} [label=${JSON.stringify(linkLabel(link))}];`);
   const points = level.sharedSignals.map(
     (shared, position) => `  s${position} [width=${sharedSignalWidth(shared) / POINTS_PER_INCH}, height=${POINT_HEIGHT / POINTS_PER_INCH}];`,
   );
   const pointEdges = level.sharedSignals.flatMap((shared, position) =>
-    shared.blocks.map((block, order) => (order % 2 === 0 ? `  b${index.get(block)} -- s${position} [headclip=false];` : `  s${position} -- b${index.get(block)} [tailclip=false];`)),
+    shared.blocks.map((block, order) => (order % 2 === 0 ? `  ${end(`b${index.get(block)}`)} -- s${position} [headclip=false];` : `  s${position} -- ${end(`b${index.get(block)}`)} [tailclip=false${places.has(`b${index.get(block)}`) ? ', constraint=false' : ''}];`)),
   );
   const rails = level.supplies.map((supply, position) => `  r${position} [width=${(supplyLabel(supply).length * 6.5 + 20) / POINTS_PER_INCH}, height=${POINT_HEIGHT / POINTS_PER_INCH}];`);
   const railEdges = level.supplies.flatMap((supply, position) => [
-    ...supply.sources.map((source) => `  b${index.get(source)} -- r${position} [headclip=false];`),
-    ...supply.receivers.map((receiver) => `  r${position} -- b${index.get(receiver)} [tailclip=false, dir=forward];`),
+    ...supply.sources.map((source) => `  ${end(`b${index.get(source)}`)} -- r${position} [headclip=false];`),
+    ...supply.receivers.map((receiver) => `  r${position} -- ${end(`b${index.get(receiver)}`)} [tailclip=false, dir=forward${places.has(`b${index.get(receiver)}`) ? ', constraint=false' : ''}];`),
   ]);
-  const outsideNodes = outsides.map(({ name, lines }, position) => `  o${position} [${sizeOf(name, lines)}];`);
-  const outsideEdges = outsides.map(({ box, isAbove }, position) => `  o${position} -- b${index.get(box.holder ?? '')} [label=${JSON.stringify(linkLabel(box, isAbove ? 'power' : 'signal', box.direction))}];`);
-  const sources = sourceNames(level.supplies);
-  const named = (isSource: boolean) => level.blocks.flatMap((block, position) => (sources.has(block.name) === isSource ? [`b${position}`] : []));
-  const [topRow, otherRow] = sources.size === 0 ? [[], named(false)] : [named(true), named(false)];
+  const outsideNodes = outsides.flatMap(({ name, lines }, position) => (places.has(`o${position}`) ? [] : [`  o${position} [${sizeOf(name, lines)}];`]));
+  const outsideEdges = outsides.map(({ box, isAbove }, position) => `  ${end(`o${position}`)} -- ${end(`b${index.get(box.holder ?? '')}`)} [label=${JSON.stringify(linkLabel(box, isAbove ? 'power' : 'signal', box.direction))}];`);
+  const otherRow = level.blocks.flatMap((block, position) => (sources.has(block.name) ? [] : [`b${position}`]));
   const row = (kind: string, ids: readonly string[]) => (ids.length === 0 ? [] : [`  { rank=${kind}; ${ids.join('; ')} }`]);
   const above = outsides.flatMap(({ isAbove }, position) => (isAbove ? [`o${position}`] : []));
-  const below = outsides.flatMap(({ isAbove }, position) => (isAbove ? [] : [`o${position}`]));
-  const separation = topRow.length > 0 && otherRow.length > 0 ? [`  ${topRow[0]} -- ${otherRow[0]} [style=invis];`] : [];
-  return ['graph {', '  graph [rankdir=TB, nodesep=0.7, ranksep=1.25];', '  node [shape=box, fixedsize=true, label=""];',
-    '  edge [fontsize=11, fontname="sans-serif"];', ...nodes, ...points, ...rails, ...outsideNodes, ...edges, ...pointEdges, ...railEdges, ...outsideEdges, ...separation,
-    ...row('same', topRow), ...row('same', otherRow), ...row('min', above), ...row('max', below), '}'].join('\n');
+  const separation = topIds.length > 0 && otherRow.length > 0 ? [`  ${end(topIds[0]!)} -- ${otherRow[0]} [style=invis];`] : [];
+  const joined = isJoined ? [...row('same', topIds), ...topIds.slice(1).map((id, position) => `  ${topIds[position]} -- ${id} [style=invis];`)] : [];
+  const text = ['graph {', '  graph [rankdir=TB, nodesep=0.7, ranksep=1.25];', '  node [shape=box, fixedsize=true, label=""];',
+    '  edge [fontsize=11, fontname="sans-serif"];', ...(topIds.length > 0 && !isJoined ? [topRow.node] : []), ...(belowIds.length > 0 ? [belowRow.node] : []), ...nodes, ...points, ...rails, ...outsideNodes, ...edges, ...pointEdges, ...railEdges, ...outsideEdges, ...separation, ...joined,
+    ...row('same', otherRow), ...row('min', above), ...(belowIds.length > 0 ? ['  { rank=max; below }'] : []), '}'].join('\n');
+  return { text, rows: places };
 }
 
 const pair = (text: string): [number, number] => {
@@ -319,21 +355,96 @@ const FRAME_SIDE = 24;
 const FRAME_TOP = 40;
 const FRAME_BOTTOM = 24;
 
+const isPassive = (reference: string) => /^[CRL]\d/.test(reference);
+
+function blockKey(block: Block): string {
+  const references = block.components.map(({ reference }) => reference);
+  const main = references.filter((reference) => !isPassive(reference));
+  return [...(main.length > 0 ? main : references)].sort(inNaturalOrder)[0] ?? block.name;
+}
+
+function sourcesInOrder(level: Level): string[] {
+  const sources = sourceNames(level.supplies);
+  const keys = new Map(level.blocks.map((block) => [block.name, blockKey(block)]));
+  const remaining = level.blocks.filter((block) => sources.has(block.name)).sort((first, second) => inNaturalOrder(keys.get(first.name)!, keys.get(second.name)!) || inNaturalOrder(first.name, second.name)).map((block) => block.name);
+  const suppliersOf = (name: string) => level.supplies.filter((supply) => supply.receivers.includes(name)).flatMap((supply) => supply.sources).filter((source) => source !== name);
+  const ordered: string[] = [];
+  while (remaining.length > 0) {
+    const next = remaining.find((name) => suppliersOf(name).every((source) => !remaining.includes(source))) ?? remaining[0]!;
+    remaining.splice(remaining.indexOf(next), 1);
+    ordered.push(next);
+  }
+  return ordered;
+}
+
+interface Order {
+  readonly blocks: readonly number[];
+  readonly links: readonly number[];
+  readonly sharedSignals: readonly number[];
+  readonly supplies: readonly number[];
+}
+
+const sortedIndexes = <T>(items: readonly T[], keyOf: (item: T) => string): number[] =>
+  items.map((_, position) => position).sort((first, second) => inNaturalOrder(keyOf(items[first]!), keyOf(items[second]!)) || first - second);
+
+function canonical(level: Level): { readonly level: Level; readonly order: Order } {
+  const sources = sourcesInOrder(level);
+  const rank = (block: Block) => (sources.includes(block.name) ? `0${String(sources.indexOf(block.name)).padStart(6, '0')}` : `1${blockKey(block)}`);
+  const blocks = sortedIndexes(level.blocks, (block) => rank(block)).sort((first, second) => {
+    const [a, b] = [level.blocks[first]!, level.blocks[second]!];
+    const [isA, isB] = [sources.includes(a.name), sources.includes(b.name)];
+    if (isA !== isB) return isA ? -1 : 1;
+    if (isA) return sources.indexOf(a.name) - sources.indexOf(b.name);
+    return inNaturalOrder(blockKey(a), blockKey(b)) || inNaturalOrder(a.name, b.name);
+  });
+  const position = new Map(blocks.map((original, index) => [level.blocks[original]!.name, index]));
+  const links = sortedIndexes(level.links, (link) => link.blocks.map((name) => String(position.get(name)).padStart(6, '0')).join(' '));
+  const sharedSignals = sortedIndexes(level.sharedSignals, (shared) => `${sharedSignalLabel(shared)}\n${shared.blocks.join('\n')}`);
+  const supplies = sortedIndexes(level.supplies, (supply) => supply.net);
+  const pick = <T>(items: readonly T[], order: readonly number[]) => order.map((original) => items[original]!);
+  return {
+    level: { ...level, blocks: pick(level.blocks, blocks), links: pick(level.links, links), sharedSignals: pick(level.sharedSignals, sharedSignals), supplies: pick(level.supplies, supplies) },
+    order: { blocks, links, sharedSignals, supplies },
+  };
+}
+
+function restore<T>(placed: readonly T[], order: readonly number[]): T[] {
+  const original: T[] = [];
+  order.forEach((position, index) => {
+    original[position] = placed[index]!;
+  });
+  return original;
+}
+
 function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
+  const { level: sorted, order } = canonical(level);
+  const placed = placeSorted(graphviz, sorted, purpose, board, showsOrigin);
+  const outsideLinks = placed.links.slice(order.links.length);
+  return { ...placed, blocks: restore(placed.blocks, order.blocks), links: [...restore(placed.links.slice(0, order.links.length), order.links), ...outsideLinks], sharedSignals: restore(placed.sharedSignals, order.sharedSignals), supplies: restore(placed.supplies, order.supplies) };
+}
+
+function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
   const outsides = board === undefined ? [] : board.outsideBoxes.map((box): RootOutside => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin), isAbove: isPowerEntry(board, box) }));
-  const json = JSON.parse(graphviz.layout(dotOf(level, outsides, showsOrigin), 'json', 'dot')) as GraphvizJson;
+  const { text, rows } = dotOf(level, outsides, showsOrigin);
+  const json = JSON.parse(graphviz.layout(text, 'json', 'dot')) as GraphvizJson;
   const [, , drawnWidth, drawnHeight] = json.bb.split(',').map(Number) as [number, number, number, number];
   const framed = board !== undefined;
   const [left, above, below] = framed ? [FRAME_SIDE, FRAME_TOP, FRAME_BOTTOM] : [0, 0, 0];
   const width = drawnWidth + 2 * left;
   const height = drawnHeight + above + below;
   const flip = ([x, y]: [number, number]): [number, number] => [x + left, drawnHeight - y + above];
-  const nodes = (json.objects ?? []).filter((object) => object.pos !== undefined);
-  const blocks = nodes.slice(0, level.blocks.length).map((object, position): PlacedBlock => {
+  const objects = new Map((json.objects ?? []).filter((object) => object.pos !== undefined).map((object) => [object.name, object]));
+  const geometryOf = (id: string) => {
+    const member = rows.get(id);
+    const object = objects.get(member?.row ?? id)!;
     const [x, y] = flip(pair(object.pos));
-    const block = level.blocks[position]!;
+    if (member === undefined) return { x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+    return { x: x - member.total / 2 + member.offset + member.width / 2, y, width: member.width, height: member.height };
+  };
+  const blocks = level.blocks.map((block, position): PlacedBlock => {
+    const { x, y, width: boxWidth, height: boxHeight } = geometryOf(`b${position}`);
     const originLine = blockOriginLine(block, level);
-    return { name: block.name, lines: blockLines(block, showsOrigin ? originLine : undefined), details: detailLinesOf(block), originLine, ...(block.shownCategory === undefined ? {} : { category: block.shownCategory }), shape: shapeOf(block), x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
+    return { name: block.name, lines: blockLines(block, showsOrigin ? originLine : undefined), details: detailLinesOf(block), originLine, ...(block.shownCategory === undefined ? {} : { category: block.shownCategory }), shape: shapeOf(block), x, y, width: boxWidth, height: boxHeight };
   });
   const edges = json.edges ?? [];
   const links = edges.slice(0, level.links.length).map(
@@ -345,7 +456,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Boar
   );
   const pointEdges = edges.slice(level.links.length);
   const sharedSignals = level.sharedSignals.map((shared, position): PlacedSharedSignal => {
-    const [x, y] = flip(pair(nodes[level.blocks.length + position]!.pos));
+    const { x, y } = geometryOf(`s${position}`);
     const lines = shared.blocks.map((block) => ({ block, points: pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))) }));
     return { text: sharedSignalLabel(shared), x, y, lines };
   });
@@ -355,7 +466,7 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Boar
     return { block, isSource, points: parts.map((point) => flip(pair(point))), ...(end ? { end } : {}) };
   };
   const supplies = level.supplies.map((supply, position): PlacedSupply => {
-    const [x, y] = flip(pair(nodes[level.blocks.length + level.sharedSignals.length + position]!.pos));
+    const { x, y } = geometryOf(`r${position}`);
     const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
     const lines = [...entering, ...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
     const branches = lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) }));
@@ -363,12 +474,9 @@ function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Boar
     return { kind: 'power', stroke: STROKES.power, branches, arrowheads, net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
   });
   const exchanges = exchangesOf(level);
-  const objectAt = (position: number) => nodes[position]!;
-  const outsideStart = level.blocks.length + level.sharedSignals.length + level.supplies.length;
   const placedOutside = outsides.map(({ box, name, lines }, position): PlacedOutside => {
-    const object = objectAt(outsideStart + position);
-    const [x, y] = flip(pair(object.pos));
-    return { name, lines, details: [], originLine: outsideOriginLine(box), shape: PLAIN_SHAPE, x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH, reference: box.reference, direction: box.direction };
+    const { x, y, width: boxWidth, height: boxHeight } = geometryOf(`o${position}`);
+    return { name, lines, details: [], originLine: outsideOriginLine(box), shape: PLAIN_SHAPE, x, y, width: boxWidth, height: boxHeight, reference: box.reference, direction: box.direction };
   });
   const outsideLinks = outsides.map(({ box, name }, position): PlacedLink => {
     const points = pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point)));
@@ -423,9 +531,11 @@ function columnsOf(board: Board): PlacedColumn[] {
   const declared = board.root.supplies.filter((supply) => supply.isDeclared);
   const entering = declared.filter((supply) => supply.sources.some((source) => entryHolders.has(source)));
   const made = board.root.supplies.filter((supply) => !entering.includes(supply));
+  const keyOf = (supply: Supply) => board.root.blocks.filter((block) => supply.sources.includes(block.name)).map(blockKey).sort(inNaturalOrder)[0] ?? supply.net;
+  const byKey = (first: Supply, second: Supply) => inNaturalOrder(keyOf(first), keyOf(second)) || inNaturalOrder(first.net, second.net);
   return [
-    { title: 'What comes in', rows: [...outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'out')), ...entering.map(railRow)], emptyNotice: WRITE_A_CONNECTOR },
-    { title: 'What it makes', rows: made.map(railRow), emptyNotice: NO_POWER_OUTPUT },
+    { title: 'What comes in', rows: [...outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'out')), ...[...entering].sort(byKey).map(railRow)], emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What it makes', rows: [...made].sort(byKey).map(railRow), emptyNotice: NO_POWER_OUTPUT },
     { title: 'What goes out', rows: outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'in')), emptyNotice: WRITE_A_CONNECTOR },
   ];
 }
