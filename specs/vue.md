@@ -2478,8 +2478,8 @@ line: the shapes appear only once the user writes one.
 Looks like: [Legend](assets/proto-legend.png) and [Level 2](assets/proto-level-2-functional-blocks.png), in
 "Reference rendering".
 
-An electronics engineer opens `complex_hierarchy` with its blocks written. The rail `VCC` leaves "Régulateur 5 V"
-as a thick stroke labelled "VCC · power", and splits toward the two amplifiers: a filled dot marks each branch, and
+An electronics engineer opens `complex_hierarchy` with its blocks written. The rail `-VAA` leaves "Alimentation négative"
+as a thick stroke labelled "-VAA · power", and splits toward the two amplifiers: a filled dot marks each branch, and
 an arrowhead each amplifier it reaches. The signal `PIEZO_IN` comes from outside the board onto `ampli_ht_vertical`
 as a thin stroke labelled "PIEZO_IN · signal · in". Where two strokes cross without a dot, they are not connected. A
 link that carries only unnamed signals is dotted; in the fixed test set, no link does (`complex_hierarchy` 0 links,
@@ -2532,7 +2532,7 @@ Looks like: [Level 2, origin shown](assets/proto-level-2-origin-shown.png) and
 [Read or written](assets/proto-read-or-written.png), in "Reference rendering".
 
 An electronics engineer opens `complex_hierarchy` with its blocks written, and turns on "Show origin". Each box gains
-a last line: "Régulateur 5 V" reads `Name: ▲ written · Role: ▲ written · Components: ■ read · Supply: ■ read`, the
+a last line: "Régulateur 5 V" reads `Name: ▲ written · Role: ▲ written · Category: ■ read · Components: ■ read · Supply: ■ read`, the
 outside box "Alimentation 12 V" reads `Name: ▲ written · Connector: ■ read`. In the exchanges table, the row of `VCC`
 reads "Source: ■ read (power output pin of U101)", and the row of `+12V`, declared in the text, "Source: ▲ written".
 A block still marked "Proposed" shows "◇ drafted" for what the tool wrote. When the page opens, the switch is off.
@@ -2557,8 +2557,8 @@ Looks like: [Board purpose](assets/proto-board-purpose.png), in "Reference rende
 
 An electronics engineer opens `complex_hierarchy` with its blocks written, among them `connector P102 in`,
 `connector P101 in`, `connector P201 in`, `connector P301 in`, `connector P202 out` and `connector P302 out`. Under
-the purpose of the board, on the first level, three columns sum it up. "What comes in": "Alimentation 12 V — 12Vext
-(P102)", "Source haute tension — HT (P101)", "PIEZO_IN (P201, P301)". "What it makes": "VCC — U101 · 78L05", "-VAA —
+the purpose of the board, on the first level, three columns sum it up. "What comes in": "Source haute tension — HT (P101)",
+"Alimentation 12 V — 12Vext (P102)", "PIEZO_IN (P201, P301)". "What it makes": "VCC — U101 · 78L05", "-VAA —
 U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V` is declared by "Entrée 12 V", which holds
 `P102` written `in`, a power entry, so it sits under "What comes in", not "What it makes"; on the blocks level, the box
 of `P102` sits above the frame, its link "12Vext · power" drawn thick, although `12Vext` itself is no power net. With no connector written, as in the fixed test set,
