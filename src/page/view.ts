@@ -88,9 +88,11 @@ function arrowHead(): SVGDefsElement {
 
 const shapesTemplate = document.getElementById('c4-ish-shapes') as HTMLTemplateElement;
 
-function shapes(): { readonly sprite: Node; readonly legend: Node } {
+function shapes(placed: PlacedLevel | undefined): { readonly sprite: Node; readonly legend: Node } {
   const parts = shapesTemplate.content.cloneNode(true) as DocumentFragment;
-  return { sprite: parts.querySelector('svg.sprite')!, legend: parts.querySelector('.legend')! };
+  const legend = parts.querySelector('.legend')!;
+  for (const entry of legend.querySelectorAll<HTMLElement>('li[data-legend]')) if (!placed?.legend.includes(entry.dataset['legend'] ?? '')) entry.remove();
+  return { sprite: parts.querySelector('svg.sprite')!, legend };
 }
 
 const SHOW_ORIGIN_ID = 'show-origin';
@@ -143,15 +145,22 @@ const outsideKey = (reference: string) => `outside\u0000${reference}`;
 
 const LABEL_LINE_HEIGHT = 13;
 
-function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string): SVGTextElement {
+const LABEL_CHARACTER_WIDTH = 6.6;
+
+function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string): SVGGElement {
   const rows = [...lines.map((text) => ({ text, kind: 'names' })), { text: kindLine, kind: 'kind' }];
-  const label = svg('text', { x: middle[0], y: middle[1] + 4 - ((rows.length - 1) * LABEL_LINE_HEIGHT) / 2, class: 'link-label', 'text-anchor': 'middle' });
+  const top = middle[1] + 4 - ((rows.length - 1) * LABEL_LINE_HEIGHT) / 2;
+  const width = Math.max(...rows.map((row) => row.text.length)) * LABEL_CHARACTER_WIDTH + 8;
+  const group = svg('g', {});
+  group.append(svg('rect', { x: middle[0] - width / 2, y: top - LABEL_LINE_HEIGHT + 1, width, height: rows.length * LABEL_LINE_HEIGHT + 4, rx: 3, class: 'label-background' }));
+  const label = svg('text', { x: middle[0], y: top, class: 'link-label', 'text-anchor': 'middle' });
   rows.forEach((line, index) => {
     const row = svg('tspan', { x: middle[0], dy: index === 0 ? 0 : LABEL_LINE_HEIGHT, class: `link-${line.kind}` });
     row.textContent = line.text;
     label.append(row);
   });
-  return label;
+  group.append(label);
+  return group;
 }
 
 function outsideLink(link: PlacedLink): SVGGElement {
@@ -185,7 +194,7 @@ function boardFrame(frame: PlacedFrame): SVGGElement {
   const group = svg('g', { class: 'board-frame' });
   group.append(svg('rect', { x: frame.x - frame.width / 2, y: frame.y - frame.height / 2, width: frame.width, height: frame.height, rx: 12 }));
   const title = svg('text', { x: frame.x, y: frame.y - frame.height / 2 + 20, class: 'frame-title' });
-  title.textContent = `▭ Board frame · ${frame.title}`;
+  title.textContent = frame.title;
   group.append(title);
   return group;
 }
@@ -209,7 +218,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       group.append(svg('path', { d, class: 'supply-line', ...(!line.isSource && rail.arrowheads.includes(line.block) ? { 'marker-end': 'url(#supply-arrow)' } : {}) }));
     }
     if (rail.bus) group.append(svg('path', { d: `M${rail.bus.left},${rail.bus.y} H${rail.bus.right}`, class: 'supply-line' }));
-    else group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
+    else if (rail.hasPoint) group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
     for (const branch of rail.branches) group.append(svg('circle', { cx: branch.point[0], cy: branch.point[1], r: 4.5, class: 'branch-dot' }));
     const label = rail.bus ? svg('text', { x: rail.x + 8, y: rail.y + 4, class: 'supply-label', 'text-anchor': 'start' }) : svg('text', { x: rail.x, y: rail.y - 9, class: 'supply-label', 'text-anchor': 'middle' });
     const name = svg('tspan', { class: 'supply-name' });
@@ -351,7 +360,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const selection = placed && boardSelectionPanel(placed);
   if (selection) side.append(selection);
   side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
-  const { sprite, legend } = shapes();
+  const { sprite, legend } = shapes(placed);
   side.append(legend);
   main.append(side);
   document.body.replaceChildren(main, sprite);
@@ -468,10 +477,10 @@ function checks(level: Level): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Checks'));
   const list = element('ul');
-  const summary = level.path.length === 1 ? view.board.summary : view.board.summary.filter((line) => line.check === 'No power');
+  const summary = level.path.length === 1 ? view.board.summary : view.board.summary.filter((line) => line.check === 'No power' || line.checks?.includes('No power'));
   for (const line of summary) {
     const item = element('li');
-    const marker = line.isInformation || line.text.includes('not checked') ? 'ℹ️' : line.text.endsWith('none found') ? '✅' : '⚠️';
+    const marker = line.isInformation || line.text.includes('not checked') ? 'ℹ️' : line.check === 'Found nothing' ? '✅' : '⚠️';
     item.append(`${marker} `);
     if (line.blockPath && levelAt(line.blockPath)) {
       const button = element('button', line.text, 'crumb');
@@ -489,8 +498,9 @@ function checks(level: Level): HTMLElement {
 }
 
 function exchangesTable(placed: PlacedLevel): HTMLElement {
+  const folded = element('details', undefined, 'exchanges-fold');
+  folded.append(element('summary', placed.exchangesCaption));
   const table = element('table', undefined, 'exchanges');
-  table.append(element('caption', 'Exchanges at this level'));
   const head = element('tr');
   head.append(element('th', 'Between'), element('th', 'Exchanged'), element('th', 'Kind'));
   if (showsOrigin) head.append(element('th', 'Origin'));
@@ -501,12 +511,14 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
     if (showsOrigin) line.append(element('td', row.origin));
     table.append(line);
   }
-  return table;
+  folded.append(table);
+  return folded;
 }
 
 function outsideExchangesTable(placed: PlacedLevel): HTMLElement {
+  const folded = element('details', undefined, 'exchanges-fold');
+  folded.append(element('summary', placed.outsideExchangesCaption));
   const table = element('table', undefined, 'exchanges');
-  table.append(element('caption', 'Exchanges with the outside'));
   const head = element('tr');
   head.append(element('th', 'From'), element('th', 'To'), element('th', 'Signal'), element('th', 'Direction'), element('th', 'Kind'));
   if (showsOrigin) head.append(element('th', 'Origin'));
@@ -517,7 +529,8 @@ function outsideExchangesTable(placed: PlacedLevel): HTMLElement {
     if (showsOrigin) line.append(element('td', row.origin));
     table.append(line);
   }
-  return table;
+  folded.append(table);
+  return folded;
 }
 
 function render(): void {
@@ -549,7 +562,7 @@ function render(): void {
   if (selection) side.append(selection);
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   side.append(blockDetails(level, placed));
-  const { sprite, legend } = shapes();
+  const { sprite, legend } = shapes(placed);
   side.append(legend);
   main.append(side);
   document.body.replaceChildren(main, sprite);

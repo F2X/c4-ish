@@ -270,6 +270,8 @@ T54 coded (`1add691` red, `06e03fa` green; links squared after the Graphviz plac
 
 Plan reopened: 2026-12-19, critique of the rendering by a senior product designer persona (PM `je veux une derniere passe focalisee sur le rendu`, then `pour 16, replie la, ok pour tout le reste`, then `ok pour tout`): 6 S rules in the case "only the marks that say something", 6 rules reworded ([REQ-VUE-645q], [REQ-VUE-374g], [REQ-VUE-nr1s], [REQ-VUE-ygs9], [REQ-VUE-x6z3], [REQ-VUE-ed3b]), slice T55. Current slice: T55.
 
+T55 coded (`3a4683a` red, green next; two more older tests rewritten for [REQ-VUE-pjcx], found by the suite: `t42-rail-stroke` [REQ-VUE-jpn9], VCC of pic_programmer keeps dots on D9 · GREEN-LED and U4 · LT1373 only, its ends to U2 · 74HC125 and Ungrouped being corners; `t51-colour-by-kind` [REQ-VUE-hrba], the rail checked is +12V, since HT no longer has a branch point).
+
 Older tests to rewrite in T55: `t21-what-blocks-do` [REQ-VUE-645q] (shown once, under the title, no purpose line in the board box); `t39-board-and-outside` [REQ-VUE-374g] (`P102 · CONN_2` has no "On connector" line); `t9-declared-supplies` [REQ-VUE-ygs9] (marked "Declared" when "Show origin" is on); `t41-category-shape` [REQ-VUE-x6z3] (legend of what the level draws); `t4-wiring-oversights` [REQ-VUE-ed3b] (one line for the checks that found nothing).
 
 | Slice | Test | State | Observed on |
@@ -284,12 +286,12 @@ Older tests to rewrite in T55: `t21-what-blocks-do` [REQ-VUE-645q] (shown once, 
 | T53 | should draw the board frame dashed, its title centred · [REQ-VUE-f2nw] | ✅ Implemented | user: the page's stylesheet |
 | T54 | should draw every link in horizontal and vertical segments · [REQ-VUE-mqms] | ✅ Implemented | intermediate: the placed links' points, drawn by the page |
 | T54 | should draw HT, -VAA and +12V each as one horizontal line between the rows · [REQ-VUE-8s3e] | ✅ Implemented | intermediate: the placed rails, drawn by the page |
-| T55 | should keep branch points on +12V only where a descent leaves the line in its middle · [REQ-VUE-pjcx] | ⏳ Pending | intermediate: the placed rails' branch points, drawn as branch dots |
-| T55 | should title the board frame "Complex hierarchy: demo" alone · [REQ-VUE-3gsm] | ⏳ Pending | intermediate: the placed frame's drawn title |
-| T55 | should give link labels a background that hides the frame line · [REQ-VUE-bxxs] | ⏳ Pending | user: the page's stylesheet |
-| T55 | should draw VCC without a middle point · [REQ-VUE-15yx] | ⏳ Pending | intermediate: the placed rail's point flag, drawn by the page |
-| T55 | should read "♻️ Shared file, also used by ampli_ht_horizontal" with the file name once · [REQ-VUE-ewvc] | ⏳ Pending | intermediate: the placed block's lines |
-| T55 | should fold the tables of exchanges, titled with their number of rows · [REQ-VUE-n02v] | ⏳ Pending | intermediate: the folded table's title, drawn by the page; the fold itself at the demo |
+| T55 | should keep branch points on +12V only where a descent leaves the line in its middle · [REQ-VUE-pjcx] | ✅ Implemented | intermediate: the placed rails' branch points, drawn as branch dots |
+| T55 | should title the board frame "Complex hierarchy: demo" alone · [REQ-VUE-3gsm] | ✅ Implemented | intermediate: the placed frame's drawn title |
+| T55 | should give link labels a background that hides the frame line · [REQ-VUE-bxxs] | ✅ Implemented | user: the page's stylesheet |
+| T55 | should draw VCC without a middle point · [REQ-VUE-15yx] | ✅ Implemented | intermediate: the placed rail's point flag, drawn by the page |
+| T55 | should read "♻️ Shared file, also used by ampli_ht_horizontal" with the file name once · [REQ-VUE-ewvc] | ✅ Implemented | intermediate: the placed block's lines |
+| T55 | should fold the tables of exchanges, titled with their number of rows · [REQ-VUE-n02v] | ✅ Implemented | intermediate: the folded table's title, drawn by the page; the fold itself at the demo |
 
 Slices T21–T38 added on 2026-12-18 (PM `ok`), for the cases C146–C180, in this order of work. Moved from their delivered slices, because their behaviour changes: [REQ-VUE-rcm5] from T1, [REQ-VUE-q88z] from T2, [REQ-VUE-kr0n] from T2, [REQ-VUE-43pv] from T5, [REQ-VUE-ygs9] from T9, [REQ-VUE-etha] from T9. Current slice: none (plan done).
 

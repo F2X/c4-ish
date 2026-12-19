@@ -86,6 +86,7 @@ export interface PlacedSupply {
   readonly y: number;
   readonly lines: readonly RailLine[];
   readonly bus?: { readonly y: number; readonly left: number; readonly right: number };
+  readonly hasPoint: boolean;
 }
 
 export interface PlacedFrame {
@@ -118,8 +119,17 @@ export interface PlacedLevel {
   readonly exchanges: readonly Exchange[];
   readonly outsideExchanges: readonly OutsideExchange[];
   readonly exchangesNotice?: string;
+  readonly legend: readonly string[];
+  readonly exchangesCaption: string;
+  readonly outsideExchangesCaption: string;
   readonly withOrigin?: PlacedLevel;
 }
+
+const legendOf = (blocks: readonly PlacedBlock[], outside: readonly unknown[], links: readonly PlacedLink[], supplies: readonly PlacedSupply[]): string[] => [
+  ...new Set(blocks.flatMap((block) => (block.category === undefined ? [] : [block.category.name]))),
+  ...(outside.length > 0 ? ['outside'] : []),
+  ...new Set([...links.map((link) => link.kind), ...(supplies.length > 0 ? ['power'] : [])].map((kind) => `stroke-${kind}`)),
+];
 
 export interface Exchange {
   readonly between: string;
@@ -149,7 +159,7 @@ const exchangesOf = (level: Level): Exchange[] => [
     .map((link) => ({ between: link.blocks.join(' — '), exchanged: signalNames(link), kind: 'signal' as const, origin: signalsOrigin })),
   ...[...level.supplies]
     .sort((first, second) => inNaturalOrder(first.net, second.net))
-    .map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply), kind: 'power' as const, origin: supplyOrigin(supply) })),
+    .map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply, true), kind: 'power' as const, origin: supplyOrigin(supply) })),
 ];
 
 interface GraphvizJson {
@@ -206,7 +216,7 @@ function roleLines(block: Block): BlockLine[] {
 
 function sharedFileLines({ sharedFile }: Block): BlockLine[] {
   if (!sharedFile) return [];
-  return [`♻️ Shared file ${sharedFile.name}`, ...wrapped(`also used by ${sharedFile.otherBlocks.join(', ')}`)].map((text) => ({ text, kind: 'status' }));
+  return [{ text: `♻️ Shared file, also used by ${sharedFile.otherBlocks.join(', ')}`, kind: 'status' }];
 }
 
 const originLines = (originLine: string | undefined): BlockLine[] => (originLine === undefined ? [] : wrappedOrigin(originLine).map((text): BlockLine => ({ text, kind: 'origin' })));
@@ -273,7 +283,7 @@ const isUnnamedOnly = ({ signals, unnamedSignals }: Pick<Link, 'signals' | 'unna
 const sharedSignalLabel = ({ signal }: SharedSignal) => signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
-const supplyLabel = (supply: Supply) => `${supply.net} · power${supply.isDeclared ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;
+const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;
 
 const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
 
@@ -315,7 +325,7 @@ function rowOf(name: string, members: readonly { readonly id: string; readonly w
 }
 
 const railLabelWidth = (text: string) => text.length * 6.5 + 20;
-const railWidth = (supply: Supply) => railLabelWidth(supplyLabel(supply));
+const railWidth = (supply: Supply) => railLabelWidth(supplyLabel(supply, true));
 
 const sourceRowOf = (level: Level): ReadonlySet<string> => (level.links.some((link) => link.blocks.every((name) => sourceNames(level.supplies).has(name))) ? new Set() : sourceNames(level.supplies));
 
@@ -609,8 +619,9 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
       const lines = [...entering, ...sourceLines, ...receiverLines];
       const xs = lines.map((line) => line.points[0]![0]);
       const [left, right] = [Math.min(...xs), Math.max(...xs)];
-      const branches = receiverLines.map((line): PlacedBranch => ({ block: line.block, point: line.points[0]! }));
-      return { kind: 'power', stroke: STROKES.power, branches, arrowheads: supply.receivers, net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x: right, y: bus, lines, bus: { y: bus, left, right } };
+      const isInside = (x: number) => x > left + 0.5 && x < right - 0.5;
+      const branches = receiverLines.filter((line) => isInside(line.points[0]![0])).map((line): PlacedBranch => ({ block: line.block, point: line.points[0]! }));
+      return { kind: 'power', stroke: STROKES.power, branches, arrowheads: supply.receivers, net: supply.net, text: supplyLabel(supply, showsOrigin), sources: supply.sources, receivers: supply.receivers, x: right, y: bus, lines, bus: { y: bus, left, right }, hasPoint: false };
     }
     const rowBlocks = inRowRails.get(position)?.rowBlocks;
     const alongRow = (block: string, isSource: boolean): RailLine => {
@@ -629,9 +640,10 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     };
     const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
     const lines = [...entering, ...supply.sources.map((source) => lineTo(source, true)), ...supply.receivers.map((receiver) => lineTo(receiver, false))];
-    const branches = lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) }));
+    const hasPoint = lines.length > 2;
+    const branches = hasPoint ? lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) })) : [];
     const arrowheads = lines.filter((line) => !line.isSource).map((line) => line.block);
-    return { kind: 'power', stroke: STROKES.power, branches, arrowheads, net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
+    return { kind: 'power', stroke: STROKES.power, branches, arrowheads, net: supply.net, text: supplyLabel(supply, showsOrigin), sources: supply.sources, receivers: supply.receivers, x, y, lines, hasPoint };
   });
   const exchanges = exchangesOf(level);
   const placedOutside = outsides.map(({ box, name, lines }, position): PlacedOutside => {
@@ -648,7 +660,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
   const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, fullWidth, height) : undefined;
-  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], exchangesCaption: `Exchanges (${exchanges.length})`, outsideExchangesCaption: 'Exchanges with the outside (0)', legend: legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies), ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 function frameOf(title: string, blocks: readonly PlacedBlock[], supplies: readonly PlacedSupply[], side: number, above: number, below: number, width: number, height: number): PlacedFrame {
@@ -667,7 +679,7 @@ const BOARD_LEVEL_TITLE = 'The board and its outside';
 const OUTSIDE_TAG = '┄ Outside the board';
 
 const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
-const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, { text: `On connector ${box.reference}`, kind: 'role' }, ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
+const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, ...(outsideName(box).startsWith(box.reference) ? [] : [{ text: `On connector ${box.reference}`, kind: 'role' } as const]), ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
 
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
 const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';
@@ -707,7 +719,8 @@ function columnsOf(board: Board): PlacedColumn[] {
 function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsOrigin: boolean): PlacedLevel {
   const title = board.root.title;
   const count = board.componentCount;
-  const boardLines: BlockLine[] = [...wrapped(purpose.text).map((text): BlockLine => ({ text, kind: purpose.kind })), { text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
+  const purposeLines = board.purpose === undefined ? [] : wrapped(purpose.text).map((text): BlockLine => ({ text, kind: purpose.kind }));
+  const boardLines: BlockLine[] = [...purposeLines, { text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin) }));
   const size = sizeOf;
   const kindOf = (box: OutsideBox): Kind => (isPowerEntry(board, box) ? 'power' : 'signal');
@@ -747,6 +760,9 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
     sharedSignals: [],
     supplies: [],
     exchanges: [],
+    legend: legendOf([], outsides, links, []),
+    exchangesCaption: 'Exchanges (0)',
+    outsideExchangesCaption: `Exchanges with the outside (${outsides.length})`,
     outsideExchanges: outsides.map(({ box, name }): OutsideExchange => ({ reference: box.reference, from: box.direction === 'out' ? title : name, to: box.direction === 'out' ? name : title, signal: signalNames(box), direction: box.direction, kind: kindOf(box), origin: outsideOriginLine(box) })),
   };
 }

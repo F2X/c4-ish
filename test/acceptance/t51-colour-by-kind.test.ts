@@ -55,10 +55,10 @@ describe('tell power from signal by colour too', () => {
     assert.match(declarationsOf(css, '.link-line.is-thick'), /stroke-width:\s*4/);
   });
 
-  it('should draw the rail HT and its branch points with the power stroke, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-hrba', async () => {
+  it('should draw the rail +12V and its branch points with the power stroke, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-hrba', async () => {
     const level = blocksLevel(await prototype());
 
-    const rail = level.supplies.find((supply) => supply.net === 'HT');
+    const rail = level.supplies.find((supply) => supply.net === '+12V');
     assert.equal(rail?.kind, 'power');
     assert.ok((rail?.branches.length ?? 0) > 0);
   });

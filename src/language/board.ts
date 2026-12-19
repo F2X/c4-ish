@@ -101,7 +101,8 @@ export interface Level {
 }
 
 export interface SummaryLine {
-  readonly check: Check | 'Missing title block' | 'Different title block';
+  readonly check: Check | 'Missing title block' | 'Different title block' | 'Found nothing';
+  readonly checks?: readonly Check[];
   readonly text: string;
   readonly isInformation?: boolean;
   readonly blockPath?: readonly string[];
@@ -148,10 +149,11 @@ function flagLines(level: Level, isRoot: boolean): SummaryLine[] {
 function summaryOf(root: Level, isPowerMarked: boolean, hasUnnamedPowerFlag: boolean): SummaryLine[] {
   const lines = flagLines(root, true).filter((line, index, all) => all.findIndex((other) => other.check === line.check && other.text === line.text) === index);
   const notChecked = hasUnnamedPowerFlag ? 'No power: not checked, the marked power net has no name' : 'No power: not checked, the author marked no power net other than ground';
-  const quietChecks = CHECKS.filter((check) => !lines.some((line) => line.check === check)).map((check): SummaryLine =>
-    check === 'No power' && !isPowerMarked ? { check, text: notChecked } : { check, text: `${check}: none found` },
-  );
-  return [...lines, ...quietChecks];
+  const quiet = CHECKS.filter((check) => !lines.some((line) => line.check === check));
+  const notCheckedLines = quiet.filter((check) => check === 'No power' && !isPowerMarked).map((check): SummaryLine => ({ check, text: notChecked }));
+  const foundNothing = quiet.filter((check) => !(check === 'No power' && !isPowerMarked));
+  const foundNothingLines: SummaryLine[] = foundNothing.length === 0 ? [] : [{ check: 'Found nothing', checks: foundNothing, text: `${foundNothing.length} check${foundNothing.length === 1 ? '' : 's'} found nothing: ${foundNothing.join(', ')}` }];
+  return [...lines, ...foundNothingLines, ...notCheckedLines];
 }
 
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';

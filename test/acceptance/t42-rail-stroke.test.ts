@@ -87,10 +87,10 @@ describe('tell a rail from a signal by its stroke', () => {
     assert.equal(strokes.P202, 'thin');
   });
 
-  it('should mark with a filled dot each branch of the rail VCC reaching D9 · GREEN-LED, U2 · 74HC125, U4 · LT1373 and Ungrouped, when pic_programmer is opened · REQ-VUE-jpn9', async () => {
+  it('should mark with a filled dot the branches of the rail VCC leaving its middle, to D9 · GREEN-LED and U4 · LT1373, and none at its ends toward U2 · 74HC125 and Ungrouped, when pic_programmer is opened · REQ-VUE-jpn9', async () => {
     const rail = await railVcc();
 
-    assert.deepEqual(rail.branches.map(({ block }) => block).sort(), ['D9 · GREEN-LED', U2, 'U4 · LT1373', 'Ungrouped']);
+    assert.deepEqual(rail.branches.map(({ block }) => block).sort(), ['D9 · GREEN-LED', 'U4 · LT1373']);
     assert.ok(rail.branches.every(({ point }) => point.every(Number.isFinite)));
   });
 });

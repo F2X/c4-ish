@@ -2,15 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import * as layout from '../../src/command/layout.ts';
-import type { PlacedLevel } from '../../src/command/layout.ts';
 import { PAGE_FOLDER } from '../../src/command/static-page.ts';
 import { editedBoard, placedLevels } from '../support/placed-boxes.ts';
 import { PROTOTYPE_TEXT } from '../support/prototype-text.ts';
 
 const stylesheet = async () => (await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8')).match(/<style>(.*?)<\/style>/s)?.[1] ?? '';
 const declarationsOf = (css: string, selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selectors]) => selectors!.split(',').map((part) => part.trim()).includes(selector)).map(([, , body]) => body!).join(';');
-const captions = layout as unknown as { exchangesCaption?: (level: PlacedLevel) => string; outsideExchangesCaption?: (level: PlacedLevel) => string };
 const prototypeLevels = async () => placedLevels(await editedBoard('complex_hierarchy', () => PROTOTYPE_TEXT));
 const blocksLevel = async () => (await prototypeLevels()).find((level) => level.frame !== undefined)!;
 const railOf = async (net: string) => (await blocksLevel()).supplies.find((rail) => rail.net === net)!;
@@ -39,7 +36,7 @@ describe('T55 · only the marks that say something', () => {
   it('should draw VCC, from "Régulateur 5 V" to "Alimentation négative" only, with no middle point, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-15yx', async () => {
     const rail = await railOf('VCC');
 
-    assert.equal((rail as { hasPoint?: boolean }).hasPoint, false);
+    assert.equal(rail.hasPoint, false);
     assert.deepEqual(rail.branches, []);
   });
 
@@ -55,7 +52,7 @@ describe('T55 · only the marks that say something', () => {
   it('should title the folded tables "Exchanges with the outside (6)" on the board level and "Exchanges (4)" on the blocks level, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-n02v', async () => {
     const levels = await prototypeLevels();
 
-    assert.equal(captions.outsideExchangesCaption?.(levels[0]!), 'Exchanges with the outside (6)');
-    assert.equal(captions.exchangesCaption?.(levels.find((level) => level.frame !== undefined)!), 'Exchanges (4)');
+    assert.equal(levels[0]!.outsideExchangesCaption, 'Exchanges with the outside (6)');
+    assert.equal(levels.find((level) => level.frame !== undefined)!.exchangesCaption, 'Exchanges (4)');
   });
 });
