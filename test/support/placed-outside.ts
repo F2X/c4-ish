@@ -13,3 +13,13 @@ export const outsideOf = (level: PlacedLevel, reference: string): PlacedOutside 
   if (!box) throw new Error(`no outside box for ${reference}`);
   return box;
 };
+
+interface PlacedColumn {
+  readonly title: string;
+  readonly rows: readonly string[];
+  readonly emptyNotice: string;
+}
+
+export async function columnsOf(board: Board): Promise<Readonly<Record<string, PlacedColumn>>> {
+  return Object.fromEntries(((await boardLevelOf(board)) as PlacedLevel & { readonly columns?: readonly PlacedColumn[] }).columns?.map((column) => [column.title, column]) ?? []);
+}
