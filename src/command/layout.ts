@@ -85,6 +85,7 @@ export interface PlacedSupply {
   readonly x: number;
   readonly y: number;
   readonly lines: readonly RailLine[];
+  readonly bus?: { readonly y: number; readonly left: number; readonly right: number };
 }
 
 export interface PlacedFrame {
@@ -313,7 +314,8 @@ function rowOf(name: string, members: readonly { readonly id: string; readonly w
   return { node: `  ${name} [shape=plaintext, fixedsize=false, margin=0, label=${label}];`, places };
 }
 
-const railWidth = (supply: Supply) => supplyLabel(supply).length * 6.5 + 20;
+const railLabelWidth = (text: string) => text.length * 6.5 + 20;
+const railWidth = (supply: Supply) => railLabelWidth(supplyLabel(supply));
 
 const sourceRowOf = (level: Level): ReadonlySet<string> => (level.links.some((link) => link.blocks.every((name) => sourceNames(level.supplies).has(name))) ? new Set() : sourceNames(level.supplies));
 
@@ -403,6 +405,56 @@ function along(points: readonly Point[]): [number, number] {
 }
 
 const ARROW_LENGTH = 10;
+const STRAIGHT_OVERLAP = 16;
+const RAIL_GAP = 14;
+const RAIL_LABEL_GAP = 8;
+
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const pointBox = (x: number, y: number): Box => ({ x, y, width: 0, height: 0 });
+const spanOf = (box: Box, axis: 0 | 1): [number, number] => (axis === 0 ? [box.x - box.width / 2, box.x + box.width / 2] : [box.y - box.height / 2, box.y + box.height / 2]);
+const asCurve = (corners: readonly Point[]): Point[] => corners.flatMap((corner, index) => (index === 0 ? [corner] : [corners[index - 1]!, corner, corner]));
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+function squaredBetween(from: Box, to: Box, hints: readonly Point[] = []): Point[] {
+  const gap = (axis: 0 | 1) => {
+    const [[a0, a1], [b0, b1]] = [spanOf(from, axis), spanOf(to, axis)];
+    return Math.max(b0 - a1, a0 - b1);
+  };
+  const main: 0 | 1 = gap(1) >= gap(0) ? 1 : 0;
+  const cross: 0 | 1 = main === 1 ? 0 : 1;
+  const centre = (box: Box, axis: 0 | 1) => (axis === 0 ? box.x : box.y);
+  const half = (box: Box, axis: 0 | 1) => (axis === 0 ? box.width : box.height) / 2;
+  const sign = centre(to, main) >= centre(from, main) ? 1 : -1;
+  const [start, end] = [centre(from, main) + sign * half(from, main), centre(to, main) - sign * half(to, main)];
+  const at = (along: number, across: number): Point => (main === 1 ? [across, along] : [along, across]);
+  const [[a0, a1], [b0, b1]] = [spanOf(from, cross), spanOf(to, cross)];
+  const [low, high] = [Math.max(a0, b0), Math.min(a1, b1)];
+  const hinted = (box: Box, hint: Point | undefined) => {
+    const [s0, s1] = spanOf(box, cross);
+    return hint === undefined ? centre(box, cross) : clamp(hint[cross], s0, s1);
+  };
+  const [first, last] = [hinted(from, hints[0]), hinted(to, hints.at(-1))];
+  if (high - low >= Math.min(STRAIGHT_OVERLAP, a1 - a0, b1 - b0)) {
+    const across = clamp((first + last) / 2, low, high);
+    return asCurve([at(start, across), at(end, across)]);
+  }
+  const middle = (start + end) / 2;
+  return asCurve([at(start, first), at(middle, first), at(middle, last), at(end, last)]);
+}
+
+function withArrow(points: readonly Point[]): { readonly points: Point[]; readonly end: Point } {
+  const end = points.at(-1)!;
+  const before = points.at(-4) ?? points[0]!;
+  const length = Math.hypot(end[0] - before[0], end[1] - before[1]) || 1;
+  const stop: Point = [end[0] - ((end[0] - before[0]) / length) * ARROW_LENGTH, end[1] - ((end[1] - before[1]) / length) * ARROW_LENGTH];
+  return { points: [...points.slice(0, -2), stop, stop], end };
+}
 
 const FRAME_SIDE = 24;
 const FRAME_TOP = 40;
@@ -500,9 +552,11 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     return { name: block.name, lines: blockLines(block, showsOrigin ? originLine : undefined), details: detailLinesOf(block), originLine, ...(block.shownCategory === undefined ? {} : { category: block.shownCategory }), shape: shapeOf(block), x, y, width: boxWidth, height: boxHeight };
   });
   const edges = json.edges ?? [];
+  const boxOf = (name: string): Box => blocks.find((block) => block.name === name)!;
   const links = edges.slice(0, level.links.length).map(
     (edge, position): PlacedLink => {
-      const points = edge.pos.split(' ').map((point) => flip(pair(point)));
+      const [fromName, toName] = level.links[position]!.blocks;
+      const points = squaredBetween(boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
       const label = middleOf(points);
       return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines: wrapLabel(signalNameParts(level.links[position]!), lengthOf(points)), kindLine: kindLineOf('signal'), points, ...(label ? { label } : {}) };
     },
@@ -510,7 +564,10 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
   const pointEdges = edges.slice(level.links.length);
   const sharedSignals = level.sharedSignals.map((shared, position): PlacedSharedSignal => {
     const { x, y } = geometryOf(`s${position}`);
-    const lines = shared.blocks.map((block) => ({ block, points: pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))) }));
+    const lines = shared.blocks.map((block) => {
+      const hints = pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point)));
+      return { block, points: squaredBetween(boxOf(block), pointBox(x, y), hints[0] !== undefined && Math.hypot(hints[0][0] - x, hints[0][1] - y) < 1 ? [...hints].reverse() : hints) };
+    });
     return { text: sharedSignalLabel(shared), x, y, lines };
   });
   const railLine = (block: string, isSource: boolean): RailLine => {
@@ -519,8 +576,42 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     return { block, isSource, points: parts.map((point) => flip(pair(point))), ...(end ? { end } : {}) };
   };
   const inRowRails = rowRails(level);
+  const railPoints = level.supplies.map((_, position) => geometryOf(`r${position}`));
+  const busPositions = level.supplies.flatMap((_, position) => (inRowRails.has(position) ? [] : [position]));
+  const busY = new Map<number, number>();
+  for (const row of new Set(busPositions.map((position) => Math.round(railPoints[position]!.y)))) {
+    const sharing = busPositions.filter((position) => Math.round(railPoints[position]!.y) === row).sort((a, b) => railPoints[a]!.x - railPoints[b]!.x);
+    sharing.forEach((position, order) => busY.set(position, railPoints[position]!.y + (order - (sharing.length - 1) / 2) * RAIL_GAP));
+  }
+  const sideOf = (block: string, position: number) => `${block}\u0000${boxOf(block).y < busY.get(position)! ? 'bottom' : 'top'}`;
+  const attached = new Map<string, number[]>();
+  for (const position of busPositions) {
+    const supply = level.supplies[position]!;
+    for (const block of [...supply.sources, ...supply.receivers]) attached.set(sideOf(block, position), [...(attached.get(sideOf(block, position)) ?? []), position]);
+  }
+  const attachX = (block: string, position: number) => {
+    const box = boxOf(block);
+    const rails = [...new Set(attached.get(sideOf(block, position))!)].sort((a, b) => railPoints[a]!.x - railPoints[b]!.x);
+    return box.x - box.width / 2 + (box.width * (rails.indexOf(position) + 1)) / (rails.length + 1);
+  };
   const supplies = level.supplies.map((supply, position): PlacedSupply => {
-    const { x, y } = geometryOf(`r${position}`);
+    const { x, y } = railPoints[position]!;
+    if (busY.has(position)) {
+      const bus = busY.get(position)!;
+      [...supply.sources, ...supply.receivers].forEach(() => pointEdges.shift());
+      const edgeOf = (block: string) => {
+        const box = boxOf(block);
+        return box.y < bus ? box.y + box.height / 2 : box.y - box.height / 2;
+      };
+      const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: asCurve([[x, 0], [x, bus]]) }];
+      const sourceLines = supply.sources.map((block): RailLine => ({ block, isSource: true, points: asCurve([[attachX(block, position), edgeOf(block)], [attachX(block, position), bus]]) }));
+      const receiverLines = supply.receivers.map((block): RailLine => ({ block, isSource: false, ...withArrow(asCurve([[attachX(block, position), bus], [attachX(block, position), edgeOf(block)]])) }));
+      const lines = [...entering, ...sourceLines, ...receiverLines];
+      const xs = lines.map((line) => line.points[0]![0]);
+      const [left, right] = [Math.min(...xs), Math.max(...xs)];
+      const branches = receiverLines.map((line): PlacedBranch => ({ block: line.block, point: line.points[0]! }));
+      return { kind: 'power', stroke: STROKES.power, branches, arrowheads: supply.receivers, net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x: right, y: bus, lines, bus: { y: bus, left, right } };
+    }
     const rowBlocks = inRowRails.get(position)?.rowBlocks;
     const alongRow = (block: string, isSource: boolean): RailLine => {
       const box = blocks.find((candidate) => candidate.name === block)!;
@@ -531,7 +622,11 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
       const third = (a: Point, b: Point, share: number): Point => [a[0] + (b[0] - a[0]) * share, y];
       return { block, isSource, points: [from, third(from, stop, 1 / 3), third(from, stop, 2 / 3), stop], ...(isSource ? {} : { end: edge }) };
     };
-    const lineTo = (block: string, isSource: boolean): RailLine => (rowBlocks?.has(block) ? alongRow(block, isSource) : railLine(block, isSource));
+    const lineTo = (block: string, isSource: boolean): RailLine => {
+      if (rowBlocks?.has(block)) return alongRow(block, isSource);
+      const hints = railLine(block, isSource).points;
+      return { block, isSource, ...withArrow(squaredBetween(pointBox(x, y), boxOf(block), hints)) };
+    };
     const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
     const lines = [...entering, ...supply.sources.map((source) => lineTo(source, true)), ...supply.receivers.map((receiver) => lineTo(receiver, false))];
     const branches = lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) }));
@@ -544,18 +639,20 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     return { name, lines, details: [], originLine: outsideOriginLine(box), shape: PLAIN_SHAPE, x, y, width: boxWidth, height: boxHeight, reference: box.reference, direction: box.direction };
   });
   const outsideLinks = outsides.map(({ box, name }, position): PlacedLink => {
-    const points = pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point)));
+    const points = squaredBetween(placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
     const label = middleOf(points);
     const kind: Kind = board !== undefined && isPowerEntry(board, box) ? 'power' : 'signal';
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
     return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
   });
-  const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, width, height) : undefined;
-  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
+  const fullWidth = Math.max(width, labelsEnd + left);
+  const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, fullWidth, height) : undefined;
+  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 function frameOf(title: string, blocks: readonly PlacedBlock[], supplies: readonly PlacedSupply[], side: number, above: number, below: number, width: number, height: number): PlacedFrame {
-  const boxes = [...blocks, ...supplies.map((supply) => ({ x: supply.x, y: supply.y, width: (supply.text.length * 6.5 + 20), height: POINT_HEIGHT }))];
+  const boxes = [...blocks, ...supplies.map((supply) => ({ x: supply.bus === undefined ? supply.x : supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text) / 2, y: supply.y, width: railLabelWidth(supply.text), height: POINT_HEIGHT }))];
   const edges = {
     left: Math.min(...boxes.map((box) => box.x - box.width / 2)) - side,
     right: Math.max(...boxes.map((box) => box.x + box.width / 2)) + side,
@@ -626,9 +723,12 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
     const [x, y] = flip(pair(object.pos));
     return { name, lines, details: [], ...(originLine === undefined ? {} : { originLine }), shape: PLAIN_SHAPE, x, y, width: Number(object.width) * POINTS_PER_INCH, height: Number(object.height) * POINTS_PER_INCH };
   };
+  const boardBox = placed(0, title, boardLines);
+  const outsideBoxes = outsides.map(({ name, lines }, index) => placed(index + 1, name, lines));
   const links = (json.edges ?? []).map((edge, index): PlacedLink => {
     const { box, name } = outsides[index]!;
-    const points = edge.pos.split(' ').map((point) => flip(pair(point)));
+    const [from, to] = box.direction === 'out' ? [boardBox, outsideBoxes[index]!] : [outsideBoxes[index]!, boardBox];
+    const points = squaredBetween(from, to, edge.pos.split(' ').map((point) => flip(pair(point))));
     const label = middleOf(points);
     const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
     const kind = kindOf(box);

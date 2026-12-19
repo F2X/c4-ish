@@ -208,10 +208,13 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       const d = pathOf(line.points) + (line.end ? ` L${line.end[0]},${line.end[1]}` : '');
       group.append(svg('path', { d, class: 'supply-line', ...(!line.isSource && rail.arrowheads.includes(line.block) ? { 'marker-end': 'url(#supply-arrow)' } : {}) }));
     }
-    group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
+    if (rail.bus) group.append(svg('path', { d: `M${rail.bus.left},${rail.bus.y} H${rail.bus.right}`, class: 'supply-line' }));
+    else group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
     for (const branch of rail.branches) group.append(svg('circle', { cx: branch.point[0], cy: branch.point[1], r: 4.5, class: 'branch-dot' }));
-    const label = svg('text', { x: rail.x, y: rail.y - 9, class: 'supply-label', 'text-anchor': 'middle' });
-    label.textContent = rail.text;
+    const label = rail.bus ? svg('text', { x: rail.x + 8, y: rail.y + 4, class: 'supply-label', 'text-anchor': 'start' }) : svg('text', { x: rail.x, y: rail.y - 9, class: 'supply-label', 'text-anchor': 'middle' });
+    const name = svg('tspan', { class: 'supply-name' });
+    name.textContent = rail.net;
+    label.append(name, rail.text.slice(rail.net.length));
     group.append(label);
     drawing.append(group);
   }

@@ -47,7 +47,7 @@ describe('lines at right angles', () => {
     const topOfAmplifiers = Math.min(...amplifiers.map((block) => block.y - block.height / 2));
     const rails = ['HT', '-VAA', '+12V'].map((net) => level.supplies.find((supply) => supply.net === net)!);
     for (const rail of rails) {
-      const bus = (rail as { bus?: { y: number; left: number; right: number } }).bus!;
+      const bus = rail.bus!;
       const xs = rail.lines.flatMap((line) => line.points.map(([x]) => x));
       assert.ok(bus.y < topOfAmplifiers, rail.net);
       assert.ok(bus.left <= Math.min(...xs) + 0.01 && bus.right >= Math.max(...xs) - 0.01, rail.net);
@@ -61,7 +61,7 @@ describe('lines at right angles', () => {
         assert.deepEqual([close(line!.points[0]![1], bus.y), close(line!.end![1], amplifier.y - amplifier.height / 2)], [true, true], `${rail.net} to ${amplifier.name}`);
       }
     }
-    assert.equal(new Set(rails.map((rail) => Math.round((rail as { bus?: { y: number } }).bus!.y))).size, 3);
+    assert.equal(new Set(rails.map((rail) => Math.round(rail.bus!.y))).size, 3);
     assert.match(declarationsOf(css, '.supply-name'), /font-weight:\s*(600|700|bold)/);
   });
 });
