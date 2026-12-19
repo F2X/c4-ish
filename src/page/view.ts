@@ -130,6 +130,18 @@ function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): v
 
 const outsideKey = (reference: string) => `outside\u0000${reference}`;
 
+const LABEL_LINE_HEIGHT = 13;
+
+function linkLabel(middle: readonly [number, number], lines: readonly string[]): SVGTextElement {
+  const label = svg('text', { x: middle[0], y: middle[1] + 4 - ((lines.length - 1) * LABEL_LINE_HEIGHT) / 2, class: 'link-label', 'text-anchor': 'middle' });
+  lines.forEach((line, index) => {
+    const row = svg('tspan', { x: middle[0], dy: index === 0 ? 0 : LABEL_LINE_HEIGHT });
+    row.textContent = line;
+    label.append(row);
+  });
+  return label;
+}
+
 function outsideLink(link: PlacedLink): SVGGElement {
   const key = outsideKey(link.outside ?? '');
   const d = pathOf(link.points);
@@ -141,9 +153,7 @@ function outsideLink(link: PlacedLink): SVGGElement {
   group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
   const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
   if (middle) {
-    const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
-    label.textContent = link.text;
-    group.append(label);
+    group.append(linkLabel(middle, link.lines));
   }
   asButton(group, `Link ${link.blocks.join(' – ')}: ${link.text}`, () => {
     selected = selected === key ? undefined : key;
@@ -211,9 +221,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
-      const label = svg('text', { x: middle[0], y: middle[1] + 4, class: 'link-label', 'text-anchor': 'middle' });
-      label.textContent = placedLink.text;
-      group.append(label);
+      group.append(linkLabel(middle, placedLink.lines));
     }
     asButton(group, `Link ${link.blocks.join(' – ')}: ${placedLink.text}`, () => {
       selected = selected === linkKey(link) ? undefined : linkKey(link);

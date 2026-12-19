@@ -43,6 +43,7 @@ export interface PlacedLink {
   readonly arrowheads: readonly string[];
   readonly points: readonly (readonly [number, number])[];
   readonly text: string;
+  readonly lines: readonly string[];
   readonly label?: readonly [number, number];
   readonly outside?: string;
 }
@@ -227,14 +228,41 @@ const heightOf = (lines: readonly BlockLine[]) => Math.max(MINIMUM_HEIGHT, NAME_
 const blockWidth = (block: Block, originLine?: string) => widthOf(block.name, blockLines(block, originLine));
 const blockHeight = (block: Block, originLine?: string) => heightOf(blockLines(block, originLine));
 
-function signalNames(link: Pick<Link, 'signals' | 'unnamedSignals'>): string {
-  const names = link.signals.slice(0, 3).join(', ');
-  const more = link.signals.length > 3 ? ` +${link.signals.length - 3}` : '';
-  const unnamed = link.unnamedSignals > 0 ? `${names ? ' · ' : ''}${link.unnamedSignals} unnamed` : '';
-  return `${names}${more}${unnamed}`;
+function signalNameParts(link: Pick<Link, 'signals' | 'unnamedSignals'>): string[] {
+  const shown = link.signals.slice(0, 3);
+  const names = shown.map((name, position) => (position < shown.length - 1 ? `${name},` : name));
+  const more = link.signals.length > 3 ? [`+${link.signals.length - 3}`] : [];
+  const unnamed = link.unnamedSignals > 0 ? [`${names.length > 0 ? '· ' : ''}${link.unnamedSignals} unnamed`] : [];
+  return [...names, ...more, ...unnamed];
 }
 
-const linkLabel = (link: Pick<Link, 'signals' | 'unnamedSignals'>, kind: Kind = 'signal', direction?: OutsideBox['direction']) => `${signalNames(link)} · ${kind}${direction === undefined ? '' : ` · ${direction}`}`;
+const signalNames = (link: Pick<Link, 'signals' | 'unnamedSignals'>): string => signalNameParts(link).join(' ');
+
+const linkLabelParts = (link: Pick<Link, 'signals' | 'unnamedSignals'>, kind: Kind, direction?: OutsideBox['direction']): string[] => [...signalNameParts(link), `· ${kind}`, ...(direction === undefined ? [] : [`· ${direction}`])];
+
+const linkLabel = (link: Pick<Link, 'signals' | 'unnamedSignals'>, kind: Kind = 'signal', direction?: OutsideBox['direction']) => linkLabelParts(link, kind, direction).join(' ');
+
+const LABEL_CHARACTER_WIDTH = 6.5;
+
+function wrapLabel(parts: readonly string[], width: number): string[] {
+  const lines: string[] = [];
+  let current = '';
+  for (const part of parts) {
+    const candidate = current === '' ? part : `${current} ${part}`;
+    if (current !== '' && candidate.length * LABEL_CHARACTER_WIDTH > width) {
+      lines.push(current);
+      current = part.replace(/^· /, '');
+    } else {
+      current = candidate;
+    }
+  }
+  return current === '' ? lines : [...lines, current];
+}
+
+const lengthOf = (points: readonly Point[]) => {
+  const [first, last] = [points[0]!, points.at(-1)!];
+  return Math.hypot(last[0] - first[0], last[1] - first[1]);
+};
 
 const isUnnamedOnly = ({ signals, unnamedSignals }: Pick<Link, 'signals' | 'unnamedSignals'>) => signals.length === 0 && unnamedSignals > 0;
 
@@ -282,6 +310,25 @@ function rowOf(name: string, members: readonly { readonly id: string; readonly w
   return { node: `  ${name} [shape=plaintext, fixedsize=false, margin=0, label=${label}];`, places };
 }
 
+const railWidth = (supply: Supply) => supplyLabel(supply).length * 6.5 + 20;
+
+const sourceRowOf = (level: Level): ReadonlySet<string> => (level.links.some((link) => link.blocks.every((name) => sourceNames(level.supplies).has(name))) ? new Set() : sourceNames(level.supplies));
+
+function rowRails(level: Level): ReadonlyMap<number, { readonly after: string; readonly rowBlocks: ReadonlySet<string> }> {
+  const row = sourceRowOf(level);
+  const rails = new Map<number, { readonly after: string; readonly rowBlocks: ReadonlySet<string> }>();
+  const ordered = level.blocks.map((block) => block.name).filter((name) => row.has(name));
+  level.supplies.forEach((supply, position) => {
+    const inRow = supply.sources.filter((source) => row.has(source));
+    if (supply.from !== undefined || inRow.length === 0 || inRow.length !== supply.sources.length) return;
+    const after = ordered.filter((name) => inRow.includes(name)).at(-1)!;
+    const neighbours = [ordered[ordered.indexOf(after) - 1], ordered[ordered.indexOf(after) + 1]].filter((name): name is string => name !== undefined && supply.receivers.includes(name));
+    if (neighbours.length === 0) return;
+    rails.set(position, { after, rowBlocks: new Set([...inRow, ...neighbours]) });
+  });
+  return rails;
+}
+
 interface Dot {
   readonly text: string;
   readonly rows: ReadonlyMap<string, RowMember>;
@@ -293,8 +340,9 @@ function dotOf(level: Level, outsides: readonly RootOutside[] = [], showsOrigin 
   const sources = sourceNames(level.supplies);
   const topIds = level.blocks.flatMap((block, position) => (sources.has(block.name) ? [`b${position}`] : []));
   const isJoined = level.links.some((link) => link.blocks.every((name) => sources.has(name)));
+  const inRowRails = rowRails(level);
   const belowIds = outsides.flatMap(({ isAbove }, position) => (isAbove ? [] : [`o${position}`]));
-  const topRow = rowOf('top', level.blocks.flatMap((block, position) => (sources.has(block.name) && !isJoined ? [{ id: `b${position}`, width: blockWidth(block, originOf(block)), height: blockHeight(block, originOf(block)) }] : [])));
+  const topRow = rowOf('top', level.blocks.flatMap((block, position) => (sources.has(block.name) && !isJoined ? [{ id: `b${position}`, width: blockWidth(block, originOf(block)), height: blockHeight(block, originOf(block)) }, ...level.supplies.flatMap((supply, rail) => (inRowRails.get(rail)?.after === block.name ? [{ id: `r${rail}`, width: railWidth(supply), height: POINT_HEIGHT }] : []))] : [])));
   const belowRow = rowOf('below', outsides.flatMap(({ name, lines, isAbove }, position) => (isAbove ? [] : [{ id: `o${position}`, width: widthOf(name, lines), height: heightOf(lines) }])));
   const places = new Map([...topRow.places, ...belowRow.places]);
   const end = (id: string) => (places.has(id) ? `${places.get(id)!.row}:${id}` : id);
@@ -308,10 +356,10 @@ function dotOf(level: Level, outsides: readonly RootOutside[] = [], showsOrigin 
   const pointEdges = level.sharedSignals.flatMap((shared, position) =>
     shared.blocks.map((block, order) => (order % 2 === 0 ? `  ${end(`b${index.get(block)}`)} -- s${position} [headclip=false];` : `  s${position} -- ${end(`b${index.get(block)}`)} [tailclip=false${places.has(`b${index.get(block)}`) ? ', constraint=false' : ''}];`)),
   );
-  const rails = level.supplies.map((supply, position) => `  r${position} [width=${(supplyLabel(supply).length * 6.5 + 20) / POINTS_PER_INCH}, height=${POINT_HEIGHT / POINTS_PER_INCH}];`);
+  const rails = level.supplies.flatMap((supply, position) => (inRowRails.has(position) ? [] : [`  r${position} [width=${railWidth(supply) / POINTS_PER_INCH}, height=${POINT_HEIGHT / POINTS_PER_INCH}];`]));
   const railEdges = level.supplies.flatMap((supply, position) => [
-    ...supply.sources.map((source) => `  ${end(`b${index.get(source)}`)} -- r${position} [headclip=false];`),
-    ...supply.receivers.map((receiver) => `  r${position} -- ${end(`b${index.get(receiver)}`)} [tailclip=false, dir=forward${places.has(`b${index.get(receiver)}`) ? ', constraint=false' : ''}];`),
+    ...(inRowRails.has(position) ? [] : supply.sources.map((source) => `  ${end(`b${index.get(source)}`)} -- ${end(`r${position}`)} [headclip=false];`)),
+    ...supply.receivers.filter((receiver) => !inRowRails.get(position)?.rowBlocks.has(receiver)).map((receiver) => `  ${end(`r${position}`)} -- ${end(`b${index.get(receiver)}`)} [tailclip=false, dir=forward${places.has(`b${index.get(receiver)}`) ? ', constraint=false' : ''}];`),
   ]);
   const outsideNodes = outsides.flatMap(({ name, lines }, position) => (places.has(`o${position}`) ? [] : [`  o${position} [${sizeOf(name, lines)}];`]));
   const outsideEdges = outsides.map(({ box, isAbove }, position) => `  ${end(`o${position}`)} -- ${end(`b${index.get(box.holder ?? '')}`)} [label=${JSON.stringify(linkLabel(box, isAbove ? 'power' : 'signal', box.direction))}];`);
@@ -350,6 +398,8 @@ function along(points: readonly Point[]): [number, number] {
   const mix = (axis: 0 | 1) => (1 - t) ** 3 * p0[axis] + 3 * (1 - t) ** 2 * t * p1[axis] + 3 * (1 - t) * t ** 2 * p2[axis] + t ** 3 * p3[axis];
   return [mix(0), mix(1)];
 }
+
+const ARROW_LENGTH = 10;
 
 const FRAME_SIDE = 24;
 const FRAME_TOP = 40;
@@ -451,7 +501,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     (edge, position): PlacedLink => {
       const points = edge.pos.split(' ').map((point) => flip(pair(point)));
       const label = middleOf(points);
-      return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), points, ...(label ? { label } : {}) };
+      return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines: wrapLabel(linkLabelParts(level.links[position]!, 'signal'), lengthOf(points)), points, ...(label ? { label } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
@@ -465,10 +515,22 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     const end = parts[0]?.startsWith('e,') ? flip(pair(parts.shift()!.slice(2))) : undefined;
     return { block, isSource, points: parts.map((point) => flip(pair(point))), ...(end ? { end } : {}) };
   };
+  const inRowRails = rowRails(level);
   const supplies = level.supplies.map((supply, position): PlacedSupply => {
     const { x, y } = geometryOf(`r${position}`);
+    const rowBlocks = inRowRails.get(position)?.rowBlocks;
+    const alongRow = (block: string, isSource: boolean): RailLine => {
+      const box = blocks.find((candidate) => candidate.name === block)!;
+      const side = box.x < x ? 1 : -1;
+      const edge: Point = [box.x + (side * box.width) / 2, y];
+      const [from, to]: [Point, Point] = isSource ? [edge, [x, y]] : [[x, y], edge];
+      const stop: Point = isSource ? to : [edge[0] + side * ARROW_LENGTH, y];
+      const third = (a: Point, b: Point, share: number): Point => [a[0] + (b[0] - a[0]) * share, y];
+      return { block, isSource, points: [from, third(from, stop, 1 / 3), third(from, stop, 2 / 3), stop], ...(isSource ? {} : { end: edge }) };
+    };
+    const lineTo = (block: string, isSource: boolean): RailLine => (rowBlocks?.has(block) ? alongRow(block, isSource) : railLine(block, isSource));
     const entering: RailLine[] = supply.from === undefined ? [] : [{ block: supply.from, isSource: true, points: [[x, 0], [x, 0], [x, y], [x, y]] }];
-    const lines = [...entering, ...supply.sources.map((source) => railLine(source, true)), ...supply.receivers.map((receiver) => railLine(receiver, false))];
+    const lines = [...entering, ...supply.sources.map((source) => lineTo(source, true)), ...supply.receivers.map((receiver) => lineTo(receiver, false))];
     const branches = lines.filter((line) => !line.isSource).map((line): PlacedBranch => ({ block: line.block, point: along(line.points) }));
     const arrowheads = lines.filter((line) => !line.isSource).map((line) => line.block);
     return { kind: 'power', stroke: STROKES.power, branches, arrowheads, net: supply.net, text: supplyLabel(supply), sources: supply.sources, receivers: supply.receivers, x, y, lines };
@@ -483,7 +545,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     const label = middleOf(points);
     const kind: Kind = board !== undefined && isPowerEntry(board, box) ? 'power' : 'signal';
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
+    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(linkLabelParts(box, kind, box.direction), lengthOf(points)), outside: box.reference, ...(label ? { label } : {}) };
   });
   const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, width, height) : undefined;
   return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
@@ -565,7 +627,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
     const label = middleOf(points);
     const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
     const kind = kindOf(box);
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
+    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(linkLabelParts(box, kind, box.direction), lengthOf(points)), outside: box.reference, ...(label ? { label } : {}) };
   });
   return {
     title: BOARD_LEVEL_TITLE,

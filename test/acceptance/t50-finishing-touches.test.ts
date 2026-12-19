@@ -55,8 +55,9 @@ describe('finishing touches', () => {
     assert.doesNotMatch(script, /localStorage|sessionStorage|indexedDB|document\.cookie/);
     assert.deepEqual(await snapshot(folder), before);
     const reopened = await split();
-    const lowPass = (await viewOf(reopened)).levels.find((level) => level.path.at(-1) === 'Low-pass filter');
-    assert.ok(lowPass?.withOrigin);
+    const inner = (await viewOf(reopened)).levels.find((level) => level.path.at(-1) === 'ampli_ht_vertical');
+    assert.deepEqual(inner?.blocks.map((block) => block.name).sort(), ['Low-pass filter', 'Ungrouped']);
+    assert.ok(inner?.withOrigin?.blocks.every((block) => block.lines.at(-1)?.kind === 'origin'));
   });
 
   it('should break the label "Vpil_0_3,3V, PIEZO_IN · 1 unnamed" between names, never inside `Vpil_0_3,3V`, when it is longer than the link of "Low-pass filter" and "Ungrouped" in ampli_ht_vertical · REQ-VUE-a9xa', async () => {
