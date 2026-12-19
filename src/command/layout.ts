@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, UNGROUPED, inReferenceOrder } from '../language/board.ts';
+import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, UNGROUPED, inReferenceOrder, pinGroupOf } from '../language/board.ts';
 import { type DetailLine, detailLinesOf } from './detail-lines.ts';
 import { blockOriginLine, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
@@ -248,21 +248,21 @@ const heightOf = (lines: readonly BlockLine[]) => Math.max(MINIMUM_HEIGHT, NAME_
 const blockWidth = (block: Block, originLine?: string) => widthOf(block.name, blockLines(block, originLine));
 const blockHeight = (block: Block, originLine?: string) => heightOf(blockLines(block, originLine));
 
-function signalNameParts(link: Pick<Link, 'signals' | 'unnamedSignals'>): string[] {
-  const shown = link.signals.slice(0, 3);
-  const names = shown.map((name, position) => (position < shown.length - 1 ? `${name},` : name));
-  const more = link.signals.length > 3 ? [`+${link.signals.length - 3}`] : [];
-  const unnamed = link.unnamedSignals > 0 ? [`${names.length > 0 ? '· ' : ''}${link.unnamedSignals} unnamed`] : [];
-  return [...names, ...more, ...unnamed];
+type Carried = Pick<Link, 'signals' | 'unnamedSignals' | 'selection'>;
+
+function signalNameParts(link: Carried): string[] {
+  const signals = [...link.signals, ...link.selection.filter((signal) => signal.name === undefined).map(pinGroupOf)];
+  const shown = signals.slice(0, 3).map((signal, position, all) => (position < all.length - 1 ? `${signal},` : signal));
+  return signals.length > 3 ? [...shown, `+${signals.length - 3}`] : shown;
 }
 
-const signalNames = (link: Pick<Link, 'signals' | 'unnamedSignals'>): string => signalNameParts(link).join(' ');
+const signalNames = (link: Carried): string => signalNameParts(link).join(' ');
 
-const linkLabelParts = (link: Pick<Link, 'signals' | 'unnamedSignals'>, kind: Kind, direction?: OutsideBox['direction']): string[] => [...signalNameParts(link), `· ${kind}`, ...(direction === undefined ? [] : [`· ${direction}`])];
+const linkLabelParts = (link: Carried, kind: Kind, direction?: OutsideBox['direction']): string[] => [...signalNameParts(link), `· ${kind}`, ...(direction === undefined ? [] : [`· ${direction}`])];
 
 const kindLineOf = (kind: Kind, direction?: OutsideBox['direction']) => [kind, ...(direction === undefined ? [] : [direction])].join(' · ');
 
-const linkLabel = (link: Pick<Link, 'signals' | 'unnamedSignals'>, kind: Kind = 'signal', direction?: OutsideBox['direction']) => linkLabelParts(link, kind, direction).join(' ');
+const linkLabel = (link: Carried, kind: Kind = 'signal', direction?: OutsideBox['direction']) => linkLabelParts(link, kind, direction).join(' ');
 
 const LABEL_CHARACTER_WIDTH = 6.5;
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { promisify } from 'node:util';
@@ -94,6 +94,7 @@ describe('end to end · the blocks and their relations of each project of the te
 
       const structure = structureOf(view);
 
+      if (isUpdating) await mkdir(EXPECTED, { recursive: true });
       if (isUpdating) await writeFile(expectedFile, `${JSON.stringify(structure, null, 2)}\n`);
       assert.deepEqual(structure, JSON.parse(await readFile(expectedFile, 'utf8')));
     });

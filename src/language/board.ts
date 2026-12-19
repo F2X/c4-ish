@@ -250,6 +250,7 @@ const pinNumberOf = (pin: string) => pin.slice(pin.lastIndexOf('.') + 1);
 const inPinOrder = (first: string, second: string) => inReferenceOrder(referenceOfPin(first), referenceOfPin(second)) || inReferenceOrder(pinNumberOf(first), pinNumberOf(second));
 const firstPinOf = (signal: Signal) => [...signal.pins].sort(inPinOrder)[0] ?? '';
 const byFirstPin = (first: Signal, second: Signal) => inPinOrder(firstPinOf(first), firstPinOf(second));
+export const pinGroupOf = (signal: Signal) => [...signal.pins].sort(inPinOrder).join(' – ');
 
 function unnamedInReferenceOrder(selection: readonly Signal[]): Signal[] {
   const unnamed = selection.filter((signal) => signal.name === undefined).sort(byFirstPin);

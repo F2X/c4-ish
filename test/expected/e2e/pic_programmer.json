@@ -1,0 +1,134 @@
+[
+  {
+    "level": "The board and its outside",
+    "blocks": [
+      {
+        "name": "JDM - COM84 PIC Programmer with 13V DC/DC converter",
+        "components": []
+      }
+    ],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  },
+  {
+    "level": "pic_programmer",
+    "blocks": [
+      {
+        "name": "pic_sockets",
+        "components": [
+          "U6",
+          "U5",
+          "U1",
+          "P3",
+          "C6",
+          "C7",
+          "P2"
+        ]
+      },
+      {
+        "name": "U2 · 74HC125",
+        "components": [
+          "U2",
+          "R1",
+          "D2",
+          "D3",
+          "R3",
+          "D4",
+          "D5",
+          "R5",
+          "D6",
+          "D7",
+          "R12",
+          "R13",
+          "R8",
+          "Q1",
+          "R11",
+          "R7",
+          "Q2",
+          "R9",
+          "D8",
+          "R17",
+          "R18",
+          "Q3",
+          "R19",
+          "R20",
+          "D11",
+          "C9"
+        ]
+      },
+      {
+        "name": "J1 · DB9-FEMAL",
+        "components": [
+          "J1",
+          "R2",
+          "R4",
+          "R6"
+        ]
+      },
+      {
+        "name": "U3 · 7805",
+        "components": [
+          "P1",
+          "D1",
+          "C2",
+          "U3"
+        ]
+      },
+      {
+        "name": "D9 · GREEN-LED",
+        "components": [
+          "R14",
+          "D9"
+        ]
+      },
+      {
+        "name": "U4 · LT1373",
+        "components": [
+          "L1",
+          "C5",
+          "R15",
+          "R16",
+          "U4",
+          "C4",
+          "R10",
+          "D10",
+          "RV1"
+        ]
+      },
+      {
+        "name": "D12 · YELLOW-LED",
+        "components": [
+          "R21",
+          "D12"
+        ]
+      },
+      {
+        "name": "Ungrouped",
+        "components": [
+          "C1",
+          "C3",
+          "JP1"
+        ]
+      }
+    ],
+    "outside": [],
+    "links": [
+      "U2 · 74HC125 — J1 · DB9-FEMAL: VPP_ON, PC-DATA-OUT, PC-CLOCK-OUT +1 · signal",
+      "pic_sockets — U2 · 74HC125: DATA-RB7, CLOCK-RB6, VPP-MCLR · signal"
+    ],
+    "sharedSignals": [],
+    "rails": [
+      "VCC: U3 · 7805 → U2 · 74HC125, D9 · GREEN-LED, U4 · LT1373, Ungrouped"
+    ]
+  },
+  {
+    "level": "pic_programmer › pic_sockets",
+    "blocks": [],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  }
+]

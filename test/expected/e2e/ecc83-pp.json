@@ -1,0 +1,40 @@
+[
+  {
+    "level": "The board and its outside",
+    "blocks": [
+      {
+        "name": "ECC Push-Pull",
+        "components": []
+      }
+    ],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  },
+  {
+    "level": "ecc83-pp",
+    "blocks": [
+      {
+        "name": "U1 · ECC83",
+        "components": [
+          "R1",
+          "R2",
+          "R4",
+          "R3",
+          "C2",
+          "P1",
+          "P2",
+          "P3",
+          "C1",
+          "P4",
+          "U1"
+        ]
+      }
+    ],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  }
+]

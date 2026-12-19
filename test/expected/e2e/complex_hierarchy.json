@@ -1,0 +1,141 @@
+[
+  {
+    "level": "The board and its outside",
+    "blocks": [
+      {
+        "name": "Complex hierarchy: demo",
+        "components": []
+      }
+    ],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  },
+  {
+    "level": "complex_hierarchy",
+    "blocks": [
+      {
+        "name": "ampli_ht_vertical",
+        "components": [
+          "RV201",
+          "C201",
+          "R203",
+          "U201",
+          "Q201",
+          "R213",
+          "R206",
+          "C204",
+          "C203",
+          "P201",
+          "R202",
+          "P202",
+          "R212",
+          "R209",
+          "R208",
+          "R205",
+          "D201",
+          "R204",
+          "D202",
+          "Q204",
+          "D204",
+          "Q203",
+          "Q202",
+          "R201",
+          "C202",
+          "R211",
+          "D203",
+          "R207",
+          "R210"
+        ]
+      },
+      {
+        "name": "ampli_ht_horizontal",
+        "components": [
+          "RV301",
+          "C301",
+          "R303",
+          "U301",
+          "Q301",
+          "R313",
+          "R306",
+          "C304",
+          "C303",
+          "P301",
+          "R302",
+          "P302",
+          "R312",
+          "R309",
+          "R308",
+          "R305",
+          "D301",
+          "R304",
+          "D302",
+          "Q304",
+          "D304",
+          "Q303",
+          "Q302",
+          "R301",
+          "C302",
+          "R311",
+          "D303",
+          "R307",
+          "R310"
+        ]
+      },
+      {
+        "name": "D101 · 1N4007",
+        "components": [
+          "P102",
+          "D101"
+        ]
+      },
+      {
+        "name": "U102 · ICL7660",
+        "components": [
+          "U102",
+          "C105"
+        ]
+      },
+      {
+        "name": "U101 · 78L05",
+        "components": [
+          "U101"
+        ]
+      },
+      {
+        "name": "Ungrouped",
+        "components": [
+          "C104",
+          "C102",
+          "P101",
+          "C101",
+          "C103"
+        ]
+      }
+    ],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": [
+      "VCC: U101 · 78L05 → U102 · ICL7660, Ungrouped",
+      "-VAA: U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal, Ungrouped"
+    ]
+  },
+  {
+    "level": "complex_hierarchy › ampli_ht_vertical",
+    "blocks": [],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  },
+  {
+    "level": "complex_hierarchy › ampli_ht_horizontal",
+    "blocks": [],
+    "outside": [],
+    "links": [],
+    "sharedSignals": [],
+    "rails": []
+  }
+]
