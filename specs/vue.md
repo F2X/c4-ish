@@ -2707,3 +2707,44 @@ outside box, and a text warning gives its line number and the allowed words, `in
 | [REQ-VUE-mn9p] | |
 | [REQ-VUE-aqsf] | |
 | [REQ-VUE-pnnh] | |
+
+## Case: a category word with a capital letter
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and writes `category Power` under the block `U101 · 78L05`. The
+words of the list are written in lower case: `Power` is not one of them, so the line is ignored and a text warning
+gives the allowed words. The block keeps its category by default, `power`, its origin "read".
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-pnnh] | |
+| [REQ-VUE-s84r] | |
+
+## Case: one connector written in and out on two lines
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and writes `connector P201 in`, then further down
+`connector P201 out`, under the block that holds `P201`, the piezo input of the vertical amplifier. The first line
+holds: `P201` is `in`. The second is ignored, with a text warning giving its line number. To say both ways, she
+writes `connector P201 both`.
+
+| Rule | Priority |
+|---|---|
+| [REQ-VUE-fs5h] | |
+| [REQ-VUE-mn9p] | |
+
+## Case: an empty outside name
+
+Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` and writes `connector P102 in` and `outside P102 ""` under the
+block that holds `P102`, the 12 V input connector, of value `CONN_2`. An empty name is no name: the box reads
+"P102 · CONN_2", and a text warning gives the line number of the `outside` line.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-h6wn An `outside` line with an empty name counts as no name, with a text warning giving its line number. | |
+| [REQ-VUE-374g] | |
+| [REQ-VUE-9jv5] | |
