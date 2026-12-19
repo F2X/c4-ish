@@ -80,14 +80,14 @@ describe('read the kind and the direction everywhere', () => {
     assert.match(await pageScript(), /rail\.arrowheads\.includes\(line\.block\)/);
   });
 
-  it('should draw dotted the link of P1 · IN, reading "1 unnamed", when `connector P1 in` is written in ecc83-pp · REQ-VUE-rmez', async () => {
+  it('should draw dotted the link of P1 · IN, reading "P1.2 – R4.1 – U1.2", when `connector P1 in` is written in ecc83-pp · REQ-VUE-rmez', async () => {
     const board = await openProject(await copyFixture('ecc83'), 'ecc83-pp', 'block "Ampli"\n  U1 C1 C2 R1\nblock "Entrée"\n  P1\n  connector P1 in\n');
     const view = await viewOf(board);
 
     const link = view.levels.find((candidate) => candidate.path.length === 1)!.links.find((candidate) => candidate.outside === 'P1')!;
     const named = await linkAt(await openProject(PIC_PROGRAMMER), 'pic_programmer', U2, J1);
 
-    assert.equal(link.text, '1 unnamed · signal · in');
+    assert.equal(link.text, 'P1.2 – R4.1 – U1.2 · signal · in');
     assert.equal(link.isDotted, true);
     assert.equal(named.isDotted, false);
     assert.match(await staticPage({ 'ecc83-pp': view }), /\.link-line\.is-dotted\s*\{[^}]*stroke-dasharray/);

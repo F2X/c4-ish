@@ -9,6 +9,7 @@ import { linksBetween } from '../../src/language/board.ts';
 import { type SheetDraft, writeProject } from '../support/kicad-schematic.ts';
 import type { Level } from '../../src/language/board.ts';
 import { railsAt } from '../support/placed-rails.ts';
+import { placedLevels } from '../support/placed-boxes.ts';
 
 const fixture = (folder: string) => fileURLToPath(new URL(`../fixtures/${folder}`, import.meta.url));
 
@@ -51,12 +52,13 @@ describe('see the links between blocks', () => {
 
     assert.ok(link?.signals.includes('DATA-RB7'));
   });
-  it("should carry the count of unnamed signals (1) and no name on the link when a net with no label touches R4 in Sensor and U2 in Radio · REQ-VUE-dea6", async () => {
-    const nets = await unnamedNetBoard();
+  it('should read "R4.1 – U2.1" and no name on the link when a net with no label touches R4 in Sensor and U2 in Radio · REQ-VUE-dea6', async () => {
+    const folder = await writeProject('board', { components: [{ reference: 'R4', at: [10, 10] }, { reference: 'U2', at: [20, 10] }], wires: [[10, 6.19, 20, 6.19]] });
+    const board = await openProject(folder, undefined, 'block "Sensor"\n  R4\nblock "Radio"\n  U2\n');
 
-    const links = linksBetween(sensorAndRadio, nets);
+    const links = (await placedLevels(board)).flatMap((level) => level.links).filter((link) => link.blocks.includes('Sensor') && link.blocks.includes('Radio'));
 
-    assert.deepEqual(links.map((link) => [link.blocks, link.unnamedSignals, link.signals]), [[['Sensor', 'Radio'], 1, []]]);
+    assert.deepEqual(links.map((link) => link.text), ['R4.1 – U2.1 · signal']);
   });
   it("should list R4 and U2 with the number of the pin each one touches for the unnamed signal when the user selects the link of a net with no label between R4 in Sensor and U2 in Radio · REQ-VUE-367c", async () => {
     const nets = await unnamedNetBoard();

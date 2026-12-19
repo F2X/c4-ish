@@ -80,19 +80,19 @@ describe('read grouped columns', () => {
     mentions(rows[0], 'Capteur', 'PIEZO_IN', 'P201, P301');
   });
 
-  it('should give two rows, "P1 · IN — 1 unnamed (P1)" and one for P2, since their unnamed signals are on different nets, when `connector P1 in` and `connector P2 in` are written in ecc83-pp · REQ-VUE-j8zd', async () => {
+  it('should give two rows, "P1 · IN — P1.2 – R4.1 – U1.2 (P1)" and one for P2 reading "C2.1 – P2.1 – R3.1", since their unnamed signals are on different nets, when `connector P1 in` and `connector P2 in` are written in ecc83-pp · REQ-VUE-j8zd', async () => {
     const rows = (await columnsOf(await ecc83Inputs()))['What comes in']!.rows;
 
     assert.equal(rows.length, 2);
-    mentions(rows.find((row) => row.includes('(P1)')), 'P1 · IN', '1 unnamed');
-    mentions(rows.find((row) => row.includes('(P2)')), '1 unnamed');
+    mentions(rows.find((row) => row.includes('(P1)')), 'P1 · IN', 'P1.2 – R4.1 – U1.2');
+    mentions(rows.find((row) => row.includes('(P2)')), 'C2.1 – P2.1 – R3.1');
   });
 
-  it('should show "1 unnamed" on the row of P1 · IN as its link does when `connector P1 in` is written in ecc83-pp · REQ-VUE-0j82', async () => {
+  it('should show "P1.2 – R4.1 – U1.2" on the row of P1 · IN as its link does when `connector P1 in` is written in ecc83-pp · REQ-VUE-0j82', async () => {
     const level = await boardLevelOf(await ecc83Inputs());
     const row = (await columnsOf(await ecc83Inputs()))['What comes in']!.rows.find((candidate) => candidate.includes('(P1)'));
 
-    mentions(row, 'P1 · IN', '1 unnamed');
-    assert.ok(level.links.some((link) => link.outside === 'P1' && link.text.includes('1 unnamed')));
+    mentions(row, 'P1 · IN', 'P1.2 – R4.1 – U1.2');
+    assert.ok(level.links.some((link) => link.outside === 'P1' && link.text.includes('P1.2 – R4.1 – U1.2')));
   });
 });

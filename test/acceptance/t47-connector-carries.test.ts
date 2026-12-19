@@ -25,13 +25,13 @@ describe('read what each connector carries', () => {
     assert.equal(levels.flatMap((level) => level.blocks).find((block) => block.name === 'Ungrouped' && block.category?.name === 'interface'), undefined);
   });
 
-  it('should draw four outside boxes, P1, P2 and P3 reading "1 unnamed" and P4 reading "2 unnamed", with no limit on their number, when `connector P1 in` to `connector P4 in` are written in ecc83-pp · REQ-VUE-ebeg', async () => {
+  it('should draw four outside boxes, P1 reading "P1.2 – R4.1 – U1.2", P2 "C2.1 – P2.1 – R3.1", P3 "C1.1 – P3.1 – U1.6" and P4 "P4.1 – U1.9, P4.2 – U1.4 – U1.5", with no limit on their number, when `connector P1 in` to `connector P4 in` are written in ecc83-pp · REQ-VUE-ebeg', async () => {
     const level = await boardLevelOf(await boardOf('ecc83', 'ecc83-pp', FOUR_CONNECTORS));
 
     const textOf = (reference: string) => level.links.find((link) => link.outside === reference)?.text;
 
     assert.deepEqual(level.outside.map((box) => box.reference), ['P1', 'P2', 'P3', 'P4']);
-    assert.deepEqual(['P1', 'P2', 'P3', 'P4'].map(textOf), ['1 unnamed · signal · in', '1 unnamed · signal · in', '1 unnamed · signal · in', '2 unnamed · signal · in']);
+    assert.deepEqual(['P1', 'P2', 'P3', 'P4'].map(textOf), ['P1.2 – R4.1 – U1.2 · signal · in', 'C2.1 – P2.1 – R3.1 · signal · in', 'C1.1 – P3.1 – U1.6 · signal · in', 'P4.1 – U1.9, P4.2 – U1.4 – U1.5 · signal · in']);
     assert.equal(new Set(level.outside.map((box) => `${box.x},${box.y}`)).size, 4);
   });
 

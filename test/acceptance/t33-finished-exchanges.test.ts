@@ -28,12 +28,12 @@ const stagesLevel = async () => {
 };
 
 describe('T33 · read a finished exchanges table', () => {
-  it('should show "DATA · 1 unnamed", as the label of the link, on the row of Stage 10 and Stage 2 when their link carries DATA and one signal with no name · REQ-VUE-ya6h', async () => {
+  it('should show "DATA, R1.3 – R2.3", as the label of the link, on the row of Stage 10 and Stage 2 when their link carries DATA and one signal with no name · REQ-VUE-ya6h', async () => {
     const level = await stagesLevel();
 
     const row = level.exchanges.find((candidate) => candidate.between === 'Stage 10 — Stage 2');
 
-    assert.equal(row?.exchanged, 'DATA · 1 unnamed');
+    assert.equal(row?.exchanged, 'DATA, R1.3 – R2.3');
   });
 
   it('should show "No exchange at this level" in place of the table when ecc83-pp has one block and no link or rail · REQ-VUE-3p6h', async () => {

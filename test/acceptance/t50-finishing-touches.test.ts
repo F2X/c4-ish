@@ -60,7 +60,7 @@ describe('finishing touches', () => {
     assert.ok(inner?.withOrigin?.blocks.every((block) => block.lines.at(-1)?.kind === 'origin'));
   });
 
-  it('should break the label "Vpil_0_3,3V, PIEZO_IN · 1 unnamed" between names, never inside `Vpil_0_3,3V`, when it is longer than the link of "Low-pass filter" and "Ungrouped" in ampli_ht_vertical · REQ-VUE-a9xa', async () => {
+  it('should break the label of `Vpil_0_3,3V`, `PIEZO_IN` and the pins of 1 unnamed signal between signals, never inside `Vpil_0_3,3V` or a group of pins, when it is longer than the link of "Low-pass filter" and "Ungrouped" in ampli_ht_vertical · REQ-VUE-a9xa', async () => {
     const link = await linkAt(await split(), 'ampli_ht_vertical', 'Low-pass filter', 'Ungrouped');
 
     const [first, last] = [link.points[0]!, link.points.at(-1)!];
@@ -70,6 +70,8 @@ describe('finishing touches', () => {
     assert.ok(link.text.length * 6.5 > linkLength);
     assert.ok(rows.length > 1);
     assert.ok(rows.some((line) => line.includes('Vpil_0_3,3V')));
+    assert.ok(rows.some((line) => / – /.test(line)));
+    assert.ok(rows.every((line) => !/^–|–,?$/.test(line.trim())));
     assert.ok(rows.every((line) => !line.startsWith('Vpil_0_3,3V') || line.startsWith('Vpil_0_3,3V,')));
     assert.equal(rows.join(' ').replaceAll(/[\s·]/g, ''), link.text.replaceAll(/[\s·]/g, ''));
     for (const line of rows) assert.ok(line.length * 6.5 <= linkLength || !line.includes(' '), line);
