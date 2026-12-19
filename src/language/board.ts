@@ -180,7 +180,7 @@ interface DeclaredSupply {
 }
 
 const ANCHOR_PINS = 4;
-const inReferenceOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
+export const inReferenceOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
 function referencesLine(members: readonly Component[]): string {
   if (members.length === 0) return 'No component';

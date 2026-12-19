@@ -1,5 +1,5 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
-import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type ShownCategory, type Supply, UNGROUPED } from '../language/board.ts';
+import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, UNGROUPED, inReferenceOrder } from '../language/board.ts';
 import { type DetailLine, detailLinesOf } from './detail-lines.ts';
 import { blockOriginLine, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
@@ -402,14 +402,31 @@ const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ 
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
 const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';
 
-const outsideRow = (box: OutsideBox) => `${outsideName(box)} — ${signalNames(box)} (${box.reference})`;
+const signalKey = (signal: Signal) => signal.name ?? `pins ${[...signal.pins].sort().join(' ')}`;
+const carriedKey = (box: OutsideBox) => `${box.name ?? ''}\n${box.selection.map(signalKey).sort().join('\n')}`;
+
+function outsideRows(boxes: readonly OutsideBox[]): string[] {
+  const groups = new Map<string, OutsideBox[]>();
+  for (const box of boxes) groups.set(carriedKey(box), [...(groups.get(carriedKey(box)) ?? []), box]);
+  return [...groups.values()].map((group) => {
+    const [first] = group;
+    const references = group.map(({ reference }) => reference).sort(inReferenceOrder).join(', ');
+    const name = group.length === 1 || first!.name !== undefined ? `${outsideName(first!)} — ` : '';
+    return `${name}${signalNames(first!)} (${references})`;
+  });
+}
+
+const railRow = (supply: Supply) => `${supply.net} — ${supply.sources.length > 0 ? supply.sources.join(', ') : supply.from}`;
 
 function columnsOf(board: Board): PlacedColumn[] {
-  const rails = board.root.supplies.filter((supply) => !supply.isDeclared).map((supply) => `${supply.net} — ${supply.sources.length > 0 ? supply.sources.join(', ') : supply.from}`);
+  const entryHolders = new Set(board.outsideBoxes.filter((box) => box.direction !== 'out' && box.holder !== undefined).map((box) => box.holder));
+  const declared = board.root.supplies.filter((supply) => supply.isDeclared);
+  const entering = declared.filter((supply) => supply.sources.some((source) => entryHolders.has(source)));
+  const made = board.root.supplies.filter((supply) => !entering.includes(supply));
   return [
-    { title: 'What comes in', rows: board.outsideBoxes.filter((box) => box.direction !== 'out').map(outsideRow), emptyNotice: WRITE_A_CONNECTOR },
-    { title: 'What it makes', rows: rails, emptyNotice: NO_POWER_OUTPUT },
-    { title: 'What goes out', rows: board.outsideBoxes.filter((box) => box.direction !== 'in').map(outsideRow), emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What comes in', rows: [...outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'out')), ...entering.map(railRow)], emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What it makes', rows: made.map(railRow), emptyNotice: NO_POWER_OUTPUT },
+    { title: 'What goes out', rows: outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'in')), emptyNotice: WRITE_A_CONNECTOR },
   ];
 }
 
