@@ -325,3 +325,9 @@ Delivers: [REQ-VUE-f2nw]
 Demo: In `complex_hierarchy`, `12Vext` falls straight down to "Entrée 12 V", and `HT` runs as one horizontal line between the two rows with an arrow down to each amplifier.
 Depends on: T43, T50
 Delivers: [REQ-VUE-mqms], [REQ-VUE-8s3e]
+
+## T55 · Only the marks that say something
+
+Demo: In `complex_hierarchy`, the page shows only the marks that say something: no branch point where a rail turns at its end, the frame titled with the board's name alone, folded tables of exchanges with their number of rows.
+Depends on: T54
+Delivers: [REQ-VUE-pjcx], [REQ-VUE-3gsm], [REQ-VUE-bxxs], [REQ-VUE-15yx], [REQ-VUE-ewvc], [REQ-VUE-n02v]
