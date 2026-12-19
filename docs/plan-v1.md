@@ -301,3 +301,27 @@ Delivers: [REQ-VUE-n18s], [REQ-VUE-r0at], [REQ-VUE-1mt4], [REQ-VUE-h6wn], [REQ-V
 Demo: A rail between two sources runs along the top row, "Show origin" keeps its position across levels, and a link label never cuts a name.
 Depends on: T43, T45
 Delivers: [REQ-VUE-pd9z], [REQ-VUE-96td], [REQ-VUE-a9xa]
+
+## T51 · Tell power from signal by colour too
+
+Demo: In `complex_hierarchy`, the rail `HT` and its branch points are orange, the link `PIEZO_IN` is blue, and the link from "Alimentation 12 V" reads `12Vext` in bold with "power · in" under it.
+Depends on: T42
+Delivers: [REQ-VUE-hrba], [REQ-VUE-kjte], [REQ-VUE-a01t], [REQ-VUE-kb3y]
+
+## T52 · Read a box from its top left corner
+
+Demo: The box of "Régulateur 5 V" reads "⚡ POWER SUPPLY", then its name in bold, then "U101 · 78L05" in a fixed-width font, and the box of `P102` starts with "┄ OUTSIDE THE BOARD", all left-aligned.
+Depends on: T41, T43
+Delivers: [REQ-VUE-1dzx], [REQ-VUE-nr1s]
+
+## T53 · The board frame in dashes
+
+Demo: The frame around the blocks of `complex_hierarchy` is dashed, its title centred at its top.
+Depends on: T43
+Delivers: [REQ-VUE-f2nw]
+
+## T54 · Lines at right angles
+
+Demo: In `complex_hierarchy`, `12Vext` falls straight down to "Entrée 12 V", and `HT` runs as one horizontal line between the two rows with an arrow down to each amplifier.
+Depends on: T43, T50
+Delivers: [REQ-VUE-mqms], [REQ-VUE-8s3e]

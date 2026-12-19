@@ -2893,3 +2893,63 @@ all, such as `P99`, still gives "Not in the schematic".
 | [REQ-VUE-we3m] | |
 | [REQ-VUE-vjse] | |
 | [REQ-VUE-wnq4] | |
+
+## Case: tell power from signal by colour too
+
+Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype, and writes `category power`
+under "Régulateur 5 V". The rail `HT`, from "Entrée haute tension" to both amplifiers, is orange, and so are its
+arrowheads and its branch points. The link `PIEZO_IN`, from `P201` to `ampli_ht_vertical`, is blue. The bar on the
+left edge of "Régulateur 5 V" is orange. In the legend, the line "power" is an orange stroke and the line "signal" a
+blue one. The link from "Alimentation 12 V" reads `12Vext` in bold, and under it, smaller, "power · in". Printed in
+grey, the page reads the same: thick and thin strokes, and the words.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-hrba A power link, a rail, their arrowheads and their branch points are drawn in the power colour, orange, in addition to their thick stroke and the word "power". | S V1 |
+| REQ-VUE-kjte A signal link and its arrowheads are drawn in the signal colour, blue, in addition to their thin stroke and the word "signal". | S V1 |
+| REQ-VUE-a01t The bar of a "Power supply" block and each stroke of the legend take the colour of the kind they stand for. | S V1 |
+| REQ-VUE-kb3y The label of a link shows its signal names in bold, and under them, in smaller text, its kind and its direction word. | S V1 |
+
+## Case: read a box from its top left corner
+
+Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype, and writes `category power`
+under "Régulateur 5 V". Its box reads from the top left corner: first "⚡ POWER SUPPLY" in small capitals, then
+"Régulateur 5 V" in bold, then its lines, and the line of its components, "U101 · 78L05", in a fixed-width font. The
+outside box of `P102` reads "┄ OUTSIDE THE BOARD" in small capitals, then "Alimentation 12 V" in bold, then
+"On connector P102", all left-aligned.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-1dzx The text of a block is left-aligned: its category word in small capitals with its pictogram above the name, the name in bold, then its lines, the line of its components in a fixed-width font. | S V1 |
+| REQ-VUE-nr1s An outside box starts with "┄ Outside the board" in small capitals, then its name in bold, then "On connector <reference>", all left-aligned. | S V1 |
+
+## Case: the board frame in dashes
+
+Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy`. The frame around the blocks of the board is dashed, like the
+outside boxes it holds apart, and its title "Board frame · Complex hierarchy: demo" sits centred at its top, in small
+capitals.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-f2nw The board frame is dashed, with its title centred at its top in small capitals. | S V1 |
+
+## Case: lines at right angles
+
+Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype. Every link goes in
+horizontal and vertical segments: `12Vext` falls straight down from "Alimentation 12 V" to "Entrée 12 V", and
+`PIEZO_IN` rises straight up from `P201` to `ampli_ht_vertical`. The rails `HT`, `-VAA` and `+12V` reach the
+amplifiers on the row below: each one is a horizontal line between the two rows, its name in bold at its right end,
+with one arrow down to each amplifier.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-mqms Links are drawn in horizontal and vertical segments only. | S V1 |
+| REQ-VUE-8s3e A rail that reaches blocks on a lower row is one horizontal line between the two rows, its name in bold at its end, with one arrow down to each block it reaches. | S V1 |
