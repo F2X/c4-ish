@@ -47,6 +47,14 @@ describe('read grouped columns', () => {
     assert.ok(columns['What it makes']!.rows.every((row) => !row.includes('+12V')));
   });
 
+  it('should list HT once in "What comes in", on the row of P101 that carries it, and keep "+12V — Entrée 12 V", when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-3z5m', async () => {
+    const columns = await columnsOf(await prototype());
+
+    const rows = columns['What comes in']!.rows;
+    assert.deepEqual(rows.filter((row) => /\bHT\b/.test(row)), ['Source haute tension — HT (P101)']);
+    assert.ok(rows.includes('+12V — Entrée 12 V'));
+  });
+
   it('should put the declared rail VPP under "What it makes" with `U4 · LT1373` when `supplies VPP` is written under it, a block with no power entry, in pic_programmer · REQ-VUE-3z5m', async () => {
     const columns = await columnsOf(await editedBoard('pic_programmer', under('block "U4 · LT1373" proposed', 'supplies VPP')));
 
