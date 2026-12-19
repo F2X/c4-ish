@@ -2426,7 +2426,7 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 | [REQ-VUE-egqs] | |
 | [REQ-VUE-s01v] | |
 
-To verify: `P201` carries `PIEZO_IN` and `P202` carries `PIEZO_OUT` in `ampli_ht.kicad_sch` — the netlist of `complex_hierarchy`, read when the tests are written
+Verified on 2026-12-19: `P201` carries `PIEZO_IN` and `P202` carries `PIEZO_OUT` in `ampli_ht.kicad_sch`, read in the netlist of `complex_hierarchy` by the tests of T39 and T46.
 
 ## Case: the blocks of the root sheet
 
