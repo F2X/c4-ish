@@ -2418,7 +2418,7 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 | REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | |
 | REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line always reads "On connector <reference>". The tool never invents its name. | |
 | REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | |
-| REQ-VUE-n3pn On the blocks level, an outside box whose link carries a rail sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | |
+| REQ-VUE-n3pn On the blocks level, an outside box that is a power entry (its connector written `in` or `both`, in a block that is the source of a rail, read or declared) sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | |
 | REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | |
 | REQ-VUE-aqsf A connector with no written direction gives no outside box. | |
 | [REQ-VUE-w64q] | |
@@ -2488,8 +2488,8 @@ link that carries only unnamed signals is dotted; in the fixed test set, no link
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-4d8c A rail is drawn with a thick stroke, a link of signals with a thin stroke. | |
-| REQ-VUE-6yzw Each link and each rail carries, under its name, the word of its kind, "power" or "signal", so the kind never rests on the stroke alone. | |
+| REQ-VUE-4d8c A rail and the link of a power entry are drawn with a thick stroke, a link of signals with a thin stroke. | |
+| REQ-VUE-6yzw Each link and each rail carries, under its name, the word of its kind, "power" or "signal", so the kind never rests on the stroke alone; the link of a power entry is of kind "power". | |
 | REQ-VUE-4j1x When a direction is written, the word of the direction, "in", "out" or "both", follows the word of the kind. | |
 | REQ-VUE-w85g A rail has an arrowhead toward each block it reaches. | |
 | REQ-VUE-jpn9 A filled dot marks each point where a rail branches; two strokes that cross without a dot are not connected. | |
@@ -2559,8 +2559,9 @@ An electronics engineer opens `complex_hierarchy` with its blocks written, among
 `connector P101 in`, `connector P201 in`, `connector P301 in`, `connector P202 out` and `connector P302 out`. Under
 the purpose of the board, on the first level, three columns sum it up. "What comes in": "Alimentation 12 V — 12Vext
 (P102)", "Source haute tension — HT (P101)", "PIEZO_IN (P201, P301)". "What it makes": "VCC — U101 · 78L05", "-VAA —
-U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V`, declared by "Entrée 12 V", comes from
-`P102`, so it sits under "What comes in", not "What it makes". With no connector written, as in the fixed test set,
+U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V` is declared by "Entrée 12 V", which holds
+`P102` written `in`, a power entry, so it sits under "What comes in", not "What it makes"; on the blocks level, the box
+of `P102` sits above the frame, its link "12Vext · power" drawn thick, although `12Vext` itself is no power net. With no connector written, as in the fixed test set,
 "What comes in" and "What goes out" say which line to add; "What it makes" still lists `VCC` and `-VAA` on
 `complex_hierarchy`, `VCC` from `U3 · 7805` on `pic_programmer`, and nothing on `ecc83-pp`.
 
@@ -2571,7 +2572,7 @@ U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V`, de
 | REQ-VUE-mcgv "What goes out" lists each connector written `out` or `both`, as "What comes in" does. | |
 | REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | |
 | REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | |
-| REQ-VUE-3z5m A rail declared in the blocks text sits under "What it makes" only when no outside box supplies it; otherwise it sits under "What comes in". | |
+| REQ-VUE-3z5m A rail declared in the blocks text sits under "What comes in" when the block that declares it holds a power entry, and under "What it makes" otherwise. | |
 | [REQ-VUE-b8ch] | |
 | [REQ-VUE-645q] | |
 | [REQ-VUE-0kdr] | |
