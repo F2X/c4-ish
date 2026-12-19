@@ -2984,5 +2984,5 @@ passes under `U4 · LT1373`, the second under `J1 · DB9-FEMAL` and `U4 · LT137
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-te1g A link never passes under a block other than its two ends. | |
-| REQ-VUE-4mqp A link label is never covered, even in part, by a block. | |
+| REQ-VUE-te1g A link never passes under a block other than its two ends. | S V1 |
+| REQ-VUE-4mqp A link label is never covered, even in part, by a block. | S V1 |
