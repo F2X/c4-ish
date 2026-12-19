@@ -2550,3 +2550,32 @@ A block still marked "Proposed" shows "◇ drafted" for what the tool wrote. Whe
 
 Question: Should the blocks text be able to mark a line as an assumption, shown "? assumption" in a dashed frame? The
 prototype shows some (−5 V on `U102`), and the tool cannot guess them.
+
+## Case: what comes in, what the board makes, what goes out
+
+Looks like: [Board purpose](assets/proto-board-purpose.png), in "Reference rendering".
+
+An electronics engineer opens `complex_hierarchy` with its blocks written, among them `connector P102 in`,
+`connector P101 in`, `connector P201 in`, `connector P301 in`, `connector P202 out` and `connector P302 out`. Under
+the purpose of the board, on the first level, three columns sum it up. "What comes in": "Alimentation 12 V — 12Vext
+(P102)", "Source haute tension — HT (P101)", "PIEZO_IN (P201, P301)". "What it makes": "VCC — U101 · 78L05", "-VAA —
+U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V`, declared by "Entrée 12 V", comes from
+`P102`, so it sits under "What comes in", not "What it makes". With no connector written, as in the fixed test set,
+"What comes in" and "What goes out" say which line to add; "What it makes" still lists `VCC` and `-VAA` on
+`complex_hierarchy`, `VCC` from `U3 · 7805` on `pic_programmer`, and nothing on `ecc83-pp`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" lists each connector written `in` or `both`: the name of its outside box, its signals and its reference. | |
+| REQ-VUE-gndm "What it makes" lists each rail whose source is a pin marked as a power output, with its source block. | |
+| REQ-VUE-mcgv "What goes out" lists each connector written `out` or `both`, as "What comes in" does. | |
+| REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | |
+| REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | |
+| REQ-VUE-3z5m A rail declared in the blocks text sits under "What it makes" only when no outside box supplies it; otherwise it sits under "What comes in". | |
+| [REQ-VUE-b8ch] | |
+| [REQ-VUE-645q] | |
+| [REQ-VUE-0kdr] | |
+| [REQ-VUE-gerw] | |
+| [REQ-VUE-374g] | |
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-180t] | |

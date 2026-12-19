@@ -38,7 +38,7 @@ Tracking page derived from `specs/vue.md` (the spec remains the source of truth)
 
 ## Current phase
 
-Exploration (2026-12-18), back from closing the plan V1: the PM found the rendering far from the validated prototype. The plan V1 is not closed. Every slice followed its rules, but no rule carries the prototype's visual grammar: the gaps P1–P7 of `docs/living-doc-gaps.md` became candidate cases C181–C187, to play with the prototype as their example. Next: play them, then priorities and new slices. C181 to C186 are played. `sdd check contract` reports [REQ-VUE-vabx], [REQ-VUE-ke63] and [REQ-VUE-hyrv] as changed: their tests (t1, t5, t16) are rewritten by the slice that delivers C182, never confirmed before.
+Exploration (2026-12-18), back from closing the plan V1: the PM found the rendering far from the validated prototype. The plan V1 is not closed. Every slice followed its rules, but no rule carries the prototype's visual grammar: the gaps P1–P7 of `docs/living-doc-gaps.md` became candidate cases C181–C187, to play with the prototype as their example. Next: play them, then priorities and new slices. C181 to C187 are played; C188 is next. `sdd check contract` reports [REQ-VUE-vabx], [REQ-VUE-ke63] and [REQ-VUE-hyrv] as changed: their tests (t1, t5, t16) are rewritten by the slice that delivers C182, never confirmed before.
 
 MVP phase (2026-12-18): the 39 rules of cases C146–C180 have a priority (PM `ok`): 11 M, 22 S, 6 C. Next: slices in `docs/plan-v1.md`. Before that:
 
@@ -229,7 +229,7 @@ Intention — rewritten by the PM on 2026-12-14 (E3: drafted from KiCad, complet
 | ✅ Done (PM `ok pour tout`, 2026-12-19; 7 rules, no priority yet; [REQ-VUE-x6z3] reworded with the strokes; feedback stroke left as a question) (gap P4, prototype) | C184 · Kind of link: the `VCC` rail from "Régulateur 5 V" thick, the signal `PIEZO_IN` thin, a dot at each connection? |
 | ✅ Done (PM `ok pour tout`, 2026-12-19; 3 rules, no priority yet; [REQ-VUE-n3pn] reworded: only outside boxes carrying a rail sit above the frame, was: all of them) (gap P5, prototype) | C185 · Direction of the drawing: sources at the top and what they feed below, or left to right? |
 | ✅ Done (PM `ok pour tout`, 2026-12-19; 5 rules, no priority yet; assumptions left as a question; C188 added) (gap P6, prototype) | C186 · Origin in the boxes: a switch showing read / written / assumption on each line of a box, not only in its details? |
-| ⏳ Next (gap P7, prototype) | C187 · What the board does: under the purpose of `complex_hierarchy`, what comes in (12 V, HT, two `PIEZO_IN`), what it makes (VCC, -VAA), what goes out (two `PIEZO_OUT`)? |
+| ✅ Done (PM `ok pour tout`, 2026-12-19; 6 rules, no priority yet) (gap P7, prototype) | C187 · What the board does: under the purpose of `complex_hierarchy`, what comes in (12 V, HT, two `PIEZO_IN`), what it makes (VCC, -VAA), what goes out (two `PIEZO_OUT`)? |
 | ⏳ Next (raised by C186, prototype) | C188 · Category read by default: a block holding only a connector shown "Interface", a block with a power output pin shown "Power supply", until the text writes another category? |
 
 Writing format (chosen: B): one `## Case: <title>` heading per case, the case told, then a `| Rule | Priority |` table with the anchor at the head of the cell, then the `Question:` lines. Numeric examples do not go in the spec.
