@@ -2138,7 +2138,7 @@ once, for that sheet file, a block "Low-pass filter" with `R201`, `R202`, `R203`
 
 An electronics engineer opens a KiCad project where a link between two blocks carries signals the author
 named and one he did not. She wants to see that this signal exists and has no name, without the tool giving it
-one. The view already does so: the link reads "1 unnamed" after the names, and its details list "Unnamed
+one. The view already does so: the link reads the pins of that signal after the names, and its details list "Unnamed
 signal" with its pins (`src/command/layout.ts:106-110`, `src/page/view.ts:212`).
 
 | Rule | Priority |
@@ -2279,14 +2279,14 @@ Source: the page of a copy of `complex_hierarchy`, 2026-12-18: `ampli_ht_vertica
 
 An electronics engineer opens the KiCad demo `complex_hierarchy` at its root level. Under the diagram, the
 exchanges table lists the links between "Outside sub-sheets", `ampli_ht_vertical` and `ampli_ht_horizontal`, then
-the rail `VCC`. Each link row shows its signals as the link does, unnamed signals counted ("1 unnamed"). The link
+the rail `VCC`. Each link row shows its signals as the link does, unnamed signals given by their pins. The link
 rows come in the natural order of their first block, then of their second; the rail rows in the natural order
 of their net. Every link and rail is listed, whatever their number. On `ecc83`, whose one block `U1 · ECC83`
 exchanges nothing, the table gives way to the sentence "No exchange at this level".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ya6h A row of the exchanges table shows the signals of its link as the link does, unnamed signals counted. | S V1 |
+| REQ-VUE-ya6h A row of the exchanges table shows the signals of its link as the link does, unnamed signals given by their pins. | S V1 |
 | REQ-VUE-3p6h A level with no link and no rail shows "No exchange at this level" in place of the exchanges table. | S V1 |
 | REQ-VUE-0fya The link rows of the exchanges table come in the natural order of their first block, then of their second block; the rail rows in the natural order of their net. | S V1 |
 | REQ-VUE-6ed3 The exchanges table lists every link and every rail of the level, with no limit on their number. | C V1 |
@@ -2613,13 +2613,13 @@ Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
 An electronics engineer opens `ecc83-pp`, a tube preamplifier. Its input connector `P1`, of value `IN`, has two pins:
 one on `GND`, the other on a net with no name. She writes `connector P1 in` and `connector P2 in` under the block
 that holds them; `P2` also has one pin on `GND` and one on another net with no name. On the blocks level, the box
-"P1 · IN" is linked to the board by a dotted link reading "1 unnamed". On the first level, "What comes in" shows the
-row "P1 · IN — 1 unnamed — P1", and a second row for `P2`: both read "1 unnamed", but they are not on the same net,
+"P1 · IN" is linked to the board by a dotted link reading the pins of its unnamed signal. On the first level, "What comes in" shows a
+row for "P1 · IN" with those pins, and a second row for `P2`: each carries one unnamed signal, but they are not on the same net,
 so they do not share a line.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals counted. | S V1 |
+| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals given by their pins. | S V1 |
 | REQ-VUE-j8zd Two connectors carry the same signals when they carry the same names; unnamed signals are the same only when they are on the same nets. | S V1 |
 | [REQ-VUE-8txh] | |
 | [REQ-VUE-hra2] | |
@@ -2771,15 +2771,15 @@ several lines in one column, they come in the natural order of their smallest re
 Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
 
 An electronics engineer opens `ecc83-pp` and writes `connector P1 in` to `connector P4 in` under the block that holds
-them. Each gets its own outside box, with no limit on their number: `P1`, `P2` and `P3` each read "1 unnamed",
-`P4` "2 unnamed". On `pic_programmer`, she writes `connector J1 both`, the DB9 serial connector: its link carries
-`PC-CLOCK-OUT`, `PC-DATA-IN`, `PC-DATA-OUT`, then "+1" for `VPP_ON`, then the count of its unnamed signals. The
+them. Each gets its own outside box, with no limit on their number: `P1`, `P2` and `P3` each read the pins of one unnamed signal,
+`P4` those of two. On `pic_programmer`, she writes `connector J1 both`, the DB9 serial connector: its link carries
+`PC-CLOCK-OUT`, `PC-DATA-IN`, `PC-DATA-OUT`, then "+1" for `VPP_ON`; it carries no unnamed signal. The
 whole list is in the details of the link.
 
 | Rule | Priority |
 |---|---|
 | REQ-VUE-ebeg Each connector with a written direction gets its own outside box, with no limit on their number. | S V1 |
-| REQ-VUE-69wm A link carries the first 3 names of its signals in natural order, then "+N" for the other names, then the count of its unnamed signals. | S V1 |
+| REQ-VUE-69wm A link carries its first 3 signals: the names first, in natural order, then the unnamed signals by their pins, in the order of [REQ-VUE-ffnj]; then "+N" for the others. | S V1 |
 | [REQ-VUE-dea6] | |
 | [REQ-VUE-5pnh] | |
 | [REQ-VUE-ya6h] | |
@@ -2789,7 +2789,7 @@ whole list is in the details of the link.
 Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
 
 An electronics engineer opens `complex_hierarchy` and goes into an amplifier, where the link between "Low-pass
-filter" and "Ungrouped" carries `Vpil_0_3,3V`, `PIEZO_IN` and 1 unnamed signal, under them "signal". When the label
+filter" and "Ungrouped" carries `Vpil_0_3,3V`, `PIEZO_IN` and the pins of 1 unnamed signal, under them "signal". When the label
 is longer than its link, it goes on several lines, broken between two names, never inside one: `Vpil_0_3,3V` is
 never shown as "Vpil_0_3…".
 
