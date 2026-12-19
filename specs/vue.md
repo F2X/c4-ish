@@ -2418,7 +2418,7 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 | REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | |
 | REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line always reads "On connector <reference>". The tool never invents its name. | |
 | REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | |
-| REQ-VUE-n3pn On the blocks level, the outside boxes sit above the board frame, each linked to the block that holds its connector. | |
+| REQ-VUE-n3pn On the blocks level, an outside box whose link carries a rail sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | |
 | REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | |
 | REQ-VUE-aqsf A connector with no written direction gives no outside box. | |
 | [REQ-VUE-w64q] | |
@@ -2505,3 +2505,23 @@ link that carries only unnamed signals is dotted; in the fixed test set, no link
 
 Question: Should the blocks text accept `feedback <signal>`, so that a link carrying only feedback signals is drawn
 dashed? The schematic does not say which signal is a measure, and no project of the test set has one.
+
+## Case: read the diagram from top to bottom
+
+Looks like: [Level 2](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
+
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The top row holds the sources of rails:
+`U101 · 78L05`, which supplies `VCC`, then to its right `U102 · ICL7660`, which makes `-VAA` from `VCC`; the rail
+`VCC` runs along that row from one to the other. The two amplifiers sit below. The 12 V supply from outside the board
+enters from above the frame; the commands `PIEZO_IN` and the outputs `PIEZO_OUT` sit below it. On `pic_programmer`,
+`U3 · 7805` (`VCC`) is alone on the top row; `ecc83-pp` has no rail, and all its blocks sit on one row.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-efsf The diagram of a level reads from top to bottom: the blocks that are the source of a rail sit on the top row, the other blocks below. | |
+| REQ-VUE-8bmc On the top row, a source sits to the left of a source it supplies. | |
+| REQ-VUE-pd9z A rail between two sources of the top row runs along that row. | |
+| [REQ-VUE-n3pn] | |
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-ygs9] | |
+| [REQ-VUE-7xp9] | |
