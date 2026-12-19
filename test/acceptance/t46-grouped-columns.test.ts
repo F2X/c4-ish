@@ -65,14 +65,14 @@ describe('read grouped columns', () => {
     mentions(piezoOut[0], 'PIEZO_OUT (P202, P302)');
   });
 
-  it('should share the one line "Capteur — PIEZO_IN — P201, P301" when `outside P201 "Capteur"` and `outside P301 "Capteur"` are written in complex_hierarchy · REQ-VUE-hra2', async () => {
+  it('should share the one line "Capteur — PIEZO_IN (P201, P301)" when `outside P201 "Capteur"` and `outside P301 "Capteur"` are written in complex_hierarchy · REQ-VUE-hra2', async () => {
     const rows = (await columnsOf(await sensor()))['What comes in']!.rows.filter((row) => row.includes('PIEZO_IN'));
 
     assert.equal(rows.length, 1);
     mentions(rows[0], 'Capteur', 'PIEZO_IN', 'P201, P301');
   });
 
-  it('should give two rows, "P1 · IN — 1 unnamed — P1" and one for P2, since their unnamed signals are on different nets, when `connector P1 in` and `connector P2 in` are written in ecc83-pp · REQ-VUE-j8zd', async () => {
+  it('should give two rows, "P1 · IN — 1 unnamed (P1)" and one for P2, since their unnamed signals are on different nets, when `connector P1 in` and `connector P2 in` are written in ecc83-pp · REQ-VUE-j8zd', async () => {
     const rows = (await columnsOf(await ecc83Inputs()))['What comes in']!.rows;
 
     assert.equal(rows.length, 2);

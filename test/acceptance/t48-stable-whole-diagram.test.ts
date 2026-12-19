@@ -40,7 +40,7 @@ const positions = (level: PlacedLevel) => Object.fromEntries([...level.blocks, .
 const strictlyIncreasing = (values: readonly number[]) => values.every((value, index) => index === 0 || value > values[index - 1]!);
 
 describe('keep a stable and whole diagram', () => {
-  it('should come in natural order of the smallest reference, P201, P202, P301, P302 below the frame and Source haute tension (P101) before Alimentation 12 V (P102) in "What comes in", whatever the order of the blocks text, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-7ah0', async () => {
+  it('should come in natural order of the smallest reference, P201, P202, P301, P302 below the frame and the row of P101 before the row of P102 in "What comes in", whatever the order of the blocks text, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-7ah0', async () => {
     for (const text of [TEXT_P, REVERSED, SHUFFLED]) {
       const board = await editedBoard('complex_hierarchy', () => text);
       const level = await boardLevelOf(board);
@@ -79,7 +79,7 @@ describe('keep a stable and whole diagram', () => {
     assert.doesNotMatch(await readFile(join(PAGE_FOLDER, 'view.ts'), 'utf8'), /transform|zoom|scale\(/);
   });
 
-  it('should put Entrée 12 V to the left of Régulateur 5 V and U101 · 78L05 to the left of U102 · ICL7660 on the top row when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-8bmc', async () => {
+  it('should put Entrée 12 V to the left of Régulateur 5 V and Régulateur 5 V (U101 · 78L05) to the left of Alimentation négative (U102 · ICL7660) on the top row when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-8bmc', async () => {
     for (const text of [TEXT_P, REVERSED]) {
       const level = await blocksLevelOf(text);
 
@@ -92,7 +92,7 @@ describe('keep a stable and whole diagram', () => {
     }
   });
 
-  it('should put on the top row Entrée 12 V (D101), Entrée haute tension (P101), U101 · 78L05 and U102 · ICL7660 in that order, and move no box when the blocks text is reordered, in complex_hierarchy · REQ-VUE-9w0k', async () => {
+  it('should put on the top row Entrée 12 V (D101), Entrée haute tension (P101), Régulateur 5 V (U101) and Alimentation négative (U102) in that order, and move no box when the blocks text is reordered, in complex_hierarchy · REQ-VUE-9w0k', async () => {
     const levels = await Promise.all([TEXT_P, REVERSED, SHUFFLED].map(blocksLevelOf));
 
     for (const level of levels) {
