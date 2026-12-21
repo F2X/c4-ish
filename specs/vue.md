@@ -1823,6 +1823,7 @@ She reopens the project; her text does not name `R22`.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "To place"; the tool does not add it to the text. | M V1 |
+| REQ-VUE-64bh In a blocks text, a line `block "Ungrouped"` written before the block was renamed designates the block "To place"; the tool writes `block "To place"`. | C V1 |
 | REQ-VUE-a40w When a component has been added to the schematic since the user last saved the blocks text, it is marked "New", and the blocks it connects to are marked "Changed in the schematic"; the marks stay at each opening until the user next saves the blocks text. | M V1 |
 | [REQ-VUE-rr3p] | |
 
