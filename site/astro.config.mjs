@@ -1,5 +1,6 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import starlightLinksValidator from 'starlight-links-validator';
 
 export default defineConfig({
   site: 'https://f2x.github.io',
@@ -9,6 +10,7 @@ export default defineConfig({
       title: 'c4-ish',
       description: 'The functional blocks of a KiCad project, kept as text and viewable without KiCad.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/F2X/c4-ish' }],
+      plugins: [starlightLinksValidator()],
       components: { PageFrame: './src/components/PageFrame.astro' },
       editLink: { baseUrl: 'https://github.com/F2X/c4-ish/edit/main/site/' },
       sidebar: [
