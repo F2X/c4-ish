@@ -1,0 +1,136 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+const tabs = [
+  { id: 'draft', label: 'Drafted by c4-ish', page: 'pic_programmer-draft.html', text: 'One block per main component, named after it and marked "proposed".' },
+  { id: 'written', label: 'Written by you', page: 'pic_programmer.html', text: 'Seven blocks renamed and regrouped by hand, with their roles and the rails they make.' },
+];
+
+const demos = [
+  { page: 'pic_programmer.html', name: 'pic_programmer' },
+  { page: 'pic_programmer-draft.html', name: 'pic_programmer, first draft' },
+  { page: 'complex_hierarchy.html', name: 'complex_hierarchy' },
+  { page: 'ecc83-pp.html', name: 'ecc83-pp' },
+];
+---
+
+<section class="demo">
+  <h2>From draft to architecture</h2>
+  <p class="lead">The same KiCad demo, before and after a few lines of text.</p>
+  <c4-ish-demo-tabs>
+    <div class="tabs" role="tablist" aria-label="Version of the pic_programmer blocks">
+      {tabs.map((tab, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`demo-tab-${tab.id}`}
+          aria-controls="demo-panel"
+          aria-selected={index === 0 ? 'true' : 'false'}
+          data-src={`${base}/demos/${tab.page}`}
+          data-text={tab.text}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+    <div id="demo-panel" role="tabpanel" aria-labelledby="demo-tab-draft">
+      <p class="caption">{tabs[0]!.text}</p>
+      <iframe src={`${base}/demos/${tabs[0]!.page}`} title="c4-ish view of pic_programmer" loading="lazy"></iframe>
+    </div>
+  </c4-ish-demo-tabs>
+  <p class="more">
+    More demos:
+    {demos.map((demo, index) => (
+      <>
+        <a href={`${base}/demos/${demo.page}`}>{demo.name}</a>{index < demos.length - 1 ? ' · ' : ''}
+      </>
+    ))}
+  </p>
+</section>
+
+<script>
+  class DemoTabs extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panel = this.querySelector<HTMLElement>('[role="tabpanel"]')!;
+      const frame = panel.querySelector('iframe')!;
+      const caption = panel.querySelector('.caption')!;
+      const select = (chosen: HTMLButtonElement) => {
+        for (const tab of tabs) tab.setAttribute('aria-selected', String(tab === chosen));
+        panel.setAttribute('aria-labelledby', chosen.id);
+        caption.textContent = chosen.dataset.text ?? '';
+        frame.src = chosen.dataset.src ?? frame.src;
+      };
+      for (const [index, tab] of tabs.entries()) {
+        tab.addEventListener('click', () => select(tab));
+        tab.addEventListener('keydown', (event) => {
+          const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+          if (step === 0) return;
+          const next = tabs[(index + step + tabs.length) % tabs.length]!;
+          next.focus();
+          select(next);
+        });
+      }
+    }
+  }
+  customElements.define('c4-ish-demo-tabs', DemoTabs);
+</script>
+
+<style>
+  .demo {
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+  @media (min-width: 64rem) {
+    .demo {
+      padding: 3rem 2rem 5rem;
+    }
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--sl-text-3xl);
+    color: var(--sl-color-white);
+  }
+  .lead {
+    margin: 0.5rem 0 1.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  [role='tab'] {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  [role='tab'][aria-selected='true'] {
+    border-color: var(--sl-color-text-accent);
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .caption {
+    margin: 1rem 0 0.75rem;
+    color: var(--sl-color-gray-2);
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    height: 40rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    background: var(--sl-color-gray-7);
+  }
+  .more {
+    margin-top: 1rem;
+    color: var(--sl-color-gray-3);
+  }
+</style>
