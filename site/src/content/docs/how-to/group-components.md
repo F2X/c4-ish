@@ -37,7 +37,7 @@ Delete the word `proposed` after its name. The block then counts as written by y
 
 ## What happens to the components you leave out
 
-A component that no block lists goes to **Ungrouped**, which the view draws like any other block.
+A component that no block lists goes to **To place**, which the view draws like any other block, except that no rail reaches it.
 
 ## Check your edit
 

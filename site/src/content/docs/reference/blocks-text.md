@@ -50,7 +50,8 @@ A line c4-ish cannot read is ignored and shown in **Checks** with its line numbe
 | A second `purpose`, an empty `purpose` | Ignored |
 | An unknown category or direction | Ignored, the allowed words are listed |
 | A second `category`, `connector` or `outside` for the same block or reference | Ignored |
-| An unreadable line that looks like a block line | It also closes the block above, so the components below it go to **Ungrouped** |
+| An unreadable line that looks like a block line | It also closes the block above, so the components below it go to **To place** |
+| `block "Ungrouped"`, written before the block was renamed | Read as the block **To place**; c4-ish writes `block "To place"` |
 
 ## What c4-ish never does
 
