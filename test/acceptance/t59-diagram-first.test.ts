@@ -33,4 +33,16 @@ describe('the diagram comes first', () => {
     assert.match(source, /if \(selection\) showsDetails = true;/);
     assert.match(declarationsOf(css, 'main.is-folded'), /grid-template-columns:\s*minmax\(0, 1fr\)/);
   });
+
+  it('should show what a block holds in a popover next to it while the pointer or the focus is on it, keep it open while the pointer moves into it, close it with Escape, and leave the click to open the block, when the blocks level is opened', async () => {
+    const css = await stylesheet();
+    const source = await view();
+
+    assert.match(source, /popover: 'manual'/);
+    for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur']) assert.match(source, new RegExp(`addEventListener\\('${event}'`), event);
+    assert.match(source, /key === 'Escape'/);
+    assert.match(source, /asButton\(group, `Open \$\{block\.name\}`, \(\) => go\(/);
+    assert.doesNotMatch(source, /element\('h2', 'Blocks'\)/);
+    assert.match(declarationsOf(css, '.block-popover'), /max-width/);
+  });
 });
