@@ -2576,8 +2576,8 @@ of `P102` sits above the frame, its link "12Vext · power" drawn thick, although
 | REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" explains in sentences, to a reader who knows no electronics, each connector written `in` or `both`: the name of its outside box and its reference, then the role written under the block that holds it; it names no signal. | M V1 |
 | REQ-VUE-gndm "What it makes" explains in sentences each rail whose source is a pin marked as a power output, as a supply the board makes itself, with its source block and the role written under it. | M V1 |
 | REQ-VUE-mcgv "What goes out" explains in sentences each connector written `out` or `both`, as "What comes in" does. | M V1 |
-| REQ-VUE-ne0f A generic technical word the columns use, "connector" or "rail", is explained once on the level by a fixed sentence of the tool; every word proper to the project comes from the schematic or the blocks text. | |
-| REQ-VUE-az4c A line `explain in "<text>"`, `explain makes "<text>"` or `explain out "<text>"` in the blocks text replaces the assembled sentences of its column with that text. | |
+| REQ-VUE-ne0f A generic technical word the columns use, "connector" or "rail", is explained once on the level by a fixed sentence of the tool; every word proper to the project comes from the schematic or the blocks text. | M V1 |
+| REQ-VUE-az4c A line `explain in "<text>"`, `explain makes "<text>"` or `explain out "<text>"` in the blocks text replaces the assembled sentences of its column with that text. | S V1 |
 | REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | S V1 |
 | REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | M V1 |
 | REQ-VUE-3z5m A rail declared in the blocks text sits under "What comes in" when the block that declares it holds a power entry, and under "What it makes" otherwise. | S V1 |
@@ -2627,7 +2627,7 @@ so they do not share a line.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals given by their pins. | S V1 |
+| REQ-VUE-0j82 A row of "What comes in" or "What goes out" shows the signals of its connector as its link does, unnamed signals given by their pins. | W V1 |
 | REQ-VUE-j8zd Two connectors carry the same signals when they carry the same names; unnamed signals are the same only when they are on the same nets. | S V1 |
 | [REQ-VUE-8txh] | |
 | [REQ-VUE-hra2] | |
