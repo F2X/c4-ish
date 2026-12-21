@@ -20,5 +20,7 @@ export const LIVING_DOC_PIC_PROGRAMMER_TEXT = [
   '  L1 C5 R15 R16 U4 C4 R10 D10 RV1 C3',
   '  role Steps 5 V up to VPP, 13 V set with RV1',
   '  supplies VPP',
+  'block "pic_sockets"',
+  '  role Holds the PIC or the 24Cxx EEPROM to program, on its 8, 18, 28 or 40 pin socket',
   '',
 ].join('\n');
