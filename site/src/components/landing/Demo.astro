@@ -1,4 +1,6 @@
 ---
+import { PIC_PROGRAMMER_BLOCKS } from './demo-level.ts';
+
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 
 const tabs = [
@@ -26,7 +28,7 @@ const demos = [
           id={`demo-tab-${tab.id}`}
           aria-controls="demo-panel"
           aria-selected={index === 0 ? 'true' : 'false'}
-          data-src={`${base}/demos/${tab.page}`}
+          data-src={`${base}/demos/${tab.page}${PIC_PROGRAMMER_BLOCKS}`}
           data-text={tab.text}
         >
           {tab.label}
@@ -35,7 +37,7 @@ const demos = [
     </div>
     <div id="demo-panel" role="tabpanel" aria-labelledby="demo-tab-draft">
       <p class="caption">{tabs[0]!.text}</p>
-      <iframe src={`${base}/demos/${tabs[0]!.page}`} title="c4-ish view of pic_programmer" loading="lazy"></iframe>
+      <iframe src={`${base}/demos/${tabs[0]!.page}${PIC_PROGRAMMER_BLOCKS}`} title="c4-ish view of pic_programmer" loading="lazy"></iframe>
     </div>
   </c4-ish-demo-tabs>
   <p class="more">
