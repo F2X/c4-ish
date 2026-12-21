@@ -2557,9 +2557,15 @@ Looks like: [Board purpose](assets/proto-board-purpose.png), in "Reference rende
 
 An electronics engineer opens `complex_hierarchy` with its blocks written, among them `connector P102 in`,
 `connector P101 in`, `connector P201 in`, `connector P301 in`, `connector P202 out` and `connector P302 out`. Under
-the purpose of the board, on the first level, three columns sum it up. "What comes in": "Source haute tension — HT (P101)",
-"Alimentation 12 V — 12Vext (P102)", "PIEZO_IN (P201, P301)". "What it makes": "VCC — U101 · 78L05", "-VAA —
-U102 · ICL7660". "What goes out": "PIEZO_OUT (P202, P302)". The rail `+12V` is declared by "Entrée 12 V", which holds
+the purpose of the board, on the first level, three columns explain the board in sentences, for a reader who knows no
+electronics; the drawing and the exchanges table already list the signals, so the columns name none. "What comes in"
+says that power comes from "Alimentation 12 V", on connector P102, then gives the role written under "Entrée 12 V",
+which holds it; it says the same of "Source haute tension" on P101, and that connectors P201 and P301 come in. It
+explains once what a connector is. "What it makes" explains once what a rail is, then says that VCC is made by
+`U101 · 78L05` and -VAA by `U102 · ICL7660`, each followed by the role written under its block when there is one.
+"What goes out" says that connectors P202 and P302 go out. When she writes `explain in "The board takes 12 V and a high
+voltage, and two commands to amplify."`, that sentence replaces the assembled ones in "What comes in"; `explain makes`
+and `explain out` do the same for the two other columns. The rail `+12V` is declared by "Entrée 12 V", which holds
 `P102` written `in`, a power entry, so it sits under "What comes in", not "What it makes"; on the blocks level, the box
 of `P102` sits above the frame, its link "12Vext · power" drawn thick, although `12Vext` itself is no power net. With no connector written, as in the fixed test set,
 "What comes in" and "What goes out" say which line to add; "What it makes" still lists `VCC` and `-VAA` on
@@ -2567,9 +2573,11 @@ of `P102` sits above the frame, its link "12Vext · power" drawn thick, although
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" lists each connector written `in` or `both`: the name of its outside box, its signals and its reference. | M V1 |
-| REQ-VUE-gndm "What it makes" lists each rail whose source is a pin marked as a power output, with its source block. | M V1 |
-| REQ-VUE-mcgv "What goes out" lists each connector written `out` or `both`, as "What comes in" does. | M V1 |
+| REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" explains in sentences, to a reader who knows no electronics, each connector written `in` or `both`: the name of its outside box and its reference, then the role written under the block that holds it; it names no signal. | M V1 |
+| REQ-VUE-gndm "What it makes" explains in sentences each rail whose source is a pin marked as a power output, as a supply the board makes itself, with its source block and the role written under it. | M V1 |
+| REQ-VUE-mcgv "What goes out" explains in sentences each connector written `out` or `both`, as "What comes in" does. | M V1 |
+| REQ-VUE-ne0f A generic technical word the columns use, "connector" or "rail", is explained once on the level by a fixed sentence of the tool; every word proper to the project comes from the schematic or the blocks text. | |
+| REQ-VUE-az4c A line `explain in "<text>"`, `explain makes "<text>"` or `explain out "<text>"` in the blocks text replaces the assembled sentences of its column with that text. | |
 | REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | S V1 |
 | REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | M V1 |
 | REQ-VUE-3z5m A rail declared in the blocks text sits under "What comes in" when the block that declares it holds a power entry, and under "What it makes" otherwise. | S V1 |
