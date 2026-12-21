@@ -44,4 +44,18 @@ describe('cards that read like a finished diagram', () => {
     assert.match(declarationsOf(css, '.watermark'), /pointer-events:\s*none/);
     assert.match(source, /class: 'watermark', 'aria-hidden': 'true'/);
   });
+
+  it('should lift blocks with a soft shadow that grows under the pointer, dot the canvas with a grid and shade the inside of the board frame, in both themes, when the page is opened', async () => {
+    const css = await stylesheet();
+    const blocks = themeBlocks(css);
+
+    assert.match(declarationsOf(css, '.block rect.box'), /filter:\s*drop-shadow\([^;]*var\(--shadow\)/);
+    assert.match(declarationsOf(css, '.block.can-open:hover rect.box'), /filter:\s*drop-shadow/);
+    assert.match(declarationsOf(css, '.canvas'), /background-image:\s*radial-gradient\(var\(--grid\)/);
+    assert.match(declarationsOf(css, '.board-frame rect'), /fill:\s*var\(--frame-fill\)/);
+    for (const name of ['shadow', 'grid', 'frame-fill']) {
+      assert.equal(blocks.filter((block) => !block.isDark && variableIn(block.body, name) !== undefined).length, 1, name);
+      assert.equal(blocks.filter((block) => block.isDark && variableIn(block.body, name) !== undefined).length, 2, name);
+    }
+  });
 });
