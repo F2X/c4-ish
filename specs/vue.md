@@ -38,8 +38,8 @@ component one by one.
 | REQ-VUE-rcm5 Each block lists its components when it is selected; their number is shown in its details, not in its box. | M V1 |
 | [REQ-VUE-b1kp] | |
 | REQ-VUE-yq2s On a single-sheet schematic, each group the author created in KiCad becomes a block, named after the group, or "Unnamed group" if it has no name. | W V1 |
-| REQ-VUE-wb0h Components that are in no group form a separate block "Ungrouped". | W V1 |
-| REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "Ungrouped" and flagged "In several groups". | W V1 |
+| REQ-VUE-wb0h Components that are in no group form a separate block "To place". | W V1 |
+| REQ-VUE-ngn8 A component that the file places in two groups that do not nest is put in "To place" and flagged "In several groups". | W V1 |
 | REQ-VUE-saz9 On a single-sheet schematic where the author has created no group, the tool drafts blocks based on the connections, which the user corrects in the blocks text. | M V1 |
 | REQ-VUE-j9t0 A block marked "Proposed" in the text is shown marked "Proposed"; the mark goes when the user removes it from the text. | M V1 |
 | REQ-VUE-ymes The blocks text is read at each opening: the user's corrections are found again from one opening to the next. | M V1 |
@@ -328,7 +328,7 @@ drowned under power links.
 
 An electronics engineer opens the KiCad demo `pic_programmer` without a blocks text and opens the block
 "Outside sub-sheets". The regulator `U3` (7805) produces `VCC`: its output pin is marked as a power
-output in its symbol. The blocks of `U2`, `U4` and `D9`, and the block "Ungrouped", receive `VCC`. The converter `U4` (LT1373)
+output in its symbol. The blocks of `U2`, `U4` and `D9` receive `VCC`. The converter `U4` (LT1373)
 produces `VPP`, but its symbol does not mark its output pin as a power output. She wants to see which
 block supplies the others.
 
@@ -512,7 +512,7 @@ see these building blocks rather than a flat list of its components.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-8mh4 Opening the block of a sub-sheet that has no sub-sheet, but where the author created groups, shows one block per group, named after the group, or "Unnamed group" if it has no name. | W V1 |
-| REQ-VUE-yvxj In this block, the components that are in no group form a separate block "Ungrouped". | W V1 |
+| REQ-VUE-yvxj In this block, the components that are in no group form a separate block "To place". | W V1 |
 | REQ-VUE-43pv A sub-sheet with neither sub-sheet nor group opens onto other blocks only when the blocks text splits its sheet file: the tool does not propose a grouping there, and otherwise its component list is shown. | M V1 |
 | [REQ-VUE-pccw] | |
 | [REQ-VUE-me43] | |
@@ -866,8 +866,9 @@ everything.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-vzy6 To propose a grouping, the tool takes into account neither power nets nor ground. | M V1 |
-| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "Ungrouped" block, unless it has a pin marked as a power output. | M V1 |
-| REQ-VUE-ysd7 In "Ungrouped", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block; a component with a pin marked as a power output gets its own proposed block instead. | M V1 |
+| REQ-VUE-296b A component that is connected only to power nets or to ground is placed in the proposal's "To place" block, unless it has a pin marked as a power output. | M V1 |
+| REQ-VUE-ysd7 In "To place", the components connected only to power nets or to ground are gathered under "Power only (n)", and the user can move them to another block; a component with a pin marked as a power output gets its own proposed block instead. | M V1 |
+| REQ-VUE-srcm The block "To place" is never drawn as a receiver of a rail, neither on the drawing nor in the exchanges table. | S V1 |
 | [REQ-VUE-saz9] | |
 | [REQ-VUE-ttzp] | |
 
@@ -1232,15 +1233,15 @@ board, without having KiCad installed.
 | [REQ-VUE-fvax] | |
 | [REQ-VUE-ymes] | |
 
-## Case: an author's group named like the tool's "Ungrouped" block
+## Case: an author's group named like the tool's "To place" block
 
 An electronics engineer opens a single-sheet schematic, without having KiCad installed. The author
-created a group in KiCad and named it "Ungrouped", and some components are in no group at all. She
+created a group in KiCad and named it "To place", and some components are in no group at all. She
 must not confuse the author's group with the block the tool makes of the components in no group.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ebk7 When a group of the author carries the name of a block the tool creates ("Ungrouped"), both blocks are shown, and the author's block is followed by "(KiCad group)". | W V1 |
+| REQ-VUE-ebk7 When a group of the author carries the name of a block the tool creates ("To place"), both blocks are shown, and the author's block is followed by "(KiCad group)". | W V1 |
 | [REQ-VUE-wb0h] | |
 | [REQ-VUE-yq2s] | |
 
@@ -1458,12 +1459,12 @@ three blocks share it, without the tool making up a name.
 ## Case: a catch-all block with no power net
 
 An electronics engineer checks a board's wiring without having KiCad installed. The block
-"Ungrouped" that the tool made holds only the fuse `F1` and the connector `J2`, wired to signals and
+"To place" that the tool made holds only the fuse `F1` and the connector `J2`, wired to signals and
 not to a power net. She wants warnings only on the blocks that stand for a function of the board.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hyrv The blocks the tool creates ("Ungrouped", "Outside sub-groups", "Power only", and "Outside sub-sheets" inside a sub-sheet) are never flagged "No power". | C V1 |
+| REQ-VUE-hyrv The blocks the tool creates ("To place", "Outside sub-groups", "Power only", and "Outside sub-sheets" inside a sub-sheet) are never flagged "No power". | C V1 |
 | [REQ-VUE-ke4h] | |
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
@@ -1719,7 +1720,7 @@ component has at least one signal connection, so no component is connected only 
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-841f A block the tool creates ("Ungrouped", "Power only") is not shown when it would hold no component. | S V1 |
+| REQ-VUE-841f A block the tool creates ("To place", "Power only") is not shown when it would hold no component. | S V1 |
 | [REQ-VUE-296b] | |
 | [REQ-VUE-ysd7] | |
 
@@ -1821,7 +1822,7 @@ She reopens the project; her text does not name `R22`.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "Ungrouped"; the tool does not add it to the text. | M V1 |
+| REQ-VUE-w3a8 A component of the schematic that the blocks text names in no block is shown in "To place"; the tool does not add it to the text. | M V1 |
 | REQ-VUE-a40w When a component has been added to the schematic since the user last saved the blocks text, it is marked "New", and the blocks it connects to are marked "Changed in the schematic"; the marks stay at each opening until the user next saves the blocks text. | M V1 |
 | [REQ-VUE-rr3p] | |
 
@@ -2072,7 +2073,7 @@ Source: `src/language/board.ts:581-585`, read on 2026-12-18: a drafted block is 
 ## Case: read the supplies as rails
 
 An electronics engineer opens the KiCad demo `complex_hierarchy` and opens "Outside sub-sheets". The regulator
-`U101 · 78L05` drives `VCC`, which `U102 · ICL7660` and "Ungrouped" receive. Today one arrow is drawn per
+`U101 · 78L05` drives `VCC`, which `U102 · ICL7660` receives. Today one arrow is drawn per
 receiving block. She wants one line per supply: a rail labelled `VCC` that leaves `U101` and reaches each
 block that receives it. Ground is never drawn.
 
@@ -2158,7 +2159,7 @@ its signals, one row per rail with its source and the blocks it reaches.
 | Rule | Priority |
 |---|---|
 | REQ-VUE-wxd9 Under the diagram of a level, a table lists its exchanges: one row per link, with its two blocks and its signals, then one row per rail, with its source and the blocks it reaches. | M V1 |
-| REQ-VUE-391a In the details of a selected block, each line says whether it was read from the schematic or written in the blocks text. | S V1 |
+| REQ-VUE-391a With the switch "Show origin" on, each line of the details of a selected block says whether it was read from the schematic or written in the blocks text; with the switch off, no line of the details says it. | S V1 |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-hzpz] | |
 
@@ -2313,11 +2314,12 @@ whole role.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-vfpj A role longer than 80 characters is cut in the box after its 80th character, followed by "…"; the details of the block show it whole. | S V1 |
+| REQ-VUE-vfpj A role longer than 80 characters is cut in the box after its 80th character, followed by "…"; the details of the block then show it whole, and show no role when the box shows it whole. | S V1 |
+| REQ-VUE-a54h The details of a block show only what its box does not: its components, its power nets, and its role when the box cut it; its notes, its flags and its shared-file mark stay on the box. | S V1 |
 
 ## Case: the small line of the other blocks
 
-An electronics engineer opens the KiCad demo `complex_hierarchy`. The block "Ungrouped" is neither a sheet nor
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The block "To place" is neither a sheet nor
 named after a component. Its small line gives its first 3 references in natural order, then "+N" for the others.
 A block written in the text whose components were all removed from the schematic shows "No component".
 
@@ -2326,15 +2328,15 @@ A block written in the text whose components were all removed from the schematic
 | REQ-VUE-51ef A block that is neither a sheet block nor named after a component carries, on its small line, its first 3 references in natural order, then "+N" for the others; a block with no component carries "No component". | S V1 |
 | [REQ-VUE-64rp] | |
 
-## Case: no role asked of "Ungrouped"
+## Case: no role asked of "To place"
 
-An electronics engineer opens the KiCad demo `complex_hierarchy`. The block "Ungrouped" gathers what the tool
+An electronics engineer opens the KiCad demo `complex_hierarchy`. The block "To place" gathers what the tool
 could not tie to a function: it is not a function, and no role is expected of it. Its box shows no "Role not
 written".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-e3nk The block "Ungrouped" does not show "Role not written". | S V1 |
+| REQ-VUE-e3nk The block "To place" does not show "Role not written". | S V1 |
 | [REQ-VUE-297k] | |
 
 ## Case: a role written over several lines
@@ -2393,7 +2395,7 @@ removes the mark "Proposed", its lines say "written in the blocks text".
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-ab79 In the details of a block still marked "Proposed", the lines the tool wrote say "drafted by the tool". | C V1 |
+| REQ-VUE-ab79 With the switch "Show origin" on, in the details of a block still marked "Proposed", the lines the tool wrote say "drafted by the tool". | C V1 |
 | [REQ-VUE-391a] | |
 | [REQ-VUE-rr3p] | |
 
@@ -2413,13 +2415,13 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title, its purpose and its number of components; selecting it opens the blocks level. | M V1 |
+| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title and its number of components, its purpose shown only under the title of the page; selecting it opens the blocks level. | M V1 |
 | REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | M V1 |
 | REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | M V1 |
 | REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line reads "On connector <reference>", unless its name already starts with that reference. The tool never invents its name. | M V1 |
 | REQ-VUE-5pnh The link between an outside box and the board carries the names of the signals on the connector's pins, with the arrowhead of the written direction. | M V1 |
 | REQ-VUE-n3pn On the blocks level, an outside box that is a power entry (its connector written `in` or `both`, in a block that is the source of a rail, read or declared) sits above the board frame, any other outside box below it, each linked to the block that holds its connector. | M V1 |
-| REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | S V1 |
+| REQ-VUE-nr5f The exchanges table of the first level has one row per outside box: from, to, signal and direction. | W V1 |
 | REQ-VUE-aqsf A connector with no written direction gives no outside box. | M V1 |
 | [REQ-VUE-w64q] | |
 | [REQ-VUE-vfbx] | |
@@ -2436,7 +2438,7 @@ An electronics engineer opens the blocks of `complex_hierarchy`. Ten components 
 sub-sheets; she grouped them into "Entrée 12 V", "Régulateur 5 V", "Alimentation négative" and "Entrée haute tension".
 The root level shows these four blocks next to `ampli_ht_vertical` and `ampli_ht_horizontal`, with the rails `+12V`,
 `VCC`, `-VAA` and `HT` going straight from the supplies to the amplifiers; there is no block "Outside sub-sheets".
-Before she writes anything, the proposed blocks `D101 · 1N4007`, `U101 · 78L05`, `U102 · ICL7660` and "Ungrouped"
+Before she writes anything, the proposed blocks `D101 · 1N4007`, `U101 · 78L05`, `U102 · ICL7660` and "To place"
 sit there instead. On `pic_programmer`, the 50 components of the root sheet give their blocks next to `pic_sockets`.
 
 | Rule | Priority |
@@ -2575,8 +2577,8 @@ of `P102` sits above the frame, its link "12Vext · power" drawn thick, although
 |---|---|
 | REQ-VUE-8txh Under the purpose of the board, on the first level, "What comes in" explains in sentences, to a reader who knows no electronics, each connector written `in` or `both`: the name of its outside box and its reference, then the role written under the block that holds it; it names no signal. | M V1 |
 | REQ-VUE-gndm "What it makes" explains in sentences each rail whose source is a pin marked as a power output, as a supply the board makes itself, with its source block and the role written under it. | M V1 |
-| REQ-VUE-mcgv "What goes out" explains in sentences each connector written `out` or `both`, as "What comes in" does. | M V1 |
-| REQ-VUE-ne0f A generic technical word the columns use, "connector" or "rail", is explained once on the level by a fixed sentence of the tool; every word proper to the project comes from the schematic or the blocks text. | M V1 |
+| REQ-VUE-mcgv "What goes out" explains in sentences each connector written `out`, as "What comes in" does; a connector written `both` is explained only in "What comes in". | M V1 |
+| REQ-VUE-ne0f A generic technical word the columns use, "connector" or "rail", is explained once on the level by a fixed sentence of the tool; every word proper to the project comes from the schematic or the blocks text. | W V1 |
 | REQ-VUE-az4c A line `explain in "<text>"`, `explain makes "<text>"` or `explain out "<text>"` in the blocks text replaces the assembled sentences of its column with that text. | S V1 |
 | REQ-VUE-hra2 Connectors of one column that carry the same signals share one line, their references in natural order. | S V1 |
 | REQ-VUE-mcs4 An empty column says which line to write to fill it, and guesses nothing. | M V1 |
@@ -2797,7 +2799,7 @@ whole list is in the details of the link.
 Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
 
 An electronics engineer opens `complex_hierarchy` and goes into an amplifier, where the link between "Low-pass
-filter" and "Ungrouped" carries `Vpil_0_3,3V`, `PIEZO_IN` and the pins of 1 unnamed signal, under them "signal". When the label
+filter" and "To place" carries `Vpil_0_3,3V`, `PIEZO_IN` and the pins of 1 unnamed signal, under them "signal". When the label
 is longer than its link, it goes on several lines, broken between two names, never inside one: `Vpil_0_3,3V` is
 never shown as "Vpil_0_3…".
 
@@ -2828,8 +2830,8 @@ to the left of the other. They sit in the natural order of their smallest refere
 
 Looks like: [Legend](assets/proto-legend.png), in "Reference rendering".
 
-An electronics engineer opens `pic_programmer`. On the first level, `VCC`, made by `U3 · 7805`, reaches four
-blocks: `D9 · GREEN-LED`, `U2 · 74HC125`, `U4 · LT1373` and "Ungrouped". It stays one thick line from its source,
+An electronics engineer opens `pic_programmer`. On the first level, `VCC`, made by `U3 · 7805`, reaches three
+blocks: `D9 · GREEN-LED`, `U2 · 74HC125` and `U4 · LT1373`. It stays one thick line from its source,
 with a filled dot at each branch and an arrowhead toward each block; it is never turned into a point bearing its
 name, as a signal shared by more than two blocks is.
 
@@ -2988,7 +2990,7 @@ An electronics engineer opens `pic_programmer` with no blocks text. Its eight bl
 `U2 · 74HC125` to `J1 · DB9-FEMAL` carries `VPP_ON`, `PC-DATA-OUT`, `PC-CLOCK-OUT` and 1 more; the link from
 `pic_sockets` to `U2 · 74HC125` carries `DATA-RB7`, `CLOCK-RB6` and `VPP-MCLR`. Both run along the row: the first
 passes under `U4 · LT1373`, the second under `J1 · DB9-FEMAL` and `U4 · LT1373`, and their labels are half hidden by
-`U4 · LT1373` and "Ungrouped". She sees each link reach its two blocks only, and reads each label in full.
+`U4 · LT1373` and "To place". She sees each link reach its two blocks only, and reads each label in full.
 
 | Rule | Priority |
 |---|---|
