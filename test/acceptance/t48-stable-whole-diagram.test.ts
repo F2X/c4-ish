@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import type { PlacedBlock, PlacedLevel } from '../../src/command/layout.ts';
 import { PAGE_FOLDER, viewOf } from '../../src/command/static-page.ts';
 import { editedBoard } from '../support/placed-boxes.ts';
-import { boardLevelOf } from '../support/placed-outside.ts';
+import { boardLevelOf, columnsOf } from '../support/placed-outside.ts';
 
 const BLOCKS = [
   ['block "Entrée 12 V"', '  P102 D101 C104', '  supplies +12V', '  connector P102 in'],
@@ -40,19 +40,19 @@ const positions = (level: PlacedLevel) => Object.fromEntries([...level.blocks, .
 const strictlyIncreasing = (values: readonly number[]) => values.every((value, index) => index === 0 || value > values[index - 1]!);
 
 describe('keep a stable and whole diagram', () => {
-  it('should come in natural order of the smallest reference, P201, P202, P301, P302 below the frame and the row of P101 before the row of P102 in "What comes in", whatever the order of the blocks text, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-7ah0', async () => {
+  it('should come in natural order of the smallest reference, P201, P202, P301, P302 below the frame and the sentence of P101 before the sentence of P102 in "What comes in", whatever the order of the blocks text, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-7ah0', async () => {
     for (const text of [TEXT_P, REVERSED, SHUFFLED]) {
       const board = await editedBoard('complex_hierarchy', () => text);
       const level = await boardLevelOf(board);
       const blocksLevel = await blocksLevelOf(text);
 
       const below = ['P201', 'P202', 'P301', 'P302'].map((reference) => blocksLevel.outside.find((box) => box.reference === reference)!);
-      const comesIn = level.columns.find((column) => column.title === 'What comes in')!.rows;
+      const comesIn = (await columnsOf(board))['What comes in']!.sentences.filter((sentence) => sentence.includes('onnector'));
 
       assert.ok(strictlyIncreasing(below.map((box) => box.x)), 'the boxes below the frame are not from left to right P201, P202, P301, P302');
-      assert.ok(comesIn[0]!.endsWith('(P101)'), comesIn[0]);
-      assert.ok(comesIn[1]!.endsWith('(P102)'), comesIn[1]);
-      assert.equal(comesIn[2], 'PIEZO_IN (P201, P301)');
+      assert.ok(comesIn[1]!.endsWith('P101.'), comesIn[1]);
+      assert.ok(comesIn[2]!.endsWith('P102.'), comesIn[2]);
+      assert.equal(comesIn[3], 'Connectors P201 and P301 come in.');
     }
   });
 
