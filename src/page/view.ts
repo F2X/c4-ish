@@ -20,7 +20,6 @@ const shownProject = requested !== null && projectNames.includes(requested) ? re
 let view: View;
 let path: readonly string[] = [];
 let selected: string | undefined;
-let shownBlock: string | undefined;
 let showsOrigin = false;
 let showsDetails = false;
 
@@ -50,7 +49,6 @@ function levelAt(target: readonly string[]): Level | undefined {
 function go(target: readonly string[]): void {
   path = target;
   selected = undefined;
-  shownBlock = undefined;
   render();
 }
 
@@ -319,24 +317,24 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const x = placedBlock.x - placedBlock.width / 2;
     const y = placedBlock.y - placedBlock.height / 2;
     const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
-    const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', shownBlock === block.name ? 'is-shown' : ''];
+    const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show'];
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: placedBlock.shape.corners === 'rounded' ? 14 : 0, class: 'box' }));
     if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));
     const categoryPictogram = placedBlock.lines.find((line) => line.kind === 'category')?.pictogram;
     if (categoryPictogram !== undefined) group.append(watermark(categoryPictogram, x + placedBlock.width, y + placedBlock.height));
     boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
-    const tooltip = svg('title', {});
-    tooltip.textContent = block.components.map((component) => `${component.reference} ${component.value}${component.isNew ? ' (New)' : ''}`).join('\n');
-    group.append(tooltip);
     if (canOpen) asButton(group, `Open ${block.name}`, () => go([...level.path, block.name]));
     else {
-      asButton(group, `Show the components of ${block.name}`, () => {
-        shownBlock = shownBlock === block.name ? undefined : block.name;
-        render();
-        document.querySelector('details.is-shown')?.scrollIntoView({ block: 'nearest' });
-      });
+      group.setAttribute('tabindex', '0');
+      group.setAttribute('aria-label', block.name);
     }
+    group.setAttribute('aria-describedby', POPOVER_ID);
+    const show = () => showBlockPopover(group, `${block.name} · ${block.components.length} components`, placedBlock.details, canOpen ? 'Click to open its blocks' : undefined);
+    group.addEventListener('mouseenter', show);
+    group.addEventListener('focus', show);
+    group.addEventListener('mouseleave', hidePopoverSoon);
+    group.addEventListener('blur', hidePopoverSoon);
     drawing.append(group);
   }
   for (const box of placed.outside) drawing.append(outsideBox(box));
@@ -459,31 +457,59 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
 
 const DETAIL_CLASSES: Readonly<Record<string, string | undefined>> = { power: 'power', flag: 'flag', note: 'note' };
 
-function blockDetails(level: Level, placed: PlacedLevel | undefined): HTMLElement {
-  const placedBlocks = new Map((placed?.blocks ?? []).map((block) => [block.name, block]));
-  const panel = element('section', undefined, 'panel');
-  panel.append(element('h2', 'Blocks'));
-  for (const block of level.blocks) {
-    const details = element('details', undefined, block.name === shownBlock ? 'is-shown' : undefined);
-    details.open = block.name === shownBlock;
-    const summary = element('summary', `${block.name} (${block.components.length})`);
-    details.append(summary);
-    const list = element('ul');
-    let members: HTMLElement | undefined;
-    for (const line of placedBlocks.get(block.name)?.details ?? []) {
-      const item = element('li', `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
-      if (line.kind === 'power-only-header') {
-        members = element('ul');
-        item.append(members);
-        list.append(item);
-      } else if (line.kind === 'power-only-component') members?.append(item);
-      else list.append(item);
-    }
-    details.append(list);
-    panel.append(details);
-  }
-  return panel;
+const POPOVER_ID = 'block-popover';
+const POPOVER_GAP = 10;
+let hidesPopover: ReturnType<typeof setTimeout> | undefined;
+
+function blockPopover(): HTMLElement {
+  const existing = document.getElementById(POPOVER_ID);
+  if (existing) return existing;
+  const popover = Object.assign(element('div', undefined, 'block-popover'), { id: POPOVER_ID, popover: 'manual' });
+  popover.setAttribute('role', 'tooltip');
+  popover.addEventListener('mouseenter', () => clearTimeout(hidesPopover));
+  popover.addEventListener('mouseleave', hidePopoverSoon);
+  document.body.append(popover);
+  return popover;
 }
+
+function showBlockPopover(anchor: Element, title: string, lines: PlacedBlock['details'], hint: string | undefined): void {
+  clearTimeout(hidesPopover);
+  const popover = blockPopover();
+  const list = element('ul');
+  let members: HTMLElement | undefined;
+  for (const line of lines) {
+    const item = element('li', `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
+    if (line.kind === 'power-only-header') {
+      members = element('ul');
+      item.append(members);
+      list.append(item);
+    } else if (line.kind === 'power-only-component') members?.append(item);
+    else list.append(item);
+  }
+  popover.replaceChildren(element('h2', title), list, ...(hint === undefined ? [] : [element('p', hint, 'hint')]));
+  if (!popover.matches(':popover-open')) popover.showPopover();
+  const box = anchor.getBoundingClientRect();
+  const fitsRight = box.right + POPOVER_GAP + popover.offsetWidth <= innerWidth;
+  const left = fitsRight ? box.right + POPOVER_GAP : Math.max(POPOVER_GAP, box.left - POPOVER_GAP - popover.offsetWidth);
+  const top = Math.min(Math.max(POPOVER_GAP, box.top), innerHeight - popover.offsetHeight - POPOVER_GAP);
+  popover.style.left = `${left}px`;
+  popover.style.top = `${Math.max(POPOVER_GAP, top)}px`;
+}
+
+function hideBlockPopover(): void {
+  clearTimeout(hidesPopover);
+  const popover = document.getElementById(POPOVER_ID);
+  if (popover?.matches(':popover-open')) popover.hidePopover();
+}
+
+function hidePopoverSoon(): void {
+  clearTimeout(hidesPopover);
+  hidesPopover = setTimeout(hideBlockPopover, 200);
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') hideBlockPopover();
+});
 
 function sheetNotes(level: Level): HTMLElement | undefined {
   const texts = [
@@ -607,7 +633,6 @@ function render(): void {
   if (selection) side.append(selection);
   if (selection) showsDetails = true;
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
-  side.append(blockDetails(level, placed));
   main.append(side);
   foldDetails(main, side, toggle);
   document.body.replaceChildren(main, sprite);
