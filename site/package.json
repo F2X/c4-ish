@@ -1,0 +1,16 @@
+{
+  "name": "c4-ish-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demos": "node scripts/demo-pages.ts",
+    "dev": "npm run demos && astro dev",
+    "build": "npm run demos && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.14"
+  }
+}

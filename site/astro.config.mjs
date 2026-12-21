@@ -1,0 +1,21 @@
+import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://f2x.github.io',
+  base: '/c4-ish',
+  integrations: [
+    starlight({
+      title: 'c4-ish',
+      description: 'The functional blocks of a KiCad project, kept as text and viewable without KiCad.',
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/F2X/c4-ish' }],
+      editLink: { baseUrl: 'https://github.com/F2X/c4-ish/edit/main/site/' },
+      sidebar: [
+        { label: 'Tutorial', items: [{ autogenerate: { directory: 'tutorial' } }] },
+        { label: 'How-to guides', items: [{ autogenerate: { directory: 'how-to' } }] },
+        { label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
+        { label: 'Explanation', items: [{ autogenerate: { directory: 'explanation' } }] },
+      ],
+    }),
+  ],
+});
