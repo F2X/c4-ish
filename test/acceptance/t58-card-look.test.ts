@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { PAGE_FOLDER } from '../../src/command/static-page.ts';
+
+const TINTS = {
+  power: { light: '#fdf0dc', dark: '#3b2b14' },
+  signal: { light: '#e3eefb', dark: '#16283c' },
+  drive: { light: '#f6e3e3', dark: '#3a1f1f' },
+  interface: { light: '#ece7fb', dark: '#2a2440' },
+};
+
+const page = async () => readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
+const view = async () => readFile(join(PAGE_FOLDER, 'view.ts'), 'utf8');
+const stylesheet = async () => (await page()).match(/<style>(.*?)<\/style>/s)?.[1] ?? '';
+const declarationsOf = (css: string, selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selectors]) => selectors!.split(',').map((part) => part.trim()).includes(selector)).map(([, , body]) => body!).join(';');
+const themeBlocks = (css: string) => [...css.matchAll(/(:root[^{]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ isDark: selector!.includes('dark') || selector!.includes('light"])'), body: body! }));
+const variableIn = (body: string, name: string) => body.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1]?.trim();
+
+describe('cards that read like a finished diagram', () => {
+  it('should fill a block with the light tint of its category, in both themes, on top of its word and pictogram, when the page is opened', async () => {
+    const css = await stylesheet();
+    const source = await view();
+    const markup = await page();
+
+    for (const [category, tint] of Object.entries(TINTS)) {
+      const blocks = themeBlocks(css);
+      assert.deepEqual(blocks.filter((block) => !block.isDark).map((block) => variableIn(block.body, `tint-${category}`)), [tint.light], category);
+      assert.deepEqual(blocks.filter((block) => block.isDark).map((block) => variableIn(block.body, `tint-${category}`)), [tint.dark, tint.dark], category);
+      assert.match(declarationsOf(css, `.category-${category} rect.box`), new RegExp(`fill:\\s*var\\(--tint-${category}\\)`), category);
+      assert.match(markup.match(new RegExp(`<li data-legend="${category}">(.*?)</li>`, 's'))?.[1] ?? '', new RegExp(`class="sample[^"]*category-${category}[^"]*".*?<rect class="box"`, 's'), category);
+    }
+    assert.match(source, /`category-\$\{block\.category\.name\}`|`category-\$\{placedBlock\.category\.name\}`/);
+    assert.match(source, /class: 'box'/);
+  });
+});
