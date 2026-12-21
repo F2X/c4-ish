@@ -29,13 +29,15 @@ block "Serial port"
   J1 R2 R4 R6
   role RS-232 to the PC
   category interface
+  connector J1 both
+  outside J1 "PC serial port"
 block "VCC_PIC switch"
   Q3 R19 R20 D11 JP1 R21 D12
   supplies VCC_PIC
 block "5 V supply"
   P1 D1 C2 U3 C1 R14 D9
   connector P1 in
-  outside P1 "8 to 15V supply"
+  outside P1 "8 to 15 V supply"
 ```
 
 ## Lines that cannot be read

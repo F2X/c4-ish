@@ -7,8 +7,18 @@
         "components": []
       }
     ],
-    "outside": [],
-    "links": [],
+    "outside": [
+      "J1 · PC serial port",
+      "P1 · 8 to 15 V supply",
+      "P2 · PIC to program, 28 pins",
+      "P3 · PIC to program, 40 pins"
+    ],
+    "links": [
+      "PC serial port — JDM - COM84 PIC Programmer with 13V DC/DC converter: PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT +1 · signal · both",
+      "8 to 15 V supply — JDM - COM84 PIC Programmer with 13V DC/DC converter: D1.2 – P1.2 · power · in",
+      "PIC to program, 28 pins — JDM - COM84 PIC Programmer with 13V DC/DC converter: CLOCK-RB6, DATA-RB7, VCC_PIC +1 · signal · both",
+      "PIC to program, 40 pins — JDM - COM84 PIC Programmer with 13V DC/DC converter: CLOCK-RB6, DATA-RB7, VCC_PIC +1 · signal · both"
+    ],
     "sharedSignals": [],
     "rails": []
   },
@@ -108,13 +118,22 @@
         ]
       }
     ],
-    "outside": [],
+    "outside": [
+      "J1 · PC serial port",
+      "P1 · 8 to 15 V supply",
+      "P2 · PIC to program, 28 pins",
+      "P3 · PIC to program, 40 pins"
+    ],
     "links": [
       "Serial port — Level buffers: VPP_ON, PC-DATA-OUT, PC-CLOCK-OUT +1 · signal",
       "Level buffers — VPP switch: R8.1 – U2.3 · signal",
       "pic_sockets — Level buffers: DATA-RB7, CLOCK-RB6 · signal",
       "VPP switch — VCC_PIC switch: D11.1 – Q1.1 – R11.1 · signal",
-      "pic_sockets — VPP switch: VPP-MCLR · signal"
+      "pic_sockets — VPP switch: VPP-MCLR · signal",
+      "PC serial port — Serial port: PC-CLOCK-OUT, PC-DATA-IN, PC-DATA-OUT +1 · signal · both",
+      "8 to 15 V supply — 5 V supply: D1.2 – P1.2 · power · in",
+      "PIC to program, 28 pins — pic_sockets: CLOCK-RB6, DATA-RB7, VCC_PIC +1 · signal · both",
+      "PIC to program, 40 pins — pic_sockets: CLOCK-RB6, DATA-RB7, VCC_PIC +1 · signal · both"
     ],
     "sharedSignals": [],
     "rails": [
