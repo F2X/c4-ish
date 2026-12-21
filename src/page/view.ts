@@ -408,12 +408,7 @@ function columnsSection(placed: PlacedLevel): HTMLElement {
   for (const column of placed.columns) {
     const panel = element('div', undefined, 'panel');
     panel.append(element('h2', column.title));
-    if (column.rows.length === 0) panel.append(emptyNotice(column.emptyNotice));
-    else {
-      const list = element('ul');
-      for (const row of column.rows) list.append(element('li', row));
-      panel.append(list);
-    }
+    panel.append(column.sentences.length === 0 ? emptyNotice(column.emptyNotice) : element('p', column.sentences.join(' '), 'prose'));
     section.append(panel);
   }
   return section;

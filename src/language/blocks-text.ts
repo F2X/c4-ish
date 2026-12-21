@@ -22,8 +22,13 @@ export interface Connector {
   readonly direction: 'in' | 'out' | 'both';
 }
 
+export type ExplainedColumn = 'in' | 'makes' | 'out';
+
+export type Explanations = Readonly<Partial<Record<ExplainedColumn, string>>>;
+
 export interface BlocksText {
   readonly purpose?: string;
+  readonly explanations?: Explanations;
   readonly blocks: readonly TextBlock[];
   readonly warnings: readonly string[];
 }
@@ -32,6 +37,7 @@ const BLOCK_LINE = /^block\s+"([^"]+)"\s*(.*)$/;
 const SUPPLIES_LINE = /^supplies\s+(.+)$/;
 const ROLE_LINE = /^role\s+(.+)$/;
 const PURPOSE_LINE = /^purpose(?:\s+(.*))?$/;
+const EXPLAIN_LINE = /^explain\s+(in|makes|out)\s+"([^"]*)"$/;
 const CATEGORY_WORDS = ['power', 'signal', 'drive', 'interface'];
 const CATEGORY_LINE = /^category\s+(\S+)$/;
 const CONNECTOR_LINE = /^connector\s+(\S+)\s+(in|out|both)$/;
@@ -47,6 +53,7 @@ export function readBlocksText(text: string): BlocksText {
   const warnings: string[] = [];
   let current: (typeof blocks)[number] | undefined;
   let purpose: string | undefined;
+  const explanations: Partial<Record<ExplainedColumn, string>> = {};
   const directed = new Set<string>();
   const named = new Set<string>();
   text.split('\n').forEach((raw, index) => {
@@ -59,12 +66,16 @@ export function readBlocksText(text: string): BlocksText {
     const words = line.split(/\s+/);
     const purposeLine = PURPOSE_LINE.exec(line)?.[1]?.trim() ?? (PURPOSE_LINE.test(line) ? '' : undefined);
     const connector = CONNECTOR_LINE.exec(line);
+    const explain = EXPLAIN_LINE.exec(line);
     const category = CATEGORY_LINE.exec(line)?.[1];
     const outside = OUTSIDE_LINE.exec(line);
     const wrongDirection = connector ? undefined : ANY_CONNECTOR_LINE.exec(line);
     if (purposeLine === '') warnings.push(`Empty purpose on line ${index + 1}, ignored`);
     else if (purposeLine !== undefined && purpose !== undefined) warnings.push(`Second purpose on line ${index + 1}, ignored`);
     else if (purposeLine !== undefined) purpose = purposeLine;
+    else if (explain && explain[2]!.trim() === '') warnings.push(`Empty explain ${explain[1]} on line ${index + 1}, ignored`);
+    else if (explain && explanations[explain[1] as ExplainedColumn] !== undefined) warnings.push(`Second explain ${explain[1]} on line ${index + 1}, ignored`);
+    else if (explain) explanations[explain[1] as ExplainedColumn] = explain[2]!.trim();
     else if (match) {
       const mark = match[2]!;
       const isProposed = mark.toLowerCase() === 'proposed';
@@ -93,7 +104,7 @@ export function readBlocksText(text: string): BlocksText {
       if (looksLikeBlockLine(raw, line)) current = undefined;
     }
   });
-  return { blocks, warnings, ...(purpose === undefined ? {} : { purpose }) };
+  return { blocks, warnings, ...(purpose === undefined ? {} : { purpose }), ...(Object.keys(explanations).length === 0 ? {} : { explanations }) };
 }
 
 export function draftBlocksText(board: Board): string {

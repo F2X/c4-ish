@@ -107,7 +107,7 @@ export interface PlacedFrame {
 
 export interface PlacedColumn {
   readonly title: string;
-  readonly rows: readonly string[];
+  readonly sentences: readonly string[];
   readonly emptyNotice: string;
 }
 
@@ -769,18 +769,28 @@ const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the sch
 const signalKey = (signal: Signal) => signal.name ?? `pins ${[...signal.pins].sort().join(' ')}`;
 const carriedKey = (box: OutsideBox) => `${box.name ?? ''}\n${box.selection.map(signalKey).sort().join('\n')}`;
 
-function outsideRows(boxes: readonly OutsideBox[]): string[] {
+const CONNECTOR_WORD = 'A connector is where a cable or another board plugs into this one.';
+const RAIL_WORD = 'A rail is a supply line the board makes for itself, shared by several parts.';
+
+const inWords = (references: readonly string[]) => (references.length === 1 ? references[0]! : `${references.slice(0, -1).join(', ')} and ${references.at(-1)!}`);
+const asClause = (text: string) => (/^[A-Z][a-z]/.test(text) ? `${text[0]!.toLowerCase()}${text.slice(1)}` : text).replace(/\.$/, '');
+
+function groupsOf(boxes: readonly OutsideBox[]): OutsideBox[][] {
   const groups = new Map<string, OutsideBox[]>();
   for (const box of boxes) groups.set(carriedKey(box), [...(groups.get(carriedKey(box)) ?? []), box]);
-  return [...groups.values()].map((group) => {
-    const [first] = group;
-    const references = group.map(({ reference }) => reference).sort(inReferenceOrder).join(', ');
-    const name = group.length === 1 || first!.name !== undefined ? `${outsideName(first!)} — ` : '';
-    return `${name}${signalNames(first!)} (${references})`;
-  });
+  return [...groups.values()];
 }
 
-const railRow = (supply: Supply) => `${supply.net} — ${supply.sources.length > 0 ? supply.sources.join(', ') : supply.from}`;
+function connectorSentence(board: Board, group: readonly OutsideBox[], column: 'in' | 'out'): string {
+  const [first] = group as [OutsideBox];
+  const references = group.map(({ reference }) => reference).sort(inReferenceOrder);
+  const where = `connector${references.length > 1 ? 's' : ''} ${inWords(references)}`;
+  if (group.length > 1 && first.name === undefined) return `Connectors ${inWords(references)} ${column === 'in' ? 'come in' : 'go out'}.`;
+  const name = `"${outsideName(first)}"`;
+  if (column === 'in' && isPowerEntry(board, first)) return `Power comes from ${name}, on ${where}.`;
+  if (first.direction === 'both') return `${name} is wired both ways, on ${where}.`;
+  return `${name} ${column === 'in' ? 'comes in on' : 'goes out on'} ${where}.`;
+}
 
 function columnsOf(board: Board): PlacedColumn[] {
   const entryHolders = new Set(board.outsideBoxes.filter((box) => box.direction !== 'out' && box.holder !== undefined).map((box) => box.holder));
@@ -791,10 +801,31 @@ function columnsOf(board: Board): PlacedColumn[] {
   const made = board.root.supplies.filter((supply) => !entering.includes(supply));
   const keyOf = (supply: Supply) => board.root.blocks.filter((block) => supply.sources.includes(block.name)).map(blockKey).sort(inNaturalOrder)[0] ?? supply.net;
   const byKey = (first: Supply, second: Supply) => inNaturalOrder(keyOf(first), keyOf(second)) || inNaturalOrder(first.net, second.net);
+  const described = new Set<string>();
+  const roleOf = (name: string | undefined) => {
+    const role = board.root.blocks.find((block) => block.name === name)?.role;
+    if (name === undefined || role === undefined || described.has(name)) return undefined;
+    described.add(name);
+    return asClause(role);
+  };
+  const connectorSentences = (boxes: readonly OutsideBox[], column: 'in' | 'out') =>
+    groupsOf(boxes).flatMap((group) => {
+      const role = roleOf(group[0]!.holder);
+      return [connectorSentence(board, group, column), ...(role === undefined ? [] : [`${group[0]!.holder}: ${role}.`])];
+    });
+  const sourceOf = (supply: Supply) => (supply.sources.length > 0 ? supply.sources.join(', ') : supply.from);
+  const comesIn = [...connectorSentences(incoming, 'in'), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map((supply) => `${supply.net} comes in through ${sourceOf(supply)}.`)];
+  const makes = [...made].sort(byKey).map((supply) => {
+    const role = supply.sources.length === 1 ? roleOf(supply.sources[0]) : undefined;
+    return `${supply.net} is made by ${sourceOf(supply)}${role === undefined ? '' : `: ${role}`}.`;
+  });
+  const goesOut = connectorSentences(board.outsideBoxes.filter((box) => box.direction !== 'in'), 'out');
+  const explained = board.explanations ?? {};
+  const isConnectorInWords = explained.in === undefined && incoming.length > 0;
   return [
-    { title: 'What comes in', rows: [...outsideRows(incoming), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map(railRow)], emptyNotice: WRITE_A_CONNECTOR },
-    { title: 'What it makes', rows: [...made].sort(byKey).map(railRow), emptyNotice: NO_POWER_OUTPUT },
-    { title: 'What goes out', rows: outsideRows(board.outsideBoxes.filter((box) => box.direction !== 'in')), emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What comes in', sentences: explained.in !== undefined ? [explained.in] : [...(isConnectorInWords ? [CONNECTOR_WORD] : []), ...comesIn], emptyNotice: WRITE_A_CONNECTOR },
+    { title: 'What it makes', sentences: explained.makes !== undefined ? [explained.makes] : made.length === 0 ? [] : [RAIL_WORD, ...makes], emptyNotice: NO_POWER_OUTPUT },
+    { title: 'What goes out', sentences: explained.out !== undefined ? [explained.out] : goesOut.length === 0 ? [] : [...(isConnectorInWords ? [] : [CONNECTOR_WORD]), ...goesOut], emptyNotice: WRITE_A_CONNECTOR },
   ];
 }
 

@@ -1,4 +1,4 @@
-import { type Connector, readBlocksText } from './blocks-text.ts';
+import { type Connector, type Explanations, readBlocksText } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -123,6 +123,7 @@ export interface UnknownSource {
 export interface Board {
   readonly name: string;
   readonly purpose?: string;
+  readonly explanations?: Explanations;
   readonly format: number;
   readonly componentCount: number;
   readonly marks: readonly string[];
@@ -888,7 +889,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

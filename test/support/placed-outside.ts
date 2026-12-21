@@ -14,6 +14,6 @@ export const outsideOf = (level: PlacedLevel, reference: string): PlacedOutside 
   return box;
 };
 
-export async function columnsOf(board: Board): Promise<Readonly<Record<string, PlacedColumn & { readonly sentences: readonly string[] }>>> {
-  return Object.fromEntries((await boardLevelOf(board)).columns.map((column) => [column.title, column as PlacedColumn & { readonly sentences: readonly string[] }]));
+export async function columnsOf(board: Board): Promise<Readonly<Record<string, PlacedColumn>>> {
+  return Object.fromEntries((await boardLevelOf(board)).columns.map((column) => [column.title, column]));
 }
