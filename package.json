@@ -4,7 +4,9 @@
   "private": true,
   "description": "Functional-block architecture of a KiCad project, kept as text and viewable without KiCad",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": "github:F2X/c4-ish",
+  "homepage": "https://f2x.github.io/c4-ish/",
   "engines": {
     "node": ">=22.18"
   },
