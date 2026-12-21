@@ -34,4 +34,13 @@ describe('cards that read like a finished diagram', () => {
     assert.match(source, /`category-\$\{block\.category\.name\}`|`category-\$\{placedBlock\.category\.name\}`/);
     assert.match(source, /class: 'box'/);
   });
+  it('should draw the pictogram of its category faintly in the lower right corner of a block, out of the way of clicks and screen readers, when the page is opened', async () => {
+    const css = await stylesheet();
+    const source = await view();
+
+    const opacity = Number(declarationsOf(css, '.watermark').match(/opacity:\s*([\d.]+)/)?.[1]);
+    assert.ok(opacity > 0 && opacity <= 0.2, String(opacity));
+    assert.match(declarationsOf(css, '.watermark'), /pointer-events:\s*none/);
+    assert.match(source, /class: 'watermark', 'aria-hidden': 'true'/);
+  });
 });
