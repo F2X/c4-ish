@@ -9,6 +9,7 @@
   --bg: #fafaf9; --surface: #ffffff; --text: #1c1917; --muted: #57534e; --line: #a8a29e;
   --block: #ffffff; --block-border: #44403c; --accent: #1d4ed8; --selected: #b45309;
   --power: #b45f00; --signal: #0b5cad;
+  --tint-power: #fdf0dc; --tint-signal: #e3eefb; --tint-drive: #f6e3e3; --tint-interface: #ece7fb;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -16,6 +17,7 @@
     --bg: #1c1917; --surface: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #78716c;
     --block: #292524; --block-border: #d6d3d1; --accent: #93c5fd; --selected: #fbbf24;
     --power: #f0a83a; --signal: #6db3f2;
+    --tint-power: #3b2b14; --tint-signal: #16283c; --tint-drive: #3a1f1f; --tint-interface: #2a2440;
     color-scheme: dark;
   }
 }
@@ -23,6 +25,7 @@
   --bg: #1c1917; --surface: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #78716c;
   --block: #292524; --block-border: #d6d3d1; --accent: #93c5fd; --selected: #fbbf24;
   --power: #f0a83a; --signal: #6db3f2;
+    --tint-power: #3b2b14; --tint-signal: #16283c; --tint-drive: #3a1f1f; --tint-interface: #2a2440;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -59,6 +62,10 @@ details + details { margin-top: 0.25rem; }
 .legend .sample.shape-very-thick rect { stroke-width: 4; }
 .legend .sample.is-outside rect { stroke-dasharray: 3 4; }
 .legend .sample .category-bar { fill: var(--power); stroke: none; }
+.category-power rect.box { fill: var(--tint-power); }
+.category-signal rect.box { fill: var(--tint-signal); }
+.category-drive rect.box { fill: var(--tint-drive); }
+.category-interface rect.box { fill: var(--tint-interface); }
 .legend .stroke-line { stroke: var(--line); fill: none; }
 .legend .stroke-power { stroke: var(--power); stroke-width: 4; }
 .legend .stroke-signal { stroke: var(--signal); stroke-width: 1.5; }
@@ -133,10 +140,10 @@ details.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; border
 <section class="panel legend" aria-label="Legend">
   <h2>Legend</h2>
   <ul>
-      <li data-legend="power"><svg class="sample " viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="0"/><rect class="category-bar" x="3" y="3" width="6" height="20"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-bolt"/></svg><span>Power supply</span></li>
-      <li data-legend="signal"><svg class="sample " viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-wave"/></svg><span>Signal processing</span></li>
-      <li data-legend="drive"><svg class="sample shape-very-thick" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-triangle"/></svg><span>Power stage</span></li>
-      <li data-legend="interface"><svg class="sample " viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="8"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-plug"/></svg><span>Interface</span></li>
+      <li data-legend="power"><svg class="sample category-power" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="0"/><rect class="category-bar" x="3" y="3" width="6" height="20"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-bolt"/></svg><span>Power supply</span></li>
+      <li data-legend="signal"><svg class="sample category-signal" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-wave"/></svg><span>Signal processing</span></li>
+      <li data-legend="drive"><svg class="sample shape-very-thick category-drive" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-triangle"/></svg><span>Power stage</span></li>
+      <li data-legend="interface"><svg class="sample category-interface" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="8"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-plug"/></svg><span>Interface</span></li>
       <li data-legend="outside"><svg class="sample is-outside" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="3" stroke-dasharray="3 4"/></svg><span>Outside the board</span></li>
       <li data-legend="stroke-power"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-power" x1="3" y1="13" x2="37" y2="13"/></svg><span>power</span></li>
       <li data-legend="stroke-signal"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-signal" x1="3" y1="13" x2="37" y2="13"/></svg><span>signal</span></li>
