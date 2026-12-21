@@ -141,6 +141,14 @@ function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): v
   body.forEach((line, index) => drawLine(line, top + 40 + (headers.length + index) * 14));
 }
 
+const WATERMARK_SIZE = 40;
+
+function watermark(pictogram: string, right: number, bottom: number): SVGElement {
+  const mark = svg('svg', { x: right - WATERMARK_SIZE - 8, y: bottom - WATERMARK_SIZE - 6, width: WATERMARK_SIZE, height: WATERMARK_SIZE, class: 'watermark', 'aria-hidden': 'true' });
+  mark.append(svg('use', { href: `#i-${pictogram}` }));
+  return mark;
+}
+
 const outsideKey = (reference: string) => `outside\u0000${reference}`;
 
 const LABEL_LINE_HEIGHT = 13;
@@ -285,6 +293,8 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: placedBlock.shape.corners === 'rounded' ? 14 : 0, class: 'box' }));
     if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));
+    const categoryPictogram = placedBlock.lines.find((line) => line.kind === 'category')?.pictogram;
+    if (categoryPictogram !== undefined) group.append(watermark(categoryPictogram, x + placedBlock.width, y + placedBlock.height));
     boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
     const tooltip = svg('title', {});
     tooltip.textContent = block.components.map((component) => `${component.reference} ${component.value}${component.isNew ? ' (New)' : ''}`).join('\n');
