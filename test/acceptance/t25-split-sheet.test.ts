@@ -21,12 +21,12 @@ describe('T25 · open the inside of an amplifier', () => {
     assert.deepEqual(referencesIn(board, 'ampli_ht_horizontal', 'Low-pass filter'), ['C301', 'C302', 'C303', 'R301', 'R302', 'R303']);
   });
 
-  it('should draw "Low-pass filter" and "Ungrouped" inside ampli_ht_vertical, with no proposed block and no warning, when the blocks text splits ampli_ht.kicad_sch · REQ-VUE-43pv', async () => {
+  it('should draw "Low-pass filter" and "To place" inside ampli_ht_vertical, with no proposed block and no warning, when the blocks text splits ampli_ht.kicad_sch · REQ-VUE-43pv', async () => {
     const board = await split();
 
     const level = (await placedLevels(board)).find((candidate) => candidate.path.at(-1) === 'ampli_ht_vertical');
 
-    assert.deepEqual(level?.blocks.map((block) => block.name).sort(), ['Low-pass filter', 'Ungrouped']);
+    assert.deepEqual(level?.blocks.map((block) => block.name).sort(), ['Low-pass filter', 'To place']);
     assert.ok(openBlock(board.root, 'ampli_ht_vertical').blocks.every((block) => !block.isProposed));
     assert.deepEqual(board.textWarnings, []);
   });

@@ -88,10 +88,9 @@ describe('explain what comes in, what the board makes, what goes out', () => {
     namesNone(comesIn, 'PC-CLOCK-OUT', 'PC-DATA-IN', 'unnamed');
   });
 
-  it('should explain in "What goes out" that "J1 · DB9-FEMAL" is wired both ways on connector J1, naming none of its signals, when `connector J1 both` is written under `J1 · DB9-FEMAL` in pic_programmer · REQ-VUE-mcgv', async () => {
+  it('should not explain again in "What goes out" the connector J1 that "What comes in" explains, when `connector J1 both` is written under `J1 · DB9-FEMAL` in pic_programmer · REQ-VUE-mcgv', async () => {
     const goesOut = (await columnsOf(await withJ1Both()))['What goes out']!.sentences;
 
-    has(goesOut, '"J1 · DB9-FEMAL" is wired both ways, on connector J1.');
-    namesNone(goesOut, 'PC-CLOCK-OUT', 'PC-DATA-IN', 'unnamed');
+    assert.ok(!goesOut.some((sentence) => sentence.includes('J1')), JSON.stringify(goesOut));
   });
 });

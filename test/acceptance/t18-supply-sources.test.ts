@@ -8,7 +8,7 @@ import { copyFixture } from '../support/kicad-edit.ts';
 const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', name);
 
 describe('T18 · find where a supply comes from', () => {
-  it('should list under "Unknown source" for +12V the blocks ampli_ht_vertical (U201), ampli_ht_horizontal (U301), D101 · 1N4007 (D101), U101 · 78L05 (U101) and "Ungrouped" (C104), with the line `supplies +12V`, when complex_hierarchy is opened · REQ-VUE-3pya', async () => {
+  it('should list under "Unknown source" for +12V the blocks ampli_ht_vertical (U201), ampli_ht_horizontal (U301), D101 · 1N4007 (D101), U101 · 78L05 (U101) and "To place" (C104), with the line `supplies +12V`, when complex_hierarchy is opened · REQ-VUE-3pya', async () => {
     const view = await viewOf(await openProject(fixture('complex_hierarchy')));
 
     const source = view.board.unknownSources.find((candidate) => candidate.title === '+12V');
@@ -18,11 +18,11 @@ describe('T18 · find where a supply comes from', () => {
       { block: 'ampli_ht_horizontal', references: ['U301'] },
       { block: 'D101 · 1N4007', references: ['D101'] },
       { block: 'U101 · 78L05', references: ['U101'] },
-      { block: 'Ungrouped', references: ['C104'] },
+      { block: 'To place', references: ['C104'] },
     ]);
     assert.equal(source?.declaration, 'supplies +12V');
   });
-  it('should list under "Unknown source" for VCC_PIC the blocks pic_sockets (C6 C7 P2 P3 U1 U5 U6), U2 · 74HC125 (Q3), D12 · YELLOW-LED (R21) and "Ungrouped" (JP1), with the line `supplies VCC_PIC`, when pic_programmer is opened · REQ-VUE-3pya', async () => {
+  it('should list under "Unknown source" for VCC_PIC the blocks pic_sockets (C6 C7 P2 P3 U1 U5 U6), U2 · 74HC125 (Q3), D12 · YELLOW-LED (R21) and "To place" (JP1), with the line `supplies VCC_PIC`, when pic_programmer is opened · REQ-VUE-3pya', async () => {
     const view = await viewOf(await openProject(await copyFixture('pic_programmer')));
 
     const source = view.board.unknownSources.find((candidate) => candidate.title === 'VCC_PIC');
@@ -31,7 +31,7 @@ describe('T18 · find where a supply comes from', () => {
       { block: 'pic_sockets', references: ['C6', 'C7', 'P2', 'P3', 'U1', 'U5', 'U6'] },
       { block: 'U2 · 74HC125', references: ['Q3'] },
       { block: 'D12 · YELLOW-LED', references: ['R21'] },
-      { block: 'Ungrouped', references: ['JP1'] },
+      { block: 'To place', references: ['JP1'] },
     ]);
     assert.equal(source?.declaration, 'supplies VCC_PIC');
   });

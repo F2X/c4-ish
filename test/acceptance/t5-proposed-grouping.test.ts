@@ -73,7 +73,7 @@ const referencesOf = (level: Level, name: string) =>
   level.blocks.find((block) => block.name === name)?.components.map((component) => component.reference) ?? [];
 
 const ungroupedLines = async (board: Board) =>
-  (await viewOf(board)).levels.flatMap((level) => level.blocks).find((block) => block.name === 'Ungrouped')?.lines.map((line) => line.text) ?? [];
+  (await viewOf(board)).levels.flatMap((level) => level.blocks).find((block) => block.name === 'To place')?.lines.map((line) => line.text) ?? [];
 
 describe('receive a proposed grouping', () => {
   it("should show blocks, one per function of the board when a single-sheet board of 300 components with no group is opened · REQ-VUE-dhm0", async () => {
@@ -117,19 +117,19 @@ describe('receive a proposed grouping', () => {
   it("should take neither power nets nor ground into account when the tool proposes a grouping on a sheet of 30 components that all touch ground and mostly 3.3 V · REQ-VUE-vzy6", async () => {
     const board = await openProject(await writeProject('board', groundedSheet()));
 
-    const proposed = board.root.blocks.filter((block) => block.name !== 'Ungrouped');
+    const proposed = board.root.blocks.filter((block) => block.name !== 'To place');
 
     assert.equal(board.root.blocks.flatMap((block) => block.components).length, 30);
     assert.deepEqual(proposed.map((block) => [block.name, block.components.length]), [['Q1 · BC547', 8], ['Q9 · BC547', 8], ['Q17 · BC547', 8]]);
   });
-  it("should place each component connected only to power nets or ground in \"Ungrouped\" when the tool proposes a grouping on a sheet of 30 components that all touch ground · REQ-VUE-296b", async () => {
+  it("should place each component connected only to power nets or ground in \"To place\" when the tool proposes a grouping on a sheet of 30 components that all touch ground · REQ-VUE-296b", async () => {
     const board = await openProject(await writeProject('board', groundedSheet()));
 
-    const ungrouped = referencesOf(board.root, 'Ungrouped');
+    const ungrouped = referencesOf(board.root, 'To place');
 
     assert.deepEqual(ungrouped, ['R1', 'R2', 'R3', 'R4', 'R5', 'R6']);
   });
-  it("should gather those components under \"Power only (n)\" in \"Ungrouped\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7", async () => {
+  it("should gather those components under \"Power only (n)\" in \"To place\" and let the user move them when the proposal of a sheet of 30 components that all touch ground is shown · REQ-VUE-ysd7", async () => {
     const folder = await writeProject('board', groundedSheet());
     const first = await openProject(folder);
     const lines = draftBlocksText(first).split('\n');
@@ -142,23 +142,23 @@ describe('receive a proposed grouping', () => {
     assert.ok(referencesOf(reopened.root, 'Q1 · BC547').includes('R1'));
     assert.ok((await ungroupedLines(reopened)).includes('Power only (5)'));
   });
-  it("should draw \"Power only (3)\" on the \"Ungrouped\" block on the root level of pic_programmer, where C1, C3 and JP1 touch only power nets or ground · REQ-VUE-ysd7", async () => {
+  it("should draw \"Power only (3)\" on the \"To place\" block on the root level of pic_programmer, where C1, C3 and JP1 touch only power nets or ground · REQ-VUE-ysd7", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const lines = await ungroupedLines(board);
 
-    assert.deepEqual(referencesOf(board.proposal!, 'Ungrouped'), ['C1', 'C3', 'JP1']);
+    assert.deepEqual(referencesOf(board.proposal!, 'To place'), ['C1', 'C3', 'JP1']);
     assert.ok(lines.includes('Power only (3)'));
     assert.ok(lines.includes('Proposed'));
     assert.equal(lines.some((line) => /^\d+ components?$/.test(line)), false);
   });
-  it("should draw no \"Power only\" line when the \"Ungrouped\" block of pic_programmer holds only R14, which is on a signal · REQ-VUE-ysd7", async () => {
+  it("should draw no \"Power only\" line when the \"To place\" block of pic_programmer holds only R14, which is on a signal · REQ-VUE-ysd7", async () => {
     const others = (await openProject(fixture('pic_programmer'))).proposal!.blocks.flatMap((block) => block.components).map((component) => component.reference).filter((reference) => reference !== 'R14');
     const board = await openProject(fixture('pic_programmer'), undefined, `block "Rest"\n  ${others.join(' ')}\n`);
 
     const lines = await ungroupedLines(board);
 
-    assert.deepEqual(referencesOf(board.proposal!, 'Ungrouped'), ['R14']);
+    assert.deepEqual(referencesOf(board.proposal!, 'To place'), ['R14']);
     assert.deepEqual(lines.filter((line) => line.startsWith('Power only')), []);
   });
   it("should keep the three units of U1 in the same block when the tool proposes a grouping by connections for ecc83, whose U1 has three units on the single sheet · REQ-VUE-296e", async () => {
@@ -219,30 +219,30 @@ describe('receive a proposed grouping', () => {
     assert.deepEqual(shownNames.filter((name) => name !== 'CLK'), []);
     assert.ok(board.root.blocks.every((block) => !block.name.includes('CLK')));
   });
-  it('should put U101 alone in the proposed block "U101 · 78L05", out of "Ungrouped", on the root level of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b', async () => {
+  it('should put U101 alone in the proposed block "U101 · 78L05", out of "To place", on the root level of complex_hierarchy, where U101 has a pin marked as a power output · REQ-VUE-296b', async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
     const shown = (await viewOf(board)).levels.find((level) => level.path.at(-1) === 'complex_hierarchy')?.blocks.map((block) => block.name) ?? [];
 
     assert.ok(shown.includes('U101 · 78L05'));
     assert.deepEqual(referencesOf(board.proposal!, 'U101 · 78L05'), ['U101']);
-    assert.ok(!referencesOf(board.proposal!, 'Ungrouped').includes('U101'));
+    assert.ok(!referencesOf(board.proposal!, 'To place').includes('U101'));
   });
-  it('should draw "Power only (5)" on "Ungrouped", which holds C101, C102, C103, C104 and P101, on the root level of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7', async () => {
+  it('should draw "Power only (5)" on "To place", which holds C101, C102, C103, C104 and P101, on the root level of complex_hierarchy, whose regulator U101 has its own block · REQ-VUE-ysd7', async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
     const lines = await ungroupedLines(board);
 
-    assert.deepEqual([...referencesOf(board.proposal!, 'Ungrouped')].sort(), ['C101', 'C102', 'C103', 'C104', 'P101']);
+    assert.deepEqual([...referencesOf(board.proposal!, 'To place')].sort(), ['C101', 'C102', 'C103', 'C104', 'P101']);
     assert.ok(lines.includes('Power only (5)'));
   });
 
-  it('should show the proposed blocks D101 · 1N4007, U101 · 78L05, U102 · ICL7660 and "Ungrouped" next to ampli_ht_vertical and ampli_ht_horizontal on the root level when complex_hierarchy is opened with no blocks text · REQ-VUE-ke63', async () => {
+  it('should show the proposed blocks D101 · 1N4007, U101 · 78L05, U102 · ICL7660 and "To place" next to ampli_ht_vertical and ampli_ht_horizontal on the root level when complex_hierarchy is opened with no blocks text · REQ-VUE-ke63', async () => {
     const board = await openProject(fixture('complex_hierarchy'));
 
     const shown = (await viewOf(board)).levels.find((level) => level.path.length === 1)?.blocks.map((block) => block.name);
 
-    assert.deepEqual(shown, ['ampli_ht_vertical', 'ampli_ht_horizontal', 'D101 · 1N4007', 'U102 · ICL7660', 'U101 · 78L05', 'Ungrouped']);
-    assert.deepEqual(board.root.blocks.filter((block) => block.isProposed).map((block) => block.name), ['D101 · 1N4007', 'U102 · ICL7660', 'U101 · 78L05', 'Ungrouped']);
+    assert.deepEqual(shown, ['ampli_ht_vertical', 'ampli_ht_horizontal', 'D101 · 1N4007', 'U102 · ICL7660', 'U101 · 78L05', 'To place']);
+    assert.deepEqual(board.root.blocks.filter((block) => block.isProposed).map((block) => block.name), ['D101 · 1N4007', 'U102 · ICL7660', 'U101 · 78L05', 'To place']);
   });
 });

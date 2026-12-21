@@ -73,10 +73,10 @@ describe('T16 · compare title blocks and quiet tool-made blocks', () => {
     assert.deepEqual(linesOf(board, 'Different title block'), ['Different title block: Sensor has date 01/03/2026 (root sheet: 2026-03-01)']);
   });
 
-  it('should not flag "Ungrouped" "No power" when it holds only F1 and J2, wired to signals · REQ-VUE-hyrv', async () => {
+  it('should not flag "To place" "No power" when it holds only F1 and J2, wired to signals · REQ-VUE-hyrv', async () => {
     const board = await openFuseBoard('block "Logic"\n  U1 R1\n');
 
-    assert.equal(noPowerOf(board, 'Ungrouped'), 0);
+    assert.equal(noPowerOf(board, 'To place'), 0);
   });
 
   it('should still flag "No power" on the block Fuse of the engineer when it holds only F1 and J2, wired to signals · REQ-VUE-hyrv', async () => {

@@ -255,21 +255,21 @@ describe('see the links between blocks', () => {
 });
 
 describe('see which block supplies the others', () => {
-  it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373, D9 · GREEN-LED and Ungrouped on the root level of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
+  it("should draw one rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373 and D9 · GREEN-LED, never To place, on the root level of pic_programmer, which has no blocks text, and the output pin of U3 is marked as a power output · REQ-VUE-q88z", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const rails = await railsAt(board, 'pic_programmer', 'VCC');
 
     assert.equal(rails.length, 1);
     assert.deepEqual(rails[0]?.sources, ['U3 · 7805']);
-    assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['D9 · GREEN-LED', 'U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
+    assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['D9 · GREEN-LED', 'U2 · 74HC125', 'U4 · LT1373']);
   });
-  it("should draw no rail for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and Ungrouped on the root level of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
+  it("should draw no rail for VPP and keep it in the power nets of U2 · 74HC125, U4 · LT1373 and To place on the root level of pic_programmer, whose converter U4 does not mark its output pin as a power output · REQ-VUE-kr0n", async () => {
     const board = await openProject(fixture('pic_programmer'));
 
     const receivingVpp = board.root.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name);
 
     assert.deepEqual(await railsAt(board, 'pic_programmer', 'VPP'), []);
-    assert.deepEqual(receivingVpp.sort(), ['U2 · 74HC125', 'U4 · LT1373', 'Ungrouped']);
+    assert.deepEqual(receivingVpp.sort(), ['U2 · 74HC125', 'U4 · LT1373', 'To place']);
   });
 });

@@ -83,13 +83,13 @@ describe('correct the blocks in the text', () => {
     assert.ok(referencesIn(board.proposal?.blocks, 'U4 · LT1373').includes('R14'));
     assert.deepEqual(referencesIn(board.proposal?.blocks, 'D9 · GREEN-LED'), ['D9']);
   });
-  it("should show R22 in \"Ungrouped\" and not add it to the text when the author added R22 to pic_programmer, the text does not name it and the project is reopened · REQ-VUE-w3a8", async () => {
+  it("should show R22 in \"To place\" and not add it to the text when the author added R22 to pic_programmer, the text does not name it and the project is reopened · REQ-VUE-w3a8", async () => {
     const { folder, text } = await correctedPicProgrammer((draft) => moveInText(draft, 'R14', 'block "U4 · LT1373" proposed'));
     await addCopyOf(folder, SHEET, 'R14', 'R22');
 
     const board = await startProject(folder);
 
-    assert.ok(referencesIn(board.proposal?.blocks, 'Ungrouped').includes('R22'));
+    assert.ok(referencesIn(board.proposal?.blocks, 'To place').includes('R22'));
     assert.equal(await readFile(blocksFile(folder), 'utf8'), text);
     assert.doesNotMatch(text, /\bR22\b/);
   });

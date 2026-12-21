@@ -83,7 +83,7 @@ describe('T13 · keep a renumbered component in its block', () => {
     assert.deepEqual([saved.textWarnings, reopened.textWarnings], Array(2).fill(['Renumbered in the schematic: R14 is now R23, on "Power"']));
   });
 
-  it('should keep R23 in Power and show the new R14 in "Ungrouped", marked "New", when the author renumbered R14 to R23 and added another R14 · REQ-VUE-8g3w', async () => {
+  it('should keep R23 in Power and show the new R14 in "To place", marked "New", when the author renumbered R14 to R23 and added another R14 · REQ-VUE-8g3w', async () => {
     const folder = await savedWith(await copyFixture('pic_programmer'), 'block "Power"\n  R14 D9\n');
     await renumber(folder, SHEET, { R14: 'R23' });
     await addCopyOf(folder, SHEET, 'R23', 'R14');
@@ -91,7 +91,7 @@ describe('T13 · keep a renumbered component in its block', () => {
     const board = await startProject(folder);
 
     assert.deepEqual(referencesOf(board, 'Power'), ['D9', 'R23']);
-    assert.ok(referencesOf(board, 'Ungrouped')?.includes('R14'));
+    assert.ok(referencesOf(board, 'To place')?.includes('R14'));
     assert.deepEqual(newComponents(board), ['R14']);
   });
 });

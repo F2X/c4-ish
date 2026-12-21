@@ -5,7 +5,7 @@ import { copyFixture } from '../support/kicad-edit.ts';
 import { railsAt } from '../support/placed-rails.ts';
 
 describe('T22 · read the supplies as rails', () => {
-  it('should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660 and "Ungrouped", and no ground, on the root level of complex_hierarchy · REQ-VUE-q88z', async () => {
+  it('should draw one rail VCC from U101 · 78L05 reaching U102 · ICL7660 only, never "To place", and no ground, on the root level of complex_hierarchy · REQ-VUE-q88z', async () => {
     const board = await startProject(await copyFixture('complex_hierarchy'));
 
     const rails = await railsAt(board, 'complex_hierarchy', 'VCC');
@@ -13,7 +13,7 @@ describe('T22 · read the supplies as rails', () => {
     assert.equal(rails.length, 1);
     assert.equal(rails[0]?.text, 'VCC · power');
     assert.deepEqual(rails[0]?.sources, ['U101 · 78L05']);
-    assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['U102 · ICL7660', 'Ungrouped']);
+    assert.deepEqual([...(rails[0]?.receivers ?? [])].sort(), ['U102 · ICL7660']);
     assert.deepEqual(await railsAt(board, 'complex_hierarchy', 'GND'), []);
   });
 });

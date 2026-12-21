@@ -20,16 +20,26 @@ describe('T32 · read finished boxes', () => {
     assert.equal(role, `${LONG_ROLE.slice(0, 80).trimEnd()}…`);
   });
 
-  it('should keep the whole role of U101 · 78L05, read by the details of the block, when it is longer than 80 characters · REQ-VUE-vfpj', async () => {
-    const board = await editedBoard('complex_hierarchy', under(REGULATOR, `role ${LONG_ROLE}`));
+  it('should show the whole role of U101 · 78L05 in the details of the block when the box cuts it after 80 characters · REQ-VUE-vfpj', async () => {
+    const levels = await placedLevels(await editedBoard('complex_hierarchy', under(REGULATOR, `role ${LONG_ROLE}`)));
 
-    assert.equal(board.root.blocks.find((block) => block.name === 'U101 · 78L05')?.role, LONG_ROLE);
+    const details = levels.flatMap((level) => level.blocks).find((candidate) => candidate.name === 'U101 · 78L05')?.details ?? [];
+
+    assert.deepEqual(details.filter((line) => line.kind === 'role').map((line) => line.text), [`Role: ${LONG_ROLE}`]);
   });
 
-  it('should show "C101, C102, C103 +2" on the small line of "Ungrouped" on the root level of complex_hierarchy · REQ-VUE-51ef', async () => {
+  it('should show no role in the details of U101 · 78L05 when its box shows the role "Makes VCC" whole · REQ-VUE-vfpj', async () => {
+    const levels = await placedLevels(await editedBoard('complex_hierarchy', under(REGULATOR, 'role Makes VCC')));
+
+    const details = levels.flatMap((level) => level.blocks).find((candidate) => candidate.name === 'U101 · 78L05')?.details ?? [];
+
+    assert.deepEqual(details.filter((line) => line.kind === 'role'), []);
+  });
+
+  it('should show "C101, C102, C103 +2" on the small line of "To place" on the root level of complex_hierarchy · REQ-VUE-51ef', async () => {
     const levels = await placedLevels(await editedBoard('complex_hierarchy', (text) => `${text}\n`));
 
-    assert.ok(boxOf(levels, 'Ungrouped', 'complex_hierarchy').includes('C101, C102, C103 +2'));
+    assert.ok(boxOf(levels, 'To place', 'complex_hierarchy').includes('C101, C102, C103 +2'));
   });
 
   it('should show "No component" in the box "5 V regulator" when its only component U101 is removed from a copy of complex_hierarchy · REQ-VUE-51ef', async () => {
@@ -45,9 +55,9 @@ describe('T32 · read finished boxes', () => {
     assert.ok(boxOf(levels, '5 V regulator').includes('No component'));
   });
 
-  it('should not show "Role not written" in the box of "Ungrouped" in complex_hierarchy · REQ-VUE-e3nk', async () => {
+  it('should not show "Role not written" in the box of "To place" in complex_hierarchy · REQ-VUE-e3nk', async () => {
     const levels = await placedLevels(await editedBoard('complex_hierarchy', (text) => `${text}\n`));
 
-    assert.ok(!boxOf(levels, 'Ungrouped', 'complex_hierarchy').includes('ℹ️ Role not written'));
+    assert.ok(!boxOf(levels, 'To place', 'complex_hierarchy').includes('ℹ️ Role not written'));
   });
 });

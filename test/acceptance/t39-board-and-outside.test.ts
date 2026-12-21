@@ -37,7 +37,7 @@ const DIODE_BLOCK = 'block "D101 · 1N4007" proposed';
 const prototype = (text = TEXT_P) => editedBoard('complex_hierarchy', () => text);
 
 describe('see the board and its outside', () => {
-  it('should open on the first level "The board and its outside" with one board box carrying the title "Complex hierarchy: demo", its purpose and 68 components, and selecting it open the blocks level listing ampli_ht_vertical, ampli_ht_horizontal, Entrée 12 V, Régulateur 5 V, Alimentation négative and Entrée haute tension, when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-0kdr', async () => {
+  it('should open on the first level "The board and its outside" with one board box carrying the title "Complex hierarchy: demo" and 68 components, its purpose shown only under the title of the page, and selecting it open the blocks level listing ampli_ht_vertical, ampli_ht_horizontal, Entrée 12 V, Régulateur 5 V, Alimentation négative and Entrée haute tension, when complex_hierarchy is opened with the blocks text of the prototype · REQ-VUE-0kdr', async () => {
     const board = await prototype(`purpose ${PURPOSE}\n${TEXT_P}`);
 
     const levels = (await viewOf(board)).levels;
@@ -46,7 +46,7 @@ describe('see the board and its outside', () => {
     assert.equal(first.title, 'The board and its outside');
     assert.deepEqual(first.path, []);
     assert.deepEqual(first.blocks.map((block) => block.name), ['Complex hierarchy: demo']);
-    assert.deepEqual(first.blocks[0]!.lines.map((line) => line.text), [PURPOSE, '68 components']);
+    assert.deepEqual(first.blocks[0]!.lines.map((line) => line.text), ['68 components']);
     const opened = levels.find((level) => level.path.join() === board.root.path.join());
     assert.deepEqual(opened?.blocks.map((block) => block.name), ['ampli_ht_vertical', 'ampli_ht_horizontal', 'Entrée 12 V', 'Régulateur 5 V', 'Alimentation négative', 'Entrée haute tension']);
   });

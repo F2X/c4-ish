@@ -13,10 +13,10 @@ async function exchangesAt(name: string, levelName: string) {
 }
 
 describe('T26 · read the exchanges of a level', () => {
-  it('should list under the root diagram of complex_hierarchy one row for the rail -VAA from U102 · ICL7660 to both amplifiers and Ungrouped · REQ-VUE-wxd9', async () => {
+  it('should list under the root diagram of complex_hierarchy one row for the rail -VAA from U102 · ICL7660 to both amplifiers, never to "To place" · REQ-VUE-wxd9', async () => {
     const rows = await exchangesAt('complex_hierarchy', 'complex_hierarchy');
 
-    assert.deepEqual(rows.filter((row) => row.exchanged === '-VAA · power'), [{ between: 'U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal, Ungrouped', exchanged: '-VAA · power', kind: 'power', origin: 'Source: ■ read (power output pin of U102) · Receivers: ■ read' }]);
+    assert.deepEqual(rows.filter((row) => row.exchanged === '-VAA · power'), [{ between: 'U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal', exchanged: '-VAA · power', kind: 'power', origin: 'Source: ■ read (power output pin of U102) · Receivers: ■ read' }]);
   });
 
   it('should list on the root level of pic_programmer the link of U2 · 74HC125 and J1 · DB9-FEMAL with its signals, then the rail VCC from U3 · 7805 · REQ-VUE-wxd9', async () => {

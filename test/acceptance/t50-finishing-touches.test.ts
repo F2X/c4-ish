@@ -56,12 +56,12 @@ describe('finishing touches', () => {
     assert.deepEqual(await snapshot(folder), before);
     const reopened = await split();
     const inner = (await viewOf(reopened)).levels.find((level) => level.path.at(-1) === 'ampli_ht_vertical');
-    assert.deepEqual(inner?.blocks.map((block) => block.name).sort(), ['Low-pass filter', 'Ungrouped']);
+    assert.deepEqual(inner?.blocks.map((block) => block.name).sort(), ['Low-pass filter', 'To place']);
     assert.ok(inner?.withOrigin?.blocks.every((block) => block.lines.at(-1)?.kind === 'origin'));
   });
 
-  it('should break the label of `Vpil_0_3,3V`, `PIEZO_IN` and the pins of 1 unnamed signal between signals, never inside `Vpil_0_3,3V` or a group of pins, when it is longer than the link of "Low-pass filter" and "Ungrouped" in ampli_ht_vertical · REQ-VUE-a9xa', async () => {
-    const link = await linkAt(await split(), 'ampli_ht_vertical', 'Low-pass filter', 'Ungrouped');
+  it('should break the label of `Vpil_0_3,3V`, `PIEZO_IN` and the pins of 1 unnamed signal between signals, never inside `Vpil_0_3,3V` or a group of pins, when it is longer than the link of "Low-pass filter" and "To place" in ampli_ht_vertical · REQ-VUE-a9xa', async () => {
+    const link = await linkAt(await split(), 'ampli_ht_vertical', 'Low-pass filter', 'To place');
 
     const [first, last] = [link.points[0]!, link.points.at(-1)!];
     const linkLength = Math.hypot(last[0] - first[0], last[1] - first[1]);

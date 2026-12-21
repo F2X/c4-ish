@@ -22,7 +22,7 @@ describe('read what each connector carries', () => {
     assert.deepEqual(box.category, { name: 'interface', origin: 'written' });
     assert.deepEqual(box.lines.find((line) => line.kind === 'category'), { text: 'Interface', kind: 'category', pictogram: 'plug' });
     assert.equal(box.shape.corners, 'rounded');
-    assert.equal(levels.flatMap((level) => level.blocks).find((block) => block.name === 'Ungrouped' && block.category?.name === 'interface'), undefined);
+    assert.equal(levels.flatMap((level) => level.blocks).find((block) => block.name === 'To place' && block.category?.name === 'interface'), undefined);
   });
 
   it('should draw four outside boxes, P1 reading "P1.2 – R4.1 – U1.2", P2 "C2.1 – P2.1 – R3.1", P3 "C1.1 – P3.1 – U1.6" and P4 "P4.1 – U1.9, P4.2 – U1.4 – U1.5", with no limit on their number, when `connector P1 in` to `connector P4 in` are written in ecc83-pp · REQ-VUE-ebeg', async () => {

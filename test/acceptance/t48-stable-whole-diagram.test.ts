@@ -50,9 +50,9 @@ describe('keep a stable and whole diagram', () => {
       const comesIn = (await columnsOf(board))['What comes in']!.sentences.filter((sentence) => sentence.includes('onnector'));
 
       assert.ok(strictlyIncreasing(below.map((box) => box.x)), 'the boxes below the frame are not from left to right P201, P202, P301, P302');
-      assert.ok(comesIn[1]!.endsWith('P101.'), comesIn[1]);
-      assert.ok(comesIn[2]!.endsWith('P102.'), comesIn[2]);
-      assert.equal(comesIn[3], 'Connectors P201 and P301 come in.');
+      assert.ok(comesIn[0]!.endsWith('P101.'), comesIn[0]);
+      assert.ok(comesIn[1]!.endsWith('P102.'), comesIn[1]);
+      assert.equal(comesIn[2], 'Connectors P201 and P301 come in.');
     }
   });
 

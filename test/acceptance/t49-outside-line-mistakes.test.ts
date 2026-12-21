@@ -7,7 +7,7 @@ import { editedBoard } from '../support/placed-boxes.ts';
 import { boardLevelOf } from '../support/placed-outside.ts';
 
 const DIODE_BLOCK = 'block "D101 · 1N4007" proposed';
-const UNGROUPED = 'block "Ungrouped" proposed';
+const UNGROUPED = 'block "To place" proposed';
 const ECC83_BLOCK = 'block "U1 · ECC83" proposed';
 
 async function written(fixture: string, header: string, ...lines: string[]): Promise<{ board: Board; text: string }> {

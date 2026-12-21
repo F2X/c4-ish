@@ -47,7 +47,7 @@ describe('T56 · links clear of the blocks', () => {
     assert.deepEqual(linesUnderBlocks(level), []);
   });
 
-  it('should cover no link label by a block, "DATA-RB7, CLOCK-RB6, VPP-MCLR" clear of U4 · LT1373 and Ungrouped, when pic_programmer is opened with no blocks text · REQ-VUE-4mqp', async () => {
+  it('should cover no link label by a block, "DATA-RB7, CLOCK-RB6, VPP-MCLR" clear of U4 · LT1373 and To place, when pic_programmer is opened with no blocks text · REQ-VUE-4mqp', async () => {
     const level = await rawLevel();
 
     assert.deepEqual(labelsUnderBlocks(level), []);

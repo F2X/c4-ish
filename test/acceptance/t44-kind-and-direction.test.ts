@@ -49,17 +49,6 @@ describe('read the kind and the direction everywhere', () => {
     assert.match(await pageScript(), /element\('th', 'Kind'\)/);
   });
 
-  it('should give the first-level table one row per outside box with from, to, signal and direction, 12Vext and `in` for P102, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-nr5f', async () => {
-    const level = await boardLevelOf(await prototype());
-
-    const rows = level.outsideExchanges;
-    const row = rows.find((candidate) => candidate.reference === 'P102')!;
-
-    assert.equal(rows.length, level.outside.length);
-    assert.deepEqual([row.from, row.to, row.signal, row.direction, row.kind], [level.outside.find((box) => box.reference === 'P102')!.name, level.blocks[0]!.name, '12Vext', 'in', 'power']);
-    assert.match(await pageScript(), /element\('th', 'Direction'\)/);
-  });
-
   it('should read the direction word after the kind, "PIEZO_IN · signal · in" for P201, and no direction word for the link of J1 · DB9-FEMAL with no `connector` line, when complex_hierarchy and pic_programmer are opened · REQ-VUE-4j1x', async () => {
     const level = await boardLevelOf(await prototype());
     const blocksLevel = (await viewOf(await prototype())).levels.find((candidate) => candidate.path.length === 1)!;

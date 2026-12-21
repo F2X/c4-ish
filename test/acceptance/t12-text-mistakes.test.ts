@@ -24,11 +24,11 @@ describe('T12 · be told about mistakes in the blocks text', () => {
     assert.deepEqual(board.textWarnings, ['Unreadable line 3: "Proposd" after block "Power" is not "proposed", ignored']);
   });
 
-  it('should put the components of a block without a name in "Ungrouped" and warn "Unreadable line" with the line numbers when ecc83-pp is reopened · REQ-VUE-cjbn', async () => {
+  it('should put the components of a block without a name in "To place" and warn "Unreadable line" with the line numbers when ecc83-pp is reopened · REQ-VUE-cjbn', async () => {
     const board = await openAmpliThen('block');
 
     assert.deepEqual(referencesOf(board, 'Ampli'), ['C1', 'U1']);
-    assert.deepEqual([...holdersOf(board, 'C2'), ...holdersOf(board, 'R1')], ['Ungrouped', 'Ungrouped']);
+    assert.deepEqual([...holdersOf(board, 'C2'), ...holdersOf(board, 'R1')], ['To place', 'To place']);
     assert.deepEqual(board.textWarnings, ['Unreadable line 3: block, ignored', 'Unreadable line 4: C2 R1, ignored']);
   });
 
@@ -59,11 +59,11 @@ describe('T12 · be told about mistakes in the blocks text', () => {
     assert.deepEqual(board.textWarnings, ['In two blocks: C1 on "Ampli" and "Power", shown in "Ampli"']);
   });
 
-  it('should put the components below in "Ungrouped" and warn "Unreadable line" when the word block is misspelt blok · REQ-VUE-cjbn', async () => {
+  it('should put the components below in "To place" and warn "Unreadable line" when the word block is misspelt blok · REQ-VUE-cjbn', async () => {
     const board = await openAmpliThen('blok "Power"');
 
     assert.deepEqual(referencesOf(board, 'Ampli'), ['C1', 'U1']);
-    assert.deepEqual([...holdersOf(board, 'C2'), ...holdersOf(board, 'R1')], ['Ungrouped', 'Ungrouped']);
+    assert.deepEqual([...holdersOf(board, 'C2'), ...holdersOf(board, 'R1')], ['To place', 'To place']);
     assert.deepEqual(board.textWarnings, ['Unreadable line 3: blok "Power", ignored', 'Unreadable line 4: C2 R1, ignored']);
   });
 
