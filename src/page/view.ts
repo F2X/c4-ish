@@ -380,12 +380,28 @@ function boardSelectionPanel(placed: PlacedLevel): HTMLElement | undefined {
   return link && box && signalsPanel(link.blocks, box.selection);
 }
 
+const BLOCKS_TEXT_GUIDE = 'https://f2x.github.io/c4-ish/reference/blocks-text/';
+
+function emptyNotice(notice: string): HTMLElement {
+  const paragraph = element('p', undefined, 'empty');
+  const parts = notice.split('`');
+  parts.forEach((part, index) => paragraph.append(index % 2 === 1 ? element('code', part) : part));
+  if (parts.length > 1) {
+    const guide = element('a', 'How to write it ›', 'guide');
+    guide.href = BLOCKS_TEXT_GUIDE;
+    guide.target = '_blank';
+    guide.rel = 'noopener';
+    paragraph.append('. ', guide);
+  }
+  return paragraph;
+}
+
 function columnsSection(placed: PlacedLevel): HTMLElement {
   const section = element('section', undefined, 'columns');
   for (const column of placed.columns) {
     const panel = element('div', undefined, 'panel');
     panel.append(element('h2', column.title));
-    if (column.rows.length === 0) panel.append(element('p', column.emptyNotice, 'empty'));
+    if (column.rows.length === 0) panel.append(emptyNotice(column.emptyNotice));
     else {
       const list = element('ul');
       for (const row of column.rows) list.append(element('li', row));
