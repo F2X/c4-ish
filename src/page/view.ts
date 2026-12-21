@@ -46,9 +46,23 @@ function levelAt(target: readonly string[]): Level | undefined {
   return level;
 }
 
+function levelInAddress(): readonly string[] {
+  let named: readonly string[];
+  try {
+    named = location.hash.slice(1).split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return [];
+  }
+  if (named.length > 0 && named[0] !== view.board.root.title) return [];
+  return levelAt(named) === undefined ? [] : named;
+}
+
+const addressOf = (target: readonly string[]) => (target.length === 0 ? location.pathname + location.search : `#${target.map(encodeURIComponent).join('/')}`);
+
 function go(target: readonly string[]): void {
   path = target;
   selected = undefined;
+  history.pushState(null, '', addressOf(target));
   render();
 }
 
@@ -656,8 +670,15 @@ function projectPicker(): HTMLElement {
 
 async function load(): Promise<void> {
   view = views && shownProject !== undefined ? views[shownProject]! : ((await (await fetch('/api/view')).json()) as View);
-  render();
 }
 
-if (!views) new EventSource('/api/events').addEventListener('changed', () => void load());
-void load();
+if (!views) new EventSource('/api/events').addEventListener('changed', () => void load().then(render));
+addEventListener('popstate', () => {
+  path = levelInAddress();
+  selected = undefined;
+  render();
+});
+void load().then(() => {
+  path = levelInAddress();
+  render();
+});
