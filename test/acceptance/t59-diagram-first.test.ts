@@ -56,4 +56,13 @@ describe('the diagram comes first', () => {
     assert.match(source, /addEventListener\('popstate'/);
     assert.match(source, /levelAt\(named\) === undefined \? \[\] : named/);
   });
+
+  it('should show a line to write as code and link to the page that explains the blocks text, when a column of the board and its outside has nothing written yet', async () => {
+    const source = await view();
+
+    assert.match(source, /notice\.split\('`'\)/);
+    assert.match(source, /element\('code', part\)/);
+    assert.match(source, /https:\/\/f2x\.github\.io\/c4-ish\/reference\/blocks-text\//);
+    assert.match(source, /How to write it \u203a/);
+  });
 });
