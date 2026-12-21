@@ -35,6 +35,9 @@
 body { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.45 system-ui, sans-serif; }
 [hidden] { display: none !important; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto 1fr; min-height: 100vh; }
+main.is-folded { grid-template-columns: minmax(0, 1fr); }
+.details-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.6rem; }
+.details-toggle[aria-expanded="true"] { background: var(--surface); font-weight: 600; }
 header { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
 h1 { font-size: 1.1rem; margin: 0; }
 h2 { font-size: 0.95rem; margin: 0 0 0.5rem; }

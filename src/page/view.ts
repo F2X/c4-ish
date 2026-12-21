@@ -22,6 +22,7 @@ let path: readonly string[] = [];
 let selected: string | undefined;
 let shownBlock: string | undefined;
 let showsOrigin = false;
+let showsDetails = false;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -117,6 +118,28 @@ function originSwitch(): HTMLElement {
   });
   label.append(box, ' Show origin');
   return label;
+}
+
+const DETAILS_ID = 'details-panel';
+
+function detailsToggle(): HTMLButtonElement {
+  const toggle = element('button', '☰ Details', 'details-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-controls', DETAILS_ID);
+  toggle.addEventListener('click', () => {
+    showsDetails = !showsDetails;
+    if (!showsDetails) selected = undefined;
+    render();
+    document.querySelector<HTMLElement>('.details-toggle')?.focus();
+  });
+  return toggle;
+}
+
+function foldDetails(main: HTMLElement, side: HTMLElement, toggle: HTMLButtonElement): void {
+  side.id = DETAILS_ID;
+  side.hidden = !showsDetails;
+  main.classList.toggle('is-folded', !showsDetails);
+  toggle.setAttribute('aria-expanded', String(showsDetails));
 }
 
 const drawnLevel = (placed: PlacedLevel) => (showsOrigin && placed.withOrigin ? placed.withOrigin : placed);
@@ -368,7 +391,8 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   header.append(element('h1', title));
   if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
   if (projectNames.length > 1) header.append(projectPicker());
-  header.append(originSwitch());
+  const toggle = detailsToggle();
+  header.append(originSwitch(), toggle);
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
@@ -378,8 +402,10 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const side = element('aside');
   const selection = placed && boardSelectionPanel(placed);
   if (selection) side.append(selection);
+  if (selection) showsDetails = true;
   side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
   main.append(side);
+  foldDetails(main, side, toggle);
   document.body.replaceChildren(main, sprite);
   document.title = `${title} · c4-ish`;
 }
@@ -560,7 +586,8 @@ function render(): void {
   header.append(element('h1', level.title), breadcrumb(level));
   if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
   if (projectNames.length > 1) header.append(projectPicker());
-  header.append(originSwitch());
+  const toggle = detailsToggle();
+  header.append(originSwitch(), toggle);
   if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));
@@ -578,9 +605,11 @@ function render(): void {
   const side = element('aside');
   const selection = selectionPanel(level, placed);
   if (selection) side.append(selection);
+  if (selection) showsDetails = true;
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   side.append(blockDetails(level, placed));
   main.append(side);
+  foldDetails(main, side, toggle);
   document.body.replaceChildren(main, sprite);
   document.title = `${level.title} · c4-ish`;
 }

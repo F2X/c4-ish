@@ -21,6 +21,7 @@ describe('the diagram comes first', () => {
     assert.doesNotMatch(source, /side\.append\(legend\)/);
     assert.match(source, /legend\.querySelector\('li'\)/);
   });
+
   it('should fold the side panel behind a "Details" button that says whether it is open, give its width to the diagram, and open it when a link is clicked, when a level is opened', async () => {
     const css = await stylesheet();
     const source = await view();
