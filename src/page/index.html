@@ -87,6 +87,7 @@ details + details { margin-top: 0.25rem; }
 .block.is-proposed rect { stroke-dasharray: 6 4; }
 .is-outside rect { fill: var(--surface); stroke: var(--block-border); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .board-frame rect { fill: var(--frame-fill); stroke: var(--block-border); stroke-width: 1.5; stroke-dasharray: 8 5; }
+.frame-pictogram { color: var(--muted); }
 .frame-title { fill: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-anchor: middle; }
 .is-outside.can-show { cursor: default; }
 .block.is-changed rect { stroke-width: 3; }
@@ -153,6 +154,7 @@ details + details { margin-top: 0.25rem; }
 <symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9.5 0.5 3 9h4l-1 6.5L13 7H9z" fill="currentColor"/></symbol>
 <symbol id="i-wave" viewBox="0 0 16 16"><path d="M0.5 8c2-7 4-7 5.5 0s3.5 7 5.5 0 3-5 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 <symbol id="i-triangle" viewBox="0 0 16 16"><path d="M2 1.5 14 8 2 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-board" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="3.6" cy="4.6" r="0.9" fill="currentColor"/><circle cx="12.4" cy="4.6" r="0.9" fill="currentColor"/><circle cx="3.6" cy="11.4" r="0.9" fill="currentColor"/><circle cx="12.4" cy="11.4" r="0.9" fill="currentColor"/><path d="M5.5 10.5H8l2-3M5.5 7.5h1.3l1.5-2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="6.9" r="1" fill="currentColor"/><circle cx="8.8" cy="5" r="1" fill="currentColor"/></symbol>
 <symbol id="i-plug" viewBox="0 0 16 16"><rect x="2" y="5" width="8" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6.5h4M10 9.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </defs></svg>
 <section class="panel legend" aria-label="Legend">
@@ -162,6 +164,7 @@ details + details { margin-top: 0.25rem; }
       <li data-legend="signal"><svg class="sample category-signal" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-wave"/></svg><span>Signal processing</span></li>
       <li data-legend="drive"><svg class="sample shape-very-thick category-drive" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="0"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-triangle"/></svg><span>Power stage</span></li>
       <li data-legend="interface"><svg class="sample category-interface" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect class="box" x="3" y="3" width="34" height="20" rx="8"/></svg><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-plug"/></svg><span>Interface</span></li>
+      <li data-legend="board"><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-board"></use></svg><span>The board</span></li>
       <li data-legend="port"><svg viewBox="0 0 16 16" width="16" height="16" class="pictogram" aria-hidden="true"><use href="#i-plug"></use></svg><span>Connector to the outside</span></li>
       <li data-legend="outside"><svg class="sample is-outside" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="3" stroke-dasharray="3 4"/></svg><span>Outside the board</span></li>
       <li data-legend="stroke-power"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-power" x1="3" y1="13" x2="37" y2="13"/></svg><span>power</span></li>

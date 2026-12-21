@@ -241,12 +241,16 @@ function outsideBox(box: PlacedOutside): SVGGElement {
   return group;
 }
 
+const FRAME_TITLE_CHARACTER = 7.6;
+
 function boardFrame(frame: PlacedFrame): SVGGElement {
   const group = svg('g', { class: 'board-frame' });
   group.append(svg('rect', { x: frame.x - frame.width / 2, y: frame.y - frame.height / 2, width: frame.width, height: frame.height, rx: 12 }));
   const title = svg('text', { x: frame.x, y: frame.y - frame.height / 2 + 20, class: 'frame-title' });
   title.textContent = frame.title;
-  group.append(title);
+  const icon = svg('svg', { x: frame.x - (frame.title.length * FRAME_TITLE_CHARACTER) / 2 - 18, y: frame.y - frame.height / 2 + 9, width: 13, height: 13, class: 'frame-pictogram', 'aria-hidden': 'true' });
+  icon.append(svg('use', { href: '#i-board' }));
+  group.append(icon, title);
   return group;
 }
 
@@ -370,6 +374,7 @@ function drawBoardLevel(shown: PlacedLevel): SVGSVGElement {
     const group = svg('g', { class: 'block can-open' });
     group.append(svg('rect', { x: box.x - box.width / 2, y: box.y - box.height / 2, width: box.width, height: box.height, rx: 8 }));
     boxText(group, box, `${box.name} ›`);
+    group.append(watermark('board', box.x + box.width / 2, box.y + box.height / 2));
     asButton(group, `Open the blocks of ${box.name}`, () => go(view.board.root.path));
     drawing.append(group);
   }

@@ -742,7 +742,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
   const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, fullWidth, height) : undefined;
-  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], exchangesCaption: `Exchanges (${exchanges.length})`, outsideExchangesCaption: 'Exchanges with the outside (0)', legend: legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies), ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, outsideExchanges: [], exchangesCaption: `Exchanges (${exchanges.length})`, outsideExchangesCaption: 'Exchanges with the outside (0)', legend: [...(frame ? ['board'] : []), ...legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies)], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 function frameOf(title: string, blocks: readonly PlacedBlock[], supplies: readonly PlacedSupply[], side: number, above: number, below: number, width: number, height: number): PlacedFrame {
@@ -842,7 +842,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
     sharedSignals: [],
     supplies: [],
     exchanges: [],
-    legend: legendOf([], outsides, links, []),
+    legend: ['board', ...legendOf([], outsides, links, [])],
     exchangesCaption: 'Exchanges (0)',
     outsideExchangesCaption: `Exchanges with the outside (${outsides.length})`,
     outsideExchanges: outsides.map(({ box, name }): OutsideExchange => ({ reference: box.reference, from: box.direction === 'out' ? title : name, to: box.direction === 'out' ? name : title, signal: signalNames(box), direction: box.direction, kind: kindOf(box), origin: outsideOriginLine(box) })),
