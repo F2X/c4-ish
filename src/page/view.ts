@@ -88,11 +88,18 @@ function arrowHead(): SVGDefsElement {
 
 const shapesTemplate = document.getElementById('c4-ish-shapes') as HTMLTemplateElement;
 
-function shapes(placed: PlacedLevel | undefined): { readonly sprite: Node; readonly legend: Node } {
+function shapes(placed: PlacedLevel | undefined): { readonly sprite: Node; readonly legend: Element } {
   const parts = shapesTemplate.content.cloneNode(true) as DocumentFragment;
   const legend = parts.querySelector('.legend')!;
   for (const entry of legend.querySelectorAll<HTMLElement>('li[data-legend]')) if (!placed?.legend.includes(entry.dataset['legend'] ?? '')) entry.remove();
   return { sprite: parts.querySelector('svg.sprite')!, legend };
+}
+
+function stage(canvas: HTMLElement, legend: Element): HTMLElement {
+  const wrapper = element('div', undefined, 'stage');
+  wrapper.append(canvas);
+  if (legend.querySelector('li')) wrapper.append(legend);
+  return wrapper;
 }
 
 const SHOW_ORIGIN_ID = 'show-origin';
@@ -366,13 +373,12 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
   if (placed && placed.outsideExchanges.length > 0) canvas.append(outsideExchangesTable(placed));
-  main.append(canvas);
+  const { sprite, legend } = shapes(placed);
+  main.append(stage(canvas, legend));
   const side = element('aside');
   const selection = placed && boardSelectionPanel(placed);
   if (selection) side.append(selection);
   side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
-  const { sprite, legend } = shapes(placed);
-  side.append(legend);
   main.append(side);
   document.body.replaceChildren(main, sprite);
   document.title = `${title} · c4-ish`;
@@ -567,14 +573,13 @@ function render(): void {
   if (level.notice) canvas.append(element('p', level.notice, 'notice'));
   if (placed && placed.exchanges.length > 0) canvas.append(exchangesTable(placed));
   else if (placed?.exchangesNotice) canvas.append(element('p', placed.exchangesNotice, 'notice'));
-  main.append(canvas);
+  const { sprite, legend } = shapes(placed);
+  main.append(stage(canvas, legend));
   const side = element('aside');
   const selection = selectionPanel(level, placed);
   if (selection) side.append(selection);
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   side.append(blockDetails(level, placed));
-  const { sprite, legend } = shapes(placed);
-  side.append(legend);
   main.append(side);
   document.body.replaceChildren(main, sprite);
   document.title = `${level.title} · c4-ish`;

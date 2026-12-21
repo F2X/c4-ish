@@ -75,6 +75,10 @@ details + details { margin-top: 0.25rem; }
 .legend .stroke-line { stroke: var(--line); fill: none; }
 .legend .stroke-power { stroke: var(--power); stroke-width: 4; }
 .legend .stroke-signal { stroke: var(--signal); stroke-width: 1.5; }
+.stage { min-width: 0; display: flex; flex-direction: column; }
+.stage .legend { position: sticky; bottom: 1rem; margin-left: auto; margin-right: 1rem; margin-bottom: 1rem; width: fit-content; max-width: calc(100% - 2rem); display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 4px 14px var(--shadow); z-index: 1; }
+.stage .legend h2 { margin: 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.stage .legend ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
 .block.is-proposed rect { stroke-dasharray: 6 4; }
 .is-outside rect { fill: var(--surface); stroke: var(--block-border); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .board-frame rect { fill: var(--frame-fill); stroke: var(--block-border); stroke-width: 1.5; stroke-dasharray: 8 5; }
