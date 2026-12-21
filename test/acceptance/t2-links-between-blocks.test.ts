@@ -270,6 +270,6 @@ describe('see which block supplies the others', () => {
     const receivingVpp = board.root.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name);
 
     assert.deepEqual(await railsAt(board, 'pic_programmer', 'VPP'), []);
-    assert.deepEqual(receivingVpp.sort(), ['U2 · 74HC125', 'U4 · LT1373', 'To place']);
+    assert.deepEqual(receivingVpp.sort(), ['To place', 'U2 · 74HC125', 'U4 · LT1373']);
   });
 });

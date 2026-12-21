@@ -104,7 +104,7 @@
         ]
       },
       {
-        "name": "Ungrouped",
+        "name": "To place",
         "components": [
           "C104",
           "C102",
@@ -118,8 +118,8 @@
     "links": [],
     "sharedSignals": [],
     "rails": [
-      "VCC: U101 · 78L05 → U102 · ICL7660, Ungrouped",
-      "-VAA: U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal, Ungrouped"
+      "VCC: U101 · 78L05 → U102 · ICL7660",
+      "-VAA: U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal"
     ]
   },
   {

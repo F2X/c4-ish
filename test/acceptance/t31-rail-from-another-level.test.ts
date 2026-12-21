@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { openBlock } from '../../src/language/board.ts';
 import { editedBoard, placedLevels } from '../support/placed-boxes.ts';
 
-const LOW_PASS = 'block "Low-pass filter"\n  R201 R202 R203 C201 C202 C203\n';
+const LOW_PASS = 'block "Low-pass filter"\n  R201 R202 R203 C201 C202 C203\nblock "Amplifier"\n  U201\n';
 
 describe('T31 · see a rail that comes from another level', () => {
   it('should draw inside the split ampli_ht_vertical the rail "-VAA · power · from U102 · ICL7660", entering from the edge and reaching each block that receives -VAA · REQ-VUE-y1bm', async () => {

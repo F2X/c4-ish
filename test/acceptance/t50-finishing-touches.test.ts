@@ -36,7 +36,7 @@ describe('finishing touches', () => {
     assert.equal(along.length, 2);
     for (const point of along.flatMap((line) => [...line.points, ...(line.end ? [line.end] : [])])) assert.equal(point[1], regulator!.y);
     assert.ok(vcc!.x > regulator!.x + regulator!.width / 2 && vcc!.x < inverter!.x - inverter!.width / 2);
-    assert.equal(level.supplies.find((rail) => rail.net === '-VAA')!.lines.length, 4);
+    assert.equal(level.supplies.find((rail) => rail.net === '-VAA')!.lines.length, 3);
   });
 
   it('should keep "Show origin" on when she opens "Low-pass filter" in ampli_ht_vertical and goes back up, turn it off when the page is reopened and leave the project folder byte-identical, when the sheet is split with R201 R202 R203 C201 C202 C203 in complex_hierarchy · REQ-VUE-96td', async () => {

@@ -33,6 +33,9 @@ export interface BlocksText {
   readonly warnings: readonly string[];
 }
 
+export const TO_PLACE = 'To place';
+const FORMER_NAMES: Readonly<Record<string, string>> = { Ungrouped: TO_PLACE };
+
 const BLOCK_LINE = /^block\s+"([^"]+)"\s*(.*)$/;
 const SUPPLIES_LINE = /^supplies\s+(.+)$/;
 const ROLE_LINE = /^role\s+(.+)$/;
@@ -80,7 +83,7 @@ export function readBlocksText(text: string): BlocksText {
       const mark = match[2]!;
       const isProposed = mark.toLowerCase() === 'proposed';
       if (mark !== '' && !isProposed) unreadable(`"${mark}" after block "${match[1]}" is not "proposed", ignored`);
-      blocks.push((current = { name: match[1]!, isProposed, references: [], supplies: [], connectors: [], outsides: [] }));
+      blocks.push((current = { name: FORMER_NAMES[match[1]!] ?? match[1]!, isProposed, references: [], supplies: [], connectors: [], outsides: [] }));
     } else if (current && role !== undefined) current.role = current.role === undefined ? role : `${current.role} ${role}`;
     else if (current && category !== undefined && !CATEGORY_WORDS.includes(category)) warnings.push(`Unknown category "${category}" on line ${index + 1}, ignored (allowed: ${CATEGORY_WORDS.join(', ')})`);
     else if (current && category !== undefined && current.category !== undefined) warnings.push(`Second category on line ${index + 1} for "${current.name}", ignored`);

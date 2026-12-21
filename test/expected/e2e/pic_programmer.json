@@ -105,7 +105,7 @@
         ]
       },
       {
-        "name": "Ungrouped",
+        "name": "To place",
         "components": [
           "C1",
           "C3",
@@ -120,7 +120,7 @@
     ],
     "sharedSignals": [],
     "rails": [
-      "VCC: U3 · 7805 → U2 · 74HC125, D9 · GREEN-LED, U4 · LT1373, Ungrouped"
+      "VCC: U3 · 7805 → U2 · 74HC125, D9 · GREEN-LED, U4 · LT1373"
     ]
   },
   {

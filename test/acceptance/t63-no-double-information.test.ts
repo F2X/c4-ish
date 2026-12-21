@@ -26,7 +26,7 @@ describe('show each information once', () => {
     const amplifier = blockOf(levels, 'ampli_ht_vertical');
 
     assert.ok(amplifier.lines.some((line) => line.text.startsWith('♻️ Shared file')));
-    assert.ok(!amplifier.details.some((line) => line.kind === 'shared-file' || line.kind === 'note' || line.kind === 'flag'));
+    assert.ok(!amplifier.details.some((line) => ['shared-file', 'note', 'flag'].includes(String(line.kind))));
   });
 
   it('should give no origin on any line of the details of U101 · 78L05 when "Show origin" is off in complex_hierarchy · REQ-VUE-391a', async () => {

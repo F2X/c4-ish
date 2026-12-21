@@ -59,10 +59,9 @@ describe('T55 · only the marks that say something', () => {
     assert.equal(texts.filter((text) => text.includes('ampli_ht.kicad_sch')).length, 1);
   });
 
-  it('should title the folded tables "Exchanges with the outside (6)" on the board level and "Exchanges (4)" on the blocks level, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-n02v', async () => {
+  it('should title the folded table "Exchanges (4)" on the blocks level, when the blocks text of the prototype is written in complex_hierarchy · REQ-VUE-n02v', async () => {
     const levels = await prototypeLevels();
 
-    assert.equal(levels[0]!.outsideExchangesCaption, 'Exchanges with the outside (6)');
     assert.equal(levels.find((level) => level.frame !== undefined)!.exchangesCaption, 'Exchanges (4)');
   });
 });

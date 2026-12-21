@@ -426,7 +426,6 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
-  if (placed && placed.outsideExchanges.length > 0) canvas.append(outsideExchangesTable(placed));
   const { sprite, legend } = shapes(placed);
   main.append(stage(canvas, legend));
   const side = element('aside');
@@ -487,7 +486,7 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
   return panel;
 }
 
-const DETAIL_CLASSES: Readonly<Record<string, string | undefined>> = { power: 'power', flag: 'flag', note: 'note' };
+const DETAIL_CLASSES: Readonly<Record<string, string | undefined>> = { power: 'power' };
 
 const POPOVER_ID = 'block-popover';
 const POPOVER_GAP = 10;
@@ -510,7 +509,7 @@ function showBlockPopover(anchor: Element, title: string, lines: PlacedBlock['de
   const list = element('ul');
   let members: HTMLElement | undefined;
   for (const line of lines) {
-    const item = element('li', `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
+    const item = element('li', line.origin === undefined ? line.text : `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
     if (line.kind === 'power-only-header') {
       members = element('ul');
       item.append(members);
@@ -616,23 +615,6 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
   return folded;
 }
 
-function outsideExchangesTable(placed: PlacedLevel): HTMLElement {
-  const folded = element('details', undefined, 'exchanges-fold');
-  folded.append(element('summary', placed.outsideExchangesCaption));
-  const table = element('table', undefined, 'exchanges');
-  const head = element('tr');
-  head.append(element('th', 'From'), element('th', 'To'), element('th', 'Signal'), element('th', 'Direction'), element('th', 'Kind'));
-  if (showsOrigin) head.append(element('th', 'Origin'));
-  table.append(head);
-  for (const row of placed.outsideExchanges) {
-    const line = element('tr');
-    line.append(element('td', row.from), element('td', row.to), element('td', row.signal), element('td', row.direction), element('td', row.kind));
-    if (showsOrigin) line.append(element('td', row.origin));
-    table.append(line);
-  }
-  folded.append(table);
-  return folded;
-}
 
 function render(): void {
   if (path.length === 0) return renderBoardLevel(view.levels.find((candidate) => candidate.path.length === 0));

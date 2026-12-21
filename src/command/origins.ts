@@ -1,4 +1,5 @@
-import { type Block, type Level, type OutsideBox, UNGROUPED } from '../language/board.ts';
+import { TO_PLACE } from '../language/blocks-text.ts';
+import { type Block, type Level, type OutsideBox } from '../language/board.ts';
 
 export type Origin = 'read' | 'written' | 'drafted';
 
@@ -11,7 +12,7 @@ export const originOf = (part: string, origin: Origin) => `${part}: ${WORDS[orig
 const lineOf = (parts: readonly (string | undefined)[]) => parts.filter((part) => part !== undefined).join(SEPARATOR);
 
 export function blockOriginLine(block: Block, level: Level): string {
-  const isDrafted = block.isProposed === true || block.name === UNGROUPED;
+  const isDrafted = block.isProposed === true || block.name === TO_PLACE;
   const name: Origin = isDrafted ? 'drafted' : block.isProposed === false ? 'written' : 'read';
   const isDeclaredSource = level.supplies.some((supply) => supply.isDeclared === true && supply.sources.includes(block.name));
   return lineOf([

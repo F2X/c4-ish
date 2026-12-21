@@ -1,4 +1,4 @@
-import { type Connector, type Explanations, readBlocksText } from './blocks-text.ts';
+import { type Connector, type Explanations, readBlocksText, TO_PLACE } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -158,8 +158,7 @@ function summaryOf(root: Level, isPowerMarked: boolean, hasUnnamedPowerFlag: boo
 }
 
 export const OUTSIDE_SUB_SHEETS = 'Outside sub-sheets';
-export const UNGROUPED = 'Ungrouped';
-const MADE_BY_THE_TOOL: readonly string[] = [OUTSIDE_SUB_SHEETS, UNGROUPED];
+const MADE_BY_THE_TOOL: readonly string[] = [OUTSIDE_SUB_SHEETS, TO_PLACE];
 
 interface Group {
   readonly name: string;
@@ -238,7 +237,7 @@ function powerNetsOf(components: readonly Component[], nets: readonly Net[]): st
 }
 
 const receiversOf = (net: string, blocks: readonly Block[], sources: readonly Block[]) =>
-  blocks.filter((block) => !sources.includes(block) && block.powerNets.includes(net)).map((block) => block.name);
+  blocks.filter((block) => !sources.includes(block) && block.name !== TO_PLACE && block.powerNets.includes(net)).map((block) => block.name);
 
 function signalOf(net: Net): Signal {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
@@ -332,9 +331,9 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
     return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }), ...categoryOf(block.category) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
-  const ungrouped = groups.find((group) => group.name === UNGROUPED);
+  const ungrouped = groups.find((group) => group.name === TO_PLACE);
   if (leftovers.length === 0) return groups;
-  if (!ungrouped) return [...groups, { name: UNGROUPED, isProposed: false, members: leftovers }];
+  if (!ungrouped) return [...groups, { name: TO_PLACE, isProposed: false, members: leftovers }];
   return groups.map((group) => (group === ungrouped ? { ...group, members: [...group.members, ...leftovers] } : group));
 }
 
@@ -583,7 +582,7 @@ class SheetReader {
       const references = this.#declared.filter((declared) => declared.net === net).map((declared) => declared.references);
       const sources = blocks.filter((block) => block.components.some((component) => references.some((declared) => declared.has(component.reference))));
       const receivers = receiversOf(net, blocks, sources);
-      if (receivers.length > 0) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true });
+      if (receivers.length > 0 || sources.length > 1) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true });
     }
     return supplies;
   }
@@ -751,12 +750,12 @@ class SheetReader {
         return { name: `${head!.reference} · ${head!.value}`, isProposed: true, members };
       }),
       ...offSignal.filter(isSource).map((source): Group => ({ name: `${source.reference} · ${source.value}`, isProposed: true, members: [source] })),
-      { name: UNGROUPED, isProposed: true, members: offSignal.filter((component) => !isSource(component)) },
+      { name: TO_PLACE, isProposed: true, members: offSignal.filter((component) => !isSource(component)) },
     ];
     const isSheetEdit = (block: DesignatedBlock) =>
       sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
     const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings, (reference) => this.#nonComponents.has(reference)) : drafted;
-    const draftedNames = new Set(drafted.filter((group) => group.name !== UNGROUPED).map((group) => group.name));
+    const draftedNames = new Set(drafted.filter((group) => group.name !== TO_PLACE).map((group) => group.name));
     this.#declareSupplies(groups);
     const changes = this.#changes();
     const touchedByNew = new Set<string>();
@@ -767,7 +766,7 @@ class SheetReader {
     }
     const removed = new Set((changes?.removed ?? []).map((component) => component.reference));
     const named = new Set(groups.flatMap((group) => group.named ?? []));
-    const hasLostUngrouped = (changes?.removed ?? []).some(
+    const hasLostToPlace = (changes?.removed ?? []).some(
       (component) => !named.has(component.reference) && component.identities.some((identity) => identity.slice(0, identity.lastIndexOf('/')) === instancePath),
     );
     const blocks = groups
@@ -775,8 +774,8 @@ class SheetReader {
       .map((group): Block => {
         const hasLostNamed = (group.named ?? []).some((reference) => removed.has(reference));
         const isChanged = hasLostNamed || group.members.some((member) => touchedByNew.has(member.reference));
-        const isStale = isChanged || (group.name === UNGROUPED && hasLostUngrouped) || hasChangedComponent(group.members, changes);
-        const namesIt = group.name === UNGROUPED ? undefined : [...group.members].sort(byWeight).find((member) => draftedNames.has(`${member.reference} · ${member.value}`));
+        const isStale = isChanged || (group.name === TO_PLACE && hasLostToPlace) || hasChangedComponent(group.members, changes);
+        const namesIt = group.name === TO_PLACE ? undefined : [...group.members].sort(byWeight).find((member) => draftedNames.has(`${member.reference} · ${member.value}`));
         return {
           ...this.block(group.name, group.members.map((member) => (changes?.added.has(member.reference) ? { ...member, isNew: true } : member))),
           isProposed: group.isProposed,
@@ -785,7 +784,7 @@ class SheetReader {
           ...roleOf(group.role, isStale),
           ...categoryOf(group.category),
           ...this.#shownCategoryOf(group.members, group.category),
-          powerOnly: group.name === UNGROUPED ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
+          powerOnly: group.name === TO_PLACE ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
         };
       });
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, blocks);
