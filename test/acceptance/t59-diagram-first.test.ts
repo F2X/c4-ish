@@ -45,4 +45,15 @@ describe('the diagram comes first', () => {
     assert.doesNotMatch(source, /element\('h2', 'Blocks'\)/);
     assert.match(declarationsOf(css, '.block-popover'), /max-width/);
   });
+
+  it('should open the level the address names after its #, fall back to the board and its outside for a name it does not know, and write the level opened into the address so Back and a shared link work, when the page is loaded or a level is opened', async () => {
+    const source = await view();
+
+    assert.match(source, /location\.hash\.slice\(1\)\.split\('\/'\)/);
+    assert.match(source, /map\(decodeURIComponent\)/);
+    assert.match(source, /target\.map\(encodeURIComponent\)\.join\('\/'\)/);
+    assert.match(source, /history\.pushState\(/);
+    assert.match(source, /addEventListener\('popstate'/);
+    assert.match(source, /levelAt\(named\) === undefined \? \[\] : named/);
+  });
 });
