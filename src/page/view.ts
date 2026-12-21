@@ -337,6 +337,8 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));
     const categoryPictogram = placedBlock.lines.find((line) => line.kind === 'category')?.pictogram;
     if (categoryPictogram !== undefined) group.append(watermark(categoryPictogram, x + placedBlock.width, y + placedBlock.height));
+    const holdsConnector = placedBlock.lines.some((line) => line.kind === 'port');
+    if (holdsConnector && categoryPictogram !== 'plug') group.append(watermark('plug', x + placedBlock.width, categoryPictogram === undefined ? y + placedBlock.height : y + WATERMARK_SIZE + 14));
     boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
     if (canOpen) asButton(group, `Open ${block.name}`, () => go([...level.path, block.name]));
     else {

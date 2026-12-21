@@ -7,7 +7,7 @@ export type { DetailLine };
 
 export interface BlockLine {
   readonly text: string;
-  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'origin';
+  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'port' | 'origin';
   readonly pictogram?: string;
 }
 
@@ -135,6 +135,7 @@ export interface PlacedLevel {
 
 const legendOf = (blocks: readonly PlacedBlock[], outside: readonly unknown[], links: readonly PlacedLink[], supplies: readonly PlacedSupply[]): string[] => [
   ...new Set(blocks.flatMap((block) => (block.category === undefined ? [] : [block.category.name]))),
+  ...(blocks.some((block) => block.lines.some((line) => line.kind === 'port')) ? ['port'] : []),
   ...(outside.length > 0 ? ['outside'] : []),
   ...new Set([...links.map((link) => link.kind), ...(supplies.length > 0 ? ['power'] : [])].map((kind) => `stroke-${kind}`)),
 ];
@@ -229,7 +230,22 @@ function sharedFileLines({ sharedFile }: Block): BlockLine[] {
 
 const originLines = (originLine: string | undefined): BlockLine[] => (originLine === undefined ? [] : wrappedOrigin(originLine).map((text): BlockLine => ({ text, kind: 'origin' })));
 
-function blockLines(block: Block, originLine?: string): BlockLine[] {
+type PortedBlock = Block & { readonly ports?: readonly OutsideBox[] };
+
+const portLines = (block: PortedBlock): BlockLine[] => (block.ports ?? []).map((box) => ({ text: `${box.reference} · ${box.direction}`, kind: 'port', pictogram: 'plug' }));
+
+function withPorts(level: Level, board: Board | undefined): Level {
+  if (board === undefined) return level;
+  return {
+    ...level,
+    blocks: level.blocks.map((block): PortedBlock => {
+      const ports = board.outsideBoxes.filter((box) => box.holder === block.name);
+      return ports.length === 0 ? block : { ...block, ports };
+    }),
+  };
+}
+
+function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   const statuses: string[] = [];
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
@@ -240,7 +256,7 @@ function blockLines(block: Block, originLine?: string): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
+  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...portLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
 }
 
 const widthOf = (name: string, lines: readonly BlockLine[]) => Math.max(170, name.length * 8 + 40, ...lines.map((line) => line.text.length * 6.5 + 20));
@@ -600,7 +616,7 @@ function restore<T>(placed: readonly T[], order: readonly number[]): T[] {
 
 function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
   const { level: sorted, order } = canonical(level);
-  const placed = placeSorted(graphviz, sorted, purpose, board, showsOrigin);
+  const placed = placeSorted(graphviz, withPorts(sorted, board), purpose, board, showsOrigin);
   const outsideLinks = placed.links.slice(order.links.length);
   return { ...placed, blocks: restore(placed.blocks, order.blocks), links: [...restore(placed.links.slice(0, order.links.length), order.links), ...outsideLinks], sharedSignals: restore(placed.sharedSignals, order.sharedSignals), supplies: restore(placed.supplies, order.supplies) };
 }

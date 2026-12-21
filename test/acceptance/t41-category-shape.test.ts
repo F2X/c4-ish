@@ -16,13 +16,13 @@ const shapesTemplate = async () => (await readFile(join(PAGE_FOLDER, 'index.html
 const symbolOf = (template: string, id: string) => template.match(new RegExp(`<symbol id="i-${id}".*?</symbol>`, 's'))?.[0] ?? '';
 
 describe('tell a category by its shape', () => {
-  it('should list in the legend only what the level draws, "Outside the board", "power" and "signal" on the board level of complex_hierarchy with the blocks text of the prototype, "Power supply" added on its blocks level, each entry with its word and pictogram · REQ-VUE-x6z3', async () => {
+  it('should list in the legend only what the level draws, "Outside the board", "power" and "signal" on the board level of complex_hierarchy with the blocks text of the prototype, "Power supply" and "Connector to the outside" added on its blocks level, each entry with its word and pictogram · REQ-VUE-x6z3', async () => {
     const template = await shapesTemplate();
     const levels = await placedLevels(await editedBoard('complex_hierarchy', () => PROTOTYPE_TEXT));
     const legendOf = (level: (typeof levels)[number]) => [...level.legend].sort();
 
     assert.deepEqual(legendOf(levels[0]!), ['outside', 'stroke-power', 'stroke-signal']);
-    assert.deepEqual(legendOf(levels.find((level) => level.frame !== undefined)!), ['outside', 'power', 'stroke-power', 'stroke-signal']);
+    assert.deepEqual(legendOf(levels.find((level) => level.frame !== undefined)!), ['outside', 'port', 'power', 'stroke-power', 'stroke-signal']);
 
     for (const [category, word] of Object.entries(WORDS)) {
       const entry = template.match(new RegExp(`<li data-legend="${category}">(.*?)</li>`, 's'))?.[1] ?? '';
