@@ -1,0 +1,108 @@
+---
+import { Code } from '@astrojs/starlight/components';
+
+const steps = [
+  {
+    title: 'Read',
+    text: 'c4-ish reads the .kicad_sch files as they are: components, nets, labels, power symbols, hierarchical sheets.',
+    lang: 'lisp',
+    file: 'pic_programmer.kicad_sch',
+    code: `(symbol
+  (lib_id "pic_programmer:7805")
+  (property "Reference" "U3")
+  (property "Value" "7805"))`,
+  },
+  {
+    title: 'Write',
+    text: 'It drafts the blocks once. You rename, regroup and describe them in a text file you commit with the design.',
+    lang: 'text',
+    file: 'pic_programmer.blocks',
+    code: `block "5 V supply"
+  P1 D1 C2 U3 C1 R14 D9
+  role Makes VCC from the 8 to 15 V input`,
+  },
+  {
+    title: 'Share',
+    text: 'Serve the view while you edit, or write it as one page that opens offline, without c4-ish or KiCad.',
+    lang: 'sh',
+    file: 'terminal',
+    code: `c4-ish ~/pic_programmer --static pic_programmer.html`,
+  },
+];
+---
+
+<section class="workflow">
+  <h2>Read. Write. Share.</h2>
+  <ol>
+    {steps.map((step, index) => (
+      <li>
+        <h3><span>{index + 1}</span> {step.title}</h3>
+        <p>{step.text}</p>
+        <Code code={step.code} lang={step.lang} title={step.file} />
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .workflow {
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  @media (min-width: 64rem) {
+    .workflow {
+      padding: 3rem 2rem;
+    }
+  }
+  h2 {
+    margin: 0 0 1.5rem;
+    font-size: var(--sl-text-3xl);
+    color: var(--sl-color-white);
+  }
+  ol {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 64rem) {
+    ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: var(--sl-text-xl);
+    color: var(--sl-color-white);
+  }
+  h3 span {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-sm);
+  }
+  p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+  li :global(.expressive-code) {
+    margin-top: auto;
+  }
+</style>
