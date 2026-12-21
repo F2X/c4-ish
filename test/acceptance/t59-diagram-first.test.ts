@@ -21,4 +21,15 @@ describe('the diagram comes first', () => {
     assert.doesNotMatch(source, /side\.append\(legend\)/);
     assert.match(source, /legend\.querySelector\('li'\)/);
   });
+  it('should fold the side panel behind a "Details" button that says whether it is open, give its width to the diagram, and open it when a link is clicked, when a level is opened', async () => {
+    const css = await stylesheet();
+    const source = await view();
+
+    assert.match(source, /let showsDetails = false;/);
+    assert.match(source, /\u2630 Details/);
+    assert.match(source, /setAttribute\('aria-expanded', String\(showsDetails\)\)/);
+    assert.match(source, /side\.hidden = !showsDetails;/);
+    assert.match(source, /if \(selection\) showsDetails = true;/);
+    assert.match(declarationsOf(css, 'main.is-folded'), /grid-template-columns:\s*minmax\(0, 1fr\)/);
+  });
 });
