@@ -2,42 +2,6 @@
 title: c4-ish
 description: The functional blocks of a KiCad project, kept as text and viewable without KiCad.
 template: splash
-hero:
-  tagline: Draw the functional blocks of a KiCad project from its schematic, correct them in a plain text file you version with the design, and share them as one HTML page that opens without KiCad.
-  actions:
-    - text: Open your first project
-      link: /c4-ish/tutorial/first-project/
-      icon: right-arrow
-    - text: See a live demo
-      link: /c4-ish/demos/pic_programmer.html
-      icon: external
-      variant: minimal
+pagefind: false
+editUrl: false
 ---
-
-import { Card, CardGrid } from '@astrojs/starlight/components';
-
-<CardGrid>
-  <Card title="Drafted from the schematic" icon="puzzle">
-    c4-ish reads the `.kicad_sch` files, proposes one block per function and draws the signals and power rails between them.
-  </Card>
-  <Card title="Corrected as text" icon="pencil">
-    The blocks live in `<project>.blocks`, next to the design. Edit it by hand, commit it, review it in a pull request.
-  </Card>
-  <Card title="Viewed without KiCad" icon="laptop">
-    Serve the view while you edit, or write it as one static HTML page that anyone can open.
-  </Card>
-  <Card title="Honest about its sources" icon="information">
-    Every line says whether it was read in KiCad, written by you, or drafted by the tool.
-  </Card>
-</CardGrid>
-
-## Live demos
-
-Built from the KiCad demo projects at each push on `main`.
-
-| Project | What it shows |
-|---|---|
-| [pic_programmer](/c4-ish/demos/pic_programmer.html) | Seven blocks written by hand, with their rails, links and checks |
-| [pic_programmer, first draft](/c4-ish/demos/pic_programmer-draft.html) | What c4-ish proposes before you write anything |
-| [complex_hierarchy](/c4-ish/demos/complex_hierarchy.html) | Hierarchical sheets, named connectors and the board purpose |
-| [ecc83-pp](/c4-ish/demos/ecc83-pp.html) | A one-sheet tube amplifier |
