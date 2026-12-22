@@ -3129,3 +3129,21 @@ through by an interrupted transfer: the full-page message says the netlist is cu
 | REQ-VUE-kw2t A netlist opened on its own that is empty or cut off is not opened, never shown in part: the full-page message says it is empty or cut off. | |
 
 Source: read on 2026-12-22, the netlists `kicad-cli` 10.0.9 exports and the one `forged convert` writes both start with `(export` then `(version "E")`.
+
+## Case: open a folder that holds a KiCad project and its netlist
+
+An electronics engineer exports `pic_programmer.net` into the folder of the demo `pic_programmer`, next to
+`pic_programmer.kicad_pro` and the blocks text `pic_programmer.blocks`, in which she wrote `power VPP`. She opens
+the folder: the tool opens the KiCad project, as without the netlist, and the summary says in one line that
+`pic_programmer.net` was not read. She then opens the file `pic_programmer.net` itself: the netlist is opened on its
+own and reads the same `pic_programmer.blocks`, so her blocks and her `power VPP` line are there.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-4a47 When an opened folder holds a KiCad project and a netlist, the tool opens the project, and the summary states in one line that the netlist, which it names, was not read. | |
+| REQ-VUE-yc5g A netlist opened on its own next to a KiCad project of the same name reads and writes the same blocks text as that project. | |
+| REQ-VUE-gxa0 In a KiCad project, the line `power <net>` in the blocks text marks that net as a power net marked by the author, as in a netlist opened on its own. | |
+| [REQ-VUE-fvax] | |
+| [REQ-VUE-eqgn] | |
+| [REQ-VUE-ex5f] | |
+| [REQ-VUE-rrwq] | |

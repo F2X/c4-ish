@@ -2261,3 +2261,18 @@ What [REQ-VUE-d667] selects in the test set: `complex_hierarchy` 4 (`+12V`, `-VA
 Checkpoint 2 (cases 5, 6, 7) shown to the PM on 2026-12-22. Counts (`sdd count`, target V2): 420 rules, 420 without priority, 2 open questions, 1 fact to verify.
 
 PM's move: `ok`, or the corrections only (`R3 non · R6 ?`), with a look at `/pic_sockets/VCC_PIC` becoming a power net.
+
+Checkpoint 2 reviewed (PM `ok`, 2026-12-22): [REQ-VUE-d667], [REQ-VUE-rrwq], [REQ-VUE-6kys], [REQ-VUE-9f2s], [REQ-VUE-q24c], [REQ-VUE-sqkm], [REQ-VUE-dzs8], [REQ-VUE-kw2t] and their citations confirmed, `/pic_sockets/VCC_PIC` as a power net included; the "Auto-accepted, not reviewed (V2)" list is empty.
+
+### Auto-accepted, not reviewed (V2)
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| 8 Folder with a project and its netlist | [REQ-VUE-4a47] | ok | The project carries more than the netlist (power symbols, notes, positions); V1 behaviour is unchanged | `pic_programmer.net` exported next to `pic_programmer.kicad_pro`; she opens the folder | The project opens; the summary says `pic_programmer.net` was not read |
+| 8 | [REQ-VUE-yc5g] | ok | Follows from [REQ-VUE-eqgn] and the V1 file name: one text, two readers | She opens `pic_programmer.net` itself | Same `pic_programmer.blocks`, her blocks are there |
+| 8 | [REQ-VUE-gxa0] | ok | Otherwise the shared text's `power VPP` would be an "Unreadable line" ([REQ-VUE-cjbn]) in the project | `power VPP` in `pic_programmer.blocks`, the project opened | `VPP` is a power net in the project too |
+| 8 | Citations [REQ-VUE-fvax], [REQ-VUE-eqgn], [REQ-VUE-ex5f], [REQ-VUE-rrwq] | cited | Blocks text next to the files, tool never writes KiCad files, the `power` line | Same | Same |
+
+Candidate cases 1 to 8 played. Counts (`sdd count`, target V2): 423 rules, 423 without priority, 2 open questions, 1 fact to verify.
+
+PM's move: `gaps` (fresh-eyes gap evaluation) · `mvp` (priorities of V2) · a new case.
