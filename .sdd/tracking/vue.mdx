@@ -2361,4 +2361,21 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 Current slice: T1. `sdd check plan`: exit 0.
 
-PM's move: `tests T1` (test list of T1).
+### T1 acceptance tests (sdd-tests, by slice, `ok` by the PM, 2026-12-22): `test/acceptance/v2-t1-open-netlist.test.ts`
+
+The converted netlist is not in `test/fixtures` yet: its values (15 components, 13 nets, only `GND` named, all on `/`) were read on the output of `forged convert` (ForgED `7097243`); the code of T1 adds it. The CLI test of the usage line (`test/command/cli.test.ts`) changes if the command takes a `.net` file.
+
+| Test | State | Observed on |
+|---|---|---|
+| should place R9 in "To place" with no link reaching it when a copy of the converted ecc83-pp.net holds R9 on no net ([REQ-VUE-yxxx]) | pending | intermediate: the "To place" block of the placed level (`viewOf`), which the page draws; `R9` is the case's assumption, added to a copy of the netlist |
+| should draft blocks from the connections when the converted ecc83-pp.net is opened alone with no blocks text ([REQ-VUE-saz9]) | pending | intermediate: the blocks of the placed level (`viewOf`) |
+| should put each of the 15 components in exactly one block when the converted ecc83-pp.net is opened alone ([REQ-VUE-me43]) | pending | intermediate: the components of each block (`viewOf`) |
+| should list the components of the block holding U1 when it is selected, their number in its details and not in its box ([REQ-VUE-rcm5]) | pending | intermediate: the block details (`viewOf`), which the page shows on selection |
+| should open the netlist and write ecc83-pp.html with its blocks when c4-ish ecc83-pp.net --static ecc83-pp.html runs in a folder with no project, no schematic and no KiCad ([REQ-VUE-ec0v]) | pending | user: the command (exit 0) and the page `ecc83-pp.html` it writes |
+| should read it as a single-sheet schematic, one level and no sheet block, when all 15 components sit on the root sheet / ([REQ-VUE-zqnc]) | pending | intermediate: the placed level (`viewOf`) |
+| should draft ecc83-pp.blocks next to the netlist when it is opened for the first time with no blocks text ([REQ-VUE-eqgn]) | pending | user: the file `ecc83-pp.blocks` in the folder |
+| should leave ecc83-pp.net byte for byte unchanged when it is opened ([REQ-VUE-pv4z]) | pending | user: the file `ecc83-pp.net`, fingerprint before and after |
+
+`sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
+
+PM's move: code T1 (`sdd-build`, or by hand), then its demo review.
