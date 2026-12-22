@@ -2172,3 +2172,24 @@ Conflicts to review with the facilitator: [REQ-VUE-bftj], [REQ-VUE-ke4h], [REQ-V
 | ✅ Accepted → C13 | G10 | Cancellations | Lea stated that J1 of board A is plugged into J2 of board B, and that is wrong: can she correct this choice? |
 
 To review with the facilitator (conflicts with a rule): [REQ-VUE-ke4h] (no power symbol placed → all blocks flagged) · [REQ-VUE-bftj] (1 pin connected out of 10 → not flagged) · [REQ-VUE-we3m] (the rule already partly settles the Question of C5) · [REQ-VUE-g46d] (ground links almost all blocks).
+
+## Target V2 — a netlist on its own
+
+Opened: 2026-12-22 (PM `nouvelle cible V2, la netlist en plus`): V1 stays as written; a KiCad netlist (`kicadsexpr`) opened on its own becomes another type of project, a door the `Projection:` line already opened. Branch `spec/v2-netlist`.
+
+MVP intent (V2), word for word from the PM: "Open a netlist on its own and see its blocks."
+
+Current phase: exploration, candidate cases proposed, none played. Counts (`sdd count`, target V2): 405 rules, none prioritised for V2, 2 open questions, 1 fact to verify.
+
+Candidate cases (proposed, not picked yet):
+
+1. Open `ecc83-pp.net` (15 components, 13 nets, only `GND` named), converted from circuitikz by `forged convert`, with no blocks text next to it.
+2. Read a link whose net KiCad named `Net-(U1A-G)`: shown by its pins, never by the name KiCad made up.
+3. Correct the blocks of `ecc83-pp.net` in a blocks text next to it, then reopen it.
+4. Open the `pic_programmer` netlist exported by `kicad-cli`, alone, whose components carry a sheet path.
+5. Open a netlist with no power flag at all: what becomes of the "No power" warning.
+6. Reopen a netlist regenerated after a change in the drawing.
+7. Open a file that is not a netlist.
+8. Open a folder holding both a KiCad project and a netlist.
+
+PM's move: pick, reorder or add cases.
