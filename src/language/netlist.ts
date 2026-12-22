@@ -45,10 +45,19 @@ export function netlistDesign(fileName: string, source: string): Design {
     symbolsOfSheet.set(sheet, [...(symbolsOfSheet.get(sheet) ?? []), symbol]);
   }
   const symbols = [...symbolsOfSheet.values()].flat();
+  const powerInputPins = new Set<string>();
+  const powerOutputPins = new Set<string>();
   const nets: Net[] = (childNamed(root, 'nets') ? childrenNamed(childNamed(root, 'nets')!, 'net') : []).map((net) => {
     const name = valueOf(childNamed(net, 'name')) ?? '';
-    const pins = childrenNamed(net, 'node').map((node) => `${required(valueOf(childNamed(node, 'ref')), 'node reference')}.${required(valueOf(childNamed(node, 'pin')), 'node pin')}`);
-    return { pins, names: isNamedByAuthor(name) ? [{ kind: 'label', name, instancePath: ROOT_PATH }] : [] };
+    const pins = childrenNamed(net, 'node').map((node) => {
+      const pin = `${required(valueOf(childNamed(node, 'ref')), 'node reference')}.${required(valueOf(childNamed(node, 'pin')), 'node pin')}`;
+      const type = valueOf(childNamed(node, 'pintype')) ?? '';
+      if (type.startsWith('power_in')) powerInputPins.add(pin);
+      if (type.startsWith('power_out')) powerOutputPins.add(pin);
+      return pin;
+    });
+    const isPower = pins.some((pin) => powerInputPins.has(pin) || powerOutputPins.has(pin));
+    return { pins, names: isNamedByAuthor(name) ? [{ kind: isPower ? 'power' : 'label', name, instancePath: ROOT_PATH }] : [] };
   });
   const pinsOf = new Map<string, PinState[]>();
   for (const pin of nets.flatMap((net) => net.pins)) {
@@ -65,8 +74,8 @@ export function netlistDesign(fileName: string, source: string): Design {
   ]);
   const circuit: Circuit = {
     nets,
-    powerInputPins: new Set(),
-    powerOutputPins: new Set(),
+    powerInputPins,
+    powerOutputPins,
     powerFlagNets: [],
     symbols: new Map(symbols.map(({ uuid: reference }): [string, SymbolState] => [reference, { reference, isInBom: true, pins: pinsOf.get(reference) ?? [] }])),
     partsOfSheet: new Map([ROOT_PATH, ...sheetNames.map((sheet) => `${ROOT_PATH}/${sheet}`)].map((path) => [path, []])),
@@ -82,5 +91,11 @@ export function netlistDesign(fileName: string, source: string): Design {
     circuit,
     marks: [],
     notFound: 'Not in the netlist',
+    markedPower: (netNames) => {
+      const marked = new Set(netNames);
+      const asPower = (net: Net): Net => (net.names.some(({ name }) => marked.has(name)) ? { ...net, names: net.names.map((name) => ({ ...name, kind: 'power' })) } : net);
+      const named = new Set(nets.flatMap((net) => net.names.map(({ name }) => name)));
+      return { circuit: { ...circuit, nets: nets.map(asPower) }, missing: [...marked].filter((name) => !named.has(name)) };
+    },
   };
 }

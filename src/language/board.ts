@@ -350,6 +350,7 @@ export interface Design {
   readonly format?: number;
   readonly marks: readonly string[];
   readonly notFound: string;
+  readonly markedPower?: (netNames: readonly string[]) => { readonly circuit: Circuit; readonly missing: readonly string[] };
 }
 
 export function schematicDesign(rootFileName: string, sources: ReadonlyMap<string, string>): Design {
@@ -851,12 +852,18 @@ export const buildBoard = (name: string, rootFileName: string, sources: Readonly
 
 export function buildBoardOf(name: string, design: Design, blocksText?: string, saved?: SavedText): Board {
   const { rootFileName } = design;
-  const reader = new SheetReader(design.schematic, design.circuit, name, rootFileName, design.notFound);
+  const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
+  const powerLines = read?.powerLines ?? [];
+  const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies)]);
+  const reader = new SheetReader(design.schematic, marked?.circuit ?? design.circuit, name, rootFileName, design.notFound);
+  for (const { net, line } of powerLines) {
+    if (!marked) reader.textWarnings.push(`Unreadable line ${line}: power ${net}, ignored`);
+    else if (marked.missing.includes(net)) reader.textWarnings.push(`${design.notFound}: ${net}`);
+  }
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);
   if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
-  const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const connectorReferences = read && designate(read.blocks.map((block) => ({ ...block, references: [...block.connectors, ...block.outsides].map(({ reference }) => reference) })), reader.inventory, saved);
   const heldBySheet = reader.sheetReferences(schematic, `/${schematic.uuid}`);
   const designated = read && designate(read.blocks, reader.inventory, saved).map((block, index): DesignatedBlock => {

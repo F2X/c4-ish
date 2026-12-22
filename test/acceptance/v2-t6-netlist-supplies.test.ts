@@ -44,13 +44,13 @@ describe('see the supplies of a netlist opened on its own', () => {
 
     assert.ok(blockOf(board, 'U4 · LT1373').powerNets.includes('VPP'));
   });
-  it('should draw a rail VPP from U4 · LT1373 reaching U2 · 74HC125, marked Declared when Show origin is on, when supplies VPP is written under the block U4 · LT1373 and the pic_programmer netlist is opened alone · REQ-VUE-ygs9', async () => {
-    const board = await picOpenedAlone(withSupplies('U4 · LT1373', 'VPP'));
+  it('should draw a rail /pic_sockets/VCC_PIC from U2 · 74HC125 reaching pic_sockets and D12 · YELLOW-LED, marked Declared when Show origin is on, when supplies /pic_sockets/VCC_PIC is written under the block U2 · 74HC125 and the pic_programmer netlist is opened alone · REQ-VUE-ygs9', async () => {
+    const board = await picOpenedAlone(withSupplies('U2 · 74HC125', '/pic_sockets/VCC_PIC'));
 
-    const [rails, withOrigin] = [await railsAt(board, ROOT_LEVEL, 'VPP'), await railsAt(board, ROOT_LEVEL, 'VPP', true)];
+    const [rails, withOrigin] = [await railsAt(board, ROOT_LEVEL, '/pic_sockets/VCC_PIC'), await railsAt(board, ROOT_LEVEL, '/pic_sockets/VCC_PIC', true)];
 
-    assert.deepEqual(shape(rails), [{ text: 'VPP · power', sources: ['U4 · LT1373'], receivers: ['U2 · 74HC125'] }]);
-    assert.deepEqual(withOrigin.map(({ text }) => text), ['VPP · power · Declared']);
+    assert.deepEqual(shape(rails), [{ text: '/pic_sockets/VCC_PIC · power', sources: ['U2 · 74HC125'], receivers: ['pic_sockets', 'D12 · YELLOW-LED'] }]);
+    assert.deepEqual(withOrigin.map(({ text }) => text), ['/pic_sockets/VCC_PIC · power · Declared']);
   });
   it('should make VCC a power net entering U2 · 74HC125 and U4 · LT1373, and /pic_sockets/VCC_PIC one entering pic_sockets, when the pic_programmer netlist is opened alone · REQ-VUE-d667', async () => {
     const board = await picOpenedAlone();
@@ -59,13 +59,13 @@ describe('see the supplies of a netlist opened on its own', () => {
     assert.ok(blockOf(board, 'U4 · LT1373').powerNets.includes('VCC'));
     assert.ok(blockOf(board, 'pic_sockets').powerNets.includes('/pic_sockets/VCC_PIC'));
   });
-  it('should draw a rail VCC from U2 · 74HC125, the block of U3, reaching U4 · LT1373 when the pic_programmer netlist is opened alone · REQ-VUE-q88z', async () => {
+  it('should draw a rail VCC from U3 · 7805 reaching U2 · 74HC125, U4 · LT1373 and D9 · GREEN-LED when the pic_programmer netlist is opened alone · REQ-VUE-q88z', async () => {
     const board = await picOpenedAlone();
 
     const rails = await railsAt(board, ROOT_LEVEL, 'VCC');
 
-    assert.ok(blockOf(board, 'U2 · 74HC125').components.some((component) => component.reference === 'U3'));
-    assert.deepEqual(shape(rails), [{ text: 'VCC · power', sources: ['U2 · 74HC125'], receivers: ['U4 · LT1373'] }]);
+    assert.ok(blockOf(board, 'U3 · 7805').components.some((component) => component.reference === 'U3'));
+    assert.deepEqual(shape(rails), [{ text: 'VCC · power', sources: ['U3 · 7805'], receivers: ['U2 · 74HC125', 'U4 · LT1373', 'D9 · GREEN-LED'] }]);
   });
   it('should draw no rail /pic_sockets/VCC_PIC and keep it in the power nets of pic_sockets when the pic_programmer netlist is opened alone · REQ-VUE-kr0n', async () => {
     const board = await picOpenedAlone();
@@ -86,13 +86,12 @@ describe('see the supplies of a netlist opened on its own', () => {
     assert.equal(hasNoPower(board, 'J1 · DB9-FEMAL'), true);
     assert.equal(hasNoPower(board, 'pic_sockets'), false);
   });
-  it('should make VPP a power net of U2 · 74HC125 and U4 · LT1373 with no rail when power VPP is written in pic_programmer.blocks and the pic_programmer netlist is reopened · REQ-VUE-rrwq', async () => {
+  it('should make VPP a power net of U4 · LT1373 with no rail when power VPP is written in pic_programmer.blocks and the pic_programmer netlist is reopened · REQ-VUE-rrwq', async () => {
     const board = await picOpenedAlone((draft) => `${draft}power VPP\n`);
 
     const rails = await railsAt(board, ROOT_LEVEL, 'VPP');
 
-    assert.ok(blockOf(board, 'U2 · 74HC125').powerNets.includes('VPP'));
-    assert.ok(blockOf(board, 'U4 · LT1373').powerNets.includes('VPP'));
+    assert.deepEqual(board.root.blocks.filter((block) => block.powerNets.includes('VPP')).map((block) => block.name), ['U4 · LT1373']);
     assert.deepEqual(rails, []);
     assert.deepEqual(board.textWarnings, []);
   });
