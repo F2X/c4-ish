@@ -2376,7 +2376,11 @@ The converted netlist is not in `test/fixtures` yet: its values (15 components, 
 | should draft ecc83-pp.blocks next to the netlist when it is opened for the first time with no blocks text ([REQ-VUE-eqgn]) | normal | user: the file `ecc83-pp.blocks` in the folder |
 | should leave ecc83-pp.net byte for byte unchanged when it is opened ([REQ-VUE-pv4z]) | normal | user: the file `ecc83-pp.net`, fingerprint before and after |
 
-T1 coded on 2026-12-22 (`c9ef3e7` red, `d0fd274` green): 385 tests pass, typecheck exit 0, `check contract --plan docs/plan-v2.md --slice T1` exit 0. The fixture `test/fixtures/netlists/ecc83-pp.net` is the ForgED conversion (commit `7097243`). Demo played on a copy, served (`c4-ish ecc83-pp.net`): 2 proposed blocks, "U1 · ECC83" (11 components) and "To place" (P5 to P8), `ecc83-pp.blocks` drafted, the netlist fingerprint unchanged. Seen and left to later slices: the inner signals show `Net-(C1-Pad1)` and the like ([REQ-VUE-kpnk], T2), `GND` among inner signals, not as ground ([REQ-VUE-ttzp], T6). `--static` does not draft the blocks text, as for a project in V1. Demo review waits for the PM.
+T1 coded on 2026-12-22 (`c9ef3e7` red, `d0fd274` green): 385 tests pass, typecheck exit 0, `check contract --plan docs/plan-v2.md --slice T1` exit 0. The fixture `test/fixtures/netlists/ecc83-pp.net` is the ForgED conversion (commit `7097243`). Demo played on a copy, served (`c4-ish ecc83-pp.net`): 2 proposed blocks, "U1 · ECC83" (11 components) and "To place" (P5 to P8), `ecc83-pp.blocks` drafted, the netlist fingerprint unchanged. Seen and left to later slices: the inner signals show `Net-(C1-Pad1)` and the like ([REQ-VUE-kpnk], T2), `GND` among inner signals, not as ground ([REQ-VUE-ttzp], T6). `--static` does not draft the blocks text, as for a project in V1.
+
+Demo reviewed: 2026-12-22, ok (the `Net-(…)` names wait for [REQ-VUE-kpnk] in T2, `GND` as ground for [REQ-VUE-ttzp] in T6).
+
+Current slice: T2.
 
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
