@@ -8,7 +8,10 @@ export interface Component {
   readonly reference: string;
   readonly value: string;
   readonly isNew?: boolean;
+  readonly formerValue?: string;
 }
+
+export type Source = 'schematic' | 'netlist';
 
 export type Check = 'Unconnected' | 'Unconnected pin' | 'No power';
 
@@ -33,7 +36,7 @@ export interface Block {
   readonly smallLine?: string;
   readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
-  readonly isChangedInSchematic?: boolean;
+  readonly changedIn?: Source;
   readonly powerOnly: readonly Component[];
   readonly innerSignals: readonly string[];
   readonly sharedFile?: SharedFile;
@@ -308,7 +311,7 @@ export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net
   return [...links.values()].map((link) => ({ ...link, selection: unnamedInReferenceOrder(link.selection) }));
 }
 
-function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[], isNotAComponent: (reference: string) => boolean, notFound: string): Group[] {
+function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[], isNotAComponent: (reference: string) => boolean, source: Source): Group[] {
   const byName = new Map(components.map((component) => [component.reference, component]));
   const placed = new Map<string, string>();
   const editable = text.filter((block) => {
@@ -321,11 +324,11 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
     const members = block.references.flatMap(({ written, current: reference = '' }) => {
       const component = byName.get(reference);
       const first = placed.get(reference);
-      if (!component) warnings.push(`${isNotAComponent(written) ? 'Not a component' : notFound}: ${written} on "${block.name}"`);
+      if (!component) warnings.push(`${isNotAComponent(written) ? 'Not a component' : `Not in the ${source}`}: ${written} on "${block.name}"`);
       else if (first !== undefined && first !== block.name) warnings.push(`In two blocks: ${reference} on "${first}" and "${block.name}", shown in "${first}"`);
       if (!component || first !== undefined) return [];
       placed.set(reference, block.name);
-      if (reference !== written) warnings.push(`Renumbered in the schematic: ${written} is now ${reference}, on "${block.name}"`);
+      if (reference !== written) warnings.push(`Renumbered in the ${source}: ${written} is now ${reference}, on "${block.name}"`);
       return [component];
     });
     return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }), ...categoryOf(block.category) };
@@ -349,7 +352,8 @@ export interface Design {
   readonly circuit: Circuit;
   readonly format?: number;
   readonly marks: readonly string[];
-  readonly notFound: string;
+  readonly source: Source;
+  readonly marksFormerValues?: boolean;
   readonly markedPower?: (netNames: readonly string[]) => { readonly circuit: Circuit; readonly missing: readonly string[] };
 }
 
@@ -365,7 +369,7 @@ export function schematicDesign(rootFileName: string, sources: ReadonlyMap<strin
     return read;
   };
   const { format } = schematic(rootFileName);
-  return { rootFileName, schematic, circuit: readCircuit(rootFileName, sources), format, marks: formatMarks(format), notFound: 'Not in the schematic' };
+  return { rootFileName, schematic, circuit: readCircuit(rootFileName, sources), format, marks: formatMarks(format), source: 'schematic' };
 }
 
 class SheetReader {
@@ -375,8 +379,10 @@ class SheetReader {
 
   readonly #title: string;
 
-  constructor(schematic: (fileName: string) => Schematic, circuit: Circuit, name: string, rootFileName: string, notFound: string) {
-    this.notFound = notFound;
+  constructor(schematic: (fileName: string) => Schematic, circuit: Circuit, name: string, rootFileName: string, source: Source, marksFormerValues: boolean) {
+    this.source = source;
+    this.notFound = `Not in the ${source}`;
+    this.#marksFormerValues = marksFormerValues;
     this.#schematic = schematic;
     this.#title = this.schematic(rootFileName).title || name;
     this.#circuit = circuit;
@@ -387,7 +393,9 @@ class SheetReader {
     });
   }
 
+  readonly source: Source;
   readonly notFound: string;
+  readonly #marksFormerValues: boolean;
   readonly isPowerMarked: boolean;
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
@@ -424,6 +432,14 @@ class SheetReader {
       .filter(([reference, identities]) => identities.some((identity) => savedValues.get(identity) !== undefined && savedValues.get(identity) !== this.#values.get(reference)))
       .map(([reference]) => reference);
     return { added: new Set(added), revalued: new Set(revalued), removed };
+  }
+
+  #marked(member: Component, changes: Changes | undefined): Component {
+    if (changes?.added.has(member.reference)) return { ...member, isNew: true };
+    if (!this.#marksFormerValues || !changes?.revalued.has(member.reference)) return member;
+    const identities = this.#identities.get(member.reference) ?? [];
+    const former = this.#saved?.find((component) => component.identities.some((identity) => identities.includes(identity)))?.value;
+    return former === undefined ? member : { ...member, formerValue: former };
   }
 
   #isComponent(reference: string, isInBom: boolean): boolean {
@@ -774,7 +790,7 @@ class SheetReader {
     ];
     const isSheetEdit = (block: DesignatedBlock) =>
       sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
-    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings, (reference) => this.#nonComponents.has(reference), this.notFound) : drafted;
+    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings, (reference) => this.#nonComponents.has(reference), this.source) : drafted;
     const draftedNames = new Set(drafted.filter((group) => group.name !== TO_PLACE).map((group) => group.name));
     this.#declareSupplies(groups);
     const changes = this.#changes();
@@ -797,10 +813,10 @@ class SheetReader {
         const isStale = isChanged || (group.name === TO_PLACE && hasLostToPlace) || hasChangedComponent(group.members, changes);
         const namesIt = group.name === TO_PLACE ? undefined : [...group.members].sort(byWeight).find((member) => draftedNames.has(`${member.reference} · ${member.value}`));
         return {
-          ...this.block(group.name, group.members.map((member) => (changes?.added.has(member.reference) ? { ...member, isNew: true } : member))),
+          ...this.block(group.name, group.members.map((member) => this.#marked(member, changes))),
           isProposed: group.isProposed,
           smallLine: namesIt ? `${namesIt.reference} · ${namesIt.value}` : referencesLine(group.members),
-          ...(isChanged ? { isChangedInSchematic: true } : {}),
+          ...(isChanged ? { changedIn: this.source } : {}),
           ...roleOf(group.role, isStale),
           ...categoryOf(group.category),
           ...this.#shownCategoryOf(group.members, group.category),
@@ -855,10 +871,10 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const powerLines = read?.powerLines ?? [];
   const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies)]);
-  const reader = new SheetReader(design.schematic, marked?.circuit ?? design.circuit, name, rootFileName, design.notFound);
+  const reader = new SheetReader(design.schematic, marked?.circuit ?? design.circuit, name, rootFileName, design.source, design.marksFormerValues ?? false);
   for (const { net, line } of powerLines) {
     if (!marked) reader.textWarnings.push(`Unreadable line ${line}: power ${net}, ignored`);
-    else if (marked.missing.includes(net)) reader.textWarnings.push(`${design.notFound}: ${net}`);
+    else if (marked.missing.includes(net)) reader.textWarnings.push(`${reader.notFound}: ${net}`);
   }
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;

@@ -36,12 +36,15 @@ export function netlistDesign(fileName: string, source: string): Design {
   const root = exportOf(fileName, source);
   const components = childNamed(root, 'components');
   const symbolsOfSheet = new Map<string, PlacedSymbol[]>([[ROOT_SHEET, []]]);
+  let hasIdentifiers = false;
   for (const comp of components ? childrenNamed(components, 'comp') : []) {
     const reference = required(valueOf(childNamed(comp, 'ref')), 'component reference');
     const sheetPath = childNamed(comp, 'sheetpath');
     const sheet = topSheetOf((sheetPath && valueOf(childNamed(sheetPath, 'names'))) ?? ROOT_SHEET);
     const path = sheet === ROOT_SHEET ? ROOT_PATH : `${ROOT_PATH}/${sheet}`;
-    const symbol = { uuid: reference, value: valueOf(childNamed(comp, 'value')) ?? '', isInBom: true, instances: [{ path, reference }] };
+    const ownIdentifier = valueOf(childNamed(comp, 'tstamps'));
+    if (ownIdentifier !== undefined) hasIdentifiers = true;
+    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', isInBom: true, instances: [{ path, reference }] };
     symbolsOfSheet.set(sheet, [...(symbolsOfSheet.get(sheet) ?? []), symbol]);
   }
   const symbols = [...symbolsOfSheet.values()].flat();
@@ -77,7 +80,7 @@ export function netlistDesign(fileName: string, source: string): Design {
     powerInputPins,
     powerOutputPins,
     powerFlagNets: [],
-    symbols: new Map(symbols.map(({ uuid: reference }): [string, SymbolState] => [reference, { reference, isInBom: true, pins: pinsOf.get(reference) ?? [] }])),
+    symbols: new Map(symbols.map(({ instances: [{ reference }] }): [string, SymbolState] => [reference, { reference, isInBom: true, pins: pinsOf.get(reference) ?? [] }])),
     partsOfSheet: new Map([ROOT_PATH, ...sheetNames.map((sheet) => `${ROOT_PATH}/${sheet}`)].map((path) => [path, []])),
     unannotatedReferences: new Map(),
   };
@@ -90,7 +93,8 @@ export function netlistDesign(fileName: string, source: string): Design {
     },
     circuit,
     marks: [],
-    notFound: 'Not in the netlist',
+    source: 'netlist',
+    marksFormerValues: !hasIdentifiers,
     markedPower: (netNames) => {
       const marked = new Set(netNames);
       const asPower = (net: Net): Net => (net.names.some(({ name }) => marked.has(name)) ? { ...net, names: net.names.map((name) => ({ ...name, kind: 'power' })) } : net);

@@ -335,7 +335,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const x = placedBlock.x - placedBlock.width / 2;
     const y = placedBlock.y - placedBlock.height / 2;
     const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
-    const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.isChangedInSchematic ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show'];
+    const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.changedIn ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show'];
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: placedBlock.shape.corners === 'rounded' ? 14 : 0, class: 'box' }));
     if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));

@@ -126,7 +126,7 @@ describe('T17 · find the same view again', () => {
 
     const blocks = board.proposal!.blocks;
     assert.ok(blocks.some((block) => block.components.some((component) => component.reference === 'R22')));
-    assert.deepEqual(blocks.filter((block) => block.isChangedInSchematic).map((block) => block.name), []);
+    assert.deepEqual(blocks.filter((block) => block.changedIn !== undefined).map((block) => block.name), []);
     assert.deepEqual(blocks.flatMap((block) => block.components).filter((component) => component.isNew), []);
   });
 

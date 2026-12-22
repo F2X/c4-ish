@@ -14,7 +14,7 @@ const FROM_SCHEMATIC = 'read from the schematic';
 const FROM_TEXT = 'written in the blocks text';
 const DRAFTED = 'drafted by the tool';
 
-const componentText = (component: Component) => `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}`;
+const componentText = (component: Component) => `${component.reference} · ${component.value}${component.isNew ? ' · 🆕 New' : ''}${component.formerValue === undefined ? '' : ` · ✏️ Changed in the netlist: ${component.formerValue} → ${component.value}`}`;
 
 export function detailLinesOf(block: Block, showsOrigin: boolean): DetailLine[] {
   const isFromText = block.isProposed !== undefined;

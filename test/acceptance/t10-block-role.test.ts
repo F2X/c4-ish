@@ -93,7 +93,7 @@ describe('T10 · say what a block is for', () => {
 
     const board = await startProject(folder);
 
-    assert.equal(blockNamed(board, 'D9 · GREEN-LED').isChangedInSchematic, true);
+    assert.equal(blockNamed(board, 'D9 · GREEN-LED').changedIn, 'schematic');
     assert.deepEqual(toReread(board), ['D9 · GREEN-LED']);
   });
 

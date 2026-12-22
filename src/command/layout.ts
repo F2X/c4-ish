@@ -238,7 +238,7 @@ function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   const statuses: string[] = [];
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
-  if (block.isChangedInSchematic) statuses.push('✏️ Changed in the schematic');
+  if (block.changedIn) statuses.push(`✏️ Changed in the ${block.changedIn}`);
   const newCount = block.components.filter((component) => component.isNew).length;
   if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
   const information = block.flags.filter((flag) => flag.isInformation).length;

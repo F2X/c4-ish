@@ -17,7 +17,7 @@ async function savedPicProgrammer(edit: (text: string) => string): Promise<strin
   return folder;
 }
 
-const changedBlocks = (board: Board) => (board.proposal?.blocks ?? []).filter((block) => block.isChangedInSchematic).map((block) => block.name);
+const changedBlocks = (board: Board) => (board.proposal?.blocks ?? []).filter((block) => block.changedIn !== undefined).map((block) => block.name);
 const newComponents = (board: Board) =>
   (board.proposal?.blocks ?? []).flatMap((block) => block.components).filter((component) => component.isNew).map((component) => component.reference);
 
