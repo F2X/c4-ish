@@ -7,6 +7,9 @@ import { headOf, parseSexpr } from './sexpr.ts';
 const ROOT_SHEET = '/';
 const ROOT_UUID = 'netlist';
 const ROOT_PATH = `/${ROOT_UUID}`;
+const NAMES_MADE_UP_BY_KICAD = ['Net-(', 'unconnected-('];
+
+const isNamedByAuthor = (name: string) => name !== '' && !NAMES_MADE_UP_BY_KICAD.some((prefix) => name.startsWith(prefix));
 
 export function netlistDesign(fileName: string, source: string): Design {
   const root = parseSexpr(source)[0];
@@ -22,7 +25,7 @@ export function netlistDesign(fileName: string, source: string): Design {
   const nets: Net[] = (childNamed(root, 'nets') ? childrenNamed(childNamed(root, 'nets')!, 'net') : []).map((net) => {
     const name = valueOf(childNamed(net, 'name')) ?? '';
     const pins = childrenNamed(net, 'node').map((node) => `${required(valueOf(childNamed(node, 'ref')), 'node reference')}.${required(valueOf(childNamed(node, 'pin')), 'node pin')}`);
-    return { pins, names: name === '' ? [] : [{ kind: 'label', name, instancePath: ROOT_PATH }] };
+    return { pins, names: isNamedByAuthor(name) ? [{ kind: 'label', name, instancePath: ROOT_PATH }] : [] };
   });
   const pinsOf = new Map<string, PinState[]>();
   for (const pin of nets.flatMap((net) => net.pins)) {
