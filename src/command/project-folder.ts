@@ -18,6 +18,7 @@ const NETLIST_STATE_SUFFIX = '.netlist';
 
 interface SavedState extends SavedText {
   readonly textHash: string;
+  readonly isRedrafted?: boolean;
 }
 
 type StoredState = SavedState | { readonly textHash: string; readonly components: null };
@@ -95,6 +96,11 @@ export const startNetlist = (path: string): Promise<Board> =>
 export const startProject = async (folder: string, projectName?: string): Promise<Board> =>
   startOpened(folder, projectName ?? (await soleProject(folder)), (name, blocksText, saved) => openProject(folder, name, blocksText, saved));
 
+const withNotFound = (board: Board, name: string): Board => {
+  const notFound: SummaryLine = { check: 'Blocks text not found', text: `Blocks text not found: ${name}${BLOCKS_EXTENSION}, saved at an earlier opening, is drafted again` };
+  return { ...board, summary: [...board.summary, notFound] };
+};
+
 type Opener = (name: string, blocksText?: string, saved?: SavedText) => Promise<Board>;
 
 async function startOpened(folder: string, name: string, open: Opener, stateSuffix = ''): Promise<Board> {
@@ -106,14 +112,15 @@ async function startOpened(folder: string, name: string, open: Opener, stateSuff
     const board = await open(name);
     const draft = draftBlocksText(board);
     await writeFile(path, draft, { flag: 'wx' });
-    await writeState(folder, stateName, { textHash: hashOf(draft), isUntouchedDraft: true, components: board.inventory });
-    if (!wasSaved) return board;
-    const notFound: SummaryLine = { check: 'Blocks text not found', text: `Blocks text not found: ${name}${BLOCKS_EXTENSION}, saved at an earlier opening, is drafted again` };
-    return { ...board, summary: [...board.summary, notFound] };
+    await writeState(folder, stateName, { textHash: hashOf(draft), isUntouchedDraft: true, components: board.inventory, ...(wasSaved ? { isRedrafted: true } : {}) });
+    return wasSaved ? withNotFound(board, name) : board;
   }
   const stored = await readState(folder, stateName);
   const saved = stored?.components ? stored : undefined;
-  if (stored?.textHash === hashOf(text)) return open(name, text, saved);
+  if (stored?.textHash === hashOf(text)) {
+    const board = await open(name, text, saved);
+    return 'isRedrafted' in stored && stored.isRedrafted ? withNotFound(board, name) : board;
+  }
   const { inventory } = await open(name, text);
   const state: SavedState = { textHash: hashOf(text), ...savedTextOf(readBlocksText(text).blocks, inventory, saved) };
   await writeState(folder, stateName, state);
