@@ -2440,11 +2440,13 @@ Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t5-netlist-refu
 
 | Test | State | Observed on |
 |---|---|---|
-| should say the file is not a KiCad netlist in the s-expression format, give the command kicad-cli sch export netlist --format kicadsexpr and show no block when the kicadxml export of ecc83-pp is opened ([REQ-VUE-dzs8]) | pending | user: the page served by `c4-ish <file>` |
-| should say the netlist is cut off and show no block when a copy of ecc83-pp.net cut off halfway is opened ([REQ-VUE-kw2t]) | pending | user: the page served by `c4-ish <file>` |
-| should say the netlist is empty and show no block when an empty .net file is opened ([REQ-VUE-kw2t]) | pending | user: the page served by `c4-ish <file>` |
-| should leave U9 out of every block and warn Not in the netlist: U9 on "Push-pull stage" when U9 is added to "Push-pull stage" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-c7rh]) | pending | intermediate: the blocks text warnings of the board, which the page shows |
+| should say the file is not a KiCad netlist in the s-expression format, give the command kicad-cli sch export netlist --format kicadsexpr and show no block when the kicadxml export of ecc83-pp is opened ([REQ-VUE-dzs8]) | normal | user: the page served by `c4-ish <file>` |
+| should say the netlist is cut off and show no block when a copy of ecc83-pp.net cut off halfway is opened ([REQ-VUE-kw2t]) | normal | user: the page served by `c4-ish <file>` |
+| should say the netlist is empty and show no block when an empty .net file is opened ([REQ-VUE-kw2t]) | normal | user: the page served by `c4-ish <file>` |
+| should leave U9 out of every block and warn Not in the netlist: U9 on "Push-pull stage" when U9 is added to "Push-pull stage" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-c7rh]) | normal | intermediate: the blocks text warnings of the board, which the page shows |
 
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
+
+T5 coded on 2026-12-22 (`d9013bd` red, `a30c2d7` green, `f6130bd` layout of the message): an empty, cut-off or non s-expression `.net` opens on a full page "Not opened" with its reason, the kicadxml case giving the command `kicad-cli sch export netlist --format kicadsexpr`; a reference the blocks text names and the netlist lacks is warned "Not in the netlist". The no-KiCad guard of [REQ-VUE-0jvk] now looks for `child_process` only, since the message names `kicad-cli`. 403 tests pass, `tsc` passes, `sdd check contract --plan docs/plan-v2.md --slice T5`: exit 0. Demo played in the product on copies: the four pages seen; the U9 warning shows in the Details panel under Checks. Seen, asked by no rule: the same panel says "Title not set in KiCad", "Revision not set in KiCad", "Date not set in KiCad" for a netlist converted from circuitikz. Demo review waits for the PM.
 
 PM's move: code T1 (`sdd-build`, or by hand), then its demo review.
