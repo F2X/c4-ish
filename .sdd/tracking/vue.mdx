@@ -2434,6 +2434,17 @@ Demo reviewed: 2026-12-22, ok (the made-up file name on the sheet card and the `
 
 Current slice: T5.
 
+### T5 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t5-netlist-refused.test.ts`, with the new fixture `test/fixtures/netlists/kicad-cli/ecc83-pp-xml.net`. Before T5 these files are refused in the terminal only (a cut-off file with the raw parser error `unclosed-list at offset 1985`); [REQ-VUE-p1ct] is W V2, so T5 builds the full-page message for a netlist alone.
+
+| Test | State | Observed on |
+|---|---|---|
+| should say the file is not a KiCad netlist in the s-expression format, give the command kicad-cli sch export netlist --format kicadsexpr and show no block when the kicadxml export of ecc83-pp is opened ([REQ-VUE-dzs8]) | pending | user: the page served by `c4-ish <file>` |
+| should say the netlist is cut off and show no block when a copy of ecc83-pp.net cut off halfway is opened ([REQ-VUE-kw2t]) | pending | user: the page served by `c4-ish <file>` |
+| should say the netlist is empty and show no block when an empty .net file is opened ([REQ-VUE-kw2t]) | pending | user: the page served by `c4-ish <file>` |
+| should leave U9 out of every block and warn Not in the netlist: U9 on "Push-pull stage" when U9 is added to "Push-pull stage" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-c7rh]) | pending | intermediate: the blocks text warnings of the board, which the page shows |
+
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
 PM's move: code T1 (`sdd-build`, or by hand), then its demo review.
