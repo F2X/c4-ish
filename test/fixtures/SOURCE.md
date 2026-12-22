@@ -11,3 +11,9 @@ The three KiCad demos of the V1 test set, copied unchanged from the KiCad reposi
 | Licence | CC BY-SA 4.0, "All the demo files provided in demos/*" (see `LICENSE.README`) |
 
 Never edit these files: a test that needs another situation builds it in a temporary copy.
+
+## Netlists
+
+`netlists/ecc83-pp.net`: the push-pull amplifier `ecc83-pp` drawn in circuitikz and converted by ForgED
+(`forged convert ecc83-pp.tex -o ecc83-pp.net`, ForgED commit `7097243`), the V2 test set. It is a KiCad netlist in the
+`kicadsexpr` format, with no schematic and no project next to it. Never edit it either.
