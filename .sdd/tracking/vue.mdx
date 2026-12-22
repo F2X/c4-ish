@@ -2505,14 +2505,30 @@ Written on 2026-12-22 (PM `ok pour tout`, the proposals for [REQ-VUE-yc5g] (no m
 
 | Test | State | Observed on |
 |---|---|---|
-| should mark nothing New nor changed when pic_programmer.net is opened alone after the KiCad project pic_programmer in the same folder ([REQ-VUE-yc5g]) | pending | intermediate: the New and changed marks of the blocks, which the card status lines show |
-| should open the project and state Not read: pic_programmer.net, the folder is opened as its KiCad project when the folder of pic_programmer holds pic_programmer.net ([REQ-VUE-4a47]) | pending | intermediate: the summary lines, which the Details panel shows |
-| should draft the blocks again and state Blocks text not found: ecc83-pp.blocks, saved at an earlier opening, is drafted again when ecc83-pp.blocks was saved then deleted and the converted ecc83-pp.net is reopened ([REQ-VUE-r3xq]) | pending | intermediate: the summary lines, which the Details panel shows |
-| should warn nothing and make VPP a power net of U2 · 74HC125 and U4 · LT1373 when power VPP is written in pic_programmer.blocks and the KiCad project is opened ([REQ-VUE-gxa0]) | pending | intermediate: the blocks text warnings and the power nets of the blocks |
-| should show the blocks of the project and make VPP a power net of U2 · 74HC125 and U4 · LT1373 when pic_programmer.net is opened alone after the project whose pic_programmer.blocks holds power VPP ([REQ-VUE-yc5g]) | pending | intermediate: the blocks and their power nets |
-| should show the block Push-pull stage when it was named through ecc83-pp.net and ecc83-pp.kicad_net is opened in the same folder ([REQ-VUE-q4q3]) | pending | intermediate: the names of the blocks |
+| should mark nothing New nor changed when pic_programmer.net is opened alone after the KiCad project pic_programmer in the same folder ([REQ-VUE-yc5g]) | normal | intermediate: the New and changed marks of the blocks, which the card status lines show |
+| should open the project and state Not read: pic_programmer.net, the folder is opened as its KiCad project when the folder of pic_programmer holds pic_programmer.net ([REQ-VUE-4a47]) | normal | intermediate: the summary lines, which the Details panel shows |
+| should draft the blocks again and state Blocks text not found: ecc83-pp.blocks, saved at an earlier opening, is drafted again when ecc83-pp.blocks was saved then deleted and the converted ecc83-pp.net is reopened ([REQ-VUE-r3xq]) | normal | intermediate: the summary lines, which the Details panel shows |
+| should warn nothing and make VPP a power net of U2 · 74HC125 and U4 · LT1373 when power VPP is written in pic_programmer.blocks and the KiCad project is opened ([REQ-VUE-gxa0]) | normal | intermediate: the blocks text warnings and the power nets of the blocks |
+| should show the blocks of the project and make VPP a power net of U2 · 74HC125 and U4 · LT1373 when pic_programmer.net is opened alone after the project whose pic_programmer.blocks holds power VPP ([REQ-VUE-yc5g]) | normal | intermediate: the blocks and their power nets |
+| should show the block Push-pull stage when it was named through ecc83-pp.net and ecc83-pp.kicad_net is opened in the same folder ([REQ-VUE-q4q3]) | normal | intermediate: the names of the blocks |
 
-PM's move: code T8, then its demo review.
+T8 coded on 2026-12-22 by a subagent of the chain (`701fb46` red, `b673c7e` and `c72856e` green), merged on `spec/v2-netlist`: 427 tests pass, `tsc` passes, `sdd check contract --plan docs/plan-v2.md --slice T8`: exit 0. The test of a netlist opened alone after a project whose blocks text holds `power VPP` was green before the code: a regression guard, not a red test.
+
+Demo reviewed: skipped by the PM on 2026-12-22. What the demo showed (subagent report): a folder holding `pic_programmer` and `pic_programmer.net` opens the project, and its summary holds "Not read: pic_programmer.net, the folder is opened as its KiCad project" (read through the page's data, not seen on screen); `ecc83-pp.net` served alone, its saved blocks text deleted while the server ran, shows on screen "⚠️ Blocks text not found: ecc83-pp.blocks, saved at an earlier opening, is drafted again". Not seen on screen: the netlist sharing the project's blocks text, `power VPP` in a project, `ecc83-pp.kicad_net` (tests only).
+
+Choices made in the PM's place, for the next review:
+
+| Choice | Example |
+|---|---|
+| A netlist keeps its own saved state, `.c4-ish/<name>.netlist.json`, apart from the project's `<name>.json`; a state a netlist saved before T8 is no longer read, so its next opening marks nothing | `pic_programmer.net` next to the project: no New, no changed block |
+| `.kicad_net` is a netlist extension, and its name drops `.kicad_net` | `ecc83-pp.kicad_net` reads `ecc83-pp.blocks` |
+| One "Not read" summary line lists every netlist of the folder, comma-separated | "Not read: pic_programmer.net, the folder is opened as its KiCad project" |
+| "Blocks text not found" is for a netlist opened alone only, and stays on each reopening until the blocks text is edited | the line does not vanish when the tool writes its own redraft |
+| `power <net>` in a project marks the net as power in the schematic, and an unknown net warns "Not in the schematic: <net>" | `power VPP` in `pic_programmer.blocks`: no warning |
+
+Current slice: none, every slice of the plan is coded.
+
+PM's move: close the plan of V2.
 
 ## Chained slices (sdd-build)
 
