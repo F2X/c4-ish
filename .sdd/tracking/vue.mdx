@@ -2299,4 +2299,18 @@ Conflicts, for the facilitator:
 
 Counts (`sdd count`, target V2): 423 rules, 423 without priority, 2 open questions, 1 fact to verify.
 
-PM's move: `ok` (cases 9 to 13 and the two conflict fixes), or the corrections only.
+
+Gap evaluation reviewed (PM `ok`, 2026-12-22): candidate cases 9 to 13 kept; the case of [REQ-VUE-kpnk] now names the netlist `kicad-cli` exported from `ecc83-pp`; the swap `R2`↔`R3` of [REQ-VUE-q24c] becomes candidate case 14.
+
+### Auto-accepted, not reviewed (V2)
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| 9 A sheet inside a sheet | [REQ-VUE-af1q] | ok | Same levels as a project, [REQ-VUE-gjxq] | Components on `/`, `/pic_sockets/` and `/pic_sockets/sub/` (assumption, no demo has it) | Root: block `pic_sockets`; opened: block `sub` and "Outside sub-sheets" |
+| 10 A component on no net | [REQ-VUE-yxxx] | ok | No connection to draft from; [REQ-VUE-me43] wants it in a block | `R9` (assumption) drawn in circuitikz, wired to nothing | `R9` in "To place", no link to it |
+| 11 Read-only folder | [REQ-VUE-zp5z] | ok | Same as a read-only project, [REQ-VUE-x1b9]; refusing would hide a readable netlist | `ecc83-pp.net` on a share she can only read, no `.blocks` | Blocks shown "Not saved", the view says the folder cannot be written |
+| 9–11 | Citations [REQ-VUE-ygzz], [REQ-VUE-0dmc], [REQ-VUE-wb0h], [REQ-VUE-841f], [REQ-VUE-eqgn], [REQ-VUE-pv4z] | cited | Sheet blocks, going back up, "To place", the netlist never modified | Same | Same |
+
+Checkpoint 3 (cases 9, 10, 11) shown to the PM on 2026-12-22. Next cases: 12 (two netlists with the same name), 13 (blocks text deleted), 14 (two references swapped in a converted netlist). Counts (`sdd count`, target V2): 426 rules, 426 without priority, 2 open questions, 1 fact to verify.
+
+PM's move: `ok`, or the corrections only.

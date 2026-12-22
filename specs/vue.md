@@ -3023,7 +3023,7 @@ unchanged.
 
 ## Case: read a link whose net KiCad named itself
 
-An electronics engineer opens `ecc83-pp.net` alone. The grid of the first triode of `U1` (its unit A) and the resistor that feeds it
+An electronics engineer opens alone the netlist that `kicad-cli` exported from `ecc83-pp`. The grid of the first triode of `U1` (its unit A) and the resistor that feeds it
 share a net the author never named; the netlist calls it `Net-(U1A-G)`, a name KiCad made up from a pin. The link
 that carries it shows the net by the pins it connects, never as `Net-(U1A-G)`.
 
@@ -3147,3 +3147,43 @@ own and reads the same `pic_programmer.blocks`, so her blocks and her `power VPP
 | [REQ-VUE-eqgn] | |
 | [REQ-VUE-ex5f] | |
 | [REQ-VUE-rrwq] | |
+
+## Case: open alone a netlist with a sheet inside a sheet
+
+An electronics engineer opens alone a netlist whose components sit on `/`, on `/pic_sockets/` and on
+`/pic_sockets/sub/` (assumption: none of the three demos has a sheet inside a sheet). At the root she sees the block
+`pic_sockets`; she opens it and sees, inside, a block `sub` and the block "Outside sub-sheets" with the components
+placed directly on `/pic_sockets/`.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-af1q In a netlist opened on its own, each sheet under another sheet becomes a block inside the block of that sheet, named after the last part of its path. | |
+| [REQ-VUE-ygzz] | |
+| [REQ-VUE-gjxq] | |
+| [REQ-VUE-0dmc] | |
+
+## Case: a component of a netlist that is on no net
+
+An electronics engineer opens alone a netlist converted from a circuitikz drawing in which a resistor `R9`
+(assumption) was drawn but wired to nothing: the netlist lists `R9` among its components, and no net holds one of
+its pins. The drafted blocks put `R9` in "To place"; no link reaches it.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-yxxx In the blocks the tool drafts for a netlist opened on its own, a component that no net of the netlist holds is placed in "To place". | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-wb0h] | |
+| [REQ-VUE-841f] | |
+
+## Case: open alone a netlist from a read-only folder
+
+An electronics engineer opens alone `ecc83-pp.net` from a shared folder she can only read; there is no
+`ecc83-pp.blocks` next to it. The netlist is opened and its drafted blocks are shown, marked "Not saved", and the
+view says the folder cannot be written.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-zp5z When the blocks text of a netlist opened on its own cannot be written next to it, the drafted blocks are shown for the duration of the opening only, marked "Not saved", and the view says why. | |
+| [REQ-VUE-x1b9] | |
+| [REQ-VUE-eqgn] | |
+| [REQ-VUE-pv4z] | |
