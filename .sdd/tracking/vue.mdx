@@ -2428,7 +2428,11 @@ Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t4-netlist-shee
 | should place the 56 root-sheet components in proposed blocks of the root level next to pic_sockets, with no block "Outside sub-sheets", when the pic_programmer netlist is opened alone ([REQ-VUE-vabx]) | normal | intermediate: the blocks of the root level (`viewOf`), which the page draws |
 | should end the path with pic_sockets and lead back up to pic_programmer when the block pic_sockets of the pic_programmer netlist is opened ([REQ-VUE-0dmc]) | normal | intermediate: the path and parent of the level (`viewOf`), which the top bar shows |
 
-T4 coded on 2026-12-22: each sheet right under `/` of a netlist becomes a sheet of the design, deeper sheets fold into their top sheet ([REQ-VUE-af1q] is W). Demo played in serve mode on a copy of `pic_programmer.net`. Seen, asked by no rule of the slice: the `pic_sockets` card shows the made-up file name `pic_programmer.net/pic_sockets`; signal names keep the sheet prefix `/` (`/CLOCK-RB6`) and the escape `{slash}` ([REQ-VUE-2m9t] is W V2); the view is named `pic_programmer`, not the title block title. Demo review waits for the PM.
+T4 coded on 2026-12-22: each sheet right under `/` of a netlist becomes a sheet of the design, deeper sheets fold into their top sheet ([REQ-VUE-af1q] is W). Demo played in serve mode on a copy of `pic_programmer.net`. Seen, asked by no rule of the slice: the `pic_sockets` card shows the made-up file name `pic_programmer.net/pic_sockets`; signal names keep the sheet prefix `/` (`/CLOCK-RB6`) and the escape `{slash}` ([REQ-VUE-2m9t] is W V2); the view is named `pic_programmer`, not the title block title.
+
+Demo reviewed: 2026-12-22, ok (the made-up file name on the sheet card and the `/` prefix of signal names were raised and not taken up by the PM).
+
+Current slice: T5.
 
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
