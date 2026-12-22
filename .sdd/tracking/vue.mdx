@@ -2382,6 +2382,19 @@ Demo reviewed: 2026-12-22, ok (the `Net-(…)` names wait for [REQ-VUE-kpnk] in 
 
 Current slice: T2.
 
+### T2 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t2-netlist-links.test.ts`. The T1 draft gives no link (one block and "To place"), so the link tests use a blocks text: R1 alone in "Grid resistor", the 14 others in "Amplifier". `GND`, the only net the author named, is ground and waits for T6, so the "name" half of [REQ-VUE-g46d] stays covered by its V1 test. [REQ-VUE-dea6] re-read and confirmed: its V1 test `t2-links-between-blocks.test.ts:55` still holds.
+
+| Test | State | Observed on |
+|---|---|---|
+| should draw one link between "Grid resistor" and "Amplifier" carrying 2 signals when the converted ecc83-pp.net is opened with R1 in "Grid resistor" and the other 14 components in "Amplifier" ([REQ-VUE-g46d]) | pending | intermediate: the links of the placed level (`placedLevels`), which the page draws; the blocks text is a proposal the PM accepted |
+| should show R1.1 – U1.1 – U1.7 on the link and never Net-(U1A-G) when the netlist kicad-cli exports from ecc83-pp is opened alone with R1 in "Grid resistor" and the other components in "Amplifier" ([REQ-VUE-kpnk]) | pending | intermediate: the link label (`placedLevels`), which the page draws; fixture `test/fixtures/netlists/kicad-cli/ecc83-pp.net` |
+| should show no Net-(…) name in the details of "U1 · ECC83" and no unconnected-(…) name in those of "To place" when the converted ecc83-pp.net is opened alone with no blocks text ([REQ-VUE-kpnk]) | pending | intermediate: the detail lines (`detailLinesOf`), which the panel shows on selection |
+| should show C2.2 – R1.2 – U1.8 and R1.1 – U1.1 – U1.7 on the link when the converted ecc83-pp.net is opened with R1 in "Grid resistor" and the other 14 components in "Amplifier" ([REQ-VUE-dea6]) | pending | intermediate: the link label (`placedLevels`), which the page draws |
+| should list both unnamed signals with the reference and pin number of each pin when the link between "Grid resistor" and "Amplifier" of the converted ecc83-pp.net is selected ([REQ-VUE-367c]) | pending | intermediate: the link selection, which the page shows on click |
+| should carry no signal name on the link when the converted ecc83-pp.net is opened with R1 in "Grid resistor" and the other 14 components in "Amplifier" ([REQ-VUE-180t]) | pending | intermediate: the named signals of the link (`placedLevels`) |
+
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
 PM's move: code T1 (`sdd-build`, or by hand), then its demo review.

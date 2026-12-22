@@ -17,3 +17,7 @@ Never edit these files: a test that needs another situation builds it in a tempo
 `netlists/ecc83-pp.net`: the push-pull amplifier `ecc83-pp` drawn in circuitikz and converted by ForgED
 (`forged convert ecc83-pp.tex -o ecc83-pp.net`, ForgED commit `7097243`), the V2 test set. It is a KiCad netlist in the
 `kicadsexpr` format, with no schematic and no project next to it. Never edit it either.
+
+`netlists/kicad-cli/ecc83-pp.net`: the netlist `kicad-cli` 10.0.9 exports from the V1 demo `ecc83/ecc83-pp.kicad_sch`
+(`kicad-cli sch export netlist --format kicadsexpr`, 2026-12-22). One change after the export: the `source` line holds
+the file name, not the absolute path of the machine that ran it.
