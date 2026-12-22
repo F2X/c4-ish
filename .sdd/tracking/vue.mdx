@@ -2339,4 +2339,7 @@ Exploration of V2 finished: 14 cases played, one gap evaluation. Counts (`sdd co
 
 Gate `sdd check spec --prototype`: exit 0. Proposed in one pass, nothing written yet: 19 M, 21 S, 8 C, 5 W on the 24 V2 rules and the 29 V1 rules the V2 cases cite; W V2 on the 376 other V1 rules (KiCad project behaviour, or a view rule V1 already delivers). Projected counts (`sdd count` before the write: 429 without priority): M 19, S 21, C 8, W 381.
 
-PM's move: `ok`, or the exceptions only (`ok sauf R3 S · R7 W`).
+
+MVP pass of V2 accepted (PM `ok`, 2026-12-22) and written. Counts (`sdd count`, target V2): M 19, S 21, C 8, W 380, none 1. The one without priority is [REQ-VUE-69wm], which carries `W V2` but whose text cites [REQ-VUE-ffnj] before its priority cell: `sdd count` reads a priority only before the first `[` of the row (same for its `S V1`). Open questions: 3. Facts to verify: 1.
+
+Current phase: MVP done for V2. PM's move: `plan` (slice the V2 M rules) · verify the renumbering fact first.
