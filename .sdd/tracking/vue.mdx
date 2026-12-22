@@ -2453,4 +2453,23 @@ Demo reviewed: 2026-12-22, ok (the "not set in KiCad" lines on a converted netli
 
 Current slice: T6.
 
-PM's move: the test list of T6, the supplies of a netlist.
+### T6 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`, the proposals for [REQ-VUE-9f2s], [REQ-VUE-6kys] and [REQ-VUE-ygs9] included) in `test/acceptance/v2-t6-netlist-supplies.test.ts`. Values read in `test/fixtures/netlists/kicad-cli/pic_programmer.net`: `GND` 4 power inputs, `VCC` 2 power inputs and the power output of `U3`, `/pic_sockets/VCC_PIC` 3 power inputs, `VPP` none; `U3` sits in the drafted block "U2 · 74HC125". Before T6, `power VPP` is "Unreadable line", `VCC` has no rail, pic_sockets is flagged "No power" and no block has a ground; the [REQ-VUE-jb6x] test on `ecc83-pp.net` already holds.
+
+| Test | State | Observed on |
+|---|---|---|
+| should ignore the line power VBAT and warn Not in the netlist: VBAT when it is written in pic_programmer.blocks and the pic_programmer netlist is opened alone ([REQ-VUE-9f2s]) | pending | intermediate: the blocks text warnings of the board, which the Details panel shows |
+| should make VPP a power net when supplies VPP is written under the block U4 · LT1373 and the pic_programmer netlist is opened alone ([REQ-VUE-6kys]) | pending | intermediate: the power nets of the blocks, which the block popover shows |
+| should draw a rail VPP from U4 · LT1373 reaching U2 · 74HC125, marked Declared when Show origin is on, when supplies VPP is written under the block U4 · LT1373 and the pic_programmer netlist is opened alone ([REQ-VUE-ygs9]) | pending | intermediate: the placed rails of the root level, which the page draws |
+| should make VCC a power net entering U2 · 74HC125 and U4 · LT1373, and /pic_sockets/VCC_PIC one entering pic_sockets, when the pic_programmer netlist is opened alone ([REQ-VUE-d667]) | pending | intermediate: the power nets of the blocks, which the block popover shows |
+| should draw a rail VCC from U2 · 74HC125, the block of U3, reaching U4 · LT1373 when the pic_programmer netlist is opened alone ([REQ-VUE-q88z]) | pending | intermediate: the placed rails of the root level, which the page draws |
+| should draw no rail /pic_sockets/VCC_PIC and keep it in the power nets of pic_sockets when the pic_programmer netlist is opened alone ([REQ-VUE-kr0n]) | pending | intermediate: the placed rails of the root level, which the page draws; intermediate: the power nets of the blocks, which the block popover shows |
+| should give pic_sockets the ground GND when the pic_programmer netlist is opened alone ([REQ-VUE-ttzp]) | pending | intermediate: the ground nets of the block, which the block popover shows |
+| should flag J1 · DB9-FEMAL No power and not pic_sockets when the pic_programmer netlist is opened alone ([REQ-VUE-ke4h]) | pending | intermediate: the flags of the blocks, which the block cards show |
+| should make VPP a power net of U2 · 74HC125 and U4 · LT1373 with no rail when power VPP is written in pic_programmer.blocks and the pic_programmer netlist is reopened ([REQ-VUE-rrwq]) | pending | intermediate: the power nets of the blocks, which the block popover shows; intermediate: the placed rails of the root level, which the page draws |
+| should flag no block No power and state that the author marked no power when the converted ecc83-pp.net is opened alone ([REQ-VUE-jb6x]) | pending | intermediate: the flags of the blocks, which the block cards show; intermediate: the summary of the board, which the Details panel shows |
+
+[REQ-VUE-ygs9] changed since its tests were confirmed: its two tests in `t9-declared-supplies.test.ts` (rails VPP and VCC_PIC, "Declared" under "Show origin") still hold, re-read by the PM and confirmed. `sdd check contract --listed --plan docs/plan-v2.md --slice T6`: exit 0; `sdd check placement`: exit 0.
+
+PM's move: code T6, then its demo review.
