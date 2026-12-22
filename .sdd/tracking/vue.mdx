@@ -2449,4 +2449,8 @@ Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t5-netlist-refu
 
 T5 coded on 2026-12-22 (`d9013bd` red, `a30c2d7` green, `f6130bd` layout of the message): an empty, cut-off or non s-expression `.net` opens on a full page "Not opened" with its reason, the kicadxml case giving the command `kicad-cli sch export netlist --format kicadsexpr`; a reference the blocks text names and the netlist lacks is warned "Not in the netlist". The no-KiCad guard of [REQ-VUE-0jvk] now looks for `child_process` only, since the message names `kicad-cli`. 403 tests pass, `tsc` passes, `sdd check contract --plan docs/plan-v2.md --slice T5`: exit 0. Demo played in the product on copies: the four pages seen; the U9 warning shows in the Details panel under Checks. Seen, asked by no rule: the same panel says "Title not set in KiCad", "Revision not set in KiCad", "Date not set in KiCad" for a netlist converted from circuitikz. Demo review waits for the PM.
 
-PM's move: code T1 (`sdd-build`, or by hand), then its demo review.
+Demo reviewed: 2026-12-22, ok (the "not set in KiCad" lines on a converted netlist were raised and not taken up by the PM).
+
+Current slice: T6.
+
+PM's move: the test list of T6, the supplies of a netlist.
