@@ -2417,6 +2417,17 @@ Demo reviewed: 2026-12-22, ok.
 
 Current slice: T4.
 
+### T4 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t4-netlist-sheets.test.ts`, on the new fixture `test/fixtures/netlists/kicad-cli/pic_programmer.net` (56 components on `/`, 7 on `/pic_sockets/`). [REQ-VUE-vabx] re-read and confirmed: its V1 tests `t1-open-project.test.ts:84` and `:149` still hold. The refusal of a non-root sheet in `src/language/netlist.ts` goes with T4.
+
+| Test | State | Observed on |
+|---|---|---|
+| should show a block pic_sockets holding C6 C7 P2 P3 U1 U5 U6 when the pic_programmer netlist, with 7 components on /pic_sockets/, is opened alone ([REQ-VUE-ygzz]) | pending | intermediate: the blocks of the board (`startNetlist`), which the page draws |
+| should name the sheet block exactly pic_sockets, as the author named the sheet, when the pic_programmer netlist is opened alone ([REQ-VUE-d8dv]) | pending | intermediate: the blocks of the board (`startNetlist`), which the page draws |
+| should place the 56 root-sheet components in proposed blocks of the root level next to pic_sockets, with no block "Outside sub-sheets", when the pic_programmer netlist is opened alone ([REQ-VUE-vabx]) | pending | intermediate: the blocks of the root level (`viewOf`), which the page draws |
+| should end the path with pic_sockets and lead back up to pic_programmer when the block pic_sockets of the pic_programmer netlist is opened ([REQ-VUE-0dmc]) | pending | intermediate: the path and parent of the level (`viewOf`), which the top bar shows |
+
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
 PM's move: code T1 (`sdd-build`, or by hand), then its demo review.
