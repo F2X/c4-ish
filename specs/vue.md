@@ -3023,8 +3023,38 @@ unchanged.
 
 ## Case: read a link whose net KiCad named itself
 
-An electronics engineer opens `ecc83-pp.net` alone. The grid of the triode `U1A` and the resistor that feeds it
+An electronics engineer opens `ecc83-pp.net` alone. The grid of the first triode of `U1` (its unit A) and the resistor that feeds it
 share a net the author never named; the netlist calls it `Net-(U1A-G)`, a name KiCad made up from a pin. The link
 that carries it shows the net by the pins it connects, never as `Net-(U1A-G)`.
 
 To verify: KiCad writes `Net-(…)` or `unconnected-(…)` only for a net the author did not name, and never writes another made-up name — KiCad's netlist exporter source, or the nets of `pic_programmer` read from its schematic compared with its exported netlist
+
+## Case: correct the blocks of a netlist, then reopen it
+
+An electronics engineer has opened `ecc83-pp.net` alone once; the tool drafted `ecc83-pp.blocks` next to it. In
+that text she renames the block that holds the double triode `U1` to "Push-pull stage", moves the 680 nF
+capacitor `C2` into it, and by mistake adds `U9`, which the netlist does not hold. She reopens the netlist: the
+block reads "Push-pull stage" and holds `C2`; `U9` is ignored and pointed out as "Not in the netlist", with its
+block named.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-c7rh A reference of the blocks text that names no component of the netlist opened on its own is ignored and pointed out with the warning "Not in the netlist", naming the reference and its block. | |
+| [REQ-VUE-ymes] | |
+| [REQ-VUE-saz9] | |
+| [REQ-VUE-j9t0] | |
+
+## Case: open alone the netlist of a board spread over sheets
+
+An electronics engineer opens alone the netlist that `kicad-cli` exported from `pic_programmer`: no schematic next
+to it. Of its 63 components, 56 sit on the root sheet `/` and 7 on the sheet `/pic_sockets/`. She sees a block
+`pic_sockets` next to the blocks drafted from the root-sheet components, opens it to see its 7 components, and
+goes back up.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ygzz In a netlist opened on its own whose components sit on several sheets, each sheet right under the root `/` becomes a block named after the last part of its path. | |
+| [REQ-VUE-d8dv] | |
+| [REQ-VUE-vabx] | |
+| [REQ-VUE-0dmc] | |
+| [REQ-VUE-me43] | |
