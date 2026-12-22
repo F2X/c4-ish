@@ -2513,3 +2513,23 @@ Written on 2026-12-22 (PM `ok pour tout`, the proposals for [REQ-VUE-yc5g] (no m
 | should show the block Push-pull stage when it was named through ecc83-pp.net and ecc83-pp.kicad_net is opened in the same folder ([REQ-VUE-q4q3]) | pending | intermediate: the names of the blocks |
 
 PM's move: code T8, then its demo review.
+
+## Chained slices (sdd-build)
+
+Chain up to T8, PM `enchaîne jusqu'à T8` on 2026-12-22: the demo review of T8 is skipped by the PM. Chain branch: `spec/v2-netlist`, in the worktree `~/.worktrees/perso/c4-ish/v2-netlist`.
+
+## Slice brief
+
+You code one or more slices of the V2 plan of c4-ish, in your own git worktree, starting from the commit you are given (check it out on a new branch `build/<slice>`).
+
+- Read first: `/Users/fgentilhomme/perso/CLAUDE.md` (personal repo: never push, never publish, git identity F2X, check `git config user.email` before the first commit), `package.json`, `docs/plan-v2.md` (your slice's `Demo:` and `Delivers:` lines), the rules it delivers in `specs/vue.md`, and the slice's section in `.sdd/tracking/vue.mdx` (its test list and each test's `Observed on:`).
+- Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
+- Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+- Commits, one each: first the pending tests of the slice turned into real failing tests (`it.todo` → `it` with a body; Arrange, Act and Assert separated by blank lines; titles unchanged), run and seen red; then the production code that turns them green. Messages: `test: <slice> … (red)` then `feat(vue): <slice> …`, each ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. No comments in code by default. No in-place `sed -i`/`perl -pi`.
+- Checks before the report: `node --test "test/**/*.test.ts"` (all pass), `npx tsc --noEmit`, and `node ~/.claude/local-plugins/sdd/bin/sdd.mts check contract --plan docs/plan-v2.md --slice <slice>` (exit 0).
+- Demo: serve with `node src/command/cli.ts <file or folder> --port <free port>` run from a scratch copy of the fixtures (never from `test/fixtures`), open `http://127.0.0.1:<port>/` in a browser (the session's browser tool, or a headless browser), play the slice's `Demo:` line and look at what is displayed; stop the server you started. What you could not look at starts with "Not seen" and the reason.
+- Never touch `.sdd/tracking/vue.mdx`, `.sdd/contract.json`, `specs/vue.md`, a test title, a rule, an anchor or a priority. Never push.
+- End with this table and nothing else, one row per slice:
+
+| Slice | Commits | Tests (pass, pending) | Anchors its tests cite | What the demo showed | Gap to the prototype | Choices made in the PM's place |
+|---|---|---|---|---|---|---|
