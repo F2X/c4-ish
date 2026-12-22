@@ -2474,4 +2474,8 @@ Written on 2026-12-22 (PM `ok pour tout`, the proposals for [REQ-VUE-9f2s], [REQ
 
 T6 coded on 2026-12-22 (`1235bf6` red, `cce69b6` green): the netlist's pin types mark power nets and rail sources, `power <net>` and `supplies <net>` lines mark a net of a netlist as power, a `power` line naming no net warns "Not in the netlist: <net>"; in a KiCad project a `power` line stays "Unreadable line" ([REQ-VUE-gxa0] is T8). The draft of `pic_programmer.net` now has the blocks "U3 · 7805", "D9 · GREEN-LED" and "D12 · YELLOW-LED", as the project's. 413 tests pass, `tsc` passes, `sdd check contract --plan docs/plan-v2.md --slice T6`: exit 0. Demo played in the product: the rail VCC runs from "U3 · 7805" to U2 · 74HC125, U4 · LT1373 and D9 · GREEN-LED; Details lists "No power: no component of J1 · DB9-FEMAL is marked as needing power"; with `power VPP` in the blocks text, the popover of U4 · LT1373 lists "Power nets: GND, VCC, VPP". Demo review waits for the PM.
 
-PM's move: review the demo of T6.
+Demo reviewed: 2026-12-22, ok.
+
+Current slice: T7.
+
+PM's move: the test list of T7, reopen a netlist after a change.
