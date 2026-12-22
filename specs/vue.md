@@ -2998,3 +2998,33 @@ passes under `U4 · LT1373`, the second under `J1 · DB9-FEMAL` and `U4 · LT137
 |---|---|
 | REQ-VUE-te1g A link never passes under a block other than its two ends. | S V1 |
 | REQ-VUE-4mqp A link label is never covered, even in part, by a block. | S V1 |
+
+## Case: open a netlist converted from a circuitikz drawing
+
+An electronics engineer draws the push-pull amplifier `ecc83-pp` in circuitikz, converts it with
+`forged convert ecc83-pp.tex -o ecc83-pp.net`, and opens `ecc83-pp.net` alone: no KiCad project, no schematic and
+no blocks text next to it, and no KiCad installed. The netlist holds 15 components, all on the root sheet `/`, and
+13 nets, of which only `GND` was named by the author. She sees blocks drafted from the connections, each with its
+components, and the links between them; a file `ecc83-pp.blocks` now sits next to the netlist, and the netlist is
+unchanged.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-ec0v The tool opens a KiCad netlist file (format `kicadsexpr`) on its own, with no KiCad project next to it, without KiCad being installed. | |
+| REQ-VUE-eqgn For a netlist opened on its own, the blocks text is the file named after the netlist with the extension `.blocks`, next to it; the tool drafts it at the first opening when there is none. | |
+| REQ-VUE-pv4z The tool never modifies the netlist it opens. | |
+| REQ-VUE-zqnc A netlist whose components all sit on the root sheet `/` is read as a single-sheet schematic. | |
+| [REQ-VUE-saz9] | |
+| [REQ-VUE-me43] | |
+| [REQ-VUE-g46d] | |
+| [REQ-VUE-rcm5] | |
+| [REQ-VUE-j9t0] | |
+| [REQ-VUE-ymes] | |
+
+## Case: read a link whose net KiCad named itself
+
+An electronics engineer opens `ecc83-pp.net` alone. The grid of the triode `U1A` and the resistor that feeds it
+share a net the author never named; the netlist calls it `Net-(U1A-G)`, a name KiCad made up from a pin. The link
+that carries it shows the net by the pins it connects, never as `Net-(U1A-G)`.
+
+To verify: KiCad writes `Net-(…)` or `unconnected-(…)` only for a net the author did not name, and never writes another made-up name — KiCad's netlist exporter source, or the nets of `pic_programmer` read from its schematic compared with its exported netlist

@@ -2193,3 +2193,21 @@ Candidate cases (proposed, not picked yet):
 8. Open a folder holding both a KiCad project and a netlist.
 
 PM's move: pick, reorder or add cases.
+
+Cases picked (PM `ok pour cet ordre`, 2026-12-22): the eight above, in that order.
+
+### Auto-accepted, not reviewed (V2)
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| 1 Open `ecc83-pp.net` | [REQ-VUE-ec0v] | ok | The MVP intent itself | She opens `ecc83-pp.net`, made by `forged convert`, with no KiCad project and no KiCad installed | She sees its blocks |
+| 1 | [REQ-VUE-eqgn] | ok | Same place and same first-opening draft as for a project | No blocks text next to `ecc83-pp.net` | `ecc83-pp.blocks` appears next to it, drafted |
+| 1 | [REQ-VUE-pv4z] | ok | [REQ-VUE-ex5f] names the KiCad files of a project, not a lone netlist | She opens `ecc83-pp.net` | The `.net` file is byte for byte unchanged |
+| 1 | [REQ-VUE-zqnc] | ok | Its 15 components carry the sheet path `/`, read in the file | `ecc83-pp.net`, one sheet | The blocks are drafted from the connections, as [REQ-VUE-saz9] says |
+| 1 | Citations [REQ-VUE-saz9], [REQ-VUE-me43], [REQ-VUE-g46d], [REQ-VUE-rcm5], [REQ-VUE-j9t0], [REQ-VUE-ymes] | cited | They settle drafting, one block per component, links, details, "Proposed" and rereading | Same file | Each of the 15 components in one block, links carry their signals |
+
+Case 2 stopped (balanced, rests on an unverified fact): whether KiCad writes `Net-(…)` and `unconnected-(…)` only for nets the author did not name. `To verify:` line written under the case.
+
+Counts (`sdd count`, target V2): 409 rules, 409 without priority, 2 open questions, 2 facts to verify.
+
+PM's move: « mettre de côté » or « enquêter maintenant » for the case 2 fact.
