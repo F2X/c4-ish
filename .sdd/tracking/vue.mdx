@@ -2478,4 +2478,19 @@ Demo reviewed: 2026-12-22, ok.
 
 Current slice: T7.
 
-PM's move: the test list of T7, reopen a netlist after a change.
+### T7 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`, the proposals for [REQ-VUE-sqkm] (`C10` copied from `C2`) and [REQ-VUE-qenv] (the line format) included) in `test/acceptance/v2-t7-netlist-changes.test.ts`. Measured on the code of T6: `C10`, `R30` and `R5` are not taken in the fixtures; today `R21` renumbered to `R30` leaves its block and `R30` is marked New, the marks read "Changed in the schematic", and `R2` and `R3` swapped mark nothing; only the [REQ-VUE-yqsr] test already holds. [REQ-VUE-9020] has no V2 example and stays covered by the V1 tests. No older test to rewrite.
+
+| Test | State | Observed on |
+|---|---|---|
+| should keep R30 in D12 · YELLOW-LED without the mark New when R21 is renumbered to R30 in the pic_programmer netlist exported again after the user saved the blocks text ([REQ-VUE-q24c]) | pending | intermediate: the components of the blocks and their New mark, which the popover and the "🆕 New" status line show |
+| should mark R2 Changed in the netlist: 1.5K → 100K and R3 Changed in the netlist: 100K → 1.5K when R2 and R3 are swapped in ecc83-pp.net converted again after the user saved the blocks text ([REQ-VUE-qenv]) | pending | intermediate: the popover lines of a block; nothing shows them yet, this slice builds them |
+| should warn Renumbered in the netlist: R21 is now R30, on "D12 · YELLOW-LED" when R21 is renumbered to R30 in the pic_programmer netlist exported again after the user saved the blocks text ([REQ-VUE-sqkm]) | pending | intermediate: the blocks text warnings of the board, which the Details panel shows |
+| should show Changed in the netlist and not Changed in the schematic on the card of U3 · 7805 when C10, copied from C2, is added to the pic_programmer netlist exported again after the user saved the blocks text ([REQ-VUE-sqkm]) | pending | intermediate: the lines of the block card in the placed view |
+| should mark C10 New and only U3 · 7805 changed when C10, copied from C2, is added to the pic_programmer netlist exported again after the user saved the blocks text ([REQ-VUE-a40w]) | pending | intermediate: the New and changed marks of the blocks, which the card status lines show |
+| should keep the warning Renumbered in the netlist at the next opening and drop it once the text names R30 when R21 is renumbered to R30 in the pic_programmer netlist ([REQ-VUE-nf7g]) | pending | intermediate: the blocks text warnings of the board, which the Details panel shows |
+| should mark U1 · ECC83 changed and R5 New when R2 becomes R5 in ecc83-pp.net converted again after the user saved the blocks text ([REQ-VUE-1vgf]) | pending | intermediate: the New and changed marks of the blocks, which the card status lines show |
+| should mark nothing New nor changed when C10 is added to the pic_programmer netlist before the user ever saved the blocks text ([REQ-VUE-yqsr]) | pending | intermediate: the New and changed marks of the blocks, which the card status lines show |
+
+PM's move: code T7, then its demo review.
