@@ -2237,3 +2237,19 @@ Checkpoint 1 reviewed (PM `ok`, 2026-12-22): [REQ-VUE-ec0v], [REQ-VUE-eqgn], [RE
 Case 5 stopped (balanced, impactful): what marks a power net in a netlist opened on its own. V1 reads it from the author's power symbols ([REQ-VUE-ke4h], [REQ-VUE-jb6x], [REQ-VUE-k2z4]); the netlist holds none. Read in the exported `pic_programmer` netlist: power pins sit on `GND` (4 inputs), `VCC` (2 inputs, 1 output) and `/pic_sockets/VCC_PIC` (3 inputs), none on `VPP`; `ecc83-pp.net` has no power pin at all (5 input, 24 passive, 4 passive no-connect).
 
 PM's move: A (a pin typed power marks its net) · B (a name with no sheet path marks it, to verify) · C (declared in the blocks text).
+
+Case 5 fact investigated (background agent, 2026-12-22, test project exported with `kicad-cli` 10): a net named by a global label is exported without a sheet path (`GLOB`, `GONLY`), like a power net (`VCC`); local and hierarchical labels carry the path (`/LOC_ROOT`, `/sub/HIER`). Option B dismissed. PM's choice: A+C (« enquête, puis A+C », 2026-12-22).
+
+### Auto-accepted, not reviewed (V2)
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| 5 Supplies of a lone netlist | [REQ-VUE-d667] | ok (PM: A) | The pin type is the author's own mark in the symbol | `pic_programmer` netlist alone: power pins on `GND`, `VCC`, `/pic_sockets/VCC_PIC` | Those three are power nets; `VCC` is a rail from the block of `U3`, the 7805 regulator |
+| 5 | [REQ-VUE-rrwq] | ok (PM: C) | Fills what no pin marks | `VPP` touches no power pin; she writes `power VPP` in `pic_programmer.blocks` | On reopening, `VPP` is a power net |
+| 5 | [REQ-VUE-6kys] | ok | Declaring a source already says the net is power: no second line | `supplies VPP` in the block that switches it | `VPP` is a power net and a rail from that block |
+| 5 | [REQ-VUE-9f2s] | ok | Same warning as a wrong reference, [REQ-VUE-c7rh] | `power VBAT`, absent from the netlist | Ignored, "Not in the netlist" naming `VBAT` |
+| 5 | Citations [REQ-VUE-ke4h], [REQ-VUE-jb6x], [REQ-VUE-q88z], [REQ-VUE-kr0n], [REQ-VUE-ttzp], [REQ-VUE-ygs9] | cited | V1 power checks and rails apply once the net is marked | `ecc83-pp.net` from circuitikz: no pin typed, no line | No block flagged "No power"; the summary says the author marked no power |
+
+What [REQ-VUE-d667] selects in the test set: `complex_hierarchy` 4 (`+12V`, `-VAA`, `GND`, `VCC`; not `HT`, a power symbol with no power pin); `ecc83-pp` 0 (not `GND`); `pic_programmer` 3 (`GND`, `VCC`, `/pic_sockets/VCC_PIC`, which V1 reads as a label, not power; not `VPP`); `forged convert` of `ecc83-pp.tex` 0. Each one missed is reached by [REQ-VUE-rrwq].
+
+Next case: 6, reopen a netlist exported again after the schematic changed.

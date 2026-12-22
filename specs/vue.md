@@ -3065,3 +3065,31 @@ goes back up.
 | [REQ-VUE-vabx] | |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-me43] | |
+
+## Case: see the supplies of a netlist opened on its own
+
+An electronics engineer opens alone the netlist that `kicad-cli` exported from `pic_programmer`. Pins typed as
+power sit on `GND` (4 power inputs), `VCC` (2 power inputs, and the power output of the 7805 regulator `U3`) and
+`/pic_sockets/VCC_PIC` (3 power inputs): these three nets are power nets, and `VCC` is drawn as a rail from the
+block of `U3`. `VPP`, the programming voltage, touches no pin typed as power: it stays a signal until she writes
+the line `power VPP` in `pic_programmer.blocks`; once she reopens the netlist, `VPP` is a power net. A line
+`power VBAT`, a net the netlist does not hold, is ignored and pointed out as "Not in the netlist".
+She then opens `ecc83-pp.net`, converted from a circuitikz drawing: no pin is typed and no line declares a net,
+so no block is flagged "No power" and the summary says the author marked no power.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-d667 In a netlist opened on its own, a net that holds a pin typed power input or power output is a power net marked by the author, entering the block of that pin's component. | |
+| REQ-VUE-rrwq In a netlist opened on its own, the line `power <net>` in the blocks text marks that net as a power net marked by the author. | |
+| REQ-VUE-6kys In a netlist opened on its own, a net that a `supplies <net>` line of the blocks text names is a power net marked by the author. | |
+| REQ-VUE-9f2s A `power <net>` line that names no net of the netlist opened on its own is ignored and pointed out with the warning "Not in the netlist", naming the net. | |
+| [REQ-VUE-ke4h] | |
+| [REQ-VUE-jb6x] | |
+| [REQ-VUE-q88z] | |
+| [REQ-VUE-kr0n] | |
+| [REQ-VUE-ttzp] | |
+| [REQ-VUE-ygs9] | |
+
+Source: pin types read in the netlists `kicad-cli` 10.0.9 exports from the three V1 demos, and in the netlist `forged convert` writes from `ecc83-pp.tex`, on 2026-12-22.
+
+Dismissed: a net name with no sheet path marks a power net — a global label is exported without a sheet path too (`GLOB` and `GONLY` in a test project exported with `kicad-cli` 10, 2026-12-22); the PM chose pin types plus declarations.
