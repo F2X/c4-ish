@@ -1,5 +1,5 @@
 import type { Design } from './board.ts';
-import type { Circuit, Net, PinState, SymbolState } from './nets.ts';
+import { type Circuit, type Net, type PinState, type SymbolState, markPower } from './nets.ts';
 import { childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
 import type { PlacedSymbol, Schematic } from './schematic.ts';
 import { headOf, parseSexpr } from './sexpr.ts';
@@ -95,11 +95,6 @@ export function netlistDesign(fileName: string, source: string): Design {
     marks: [],
     source: 'netlist',
     marksFormerValues: !hasIdentifiers,
-    markedPower: (netNames) => {
-      const marked = new Set(netNames);
-      const asPower = (net: Net): Net => (net.names.some(({ name }) => marked.has(name)) ? { ...net, names: net.names.map((name) => ({ ...name, kind: 'power' })) } : net);
-      const named = new Set(nets.flatMap((net) => net.names.map(({ name }) => name)));
-      return { circuit: { ...circuit, nets: nets.map(asPower) }, missing: [...marked].filter((name) => !named.has(name)) };
-    },
+    markedPower: (netNames) => markPower(circuit, netNames),
   };
 }

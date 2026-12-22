@@ -2,7 +2,7 @@
 import { stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { NetlistRefused } from '../language/netlist.ts';
-import { NETLIST_EXTENSION, listProjects, openProject, openedNetlist, startProject } from './project-folder.ts';
+import { isNetlistFile, listProjects, openProject, openedNetlist, startProject } from './project-folder.ts';
 import { type Opened, serveOpened } from './server.ts';
 import { refusalPage, staticPage, viewOf } from './static-page.ts';
 
@@ -19,7 +19,7 @@ async function main(argv: readonly string[]): Promise<void> {
   const port = portIndex >= 0 ? Number(argv[portIndex + 1]) : 0;
   if (Number.isNaN(port)) fail('--port expects a number');
   const input = resolve(positional[0] ?? '.');
-  if (input.endsWith(NETLIST_EXTENSION)) {
+  if (isNetlistFile(input)) {
     const isFile = await stat(input).then((entry) => entry.isFile(), () => false);
     if (!isFile) fail(`${input} is not a file`);
     return show(argv, port, openedNetlist(input));

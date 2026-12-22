@@ -152,6 +152,13 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
   return [...readCircuit(rootFileName, sources).nets];
 }
 
+export function markPower(circuit: Circuit, netNames: readonly string[]): { readonly circuit: Circuit; readonly missing: readonly string[] } {
+  const marked = new Set(netNames);
+  const asPower = (net: Net): Net => (net.names.some(({ name }) => marked.has(name)) ? { ...net, names: net.names.map((name) => ({ ...name, kind: 'power' })) } : net);
+  const named = new Set(circuit.nets.flatMap((net) => net.names.map(({ name }) => name)));
+  return { circuit: { ...circuit, nets: circuit.nets.map(asPower) }, missing: [...marked].filter((name) => !named.has(name)) };
+}
+
 export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {
   const union = new UnionFind();
   const pinNodes = new Set<string>();

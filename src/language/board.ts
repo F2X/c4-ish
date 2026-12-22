@@ -1,5 +1,5 @@
 import { type Connector, type Explanations, readBlocksText, TO_PLACE } from './blocks-text.ts';
-import { type Circuit, type Net, type SymbolState, readCircuit } from './nets.ts';
+import { type Circuit, type Net, type SymbolState, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
 import { type Schematic, type SheetSymbol, readSchematic } from './schematic.ts';
@@ -104,7 +104,7 @@ export interface Level {
 }
 
 export interface SummaryLine {
-  readonly check: Check | 'Missing title block' | 'Different title block' | 'Found nothing';
+  readonly check: Check | 'Missing title block' | 'Different title block' | 'Found nothing' | 'Not read' | 'Blocks text not found';
   readonly checks?: readonly Check[];
   readonly text: string;
   readonly isInformation?: boolean;
@@ -369,7 +369,8 @@ export function schematicDesign(rootFileName: string, sources: ReadonlyMap<strin
     return read;
   };
   const { format } = schematic(rootFileName);
-  return { rootFileName, schematic, circuit: readCircuit(rootFileName, sources), format, marks: formatMarks(format), source: 'schematic' };
+  const circuit = readCircuit(rootFileName, sources);
+  return { rootFileName, schematic, circuit, format, marks: formatMarks(format), source: 'schematic', markedPower: (netNames) => markPower(circuit, netNames) };
 }
 
 class SheetReader {

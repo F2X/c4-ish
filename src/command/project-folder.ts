@@ -1,17 +1,20 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
-import { type Board, buildBoard, buildBoardOf } from '../language/board.ts';
+import { type Board, type SummaryLine, buildBoard, buildBoardOf } from '../language/board.ts';
 import { netlistDesign } from '../language/netlist.ts';
 import type { Opened } from './server.ts';
 import { draftBlocksText, readBlocksText } from '../language/blocks-text.ts';
 import { type SavedText, savedTextOf } from '../language/saved-text.ts';
 
 const PROJECT_EXTENSION = '.kicad_pro';
-export const NETLIST_EXTENSION = '.net';
+export const NETLIST_EXTENSIONS = ['.net', '.kicad_net'];
+export const isNetlistFile = (fileName: string) => NETLIST_EXTENSIONS.some((extension) => fileName.endsWith(extension));
+const netlistNameOf = (fileName: string) => fileName.slice(0, -NETLIST_EXTENSIONS.find((extension) => fileName.endsWith(extension))!.length);
 const SCHEMATIC_EXTENSION = '.kicad_sch';
 const BLOCKS_EXTENSION = '.blocks';
 const STATE_FOLDER = '.c4-ish';
+const NETLIST_STATE_SUFFIX = '.netlist';
 
 interface SavedState extends SavedText {
   readonly textHash: string;
@@ -54,7 +57,11 @@ async function soleProject(folder: string): Promise<string> {
 export async function openProject(folder: string, projectName?: string, blocksText?: string, saved?: SavedText): Promise<Board> {
   const name = projectName ?? (await soleProject(folder));
   const text = blocksText ?? (await readBlocksFile(join(folder, `${name}${BLOCKS_EXTENSION}`)));
-  return buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder), text, saved);
+  const board = buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder), text, saved);
+  const netlists = (await readdir(folder)).filter(isNetlistFile).sort();
+  if (netlists.length === 0) return board;
+  const notRead: SummaryLine = { check: 'Not read', text: `Not read: ${netlists.join(', ')}, the folder is opened as its KiCad project` };
+  return { ...board, summary: [...board.summary, notRead] };
 }
 
 async function writeState(folder: string, name: string, state: SavedState): Promise<void> {
@@ -69,42 +76,46 @@ async function readState(folder: string, name: string): Promise<StoredState | un
 
 export async function openNetlist(path: string, blocksText?: string, saved?: SavedText): Promise<Board> {
   const fileName = basename(path);
-  const name = fileName.slice(0, -NETLIST_EXTENSION.length);
+  const name = netlistNameOf(fileName);
   const text = blocksText ?? (await readBlocksFile(join(dirname(path), `${name}${BLOCKS_EXTENSION}`)));
   return buildBoardOf(name, netlistDesign(fileName, await readFile(path, 'utf8')), text, saved);
 }
 
 export const openedNetlist = (path: string): Opened => ({
   folder: dirname(path),
-  name: basename(path).slice(0, -NETLIST_EXTENSION.length),
+  name: netlistNameOf(basename(path)),
   open: () => openNetlist(path),
   start: () => startNetlist(path),
   watches: (fileName) => fileName === basename(path),
 });
 
 export const startNetlist = (path: string): Promise<Board> =>
-  startOpened(dirname(path), basename(path).slice(0, -NETLIST_EXTENSION.length), (_, blocksText, saved) => openNetlist(path, blocksText, saved));
+  startOpened(dirname(path), netlistNameOf(basename(path)), (_, blocksText, saved) => openNetlist(path, blocksText, saved), NETLIST_STATE_SUFFIX);
 
 export const startProject = async (folder: string, projectName?: string): Promise<Board> =>
   startOpened(folder, projectName ?? (await soleProject(folder)), (name, blocksText, saved) => openProject(folder, name, blocksText, saved));
 
 type Opener = (name: string, blocksText?: string, saved?: SavedText) => Promise<Board>;
 
-async function startOpened(folder: string, name: string, open: Opener): Promise<Board> {
+async function startOpened(folder: string, name: string, open: Opener, stateSuffix = ''): Promise<Board> {
   const path = join(folder, `${name}${BLOCKS_EXTENSION}`);
+  const stateName = `${name}${stateSuffix}`;
   const text = await readBlocksFile(path);
   if (text === undefined) {
+    const wasSaved = stateSuffix !== '' && (await readState(folder, stateName)) !== undefined;
     const board = await open(name);
     const draft = draftBlocksText(board);
     await writeFile(path, draft, { flag: 'wx' });
-    await writeState(folder, name, { textHash: hashOf(draft), isUntouchedDraft: true, components: board.inventory });
-    return board;
+    await writeState(folder, stateName, { textHash: hashOf(draft), isUntouchedDraft: true, components: board.inventory });
+    if (!wasSaved) return board;
+    const notFound: SummaryLine = { check: 'Blocks text not found', text: `Blocks text not found: ${name}${BLOCKS_EXTENSION}, saved at an earlier opening, is drafted again` };
+    return { ...board, summary: [...board.summary, notFound] };
   }
-  const stored = await readState(folder, name);
+  const stored = await readState(folder, stateName);
   const saved = stored?.components ? stored : undefined;
   if (stored?.textHash === hashOf(text)) return open(name, text, saved);
   const { inventory } = await open(name, text);
   const state: SavedState = { textHash: hashOf(text), ...savedTextOf(readBlocksText(text).blocks, inventory, saved) };
-  await writeState(folder, name, state);
+  await writeState(folder, stateName, state);
   return open(name, text, state);
 }
