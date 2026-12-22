@@ -1855,7 +1855,7 @@ text still names `R14`.
 | [REQ-VUE-cqcv] | |
 | [REQ-VUE-rr3p] | |
 
-To verify: KiCad keeps a component's identity when it is renumbered (re-annotated) in place; the facts read so far only cover moving a component between sheets; the KiCad 10.0.8 source read on 2026-12-14 shows annotation changing only the reference of each instance and never creating a new identity, including when two components swap references, but this was not run (no scriptable re-annotation), and the PM accepted the reading.
+Source: measurement with `kicad-cli` 10.0.9 on a copy of `pic_programmer`, 2026-12-22: a symbol renumbered `R21` to `R30`, and two symbols swapping `R20` and `R21`, keep their identifier (`tstamps`) in the exported netlist; the identifier follows the symbol, not its reference, and nothing else in the netlist changes. The reference was changed in the file where annotation writes it, since `kicad-cli` has no annotation; that the KiCad Annotate tool itself keeps the identifier rests on the KiCad 10.0.8 source read on 2026-12-14, accepted by the PM, not run.
 
 ## Case: a sheet block in the blocks text
 
