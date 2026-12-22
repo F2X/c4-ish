@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { stat, writeFile } from 'node:fs/promises';
-import { basename, dirname, resolve } from 'node:path';
-import { NETLIST_EXTENSION, listProjects, openNetlist, openProject, startNetlist, startProject } from './project-folder.ts';
+import { resolve } from 'node:path';
+import { NetlistRefused } from '../language/netlist.ts';
+import { NETLIST_EXTENSION, listProjects, openProject, openedNetlist, startProject } from './project-folder.ts';
 import { type Opened, serveOpened } from './server.ts';
-import { staticPage, viewOf } from './static-page.ts';
+import { refusalPage, staticPage, viewOf } from './static-page.ts';
 
 const USAGE = 'Usage: c4-ish <KiCad project folder> [project] | <netlist.net> [--port <number> | --static <page.html>]';
 
@@ -21,8 +22,7 @@ async function main(argv: readonly string[]): Promise<void> {
   if (input.endsWith(NETLIST_EXTENSION)) {
     const isFile = await stat(input).then((entry) => entry.isFile(), () => false);
     if (!isFile) fail(`${input} is not a file`);
-    const name = basename(input, NETLIST_EXTENSION);
-    return show(argv, port, { folder: dirname(input), name, open: () => openNetlist(input), start: () => startNetlist(input), watches: (fileName) => fileName === basename(input) });
+    return show(argv, port, openedNetlist(input));
   }
   const folder = input;
   const isFolder = await stat(folder).then((entry) => entry.isDirectory(), () => false);
@@ -45,7 +45,11 @@ async function show(argv: readonly string[], port: number, opened: Opened): Prom
   if (staticIndex >= 0) {
     const out = argv[staticIndex + 1];
     if (!out) fail('--static expects the path of the page to write');
-    await writeFile(out, await staticPage({ [project]: await viewOf(await opened.open()) }));
+    const page = await opened.open().then(
+      async (board) => staticPage({ [project]: await viewOf(board) }),
+      (error: unknown) => (error instanceof NetlistRefused ? refusalPage(error.message) : Promise.reject(error)),
+    );
+    await writeFile(out, page);
     console.log(`c4-ish: ${project} written to ${resolve(out)}`);
     return;
   }

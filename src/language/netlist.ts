@@ -3,6 +3,7 @@ import type { Circuit, Net, PinState, SymbolState } from './nets.ts';
 import { childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
 import type { PlacedSymbol, Schematic } from './schematic.ts';
 import { headOf, parseSexpr } from './sexpr.ts';
+import type { SexprList, SexprNode } from './sexpr.ts';
 
 const ROOT_SHEET = '/';
 const ROOT_UUID = 'netlist';
@@ -12,9 +13,27 @@ const NAMES_MADE_UP_BY_KICAD = ['Net-(', 'unconnected-('];
 const topSheetOf = (names: string) => names.split('/').find((part) => part !== '') ?? ROOT_SHEET;
 const isNamedByAuthor = (name: string) => name !== '' && !NAMES_MADE_UP_BY_KICAD.some((prefix) => name.startsWith(prefix));
 
+export const NETLIST_EXPORT_COMMAND = 'kicad-cli sch export netlist --format kicadsexpr';
+
+export class NetlistRefused extends Error {}
+
+function exportOf(fileName: string, source: string): SexprList {
+  if (source.trim() === '') throw new NetlistRefused(`${fileName} is empty: it holds no netlist.`);
+  const notANetlist = new NetlistRefused(`${fileName} is not a KiCad netlist in the s-expression format. Write one with: ${NETLIST_EXPORT_COMMAND}`);
+  if (!source.trimStart().startsWith('(export')) throw notANetlist;
+  let nodes: SexprNode[];
+  try {
+    nodes = parseSexpr(source);
+  } catch {
+    throw new NetlistRefused(`${fileName} is cut off: the netlist ends before it is complete.`);
+  }
+  const root = nodes[0];
+  if (!isList(root) || headOf(root) !== 'export') throw notANetlist;
+  return root;
+}
+
 export function netlistDesign(fileName: string, source: string): Design {
-  const root = parseSexpr(source)[0];
-  if (!isList(root) || headOf(root) !== 'export') throw new Error(`${fileName} is not a KiCad netlist`);
+  const root = exportOf(fileName, source);
   const components = childNamed(root, 'components');
   const symbolsOfSheet = new Map<string, PlacedSymbol[]>([[ROOT_SHEET, []]]);
   for (const comp of components ? childrenNamed(components, 'comp') : []) {
@@ -62,5 +81,6 @@ export function netlistDesign(fileName: string, source: string): Design {
     },
     circuit,
     marks: [],
+    notFound: 'Not in the netlist',
   };
 }

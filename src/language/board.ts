@@ -308,7 +308,7 @@ export function linksBetween(blocks: readonly BlockMembers[], nets: readonly Net
   return [...links.values()].map((link) => ({ ...link, selection: unnamedInReferenceOrder(link.selection) }));
 }
 
-function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[], isNotAComponent: (reference: string) => boolean): Group[] {
+function groupsOfText(components: readonly Component[], text: readonly DesignatedBlock[], isSheetEdit: (block: DesignatedBlock) => boolean, warnings: string[], isNotAComponent: (reference: string) => boolean, notFound: string): Group[] {
   const byName = new Map(components.map((component) => [component.reference, component]));
   const placed = new Map<string, string>();
   const editable = text.filter((block) => {
@@ -321,7 +321,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
     const members = block.references.flatMap(({ written, current: reference = '' }) => {
       const component = byName.get(reference);
       const first = placed.get(reference);
-      if (!component) warnings.push(`${isNotAComponent(written) ? 'Not a component' : 'Not in the schematic'}: ${written} on "${block.name}"`);
+      if (!component) warnings.push(`${isNotAComponent(written) ? 'Not a component' : notFound}: ${written} on "${block.name}"`);
       else if (first !== undefined && first !== block.name) warnings.push(`In two blocks: ${reference} on "${first}" and "${block.name}", shown in "${first}"`);
       if (!component || first !== undefined) return [];
       placed.set(reference, block.name);
@@ -349,6 +349,7 @@ export interface Design {
   readonly circuit: Circuit;
   readonly format?: number;
   readonly marks: readonly string[];
+  readonly notFound: string;
 }
 
 export function schematicDesign(rootFileName: string, sources: ReadonlyMap<string, string>): Design {
@@ -363,7 +364,7 @@ export function schematicDesign(rootFileName: string, sources: ReadonlyMap<strin
     return read;
   };
   const { format } = schematic(rootFileName);
-  return { rootFileName, schematic, circuit: readCircuit(rootFileName, sources), format, marks: formatMarks(format) };
+  return { rootFileName, schematic, circuit: readCircuit(rootFileName, sources), format, marks: formatMarks(format), notFound: 'Not in the schematic' };
 }
 
 class SheetReader {
@@ -373,7 +374,8 @@ class SheetReader {
 
   readonly #title: string;
 
-  constructor(schematic: (fileName: string) => Schematic, circuit: Circuit, name: string, rootFileName: string) {
+  constructor(schematic: (fileName: string) => Schematic, circuit: Circuit, name: string, rootFileName: string, notFound: string) {
+    this.notFound = notFound;
     this.#schematic = schematic;
     this.#title = this.schematic(rootFileName).title || name;
     this.#circuit = circuit;
@@ -384,6 +386,7 @@ class SheetReader {
     });
   }
 
+  readonly notFound: string;
   readonly isPowerMarked: boolean;
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
@@ -770,7 +773,7 @@ class SheetReader {
     ];
     const isSheetEdit = (block: DesignatedBlock) =>
       sheetNames.includes(block.name) || block.references.some(({ current }) => current !== undefined && !references.has(current) && this.#circuit.symbols.has(current));
-    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings, (reference) => this.#nonComponents.has(reference)) : drafted;
+    const groups = text ? groupsOfText(components, text, isSheetEdit, this.textWarnings, (reference) => this.#nonComponents.has(reference), this.notFound) : drafted;
     const draftedNames = new Set(drafted.filter((group) => group.name !== TO_PLACE).map((group) => group.name));
     this.#declareSupplies(groups);
     const changes = this.#changes();
@@ -848,7 +851,7 @@ export const buildBoard = (name: string, rootFileName: string, sources: Readonly
 
 export function buildBoardOf(name: string, design: Design, blocksText?: string, saved?: SavedText): Board {
   const { rootFileName } = design;
-  const reader = new SheetReader(design.schematic, design.circuit, name, rootFileName);
+  const reader = new SheetReader(design.schematic, design.circuit, name, rootFileName, design.notFound);
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);
@@ -860,7 +863,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
     const held = new Set([...block.references.flatMap(({ current }) => (current === undefined ? [] : [current])), ...(heldBySheet.get(block.name) ?? [])]);
     const connectors = block.connectors.flatMap(({ reference, direction }): Connector[] => {
       const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
-      if (current === undefined) reader.textWarnings.push(`${reader.isNotAComponent(reference) ? 'Not a component' : 'Not in the schematic'}: ${reference} on "${block.name}"`);
+      if (current === undefined) reader.textWarnings.push(`${reader.isNotAComponent(reference) ? 'Not a component' : reader.notFound}: ${reference} on "${block.name}"`);
       else if (!held.has(current)) reader.textWarnings.push(`Connector not in its block: ${current} on "${block.name}", ignored`);
       return current !== undefined && held.has(current) ? [{ reference: current, direction }] : [];
     });

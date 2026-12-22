@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { type Board, buildBoard, buildBoardOf } from '../language/board.ts';
 import { netlistDesign } from '../language/netlist.ts';
+import type { Opened } from './server.ts';
 import { draftBlocksText, readBlocksText } from '../language/blocks-text.ts';
 import { type SavedText, savedTextOf } from '../language/saved-text.ts';
 
@@ -72,6 +73,14 @@ export async function openNetlist(path: string, blocksText?: string, saved?: Sav
   const text = blocksText ?? (await readBlocksFile(join(dirname(path), `${name}${BLOCKS_EXTENSION}`)));
   return buildBoardOf(name, netlistDesign(fileName, await readFile(path, 'utf8')), text, saved);
 }
+
+export const openedNetlist = (path: string): Opened => ({
+  folder: dirname(path),
+  name: basename(path).slice(0, -NETLIST_EXTENSION.length),
+  open: () => openNetlist(path),
+  start: () => startNetlist(path),
+  watches: (fileName) => fileName === basename(path),
+});
 
 export const startNetlist = (path: string): Promise<Board> =>
   startOpened(dirname(path), basename(path).slice(0, -NETLIST_EXTENSION.length), (_, blocksText, saved) => openNetlist(path, blocksText, saved));

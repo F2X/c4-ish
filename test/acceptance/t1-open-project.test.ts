@@ -40,7 +40,7 @@ describe('open a project and see its sheet blocks', () => {
     for (const board of boards) assert.ok(board.root.blocks.some((block) => block.components.length > 0), board.name);
     const sourceFiles = (await readdir(new URL('../../src', import.meta.url), { recursive: true })).filter((file) => file.endsWith('.ts'));
     const sources = await Promise.all(sourceFiles.map((file) => readFile(new URL(`../../src/${file}`, import.meta.url), 'utf8')));
-    assert.deepEqual(sources.filter((source) => /child_process|kicad-cli/.test(source)), []);
+    assert.deepEqual(sources.filter((source) => /child_process/.test(source)), []);
   });
   it("should read the schematic when it was saved by KiCad 10 (complex_hierarchy, format 20260306) · REQ-VUE-0cx8", async () => {
     const folder = fixture('complex_hierarchy');

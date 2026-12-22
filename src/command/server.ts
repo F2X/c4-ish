@@ -4,8 +4,9 @@ import { type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Board } from '../language/board.ts';
+import { NetlistRefused } from '../language/netlist.ts';
 import { openProject, startProject } from './project-folder.ts';
-import { PAGE_FOLDER, type View, pageScript, viewOf } from './static-page.ts';
+import { PAGE_FOLDER, type View, pageScript, refusalPage, viewOf } from './static-page.ts';
 
 export interface ServedProject {
   readonly url: string;
@@ -33,13 +34,21 @@ export const serveProject = (folder: string, projectName: string, port: number):
 
 export async function serveOpened(opened: Opened, port: number): Promise<ServedProject> {
   const { folder, name: projectName } = opened;
-  const servedView = async (): Promise<View> => viewOf(await opened.start());
+  const servedView = async (): Promise<View | NetlistRefused> => {
+    try {
+      return await viewOf(await opened.start());
+    } catch (error) {
+      if (error instanceof NetlistRefused) return error;
+      throw error;
+    }
+  };
   let view = await servedView();
   const listeners = new Set<ServerResponse>();
 
   const server = createServer(async (request, response) => {
     const route = new URL(request.url ?? '/', 'http://localhost').pathname;
     try {
+      if (view instanceof NetlistRefused) return send(response, 200, 'text/html', await refusalPage(view.message));
       if (route === '/') return send(response, 200, 'text/html', await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8'));
       if (route === '/view.js') {
         return send(response, 200, 'text/javascript', await pageScript());
