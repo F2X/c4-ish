@@ -3093,3 +3093,39 @@ so no block is flagged "No power" and the summary says the author marked no powe
 Source: pin types read in the netlists `kicad-cli` 10.0.9 exports from the three V1 demos, and in the netlist `forged convert` writes from `ecc83-pp.tex`, on 2026-12-22.
 
 Dismissed: a net name with no sheet path marks a power net — a global label is exported without a sheet path too (`GLOB` and `GONLY` in a test project exported with `kicad-cli` 10, 2026-12-22); the PM chose pin types plus declarations.
+
+## Case: reopen a netlist exported again after the schematic changed
+
+An electronics engineer opened alone, on Monday, the netlist that `kicad-cli` exported from `pic_programmer`, and
+saved its blocks text. On Tuesday the author adds a capacitor `C10` (assumption) next to the 7805 regulator `U3`
+and renumbers the resistor `R21` to `R30` (a reference not taken in the demo), then exports the netlist again. She
+reopens it: `C10` is marked "New" and the blocks it connects to are marked "Changed in the netlist"; `R21` stays in
+its block, with the warning "Renumbered in the netlist" naming `R21` and `R30`. The same week, a colleague
+converts again a circuitikz drawing where `R2` became `R5`: that netlist gives its components no identifier, so
+`R2` is reported removed and `R5` new.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-q24c In a netlist opened on its own, a component is recognised from one netlist to the next by the identifier the netlist gives it; a component the netlist gives no identifier is recognised by its reference only. | |
+| REQ-VUE-sqkm In a netlist opened on its own, the marks and warnings that name the schematic name the netlist instead: "Changed in the netlist", "Renumbered in the netlist". | |
+| [REQ-VUE-a40w] | |
+| [REQ-VUE-1vgf] | |
+| [REQ-VUE-nf7g] | |
+| [REQ-VUE-yqsr] | |
+
+Source: read on 2026-12-22, each component of the netlist `kicad-cli` 10.0.9 exports from `pic_programmer` carries its own identifier (`C1`: `tstamps "00000000-0000-0000-0000-0000442a5056"`); the netlist `forged convert` writes from `ecc83-pp.tex` carries only the sheet's (`tstamps "/"`).
+
+## Case: open a file that is not a netlist KiCad wrote
+
+An electronics engineer exported the netlist of `ecc83-pp` in KiCad's XML format (`kicadxml`) instead of the
+s-expression one, and opens it. The tool opens nothing: a full-page message says the file is not a KiCad netlist
+in the s-expression format and gives the command that writes one,
+`kicad-cli sch export netlist --format kicadsexpr`. She then opens a copy of `ecc83-pp.net` cut off halfway
+through by an interrupted transfer: the full-page message says the netlist is cut off; no block is shown.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-dzs8 A file opened as a netlist on its own that is not a KiCad netlist in the s-expression format is not opened: a full-page message says so and gives the command `kicad-cli sch export netlist --format kicadsexpr`. | |
+| REQ-VUE-kw2t A netlist opened on its own that is empty or cut off is not opened, never shown in part: the full-page message says it is empty or cut off. | |
+
+Source: read on 2026-12-22, the netlists `kicad-cli` 10.0.9 exports and the one `forged convert` writes both start with `(export` then `(version "E")`.

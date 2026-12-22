@@ -2252,4 +2252,12 @@ Case 5 fact investigated (background agent, 2026-12-22, test project exported wi
 
 What [REQ-VUE-d667] selects in the test set: `complex_hierarchy` 4 (`+12V`, `-VAA`, `GND`, `VCC`; not `HT`, a power symbol with no power pin); `ecc83-pp` 0 (not `GND`); `pic_programmer` 3 (`GND`, `VCC`, `/pic_sockets/VCC_PIC`, which V1 reads as a label, not power; not `VPP`); `forged convert` of `ecc83-pp.tex` 0. Each one missed is reached by [REQ-VUE-rrwq].
 
-Next case: 6, reopen a netlist exported again after the schematic changed.
+| 6 Netlist exported again | [REQ-VUE-q24c] | ok | `kicad-cli` gives each component its own identifier; `forged convert` gives none | `pic_programmer` netlist re-exported after `R21` became `R30`; a circuitikz conversion where `R2` became `R5` | `R21` stays in its block, "Renumbered in the netlist"; `R2` removed and `R5` new |
+| 6 | [REQ-VUE-sqkm] | ok | Same wording as "Not in the netlist" ([REQ-VUE-c7rh]); there is no schematic | `C10` added next to `U3`, the 7805 regulator | `C10` "New", its blocks "Changed in the netlist" |
+| 6 | Citations [REQ-VUE-a40w], [REQ-VUE-1vgf], [REQ-VUE-nf7g], [REQ-VUE-yqsr] | cited | V1 change marks, kept until the blocks text is saved | Same | Same |
+| 7 Not a netlist KiCad wrote | [REQ-VUE-dzs8] | ok | A single file: nothing else to show, as for an unreadable root sheet | `ecc83-pp` exported as `kicadxml` and opened | Full-page message with `kicad-cli sch export netlist --format kicadsexpr` |
+| 7 | [REQ-VUE-kw2t] | ok | A part of a netlist would show false links and missing blocks | `ecc83-pp.net` cut off halfway | Full-page message "cut off", no block |
+
+Checkpoint 2 (cases 5, 6, 7) shown to the PM on 2026-12-22. Counts (`sdd count`, target V2): 420 rules, 420 without priority, 2 open questions, 1 fact to verify.
+
+PM's move: `ok`, or the corrections only (`R3 non · R6 ?`), with a look at `/pic_sockets/VCC_PIC` becoming a power net.
