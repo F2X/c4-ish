@@ -2499,4 +2499,17 @@ Demo reviewed: 2026-12-22, ok (the card of U1 · ECC83 showing no sign of its ch
 
 Current slice: T8.
 
-PM's move: the test list of T8, one folder with several files.
+### T8 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`, the proposals for [REQ-VUE-yc5g] (no mark), [REQ-VUE-4a47] and [REQ-VUE-r3xq] (their summary lines) included) in `test/acceptance/v2-t8-folder-files.test.ts`. Measured on the code of T7: a netlist opened alone next to its project shares the project's saved state, whose identities differ, so all 56 components show New and the 7 blocks Changed in the netlist; `power VPP` in a project warns "Unreadable line" while `VPP` is already a power net there; no summary line names the unread netlist nor a deleted blocks text; `ecc83-pp.kicad_net` would read `ecc83-pp.kicad.blocks`. [REQ-VUE-fvax] and [REQ-VUE-ex5f] stay covered by the V1 tests. No older test to rewrite.
+
+| Test | State | Observed on |
+|---|---|---|
+| should mark nothing New nor changed when pic_programmer.net is opened alone after the KiCad project pic_programmer in the same folder ([REQ-VUE-yc5g]) | pending | intermediate: the New and changed marks of the blocks, which the card status lines show |
+| should open the project and state Not read: pic_programmer.net, the folder is opened as its KiCad project when the folder of pic_programmer holds pic_programmer.net ([REQ-VUE-4a47]) | pending | intermediate: the summary lines, which the Details panel shows |
+| should draft the blocks again and state Blocks text not found: ecc83-pp.blocks, saved at an earlier opening, is drafted again when ecc83-pp.blocks was saved then deleted and the converted ecc83-pp.net is reopened ([REQ-VUE-r3xq]) | pending | intermediate: the summary lines, which the Details panel shows |
+| should warn nothing and make VPP a power net of U2 · 74HC125 and U4 · LT1373 when power VPP is written in pic_programmer.blocks and the KiCad project is opened ([REQ-VUE-gxa0]) | pending | intermediate: the blocks text warnings and the power nets of the blocks |
+| should show the blocks of the project and make VPP a power net of U2 · 74HC125 and U4 · LT1373 when pic_programmer.net is opened alone after the project whose pic_programmer.blocks holds power VPP ([REQ-VUE-yc5g]) | pending | intermediate: the blocks and their power nets |
+| should show the block Push-pull stage when it was named through ecc83-pp.net and ecc83-pp.kicad_net is opened in the same folder ([REQ-VUE-q4q3]) | pending | intermediate: the names of the blocks |
+
+PM's move: code T8, then its demo review.
