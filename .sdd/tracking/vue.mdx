@@ -2275,4 +2275,28 @@ Checkpoint 2 reviewed (PM `ok`, 2026-12-22): [REQ-VUE-d667], [REQ-VUE-rrwq], [RE
 
 Candidate cases 1 to 8 played. Counts (`sdd count`, target V2): 423 rules, 423 without priority, 2 open questions, 1 fact to verify.
 
-PM's move: `gaps` (fresh-eyes gap evaluation) · `mvp` (priorities of V2) · a new case.
+
+## Gap evaluation of V2 (fresh subagent, 2026-12-22)
+
+15 gaps in 5 themes, plus 3 conflicts. Balanced mode: the two most impactful themes, up to the budget of 5, are accepted as candidate cases.
+
+### Auto-accepted, not reviewed (V2)
+
+| Theme or gap | Choice | Reason | Example |
+|---|---|---|---|
+| T1 Where components land: sheet two levels deep | candidate case 9 | [REQ-VUE-ygzz] names only sheets right under `/` | A component on `/pic_sockets/sub/` (assumption) |
+| T1 Where components land: component on no net | candidate case 10 | Drafting goes by connections, and [REQ-VUE-me43] wants every component in a block | A floating `R9` (assumption) in a converted netlist |
+| T2 The blocks text file: read-only folder | candidate case 11 | [REQ-VUE-eqgn] drafts the file; nothing says what happens when it cannot be written | `ecc83-pp.net` opened from a read-only share |
+| T2 The blocks text file: two netlists with the same name | candidate case 12 | Both would read and write one `.blocks` | `a.net` and `a.kicad_net` side by side (assumption) |
+| T2 The blocks text file: deleted between two openings | candidate case 13 | A silent redraft loses her edits | `ecc83-pp.blocks` deleted, `ecc83-pp.net` reopened |
+
+Themes left aside, may come back in a later evaluation: T3 identity and changes (duplicate references with no identifier, file rewritten while open), T4 malformed netlists (other version, inconsistent nodes, encoding), T5 power and dangling nets (`GND` suggested as power, one-pin nets, a net declared twice, empty value).
+
+Conflicts, for the facilitator:
+- [REQ-VUE-kpnk], a `Net-(` name is never shown: the case text opens "`ecc83-pp.net`" and quotes `Net-(U1A-G)`, a name only the `kicad-cli` export holds (count 1), not the `forged convert` one (count 0); the case should say which netlist.
+- [REQ-VUE-q24c], recognition by reference when the netlist gives no identifier: a swap `R2`↔`R3` in a converted netlist passes unnoticed.
+- [REQ-VUE-zqnc], every component on `/` reads as one sheet: weak, a net named with a sheet path needs a component on that sheet in the three demos.
+
+Counts (`sdd count`, target V2): 423 rules, 423 without priority, 2 open questions, 1 fact to verify.
+
+PM's move: `ok` (cases 9 to 13 and the two conflict fixes), or the corrections only.
