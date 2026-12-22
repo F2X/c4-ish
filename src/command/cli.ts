@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { stat, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { listProjects, openProject } from './project-folder.ts';
-import { serveProject } from './server.ts';
+import { basename, dirname, resolve } from 'node:path';
+import { NETLIST_EXTENSION, listProjects, openNetlist, openProject, startNetlist, startProject } from './project-folder.ts';
+import { type Opened, serveOpened } from './server.ts';
 import { staticPage, viewOf } from './static-page.ts';
 
-const USAGE = 'Usage: c4-ish <KiCad project folder> [project] [--port <number> | --static <page.html>]';
+const USAGE = 'Usage: c4-ish <KiCad project folder> [project] | <netlist.net> [--port <number> | --static <page.html>]';
 
 function fail(message: string): never {
   console.error(`c4-ish: ${message}\n${USAGE}`);
@@ -17,7 +17,14 @@ async function main(argv: readonly string[]): Promise<void> {
   const portIndex = argv.indexOf('--port');
   const port = portIndex >= 0 ? Number(argv[portIndex + 1]) : 0;
   if (Number.isNaN(port)) fail('--port expects a number');
-  const folder = resolve(positional[0] ?? '.');
+  const input = resolve(positional[0] ?? '.');
+  if (input.endsWith(NETLIST_EXTENSION)) {
+    const isFile = await stat(input).then((entry) => entry.isFile(), () => false);
+    if (!isFile) fail(`${input} is not a file`);
+    const name = basename(input, NETLIST_EXTENSION);
+    return show(argv, port, { folder: dirname(input), name, open: () => openNetlist(input), start: () => startNetlist(input), watches: (fileName) => fileName === basename(input) });
+  }
+  const folder = input;
   const isFolder = await stat(folder).then((entry) => entry.isDirectory(), () => false);
   if (!isFolder) fail(`${folder} is not a folder`);
 
@@ -29,17 +36,21 @@ async function main(argv: readonly string[]): Promise<void> {
     fail(`${folder} holds ${projects.length} projects: ${projects.join(', ')}. Name one, for example: c4-ish ${positional[0] ?? '.'} ${projects[0]}`);
   }
   const project = requested ?? projects[0]!;
+  return show(argv, port, { folder, name: project, open: () => openProject(folder, project), start: () => startProject(folder, project), watches: (fileName) => fileName.endsWith('.kicad_sch') });
+}
 
+async function show(argv: readonly string[], port: number, opened: Opened): Promise<void> {
+  const project = opened.name;
   const staticIndex = argv.indexOf('--static');
   if (staticIndex >= 0) {
     const out = argv[staticIndex + 1];
     if (!out) fail('--static expects the path of the page to write');
-    await writeFile(out, await staticPage({ [project]: await viewOf(await openProject(folder, project)) }));
+    await writeFile(out, await staticPage({ [project]: await viewOf(await opened.open()) }));
     console.log(`c4-ish: ${project} written to ${resolve(out)}`);
     return;
   }
 
-  const served = await serveProject(folder, project, port);
+  const served = await serveOpened(opened, port);
   console.log(`c4-ish: ${project} served at ${served.url}, open it in your browser (Ctrl+C to stop)`);
   process.on('SIGINT', () => served.close().finally(() => process.exit(0)));
 }

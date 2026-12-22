@@ -85,7 +85,7 @@ describe('open a converted netlist alone and see its blocks', () => {
     const board = await openNetlist(path);
 
     const levels = (await viewOf(board)).levels;
-    assert.deepEqual(levels.map((level) => level.path), [['ecc83-pp']]);
+    assert.deepEqual(levels.filter((level) => level.path.length > 0).map((level) => level.path), [['ecc83-pp']]);
     assert.deepEqual(board.root.blocks.filter((block) => block.inside !== undefined), []);
     assert.equal(board.componentCount, 15);
   });

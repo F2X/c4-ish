@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import { startProject } from './project-folder.ts';
+import type { Board } from '../language/board.ts';
+import { openProject, startProject } from './project-folder.ts';
 import { PAGE_FOLDER, type View, pageScript, viewOf } from './static-page.ts';
 
 export interface ServedProject {
@@ -14,15 +15,26 @@ export interface ServedProject {
 
 const REFRESH_DELAY_MS = 150;
 
-const servedView = async (folder: string, projectName: string): Promise<View> => viewOf(await startProject(folder, projectName));
+export interface Opened {
+  readonly folder: string;
+  readonly name: string;
+  readonly open: () => Promise<Board>;
+  readonly start: () => Promise<Board>;
+  readonly watches: (fileName: string) => boolean;
+}
 
 function send(response: ServerResponse, status: number, type: string, body: string): void {
   response.writeHead(status, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' });
   response.end(body);
 }
 
-export async function serveProject(folder: string, projectName: string, port: number): Promise<ServedProject> {
-  let view = await servedView(folder, projectName);
+export const serveProject = (folder: string, projectName: string, port: number): Promise<ServedProject> =>
+  serveOpened({ folder, name: projectName, open: () => openProject(folder, projectName), start: () => startProject(folder, projectName), watches: (fileName) => fileName.endsWith('.kicad_sch') }, port);
+
+export async function serveOpened(opened: Opened, port: number): Promise<ServedProject> {
+  const { folder, name: projectName } = opened;
+  const servedView = async (): Promise<View> => viewOf(await opened.start());
+  let view = await servedView();
   const listeners = new Set<ServerResponse>();
 
   const server = createServer(async (request, response) => {
@@ -47,13 +59,13 @@ export async function serveProject(folder: string, projectName: string, port: nu
   });
 
   const changed = async () => {
-    view = await servedView(folder, projectName);
+    view = await servedView();
     for (const listener of listeners) listener.write('event: changed\ndata: {}\n\n');
   };
 
   let pending: NodeJS.Timeout | undefined;
   const watcher = watch(folder, (_, fileName) => {
-    if (fileName !== `${projectName}.blocks` && !fileName?.endsWith('.kicad_sch')) return;
+    if (fileName !== `${projectName}.blocks` && !(fileName && opened.watches(fileName))) return;
     clearTimeout(pending);
     pending = setTimeout(() => changed().catch((error: unknown) => console.error(`c4-ish: ${String(error)}`)), REFRESH_DELAY_MS);
   });

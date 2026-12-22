@@ -124,7 +124,7 @@ export interface Board {
   readonly name: string;
   readonly purpose?: string;
   readonly explanations?: Explanations;
-  readonly format: number;
+  readonly format?: number;
   readonly componentCount: number;
   readonly marks: readonly string[];
   readonly root: Level;
@@ -343,16 +343,38 @@ const roleOf = (role: string | undefined, isStale: boolean) => (role === undefin
 const hasChangedComponent = (components: readonly Component[], changes: Changes | undefined) =>
   changes !== undefined && components.some((component) => changes.added.has(component.reference) || changes.revalued.has(component.reference));
 
+export interface Design {
+  readonly rootFileName: string;
+  readonly schematic: (fileName: string) => Schematic;
+  readonly circuit: Circuit;
+  readonly format?: number;
+  readonly marks: readonly string[];
+}
+
+export function schematicDesign(rootFileName: string, sources: ReadonlyMap<string, string>): Design {
+  const schematics = new Map<string, Schematic>();
+  const schematic = (fileName: string) => {
+    const cached = schematics.get(fileName);
+    if (cached) return cached;
+    const source = sources.get(fileName);
+    if (source === undefined) throw new Error(`Sheet file ${fileName} is missing`);
+    const read = readSchematic(source);
+    schematics.set(fileName, read);
+    return read;
+  };
+  const { format } = schematic(rootFileName);
+  return { rootFileName, schematic, circuit: readCircuit(rootFileName, sources), format, marks: formatMarks(format) };
+}
+
 class SheetReader {
-  readonly #sources: ReadonlyMap<string, string>;
-  readonly #schematics = new Map<string, Schematic>();
+  readonly #schematic: (fileName: string) => Schematic;
   readonly #nets: readonly Net[];
   readonly #circuit: Circuit;
 
   readonly #title: string;
 
-  constructor(sources: ReadonlyMap<string, string>, circuit: Circuit, name: string, rootFileName: string) {
-    this.#sources = sources;
+  constructor(schematic: (fileName: string) => Schematic, circuit: Circuit, name: string, rootFileName: string) {
+    this.#schematic = schematic;
     this.#title = this.schematic(rootFileName).title || name;
     this.#circuit = circuit;
     this.#nets = circuit.nets;
@@ -406,13 +428,7 @@ class SheetReader {
   }
 
   schematic(fileName: string): Schematic {
-    const cached = this.#schematics.get(fileName);
-    if (cached) return cached;
-    const source = this.#sources.get(fileName);
-    if (source === undefined) throw new Error(`Sheet file ${fileName} is missing`);
-    const schematic = readSchematic(source);
-    this.#schematics.set(fileName, schematic);
-    return schematic;
+    return this.#schematic(fileName);
   }
 
   ownComponents(schematic: Schematic, instancePath: string): Component[] {
@@ -827,8 +843,12 @@ function withRailSources(root: Level): Level {
   return withFrom(root);
 }
 
-export function buildBoard(name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: SavedText): Board {
-  const reader = new SheetReader(sources, readCircuit(rootFileName, sources), name, rootFileName);
+export const buildBoard = (name: string, rootFileName: string, sources: ReadonlyMap<string, string>, blocksText?: string, saved?: SavedText): Board =>
+  buildBoardOf(name, schematicDesign(rootFileName, sources), blocksText, saved);
+
+export function buildBoardOf(name: string, design: Design, blocksText?: string, saved?: SavedText): Board {
+  const { rootFileName } = design;
+  const reader = new SheetReader(design.schematic, design.circuit, name, rootFileName);
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);
@@ -888,7 +908,7 @@ export function buildBoard(name: string, rootFileName: string, sources: Readonly
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), format: schematic.format, componentCount, marks: formatMarks(schematic.format), root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
