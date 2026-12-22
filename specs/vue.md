@@ -3187,3 +3187,46 @@ view says the folder cannot be written.
 | [REQ-VUE-x1b9] | |
 | [REQ-VUE-eqgn] | |
 | [REQ-VUE-pv4z] | |
+
+## Case: two netlists with the same name in one folder
+
+An electronics engineer keeps in one folder `ecc83-pp.net`, exported by `kicad-cli`, and `ecc83-pp.kicad_net`
+(assumption), the netlist `forged convert` wrote from the circuitikz drawing of the same amplifier. She opens the
+first and corrects its blocks in `ecc83-pp.blocks`, then opens the second: it reads the same `ecc83-pp.blocks`, and
+her corrections are there.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-q4q3 Two netlists of the same name in one folder, whatever their extensions, read and write the same blocks text. | |
+| [REQ-VUE-eqgn] | |
+| [REQ-VUE-yc5g] | |
+| [REQ-VUE-c7rh] | |
+
+## Case: the blocks text of a netlist deleted between two openings
+
+An electronics engineer opened `ecc83-pp.net` alone on Monday, corrected its blocks and saved `ecc83-pp.blocks`. On
+Tuesday a colleague deletes `ecc83-pp.blocks` by mistake. She reopens the netlist: the tool drafts the blocks
+again, and the view states in one line that the blocks text saved on the last opening was not found, so the blocks
+are drafted anew.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-r3xq When the blocks text of a netlist opened on its own, saved at an earlier opening, is no longer there, the tool drafts it again and the view states in one line that the saved blocks text was not found. | |
+| [REQ-VUE-eqgn] | |
+| [REQ-VUE-j9t0] | |
+
+## Case: two references swapped in a netlist converted again
+
+An electronics engineer opened alone the netlist `forged convert` wrote from `ecc83-pp.tex`, where `R2` is 1.5K
+and `R3` is 100K, and saved its blocks. In the drawing the references `R2` and `R3` are swapped, and the netlist
+is converted again: that netlist gives its components no identifier, so each reference is kept, and `R2` and
+`R3` are each marked "Changed in the netlist" with their former and new values.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-qenv In a netlist opened on its own that gives its components no identifier, a component whose value has changed since the user last saved the blocks text is marked "Changed in the netlist", with its former and new values. | |
+| [REQ-VUE-q24c] | |
+| [REQ-VUE-sqkm] | |
+| [REQ-VUE-9020] | |
+
+Question: When a converted netlist swaps two references of the same value (`R1` and `R2`, both 1.5K), should the tool notice it from their connections, or leave it unseen?

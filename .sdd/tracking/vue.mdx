@@ -2314,3 +2314,19 @@ Gap evaluation reviewed (PM `ok`, 2026-12-22): candidate cases 9 to 13 kept; the
 Checkpoint 3 (cases 9, 10, 11) shown to the PM on 2026-12-22. Next cases: 12 (two netlists with the same name), 13 (blocks text deleted), 14 (two references swapped in a converted netlist). Counts (`sdd count`, target V2): 426 rules, 426 without priority, 2 open questions, 1 fact to verify.
 
 PM's move: `ok`, or the corrections only.
+
+Checkpoint 3 reviewed (PM `ok`, 2026-12-22): [REQ-VUE-af1q], [REQ-VUE-yxxx], [REQ-VUE-zp5z] and their citations confirmed.
+
+### Auto-accepted, not reviewed (V2)
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| 12 Two netlists, one name | [REQ-VUE-q4q3] | ok | Same design exported twice; same sharing as a project and its netlist, [REQ-VUE-yc5g] | `ecc83-pp.net` (`kicad-cli`) and `ecc83-pp.kicad_net` (assumption, `forged convert`) side by side | Both read `ecc83-pp.blocks`; her corrections are in both |
+| 13 Blocks text deleted | [REQ-VUE-r3xq] | ok | A silent redraft would pass for her own blocks | `ecc83-pp.blocks` saved Monday, deleted Tuesday by a colleague | Blocks drafted again, one line says the saved text was not found |
+| 14 References swapped | [REQ-VUE-qenv] | ok | With no identifier, the value is the only trace of a swap | `R2` 1.5K and `R3` 100K swapped in `ecc83-pp.tex`, converted again | `R2` and `R3` each "Changed in the netlist", former and new values |
+| 14 | Same-value swap | `?` → `Question:` line | Detecting it from connections is a design choice of its own | `R1` and `R2`, both 1.5K, swapped | Nothing seen today |
+| 12–14 | Citations [REQ-VUE-eqgn], [REQ-VUE-yc5g], [REQ-VUE-c7rh], [REQ-VUE-j9t0], [REQ-VUE-q24c], [REQ-VUE-sqkm], [REQ-VUE-9020] | cited | Blocks text name and sharing, drafted mark, recognition, netlist wording, role sentence "To re-read" | Same | Same |
+
+Checkpoint 4 (cases 12, 13, 14) shown to the PM on 2026-12-22. Candidate cases all played. Counts (`sdd count`, target V2): 429 rules, 429 without priority, 3 open questions, 1 fact to verify.
+
+PM's move: `ok`, or the corrections only; then `mvp` (V2 priorities).
