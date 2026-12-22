@@ -2400,6 +2400,17 @@ Demo reviewed: 2026-12-22, ok (the "not set in KiCad" checks on a netlist were r
 
 Current slice: T3.
 
+### T3 acceptance tests
+
+Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t3-netlist-corrected-blocks.test.ts`. [REQ-VUE-841f] re-read and confirmed: its V1 test `t17-same-view.test.ts:173` still holds. The `U9` part of the case is [REQ-VUE-c7rh], S V2, not in T3.
+
+| Test | State | Observed on |
+|---|---|---|
+| should name the block "Push-pull stage" with C2 in it when the block holding U1 is renamed "Push-pull stage" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-ymes]) | pending | user: the file `ecc83-pp.blocks` as edited; intermediate: the blocks of the reopened board (`startNetlist`), which the page draws; the draft already holds C2 in that block, so the rename is what the test proves |
+| should hold R1 alone in "Grid resistor" when R1 is moved into a new block "Grid resistor" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-ymes]) | pending | user: the file `ecc83-pp.blocks` as edited; intermediate: the blocks of the reopened board (`startNetlist`), which the page draws |
+| should show "Push-pull stage" no longer marked "Proposed" and "To place" still marked "Proposed" when proposed is removed from "Push-pull stage" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-j9t0]) | pending | intermediate: the "Proposed" mark of each block, which the page shows |
+| should show no "To place" block when P5 to P8 are moved into "Push-pull stage" in ecc83-pp.blocks and the converted ecc83-pp.net is reopened ([REQ-VUE-841f]) | pending | intermediate: the blocks of the placed level (`viewOf`) |
+
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
 PM's move: code T1 (`sdd-build`, or by hand), then its demo review.
