@@ -10,7 +10,7 @@ const stylesheet = async () => (await readFile(join(PAGE_FOLDER, 'index.html'), 
 const declarationsOf = (css: string, selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selectors]) => selectors!.split(',').map((part) => part.trim()).includes(selector)).map(([, , body]) => body!).join(';');
 
 describe('the board frame in dashes', () => {
-  it('should draw the board frame dashed with "Board frame · Complex hierarchy: demo" centred at its top in small capitals, when complex_hierarchy is opened · REQ-VUE-f2nw', async () => {
+  it('should draw the board frame dashed with "Complex hierarchy: demo" centred at its top in small capitals, when complex_hierarchy is opened · REQ-VUE-f2nw', async () => {
     const levels = await placedLevels(await editedBoard('complex_hierarchy', () => PROTOTYPE_TEXT));
     const css = await stylesheet();
 
