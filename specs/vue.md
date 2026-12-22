@@ -3027,7 +3027,14 @@ An electronics engineer opens `ecc83-pp.net` alone. The grid of the first triode
 share a net the author never named; the netlist calls it `Net-(U1A-G)`, a name KiCad made up from a pin. The link
 that carries it shows the net by the pins it connects, never as `Net-(U1A-G)`.
 
-To verify: KiCad writes `Net-(…)` or `unconnected-(…)` only for a net the author did not name, and never writes another made-up name — KiCad's netlist exporter source, or the nets of `pic_programmer` read from its schematic compared with its exported netlist
+| Rule | Priority |
+|---|---|
+| REQ-VUE-kpnk In a netlist opened on its own, a net whose name starts with `Net-(` or `unconnected-(` is an unnamed signal; that name is never shown. | |
+| [REQ-VUE-dea6] | |
+| [REQ-VUE-367c] | |
+| [REQ-VUE-180t] | |
+
+Source: the netlists `kicad-cli` 10.0.9 exports from the three V1 demos, matched net by net with the nets read from their schematics on 2026-12-22: 177 nets, 26 named by the author, 67 `Net-(…)`, 84 `unconnected-(…)`, no other name and no exception. KiCad's `eeschema/sch_pin.cpp`, `GetDefaultNetName`, tag `10.0.0`, lines 1463–1470, builds only these two made-up names.
 
 ## Case: correct the blocks of a netlist, then reopen it
 

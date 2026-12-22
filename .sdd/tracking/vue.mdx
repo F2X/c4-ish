@@ -2224,3 +2224,10 @@ Case 2 fact: « enquêter maintenant » (PM, 2026-12-22), investigation running 
 Checkpoint 1 (cases 1, 3, 4) shown to the PM on 2026-12-22. Counts (`sdd count`, target V2): 411 rules, 411 without priority, 2 open questions, 2 facts to verify.
 
 PM's move: `ok`, or the corrections only.
+
+Case 2 fact verified (background agent, reproduced on 2026-12-22 with its script on the three V1 demos): 177 nets, no exception; source `eeschema/sch_pin.cpp` `GetDefaultNetName`, tag `10.0.0`. The `To verify:` line became a source note under the rule.
+
+| Case | Decision | Choice | Reason | Situation | Result |
+|---|---|---|---|---|---|
+| 2 A net KiCad named itself | [REQ-VUE-kpnk] | ok | Fact verified: KiCad makes up only these two names, and only for nets the author did not name | `ecc83-pp.net`: the grid of `U1`'s first triode is on `Net-(U1A-G)` | The link shows the pins of that net, never `Net-(U1A-G)` |
+| 2 | Citations [REQ-VUE-dea6], [REQ-VUE-367c], [REQ-VUE-180t] | cited | Unnamed signal by its pins, in the link and once selected; no invented name | Same net | Same |
