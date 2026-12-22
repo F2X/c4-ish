@@ -2395,7 +2395,11 @@ Written on 2026-12-22 (PM `ok pour tout`) in `test/acceptance/v2-t2-netlist-link
 | should list both unnamed signals with the reference and pin number of each pin when the link between "Grid resistor" and "Amplifier" of the converted ecc83-pp.net is selected ([REQ-VUE-367c]) | normal | intermediate: the link selection, which the page shows on click |
 | should carry no signal name on the link when the converted ecc83-pp.net is opened with R1 in "Grid resistor" and the other 14 components in "Amplifier" ([REQ-VUE-180t]) | normal | intermediate: the named signals of the link (`placedLevels`) |
 
-T2 coded on 2026-12-22 (`ee978af` red, `47bf205` green): 391 tests pass, typecheck exit 0, `check contract --plan docs/plan-v2.md --slice T2` exit 0. Demo played, served on a copy with R1 in "Grid resistor" and the 14 others in "Amplifier": one link labelled "C2.2 – R1.2 – U1.8, R1.1 – U1.1 – U1.7 · signal", its selection lists 2 unnamed signals by their pins, the details of "Amplifier" show only "Inner signals: GND", no `Net-(…)` anywhere. Seen, asked by no rule: the checks say "Title not set in KiCad", "Revision not set in KiCad" and "Date not set in KiCad" for a netlist that has no KiCad behind it. Demo review waits for the PM.
+T2 coded on 2026-12-22 (`ee978af` red, `47bf205` green): 391 tests pass, typecheck exit 0, `check contract --plan docs/plan-v2.md --slice T2` exit 0. Demo played, served on a copy with R1 in "Grid resistor" and the 14 others in "Amplifier": one link labelled "C2.2 – R1.2 – U1.8, R1.1 – U1.1 – U1.7 · signal", its selection lists 2 unnamed signals by their pins, the details of "Amplifier" show only "Inner signals: GND", no `Net-(…)` anywhere. Seen, asked by no rule: the checks say "Title not set in KiCad", "Revision not set in KiCad" and "Date not set in KiCad" for a netlist that has no KiCad behind it.
+
+Demo reviewed: 2026-12-22, ok (the "not set in KiCad" checks on a netlist were raised and not taken up by the PM).
+
+Current slice: T3.
 
 `sdd check contract --listed --plan docs/plan-v2.md --slice T1`: exit 0, with sdd 0.37.3, whose contract check no longer reports a test citing a rule W for V2 that V1 keeps (291 V1 tests were reported before). Left for later slices: [REQ-VUE-ygs9] changed since its tests were confirmed (T6), and 4 V1 rules never confirmed ([REQ-VUE-az4c], [REQ-VUE-a54h], [REQ-VUE-srcm], [REQ-VUE-64bh]), all W for V2.
 
