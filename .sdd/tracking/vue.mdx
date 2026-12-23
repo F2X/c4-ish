@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: review — target V3, demo of T3 shown to the PM
-Current slice: T3 (plan of V3, `docs/plan-v3.md`)
+Phase: tests — target V3, T3 reviewed, T4 not listed yet
+Current slice: T4 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3), demo review of T3: `ok`, or what surprises them, in their own words.
+PM's move (V3): the test list of T4, the mark follows the role everywhere (`tests`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2715,7 +2715,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 - T1 · An assumption on a role — Demo reviewed: 2026-12-23, ok; "To re-read" with the mark and the `?` removed were not seen in the browser, tests only
 - T2 · A feedback given by its name — Demo reviewed: 2026-12-23, ok; `pic_programmer` and the exchanges row were not seen by the main session, tests only
-- T3 · A feedback link drawn dashed
+- T3 · A feedback link drawn dashed — Demo reviewed: 2026-12-23, ok; `ampli_ht_horizontal`, the selected link and the dark theme were not seen by the main session
 - T4 · The mark follows the role everywhere
 - T5 · An assumed supply and an assumed direction
 - T6 · An assumed purpose and an assumed outside name
@@ -2739,17 +2739,6 @@ T2 of V3 coded by a subagent and merged on 2026-12-23 (`ac41ac8` red, `c838c18` 
 Demo of T2 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, `feedback S_OUT+` and `feedback 12Vext`: the details of `ampli_ht_vertical` and of `ampli_ht_horizontal` each read "Inner signals: PIEZO_IN, PIEZO_OUT, S_OUT+ ↩ feedback, Vpil_0_3,3V"; the link from outside reads "12Vext ↩ feedback · power · in", on the first level and on the blocks level. Not seen by the main session: `pic_programmer` (link and selected link, reported seen by the subagent) and the exchanges row.
 
 Choices made in the PM's place, from the subagent's report: with the prototype text the exchanges table has no row for `12Vext` (it lists links between blocks and rails, never a link from outside), so the test of that row moves `D101` into a block of its own, its title unchanged; `feedback` matches like `power` and also applies to a netlist; in the selected link the word follows the shown name, before "= other name"; `feedback VCC` and `feedback S_OUT` do nothing and warn nothing until T9 and T11; `feedback` alone or with two names gives "Unreadable line"; untested: two nets showing the same name on one link, only the second flagged through another name, show the name without the word; a new test helper `test/support/shown-page.ts` runs the page script on a minimal fake page.
-
-### T3 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t3-feedback-link.test.ts`
-
-The split is the one of the case: "Étage de sortie" with `R209 R208` and "Amplification réglable" with `R210 RV201`, block names being examples. Two examples are proposals the PM accepted: the link inside `ampli_ht_horizontal`, and the same split with no feedback line. Suspicion told to the PM, not checked: that `S_OUT+` is the only signal of the link between the two blocks; if another signal goes through it, the first test is to see again with the PM. A selected feedback link takes the selection stroke, as any link: no rule says otherwise. `sdd check contract --listed --plan docs/plan-v3.md --slice T3`: exit 0.
-
-| Test | State | Observed on |
-|---|---|---|
-| should draw dashed the link between "Étage de sortie" and "Amplification réglable" inside ampli_ht_vertical, of kind "signal" and reading "S_OUT+ ↩ feedback · signal", when the amplifier sheet of complex_hierarchy is split into these two blocks and the blocks text holds feedback S_OUT+ ([REQ-VUE-tk8p]) | pending | user: the displayed page |
-| should keep the thick stroke and the kind "power" on the link that P102 brings from outside, not dashed, when the blocks text of complex_hierarchy holds feedback 12Vext ([REQ-VUE-tk8p]) | pending | user: the displayed page |
-| should draw dashed the link between the two blocks inside ampli_ht_horizontal too when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT+ ([REQ-VUE-tk8p]) | pending | user: the displayed page |
-| should keep the thin plain stroke of a link of signals between the two blocks inside ampli_ht_vertical when the amplifier sheet is split and the blocks text holds no feedback line ([REQ-VUE-tk8p]) | pending | user: the displayed page |
 
 T3 of V3 coded by a subagent and merged on 2026-12-23 (`203ba0a` red, `277e10f` green): 445 tests pass, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T3` 0, run after the merge. Two tests were green before the code and are kept: the `12Vext` link stays thick, and the split with no feedback line stays plain. The suspicion is settled: `S_OUT+` is the only signal of the link between the two blocks, in both sheets.
 
