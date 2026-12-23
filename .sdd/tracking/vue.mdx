@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T10 handed to a subagent
+Phase: review — target V3, demo of T10 shown to the PM
 Current slice: T10 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T10 is being coded; its demo review comes next.
+PM's move (V3), demo review of T10: `ok`, or what surprises them.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2802,6 +2802,12 @@ On `complex_hierarchy` with the prototype text; the split of the amplifier sheet
 | should show the dashed frame "? assumption" with the words "not checked" in the legend of the blocks level when a role line of "Alimentation négative" is marked as an assumption in complex_hierarchy ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
 | should show neither "feedback" nor "? assumption" in the legend of the blocks level when the blocks text of complex_hierarchy is the prototype text as it is ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
 | should show "feedback" without "? assumption" in the legend inside ampli_ht_vertical, and no "feedback" in the legend of the blocks level, when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT+ and no marked line ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
+
+T10 of V3 coded by a subagent and merged on 2026-12-23 (`e861e43` red, `3b76b5b` green): 489 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T10` 0, run after the merge. Two tests were green before the code and are kept: no mark in the legend when the boxes read only "? assumption inside", and neither entry with the prototype text as it is. The test helper `test/support/shown-page.ts` now builds the legend from the template of `src/page/index.html` instead of an empty one; no older test changed.
+
+Demo of T10 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the role of "Alimentation négative" marked, the amplifier sheet split and `feedback S_OUT+`, dark theme, 1211 px wide. Legend of the first level: "The board", "Outside the board", "power", "signal", then the dashed frame "? assumption" followed by "not checked" (the first level shows the mark in "What it makes"). Legend of the blocks level: "Power supply", "The board", "Connector to the outside", "Outside the board", "power", "signal", "? assumption" "not checked", and no "feedback"; at this width the new entry wraps to a second row and the legend covers the labels of the links under the board frame. Legend inside `ampli_ht_vertical`: "signal", then a dashed stroke "feedback", and no "? assumption". Seen there: the dotted line of the unnamed shared signals is drawn and the legend has no entry for it, as before the slice. Not seen by the main session: the light theme, a `? purpose` alone.
+
+Choices made in the PM's place, from the subagent's report: "feedback" comes after "power" and "signal", "? assumption" last; the assumption entry is the mark, a space and "not checked", with no punctuation; the feedback sample takes the colour and dashes of the link; the mark counts wherever the level shows it, text outside the drawing included (purpose, first-level columns, exchanges table, details), so `? purpose` alone puts "? assumption" in the legend of every level, as the only entry inside an amplifier.
 
 ## Chained slices (sdd-build)
 
