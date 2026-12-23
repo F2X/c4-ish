@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T1 handed to a subagent
+Phase: build — target V3, T1 coded and merged, its demo review not run yet
 Current slice: T1 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T1 is being coded; its demo review comes next.
+PM's move (V3): ask for the demo review of T1 (`démo T1`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2740,6 +2740,8 @@ Two examples are proposals the PM accepted: no mark on "Régulateur 5 V", and th
 | should keep the sentence "-VAA is about -5 V" without "? assumption" when the user removes the ? from its line and reopens complex_hierarchy ([REQ-VUE-478w]) | pending | user: the displayed page |
 | should show no "? assumption" in the box of "Régulateur 5 V" when only "Alimentation négative" holds a marked line ([REQ-VUE-0kwf]) | pending | user: the displayed page |
 | should leave the line ? role -VAA is about -5 V as written in complex_hierarchy.blocks when the folder is opened twice with no change ([REQ-VUE-478w]) | pending | user: the file `complex_hierarchy.blocks` |
+
+T1 of V3 coded by a subagent and merged on 2026-12-23 (`f6680a3` red, `1fb7288` green): 433 tests pass, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T1` 0, run after the merge. Its six tests are now normal. The demo review was not run by the main session: stopped by the usage limit. Choices made in the PM's place, from the subagent's report, not checked: the mark sits on its own line under the assumed sentence, in a frame 72 px wide; a role is kept as parts, sure or assumed; the `?` is stripped from every line, so `? block` and a `?` on references apply with no warning until T9; a line holding only `?` is taken as a reference under a block, while the spec says unreadable (no T1 rule covers it); the tests read the page's view data and stylesheet, not a browser; the two commits carry a Sonnet 5.6 co-author line.
 
 ## Chained slices (sdd-build)
 
