@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T5 to fix, handed to a subagent
+Phase: review — target V3, T5 fixed, its demo shown again to the PM
 Current slice: T5 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while the fix of T5 is being coded; its demo is reviewed again next.
+PM's move (V3), demo review of T5 after its fix: `ok`, or what surprises them.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2773,6 +2773,10 @@ Demo of T5 played by the main session on a scratch copy of `complex_hierarchy` w
 Gap to a rule, found at the demo: with "Show origin" on, the box of "Entrée haute tension" ends with "Supply: ▲ written", with no mark, while [REQ-VUE-0x36] says that the part of a box a marked line gives keeps "▲ written" followed by "? assumption". The tests of that rule (T4) only read a role. Proposed to the PM: one more test, then the fix.
 
 Choices made in the PM's place, from the subagent's report, none tested: a link between two blocks shows its direction by its arrow only, and reads "SIG · signal · ? assumption" when every line giving the arrow is marked; two blocks declaring the same net, one line marked and one not: the rail carries the mark; one block declaring a net twice, marked and not: no mark; a rail shown "from …" at another level takes the mark of its source, after "from …". On the rail, the link and the table cell the mark is plain text, with no dashed frame.
+
+Fix of T5 coded by a subagent and merged on 2026-12-23 (`7f2f9e7` red, `9f3d695` green): 458 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md` 0 for `--slice T4` and `--slice T5`, run after the merge. Demo played again by the main session on the same scratch copy, "Show origin" on: the box of "Entrée haute tension" ends with "Supply: ▲ written · ? assumption", the box of "Entrée 12 V" with "Supply: ▲ written" and no mark, the rail still reads "HT · power · Declared · ? assumption".
+
+Choices made in the PM's place by the fix, none tested: only the box whose `supplies` line is marked gets the mark, not another box declaring the same rail unmarked; a box with several declared supplies shows one mark on its "Supply" part when at least one of its lines is marked; a box with a marked role and a marked supply shows the mark twice, once after each part.
 
 ## Chained slices (sdd-build)
 
