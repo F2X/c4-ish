@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T7 handed to a subagent
+Phase: review — target V3, demo of T7 shown to the PM
 Current slice: T7 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T7 is being coded; its demo review comes next.
+PM's move (V3), demo review of T7: `ok`, or what surprises them.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2785,6 +2785,12 @@ On `complex_hierarchy` with the prototype text. Two gestures of the demo could n
 | should read "Power comes from "Alimentation 12 V", on connector P102. ? assumption" under "What comes in" when the blocks text of complex_hierarchy holds ? connector P102 in ([REQ-VUE-r8xk]) | pending | user: the displayed page, first level |
 | should read "Connectors P202 and P302 go out. ? assumption" under "What goes out" when the blocks text of complex_hierarchy holds ? connector P202 out and ? connector P302 out ([REQ-VUE-r8xk]) | pending | user: the displayed page, first level |
 | should show no "? assumption" in the sentence "Entrée haute tension: takes the high voltage HT on P101 for the output stages." when only the role of "Entrée 12 V" is marked as an assumption in complex_hierarchy ([REQ-VUE-bmrh]) | pending | user: the displayed page, first level |
+
+T7 of V3 coded by a subagent and merged on 2026-12-23 (`7a6390e` red, `3e7bbc0` green): 471 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T7` 0, run after the merge. One test was green before the code and is kept: the sentence of "Entrée haute tension" without a mark.
+
+Demo of T7 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the role of "Entrée 12 V" marked, `? supplies +12V` and `? connector P202 out`. "What comes in" reads: "Power comes from "Source haute tension", on connector P101. Entrée haute tension: takes the high voltage HT on P101 for the output stages. Power comes from "Alimentation 12 V", on connector P102. Entrée 12 V: takes the external 12 V on P102, D101 guards against reversed polarity. ? assumption Connectors P201 and P301 come in. ampli_ht_vertical: high-voltage amplifier, vertical channel. +12V comes in through Entrée 12 V. ? assumption". "What it makes" carries no mark. "What goes out" reads: ""P202 · CONN_2" goes out on connector P202. ? assumption "P302 · CONN_2" goes out on connector P302. ampli_ht_horizontal: high-voltage amplifier, horizontal channel." Each mark is framed with a dashed border, after the full stop. Seen: the sentences of a column run on as one paragraph, so the first mark of "What comes in" wraps to the start of the next line, right before "Connectors P201 and P301 come in.", and can be read as belonging to that sentence. Not seen by the main session: the light theme and the static page.
+
+Choices made in the PM's place, from the subagent's report: splitting a sentence shared by two connectors also gives the second block its role sentence under "What goes out" ("ampli_ht_horizontal: …"), which the shared sentence did not show; `? connector P102 in` also marks "+12V comes in through Entrée 12 V.", there only through that connector; the role sentence after a marked connector sentence carries only the marks of the role; a line that ends with an assumed role part and is there through an assumed supply shows one mark; several blocks supplying one net, one line marked: the line is marked, as the rail is. Open, not built: "Power comes from …" on `P102` is not marked by `? supplies +12V`; `? supplies HT` shows no mark in any column, its line being merged into the sentence of `P101`. Reported by the subagent, not seen by the main session: with only `? connector P201 in`, `P201` and `P301` each get a sentence and a role sentence; a "What it makes" line whose supply is assumed ends with the mark.
 
 ## Chained slices (sdd-build)
 
