@@ -11,7 +11,7 @@ try {
     env: { ...process.env, TMPDIR: folder },
   });
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
-    process.on(signal, () => script.kill(signal));
+    process.on(signal, () => script.kill(signal === 'SIGHUP' ? 'SIGTERM' : signal));
   }
   const [code, signal] = (await once(script, 'exit')) as [number | null, NodeJS.Signals | null];
   process.exitCode = code ?? 128 + constants.signals[signal!];
