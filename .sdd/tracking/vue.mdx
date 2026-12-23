@@ -38,9 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: MVP — target V3, pass done
+Phase: plan — target V3, plan written, no slice started
+Current slice: T1 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the functional implementation plan of V3 (`plan`), or a priority to change.
+PM's move (V3): the test list of T1, an assumption on a role (`tests`), or a slice to move.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2706,6 +2707,26 @@ Review of the second run finished (PM `Ok`, 2026-12-23): the eight other choices
 Exploration of V3 finished, MVP phase asked by the PM (`Priorités du MVP`, 2026-12-23). Gate `sdd check spec --prototype`: exit 0. Proposal put to the PM, nothing written in the spec before the reply: of the 27 rules of V3, M 7 · S 13 · C 6 · W 1; the 429 rules of V1 and V2, already delivered or outside the MVP intent (V3), W.
 
 MVP pass of V3 done (PM `Ok`, 2026-12-23): the proposal accepted as a whole and written in the spec. Counts (`sdd count`, target V3): 456 rules, M 7 · S 13 · C 6 · W 430 · none 0, 1 open question, 0 facts to verify. Said to the PM: the mark is accepted on every line, so a display rule left S or C and not built shows a marked line as a fact. `sdd check plan docs/plan-v2.md` now exits 1, as expected: that plan is the one of V2, and V3 has no plan yet.
+
+### Plan of V3 (`docs/plan-v3.md`, PM `Ok`, 2026-12-23)
+
+Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
+Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+
+- T1 · An assumption on a role
+- T2 · A feedback given by its name
+- T3 · A feedback link drawn dashed
+- T4 · The mark follows the role everywhere
+- T5 · An assumed supply and an assumed direction
+- T6 · An assumed purpose and an assumed outside name
+- T7 · Assumptions on the first level
+- T8 · An assumption seen from above
+- T9 · Lines that cannot apply
+- T10 · The legend
+- T11 · Rare feedback lines
+- T12 · The mark on a category, a declared supply and a column text
+
+`sdd check plan docs/plan-v3.md specs/vue.md`: exit 0. No decision outside the spec cites one of the seven M rules. Suspicion, not checked in the code: [REQ-VUE-478w] needs no code of its own and comes with T1. The demo of T3 adds a split of the amplifier sheet, which the prototype text does not hold.
 
 ## Chained slices (sdd-build)
 
