@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T8 handed to a subagent
+Phase: review — target V3, demo of T8 shown to the PM
 Current slice: T8 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T8 is being coded; its demo review comes next.
+PM's move (V3), demo review of T8: `ok`, or what surprises them.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2790,6 +2790,12 @@ On `complex_hierarchy` with the prototype text; the split of the amplifier sheet
 | should carry "? assumption inside" on the box of ampli_ht_horizontal of the blocks level too when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
 | should carry "? assumption inside" on the box of the board of the first level, two levels above the assumption, when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
 | should carry no "? assumption inside" on the box of "Régulateur 5 V", which holds no assumption, when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
+
+T8 of V3 coded by a subagent and merged on 2026-12-23 (`4b7530a` red, `652b589` green): 477 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T8` 0, run after the merge. One test was green before the code and is kept: no "? assumption inside" on "Régulateur 5 V".
+
+Demo of T8 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the amplifier sheet split and `? role Sets the gain with RV201` under "Amplification réglable", dark theme. First level: the box of the board reads "68 components" then "? assumption inside". Blocks level: the boxes of `ampli_ht_vertical` and `ampli_ht_horizontal` each read "? assumption inside" after their connector lines and before "Shared file"; no other box reads it. Inside `ampli_ht_horizontal`: "Amplification réglable" shows its framed "? assumption" under its role, and no box reads "inside". "? assumption inside" is a plain grey line with no frame and no pictogram, where the other status lines of a box open with one. Not seen by the main session: the inside of `ampli_ht_vertical`, "Show origin" on, the light theme.
+
+Choices made in the PM's place, from the subagent's report: `? purpose` alone makes every box that opens a level read "? assumption inside" (the board, and both amplifiers once their sheet is split), since the purpose is shown on every level and the rule is applied to the letter; the information is an unframed status line; a level counts as showing an assumption when a text it draws holds "? assumption" as a whole part between " · " (`showsAssumption`, `src/command/origins.ts`), so a text the author writes as exactly "? assumption" would count too, and a later mark written another way would not; the fact is computed with "Show origin" on and off separately, so a mark only the origins lines show adds "inside" only with it on (no test).
 
 ## Chained slices (sdd-build)
 
