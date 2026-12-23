@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: review — target V3, demo of T7 shown to the PM
-Current slice: T7 (plan of V3, `docs/plan-v3.md`)
+Phase: tests — target V3, T7 reviewed, T8 not listed yet
+Current slice: T8 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3), demo review of T7: `ok`, or what surprises them.
+PM's move (V3): the test list of T8, an assumption seen from above (`tests de T8`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2719,7 +2719,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T4 · The mark follows the role everywhere — Demo reviewed: 2026-12-23, ok; the short role with "Show origin" and the dark theme were not seen by the main session
 - T5 · An assumed supply and an assumed direction — Demo reviewed: 2026-12-23, ok after one fix ([REQ-VUE-0x36]: the origins line of a box whose supply is assumed ends with "Supply: ▲ written · ? assumption", one test added to `test/acceptance/v3-t4-mark-follows-role.test.ts`); the two-connector board was not seen in a browser, test only; candidate case: on the first level the line of the `P301` link runs through the words "signal · in · ? assumption" of the `P201` link
 - T6 · An assumed purpose and an assumed outside name — Demo reviewed: 2026-12-23, ok; the purpose inside `ampli_ht_vertical` was not seen by the main session, test only; candidate case, put to the PM with the test list and not answered: whether an assumed outside name carries the mark where it is repeated (the sentence of "What comes in", the name of its link, the heading of the side panel)
-- T7 · Assumptions on the first level
+- T7 · Assumptions on the first level — Demo reviewed: 2026-12-23, ok; the pair `P201`/`P301` with one marked connector, a "What it makes" line from an assumed supply, the light theme and the static page were not seen by the main session; candidate cases: a mark after a full stop can wrap to the start of the next line and read as part of the next sentence; `? supplies +12V` does not mark "Power comes from …" on `P102`; `? supplies HT` shows no mark in any column
 - T8 · An assumption seen from above
 - T9 · Lines that cannot apply
 - T10 · The legend
@@ -2771,20 +2771,6 @@ Demo of T6 played by the main session on a scratch copy of `complex_hierarchy` w
 Places that still show the assumed outside name without the mark, unchanged by T6: the sentence of "What comes in" on the first level ("Power comes from "Source haute tension", on connector P101."), the accessible name of its link ("Link Source haute tension – …") and the heading of the side panel after selecting that link.
 
 Choices made in the PM's place, from the subagent's report: the mark is framed next to the purpose and under the outside name, as on a role, and plain text on the origins line; on the outside box the mark takes a line of its own between the name and "On connector P101", so the box grows by one line, where the case of the spec writes "Source haute tension ? assumption" in one run; with two `purpose` lines or two `outside` lines for one connector, the first one wins, its mark included (not tested).
-
-### T7 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t7-first-level-assumptions.test.ts`
-
-On `complex_hierarchy` with the prototype text. Two gestures of the demo could not be played in the product, and the PM took the recommended answers with the list: the columns hold no line of `HT`, which comes in on `P101`, so the example of the case and the `Demo:` line of the plan now use `? supplies +12V`; `P202` and `P302` share one sentence, so when only one of their lines is marked each gets a sentence of its own, written in the case. The rules are unchanged. Four examples are proposals the PM accepted: the role in two lines, `? connector P102 in`, both outputs marked, and the sentence of "Entrée haute tension" without a mark. The mark comes after the full stop, as for the purpose.
-
-| Test | State | Observed on |
-|---|---|---|
-| should read ""P202 · CONN_2" goes out on connector P202. ? assumption" under "What goes out", and a sentence of P302 of its own with no mark, when the blocks text of complex_hierarchy holds ? connector P202 out and connector P302 out ([REQ-VUE-r8xk]) | pending | user: the displayed page, first level |
-| should read "+12V comes in through Entrée 12 V. ? assumption" under "What comes in" when the blocks text of complex_hierarchy holds ? supplies +12V under "Entrée 12 V" ([REQ-VUE-r8xk]) | pending | user: the displayed page, first level |
-| should read "Entrée 12 V: takes the external 12 V on P102, D101 guards against reversed polarity. ? assumption" under "What comes in" when the blocks text of complex_hierarchy holds that role on one line marked as an assumption ([REQ-VUE-bmrh]) | pending | user: the displayed page, first level |
-| should show "? assumption" after "takes the external 12 V on P102" and none at the end of the sentence of "Entrée 12 V" under "What comes in" when its role in complex_hierarchy has two lines and only the first is marked as an assumption ([REQ-VUE-bmrh]) | pending | user: the displayed page, first level |
-| should read "Power comes from "Alimentation 12 V", on connector P102. ? assumption" under "What comes in" when the blocks text of complex_hierarchy holds ? connector P102 in ([REQ-VUE-r8xk]) | pending | user: the displayed page, first level |
-| should read "Connectors P202 and P302 go out. ? assumption" under "What goes out" when the blocks text of complex_hierarchy holds ? connector P202 out and ? connector P302 out ([REQ-VUE-r8xk]) | pending | user: the displayed page, first level |
-| should show no "? assumption" in the sentence "Entrée haute tension: takes the high voltage HT on P101 for the output stages." when only the role of "Entrée 12 V" is marked as an assumption in complex_hierarchy ([REQ-VUE-bmrh]) | pending | user: the displayed page, first level |
 
 T7 of V3 coded by a subagent and merged on 2026-12-23 (`7a6390e` red, `3e7bbc0` green): 471 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T7` 0, run after the merge. One test was green before the code and is kept: the sentence of "Entrée haute tension" without a mark.
 
