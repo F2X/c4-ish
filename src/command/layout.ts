@@ -272,7 +272,8 @@ const blockHeight = (block: Block, originLine?: string) => heightOf(blockLines(b
 type Carried = Pick<Link, 'signals' | 'unnamedSignals' | 'selection'>;
 
 function signalNameParts(link: Carried): string[] {
-  const signals = [...link.signals, ...link.selection.filter((signal) => signal.name === undefined).map(pinGroupOf)];
+  const named = link.signals.map((name) => link.selection.find((signal) => signal.name === name)?.feedbackName ?? name);
+  const signals = [...named, ...link.selection.filter((signal) => signal.name === undefined).map(pinGroupOf)];
   const shown = signals.slice(0, 3).map((signal, position, all) => (position < all.length - 1 ? `${signal},` : signal));
   return signals.length > 3 ? [...shown, `+${signals.length - 3}`] : shown;
 }
@@ -309,7 +310,7 @@ const lengthOf = (points: readonly Point[]) => {
 
 const isUnnamedOnly = ({ signals, unnamedSignals }: Pick<Link, 'signals' | 'unnamedSignals'>) => signals.length === 0 && unnamedSignals > 0;
 
-const sharedSignalLabel = ({ signal }: SharedSignal) => signal.name ?? 'Unnamed signal';
+const sharedSignalLabel = ({ signal }: SharedSignal) => signal.feedbackName ?? signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
 const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;

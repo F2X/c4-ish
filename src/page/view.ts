@@ -482,7 +482,7 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
   table.append(head);
   for (const signal of signals) {
     const row = element('tr');
-    const names = signal.name ? [signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
+    const names = signal.name ? [signal.feedbackName ?? signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
     row.append(element('td', names), element('td', signal.pins.join(', ')));
     table.append(row);
   }

@@ -1,5 +1,5 @@
 import { type Connector, type Explanations, type RolePart, readBlocksText, TO_PLACE } from './blocks-text.ts';
-import { type Circuit, type Net, type SymbolState, markPower, readCircuit } from './nets.ts';
+import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
 import { type Schematic, type SheetSymbol, readSchematic } from './schematic.ts';
@@ -56,6 +56,7 @@ export interface SharedFile {
 
 export interface Signal {
   readonly name?: string;
+  readonly feedbackName?: string;
   readonly otherNames: readonly string[];
   readonly pins: readonly string[];
 }
@@ -247,7 +248,7 @@ function signalOf(net: Net): Signal {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
   const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
   if (shown === undefined) return { otherNames: [], pins: net.pins };
-  return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
+  return { name: shown, ...(net.isFeedback ? { feedbackName: `${shown} ↩ feedback` } : {}), otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
 const pinNumberOf = (pin: string) => pin.slice(pin.lastIndexOf('.') + 1);
@@ -533,10 +534,12 @@ class SheetReader {
       const references = new Set(members.map((member) => member.reference));
       return net.pins.length > 0 && net.pins.every((pin) => references.has(referenceOfPin(pin)));
     };
-    const names = this.#nets
+    const signals = this.#nets
       .filter((net) => powerName(net) === undefined && holds(components, net) && !(inside?.blocks ?? []).some((child) => holds(child.components, net)))
-      .flatMap((net) => signalOf(net).name ?? []);
-    return [...new Set(names)].sort(inReferenceOrder);
+      .map(signalOf)
+      .filter((signal) => signal.name !== undefined)
+      .sort((first, second) => inReferenceOrder(first.name!, second.name!));
+    return [...new Set(signals.map((signal) => signal.feedbackName ?? signal.name!))];
   }
 
   #noPowerFlag(name: string, components: readonly Component[]): Flag {
@@ -874,7 +877,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const powerLines = read?.powerLines ?? [];
   const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies)]);
-  const reader = new SheetReader(design.schematic, marked?.circuit ?? design.circuit, name, rootFileName, design.source, design.marksFormerValues ?? false);
+  const reader = new SheetReader(design.schematic, markFeedback(marked?.circuit ?? design.circuit, read?.feedbackNames ?? []), name, rootFileName, design.source, design.marksFormerValues ?? false);
   for (const { net, line } of powerLines) {
     if (!marked) reader.textWarnings.push(`Unreadable line ${line}: power ${net}, ignored`);
     else if (marked.missing.includes(net)) reader.textWarnings.push(`${reader.notFound}: ${net}`);

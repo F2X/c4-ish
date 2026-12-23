@@ -13,6 +13,7 @@ export interface NetName {
 export interface Net {
   readonly pins: readonly string[];
   readonly names: readonly NetName[];
+  readonly isFeedback?: boolean;
 }
 
 export interface PinState {
@@ -157,6 +158,11 @@ export function markPower(circuit: Circuit, netNames: readonly string[]): { read
   const asPower = (net: Net): Net => (net.names.some(({ name }) => marked.has(name)) ? { ...net, names: net.names.map((name) => ({ ...name, kind: 'power' })) } : net);
   const named = new Set(circuit.nets.flatMap((net) => net.names.map(({ name }) => name)));
   return { circuit: { ...circuit, nets: circuit.nets.map(asPower) }, missing: [...marked].filter((name) => !named.has(name)) };
+}
+
+export function markFeedback(circuit: Circuit, netNames: readonly string[]): Circuit {
+  const marked = new Set(netNames);
+  return { ...circuit, nets: circuit.nets.map((net) => (net.names.some(({ name }) => marked.has(name)) ? { ...net, isFeedback: true } : net)) };
 }
 
 export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {
