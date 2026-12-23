@@ -38,9 +38,9 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: exploration — target V3, gap evaluation, themes G1 and G2 picked, five gaps shown to the PM
+Phase: exploration — target V3, five gaps accepted as candidate cases 11 to 15, none played; three conflicts and six gaps not shown wait
 
-PM's move (V3): a decision per gap shown, `T1 ok · T2 non : <reason> · T3 ?`, or an answer on substance (`T1 : oui, marqué`).
+PM's move (V3): pick what comes next, the three conflicts (`conflits`), the six gaps not shown (`suite`) or an auto run on cases 11 to 15 (`jouer`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2657,6 +2657,14 @@ Conflicts, for the facilitator: [REQ-VUE-tk8p] (a link of feedbacks only is dash
 Out of scope: who checked an assumption and when; adding a mark by clicking in the view (left out by the MVP intent); the marks in an exported report (projection); the marks after a netlist is re-read (left out by the MVP intent).
 
 Themes picked (PM `G1 G2 · 5`, 2026-12-23). Shown, by impact: T1 the first-level columns after an assumed role; T2 a column entry that exists only through a marked line; T3 a level above a block that holds an assumption; T4 the exchanges table for an assumed direction; T5 the same direction given by a sure and an assumed `connector` line. Not shown yet, same themes: a shared column line, a rail with two sources, `supplies` twice, `feedback` twice, two assumed role lines in a row, `? role` with no sentence. Themes G3, G4 and G5 left aside.
+
+Gaps accepted (PM `Ok pour les 5`, 2026-12-23): candidate cases of V3, next after cases 1 to 9 (played) and 10 (left out by the MVP intent, not played).
+
+11. She writes `? role Takes the external 12 V on P102…` under "Entrée 12 V": do the sentences of the first-level columns ("What comes in", "What it makes", "What goes out") carry "? assumption" after an assumed role?
+12. `? connector P202 out` under `ampli_ht_vertical`, or `? supplies HT`: is a column entry that exists only through a marked line marked "? assumption"?
+13. A `? role` under a block of a split amplifier sheet (block name to choose when played): must the levels above show that a block holds an assumption deeper?
+14. `? connector P102 in`: does the exchanges table, and the direction column of the first level, mark a direction that comes from an assumption?
+15. The same direction given by `connector P102 in` and by a `? connector` line at the other end of the link (assumption, no such pair in the set): is the link marked "? assumption"?
 
 ## Chained slices (sdd-build)
 
