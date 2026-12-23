@@ -25,7 +25,11 @@ export class ShownNode {
   replaceChildren(...added: (ShownNode | string)[]) { this.children.splice(0, this.children.length, ...added); }
   setAttribute(name: string, value: string) { this.attributes.set(name, value); }
   addEventListener(type: string, listener: () => void) { this.#listeners.set(type, listener); }
-  click() { this.#listeners.get('click')!(); }
+  click() { this.fire('click'); }
+  fire(type: string) { this.#listeners.get(type)!(); }
+  matches() { return false; }
+  showPopover() {}
+  getBoundingClientRect() { return { left: 0, right: 0, top: 0 }; }
   focus() {}
   remove() {}
   querySelector() { return null; }
@@ -50,7 +54,7 @@ export async function shownPage(board: Board, levelPath: readonly string[]): Pro
     addEventListener: () => {},
   };
   const location = { search: '', pathname: '/', hash: `#${levelPath.map(encodeURIComponent).join('/')}` };
-  runInNewContext(await pageScript(), { document, location, URLSearchParams, history: { pushState: () => {} }, addEventListener: () => {} });
+  runInNewContext(await pageScript(), { document, location, URLSearchParams, history: { pushState: () => {} }, addEventListener: () => {}, clearTimeout: () => {}, innerWidth: 0, innerHeight: 0 });
   await new Promise((resolve) => setImmediate(resolve));
   return body;
 }
