@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T5 handed to a subagent
+Phase: review — target V3, demo of T5 shown to the PM, one gap to a rule found
 Current slice: T5 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T5 is being coded; its demo review comes next.
+PM's move (V3), demo review of T5: accept or refuse the proposed test on the origins line of a box whose supply is assumed (`ok`, or their own words).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2764,6 +2764,14 @@ On `complex_hierarchy` with the prototype text, where `supplies HT` and `connect
 | should end the row of HT in the exchanges table with "? assumption" when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" ([REQ-VUE-kbk7]) | pending | user: the displayed page, exchanges table |
 | should read "PIEZO_IN · signal · in · ? assumption" on the link from outside of ampli_ht_vertical when the blocks text of complex_hierarchy holds ? connector P201 in ([REQ-VUE-7ckd]) | pending | user: the displayed page |
 | should read "+12V · power", with no mark, on the rail +12V whose supplies line is not marked when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" ([REQ-VUE-kbk7]) | pending | user: the displayed page |
+
+T5 of V3 coded by a subagent and merged on 2026-12-23 (`177c2bb` red, `1cb7531` green): 457 tests pass in one command with a private temp folder, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T5` 0, run after the merge. Two tests were green before the code and are kept: the two-connector link without a mark (board `twin`: `J1` `in` not marked in "First end", `? connector J2 out` in "Second end", one net `SIG`), and the rail `+12V` without a mark.
+
+Demo of T5 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, `? supplies HT` and `? connector P201 in`: on the blocks level the rail reads "HT · power · ? assumption" and the link from outside "PIEZO_IN · signal · in · ? assumption"; the rails `VCC`, `-VAA`, `+12V` and the link of `P202` carry no mark; with "Show origin" on the rail reads "HT · power · Declared · ? assumption"; the row of `HT` in the exchanges table reads "HT · power · Declared · ? assumption", with "Show origin" on or off. Seen on the first level: the line of the `P301` link runs through the words "signal · in · ? assumption" of the `P201` link (the line already crossed "signal · in" before). Not seen by the main session: the two-connector board in a browser.
+
+Gap to a rule, found at the demo: with "Show origin" on, the box of "Entrée haute tension" ends with "Supply: ▲ written", with no mark, while [REQ-VUE-0x36] says that the part of a box a marked line gives keeps "▲ written" followed by "? assumption". The tests of that rule (T4) only read a role. Proposed to the PM: one more test, then the fix.
+
+Choices made in the PM's place, from the subagent's report, none tested: a link between two blocks shows its direction by its arrow only, and reads "SIG · signal · ? assumption" when every line giving the arrow is marked; two blocks declaring the same net, one line marked and one not: the rail carries the mark; one block declaring a net twice, marked and not: no mark; a rail shown "from …" at another level takes the mark of its source, after "from …". On the rail, the link and the table cell the mark is plain text, with no dashed frame.
 
 ## Chained slices (sdd-build)
 
