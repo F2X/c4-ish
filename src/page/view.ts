@@ -160,14 +160,19 @@ const PICTOGRAM_SIZE = 14;
 
 const BOX_PADDING = 12;
 const BAR_WIDTH = 8;
+const ASSUMPTION_FRAME = { width: 72, height: 13, padding: 4 };
 
 function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
   const top = placedBlock.y - placedBlock.height / 2;
   const left = placedBlock.x - placedBlock.width / 2 + BOX_PADDING + (placedBlock.shape.hasBar ? BAR_WIDTH : 0);
-  const headers = placedBlock.lines.filter((line) => line.kind === 'category');
-  const body = placedBlock.lines.filter((line) => line.kind !== 'category');
+  const isHeader = (line: BlockLine) => line.kind === 'category' || line.isInHeader === true;
+  const headers = placedBlock.lines.filter(isHeader);
+  const body = placedBlock.lines.filter((line) => !isHeader(line));
   const drawLine = (line: BlockLine, y: number) => {
-    const text = svg('text', { x: left + (line.pictogram === undefined ? 0 : PICTOGRAM_SIZE + 4), y, class: `block-line is-${line.kind}` });
+    const indent = line.pictogram === undefined ? 0 : PICTOGRAM_SIZE + 4;
+    const isAssumption = line.kind === 'assumption';
+    if (isAssumption) group.append(svg('path', { d: `M${left},${y - 10}h${ASSUMPTION_FRAME.width}v${ASSUMPTION_FRAME.height}h${-ASSUMPTION_FRAME.width}z`, class: 'assumption-frame' }));
+    const text = svg('text', { x: left + (isAssumption ? ASSUMPTION_FRAME.padding : indent), y, class: `block-line is-${line.kind}` });
     text.textContent = line.text;
     group.append(text);
     if (line.pictogram !== undefined) {
@@ -222,7 +227,7 @@ function outsideLink(link: PlacedLink): SVGGElement {
     ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#link-arrow-${link.kind})` } : {}),
     ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
   };
-  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
+  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}${link.isDashed ? ' is-dashed' : ''}`, ...ends }));
   const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
   if (middle) {
     group.append(linkLabel(middle, link.lines, link.kindLine, link.labelBox));
@@ -297,7 +302,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#link-arrow-${placedLink.kind})` } : {}),
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}${placedLink.isDashed ? ' is-dashed' : ''}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
       group.append(linkLabel(middle, placedLink.lines, placedLink.kindLine, placedLink.labelBox));
@@ -403,12 +408,18 @@ function emptyNotice(notice: string): HTMLElement {
   return paragraph;
 }
 
+function columnProse(segments: PlacedLevel['columns'][number]['segments']): HTMLParagraphElement {
+  const paragraph = element('p', undefined, 'prose');
+  paragraph.append(...segmentNodes(segments));
+  return paragraph;
+}
+
 function columnsSection(placed: PlacedLevel): HTMLElement {
   const section = element('section', undefined, 'columns');
   for (const column of placed.columns) {
     const panel = element('div', undefined, 'panel');
     panel.append(element('h2', column.title));
-    panel.append(column.sentences.length === 0 ? emptyNotice(column.emptyNotice) : element('p', column.sentences.join(' '), 'prose'));
+    panel.append(column.sentences.length === 0 ? emptyNotice(column.emptyNotice) : columnProse(column.segments));
     section.append(panel);
   }
   return section;
@@ -419,7 +430,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const main = element('main');
   const header = element('header');
   header.append(element('h1', title));
-  if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
+  if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
   header.append(originSwitch(), toggle);
@@ -478,7 +489,7 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
   table.append(head);
   for (const signal of signals) {
     const row = element('tr');
-    const names = signal.name ? [signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
+    const names = signal.name ? [signal.feedbackName ?? signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
     row.append(element('td', names), element('td', signal.pins.join(', ')));
     table.append(row);
   }
@@ -503,13 +514,32 @@ function blockPopover(): HTMLElement {
   return popover;
 }
 
+const segmentNodes = (segments: NonNullable<PlacedBlock['details'][number]['segments']>) => segments.map(({ text, isMark }) => (isMark ? element('span', text, 'assumption-mark') : text));
+
+function purposeParagraph({ text, kind, segments }: PlacedLevel['purpose']): HTMLParagraphElement {
+  const className = `purpose is-${kind}`;
+  if (segments === undefined) return element('p', text, className);
+  const paragraph = element('p', undefined, className);
+  paragraph.append(...segmentNodes(segments));
+  return paragraph;
+}
+
+function detailItem(line: PlacedBlock['details'][number]): HTMLLIElement {
+  const origin = line.origin === undefined ? '' : ` · ${line.origin}`;
+  const className = DETAIL_CLASSES[line.kind];
+  if (line.segments === undefined) return element('li', `${line.text}${origin}`, className);
+  const item = element('li', undefined, className);
+  item.append(...segmentNodes(line.segments), origin);
+  return item;
+}
+
 function showBlockPopover(anchor: Element, title: string, lines: PlacedBlock['details'], hint: string | undefined): void {
   clearTimeout(hidesPopover);
   const popover = blockPopover();
   const list = element('ul');
   let members: HTMLElement | undefined;
   for (const line of lines) {
-    const item = element('li', line.origin === undefined ? line.text : `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
+    const item = detailItem(line);
     if (line.kind === 'power-only-header') {
       members = element('ul');
       item.append(members);
@@ -624,7 +654,7 @@ function render(): void {
   const main = element('main');
   const header = element('header');
   header.append(element('h1', level.title), breadcrumb(level));
-  if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
+  if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
   header.append(originSwitch(), toggle);

@@ -1,15 +1,16 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, inReferenceOrder, pinGroupOf } from '../language/board.ts';
-import { TO_PLACE } from '../language/blocks-text.ts';
-import { type DetailLine, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
-import { blockOriginLine, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
+import { type Explanation, type RolePart, TO_PLACE } from '../language/blocks-text.ts';
+import { type DetailLine, type DetailSegment, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
+import { ASSUMPTION, blockOriginLine, holdsAssumption, outsideOriginLine, showsAssumption, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
 export type { DetailLine };
 
 export interface BlockLine {
   readonly text: string;
-  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'port' | 'origin';
+  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'port' | 'origin' | 'assumption';
   readonly pictogram?: string;
+  readonly isInHeader?: true;
 }
 
 export interface BlockShape {
@@ -40,6 +41,7 @@ export interface PlacedLink {
   readonly kind: Kind;
   readonly stroke: Stroke;
   readonly isDotted: boolean;
+  readonly isDashed: boolean;
   readonly blocks: readonly [string, string];
   readonly arrowheads: readonly string[];
   readonly points: readonly (readonly [number, number])[];
@@ -109,13 +111,18 @@ export interface PlacedFrame {
 export interface PlacedColumn {
   readonly title: string;
   readonly sentences: readonly string[];
+  readonly segments: readonly DetailSegment[];
   readonly emptyNotice: string;
+}
+
+export interface PlacedPurpose extends BlockLine {
+  readonly segments?: readonly DetailSegment[];
 }
 
 export interface PlacedLevel {
   readonly title: string;
   readonly path: readonly string[];
-  readonly purpose: BlockLine;
+  readonly purpose: PlacedPurpose;
   readonly width: number;
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
@@ -137,7 +144,10 @@ const legendOf = (blocks: readonly PlacedBlock[], outside: readonly unknown[], l
   ...(blocks.some((block) => block.lines.some((line) => line.kind === 'port')) ? ['port'] : []),
   ...(outside.length > 0 ? ['outside'] : []),
   ...new Set([...links.map((link) => link.kind), ...(supplies.length > 0 ? ['power'] : [])].map((kind) => `stroke-${kind}`)),
+  ...(links.some((link) => link.isDashed) ? ['feedback'] : []),
 ];
+
+const withAssumptionEntry = (level: PlacedLevel): PlacedLevel => (showsAssumption(level) ? { ...level, legend: [...level.legend, 'assumption'] } : level);
 
 export interface Exchange {
   readonly between: string;
@@ -197,17 +207,36 @@ const CATEGORIES: Readonly<Record<string, { readonly word: string; readonly pict
 
 const categoryLines = (block: Block): BlockLine[] => {
   const shown = block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name];
-  return shown === undefined ? [] : [{ text: shown.word, kind: 'category', pictogram: shown.pictogram }];
+  if (shown === undefined) return [];
+  return [{ text: shown.word, kind: 'category', pictogram: shown.pictogram }, ...(block.shownCategory!.isAssumed ? [{ ...assumptionLine, isInHeader: true } as const] : [])];
 };
 
 const shapeOf = (block: Block): BlockShape => (block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name]?.shape) ?? PLAIN_SHAPE;
 
 
+const assumptionLine: BlockLine = { text: ASSUMPTION, kind: 'assumption' };
+const assumptionInsideLine: BlockLine = { text: `${ASSUMPTION} inside`, kind: 'status' };
+
+const textRoleLines = (text: string): BlockLine[] => wrapped(text).map((line) => ({ text: line, kind: 'role' }));
+
+function markedRoleLines(parts: readonly RolePart[]): BlockLine[] {
+  const lines: BlockLine[] = [];
+  let pending: string[] = [];
+  for (const { text, isAssumed } of parts) {
+    pending.push(text);
+    if (!isAssumed) continue;
+    lines.push(...textRoleLines(pending.join(' ')), assumptionLine);
+    pending = [];
+  }
+  return pending.length === 0 ? lines : [...lines, ...textRoleLines(pending.join(' '))];
+}
+
 function roleLines(block: Block): BlockLine[] {
   if (block.role === undefined) return block.name === TO_PLACE ? [] : [{ text: 'ℹ️ Role not written', kind: 'status' }];
-  const role = block.role.length > ROLE_IN_BOX ? `${block.role.slice(0, ROLE_IN_BOX).trimEnd()}…` : block.role;
+  const isCut = block.role.length > ROLE_IN_BOX;
+  const cutLines = () => [...textRoleLines(`${block.role!.slice(0, ROLE_IN_BOX).trimEnd()}…`), ...(holdsAssumption(block) ? [assumptionLine] : [])];
   return [
-    ...wrapped(role).map((text): BlockLine => ({ text, kind: 'role' })),
+    ...(isCut ? cutLines() : markedRoleLines(block.roleParts ?? [])),
     ...(block.isRoleToReread ? [{ text: '🔁 To re-read', kind: 'status' } as const] : []),
   ];
 }
@@ -219,7 +248,7 @@ function sharedFileLines({ sharedFile }: Block): BlockLine[] {
 
 const originLines = (originLine: string | undefined): BlockLine[] => (originLine === undefined ? [] : wrappedOrigin(originLine).map((text): BlockLine => ({ text, kind: 'origin' })));
 
-type PortedBlock = Block & { readonly ports?: readonly OutsideBox[] };
+type PortedBlock = Block & { readonly ports?: readonly OutsideBox[]; readonly hasAssumptionInside?: boolean };
 
 const portLines = (block: PortedBlock): BlockLine[] => (block.ports ?? []).map((box) => ({ text: `${box.reference} · ${box.direction}`, kind: 'port', pictogram: 'plug' }));
 
@@ -234,6 +263,11 @@ function withPorts(level: Level, board: Board | undefined): Level {
   };
 }
 
+const withAssumptionsInside = (level: Level, names: ReadonlySet<string>): Level => ({
+  ...level,
+  blocks: level.blocks.map((block): PortedBlock => (names.has(block.name) ? { ...block, hasAssumptionInside: true } : block)),
+});
+
 function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   const statuses: string[] = [];
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
@@ -245,7 +279,7 @@ function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...portLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
+  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...portLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...(block.hasAssumptionInside ? [assumptionInsideLine] : []), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
 }
 
 const widthOf = (name: string, lines: readonly BlockLine[]) => Math.max(170, name.length * 8 + 40, ...lines.map((line) => line.text.length * 6.5 + 20));
@@ -256,18 +290,22 @@ const blockHeight = (block: Block, originLine?: string) => heightOf(blockLines(b
 type Carried = Pick<Link, 'signals' | 'unnamedSignals' | 'selection'>;
 
 function signalNameParts(link: Carried): string[] {
-  const signals = [...link.signals, ...link.selection.filter((signal) => signal.name === undefined).map(pinGroupOf)];
+  const named = link.signals.map((name) => link.selection.find((signal) => signal.name === name)?.feedbackName ?? name);
+  const signals = [...named, ...link.selection.filter((signal) => signal.name === undefined).map(pinGroupOf)];
   const shown = signals.slice(0, 3).map((signal, position, all) => (position < all.length - 1 ? `${signal},` : signal));
   return signals.length > 3 ? [...shown, `+${signals.length - 3}`] : shown;
 }
 
 const signalNames = (link: Carried): string => signalNameParts(link).join(' ');
 
-const linkLabelParts = (link: Carried, kind: Kind, direction?: OutsideBox['direction']): string[] => [...signalNameParts(link), `· ${kind}`, ...(direction === undefined ? [] : [`· ${direction}`])];
+interface ShownDirection {
+  readonly direction?: OutsideBox['direction'];
+  readonly isDirectionAssumed?: boolean;
+}
 
-const kindLineOf = (kind: Kind, direction?: OutsideBox['direction']) => [kind, ...(direction === undefined ? [] : [direction])].join(' · ');
+const kindLineOf = (kind: Kind, { direction, isDirectionAssumed }: ShownDirection) => [kind, ...(direction === undefined ? [] : [direction]), ...(isDirectionAssumed ? [ASSUMPTION] : [])].join(' · ');
 
-const linkLabel = (link: Carried, kind: Kind = 'signal', direction?: OutsideBox['direction']) => linkLabelParts(link, kind, direction).join(' ');
+const linkLabel = (link: Carried & ShownDirection, kind: Kind = 'signal') => `${signalNames(link)} · ${kindLineOf(kind, link)}`;
 
 const LABEL_CHARACTER_WIDTH = 6.5;
 
@@ -293,12 +331,14 @@ const lengthOf = (points: readonly Point[]) => {
 
 const isUnnamedOnly = ({ signals, unnamedSignals }: Pick<Link, 'signals' | 'unnamedSignals'>) => signals.length === 0 && unnamedSignals > 0;
 
-const sharedSignalLabel = ({ signal }: SharedSignal) => signal.name ?? 'Unnamed signal';
+const isFeedbackOnly = ({ selection }: Pick<Link, 'selection'>) => selection.length > 0 && selection.every((signal) => signal.feedbackName !== undefined);
+
+const strokeOf = (link: Carried, kind: Kind): Pick<PlacedLink, 'kind' | 'stroke' | 'isDotted' | 'isDashed'> => ({ kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(link), isDashed: kind === 'signal' && isFeedbackOnly(link) });
+
+const sharedSignalLabel = ({ signal }: SharedSignal) => signal.feedbackName ?? signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
-const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}`;
-
-const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
+const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}${supply.isAssumed || supply.isPowerAssumed ? ` · ${ASSUMPTION}` : ''}`;
 
 interface RootOutside {
   readonly box: OutsideBox;
@@ -390,7 +430,7 @@ function dotOf(level: Level, outsides: readonly RootOutside[] = [], showsOrigin 
     ...supply.receivers.filter((receiver) => !inRowRails.get(position)?.rowBlocks.has(receiver)).map((receiver) => `  ${end(`r${position}`)} -- ${end(`b${index.get(receiver)}`)} [tailclip=false, dir=forward${places.has(`b${index.get(receiver)}`) ? ', constraint=false' : ''}];`),
   ]);
   const outsideNodes = outsides.flatMap(({ name, lines }, position) => (places.has(`o${position}`) ? [] : [`  o${position} [${sizeOf(name, lines)}];`]));
-  const outsideEdges = outsides.map(({ box, isAbove }, position) => `  ${end(`o${position}`)} -- ${end(`b${index.get(box.holder ?? '')}`)} [label=${JSON.stringify(linkLabel(box, isAbove ? 'power' : 'signal', box.direction))}];`);
+  const outsideEdges = outsides.map(({ box, isAbove }, position) => `  ${end(`o${position}`)} -- ${end(`b${index.get(box.holder ?? '')}`)} [label=${JSON.stringify(linkLabel(box, isAbove ? 'power' : 'signal'))}];`);
   const otherRow = level.blocks.flatMap((block, position) => (sources.has(block.name) ? [] : [`b${position}`]));
   const row = (kind: string, ids: readonly string[]) => (ids.length === 0 ? [] : [`  { rank=${kind}; ${ids.join('; ')} }`]);
   const above = outsides.flatMap(({ isAbove }, position) => (isAbove ? [`o${position}`] : []));
@@ -603,14 +643,14 @@ function restore<T>(placed: readonly T[], order: readonly number[]): T[] {
   return original;
 }
 
-function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
+function place(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
   const { level: sorted, order } = canonical(level);
   const placed = placeSorted(graphviz, withPorts(sorted, board), purpose, board, showsOrigin);
   const outsideLinks = placed.links.slice(order.links.length);
   return { ...placed, blocks: restore(placed.blocks, order.blocks), links: [...restore(placed.links.slice(0, order.links.length), order.links), ...outsideLinks], sharedSignals: restore(placed.sharedSignals, order.sharedSignals), supplies: restore(placed.supplies, order.supplies) };
 }
 
-function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
+function placeSorted(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
   const outsides = board === undefined ? [] : board.outsideBoxes.map((box): RootOutside => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin), isAbove: isPowerEntry(board, box) }));
   const { text, rows } = dotOf(level, outsides, showsOrigin);
   const json = JSON.parse(graphviz.layout(text, 'json', 'dot')) as GraphvizJson;
@@ -640,8 +680,8 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
   const links = edges.slice(0, level.links.length).map(
     (edge, position): PlacedLink => {
       const [fromName, toName] = level.links[position]!.blocks;
-      const { points, lines, label, labelBox } = routeOf(routes, [fromName, toName], signalNameParts(level.links[position]!), kindLineOf('signal'), boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
-      return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines, kindLine: kindLineOf('signal'), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
+      const { points, lines, label, labelBox } = routeOf(routes, [fromName, toName], signalNameParts(level.links[position]!), kindLineOf('signal', level.links[position]!), boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
+      return { ...strokeOf(level.links[position]!, 'signal'), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines, kindLine: kindLineOf('signal', level.links[position]!), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
@@ -724,9 +764,9 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
   });
   const outsideLinks = outsides.map(({ box, name }, position): PlacedLink => {
     const kind: Kind = board !== undefined && isPowerEntry(board, box) ? 'power' : 'signal';
-    const { points, lines, label, labelBox } = routeOf(routes, [name, box.holder!], signalNameParts(box), kindLineOf(kind, box.direction), placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
+    const { points, lines, label, labelBox } = routeOf(routes, [name, box.holder!], signalNameParts(box), kindLineOf(kind, box), placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines, kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
+    return { ...strokeOf(box, kind), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind), lines, kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
   });
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
@@ -750,7 +790,39 @@ const BOARD_LEVEL_TITLE = 'The board and its outside';
 const OUTSIDE_TAG = '┄ Outside the board';
 
 const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
-const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, ...(outsideName(box).startsWith(box.reference) ? [] : [{ text: `On connector ${box.reference}`, kind: 'role' } as const]), ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
+const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, ...(box.isNameAssumed ? [assumptionLine] : []), ...(outsideName(box).startsWith(box.reference) ? [] : [{ text: `On connector ${box.reference}`, kind: 'role' } as const]), ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
+
+const assumptionMark: DetailSegment = { text: ASSUMPTION, isMark: true };
+
+type Sentence = readonly DetailSegment[];
+
+const textOf = (segments: readonly DetailSegment[]) => segments.map((segment) => segment.text).join('');
+
+const sentenceOf = (text: string, isAssumed: boolean | undefined): Sentence => (isAssumed ? [{ text: `${text} ` }, assumptionMark] : [{ text }]);
+
+function repeatedRole(lead: string, parts: readonly RolePart[], isAssumedLine?: boolean): Sentence {
+  const segments = parts.flatMap(({ text, isAssumed }, index): DetailSegment[] => {
+    const opening = index === 0 ? lead : ' ';
+    const clause = index === 0 ? asLowerStart(text) : text;
+    const repeated = index === parts.length - 1 ? `${clause.replace(/\.$/, '')}.` : clause;
+    return isAssumed ? [{ text: `${opening}${repeated} ` }, assumptionMark] : [{ text: `${opening}${repeated}` }];
+  });
+  return isAssumedLine && segments.at(-1) !== assumptionMark ? [...segments, { text: ' ' }, assumptionMark] : segments;
+}
+
+const columnOf = (title: string, sentences: readonly Sentence[], emptyNotice: string): PlacedColumn => ({
+  title,
+  sentences: sentences.map(textOf),
+  segments: sentences.flatMap((sentence, index) => (index === 0 ? sentence : [{ text: ' ' }, ...sentence])),
+  emptyNotice,
+});
+
+function purposeOf({ purpose, isPurposeAssumed }: Board): PlacedPurpose {
+  if (purpose === undefined) return { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' };
+  if (!isPurposeAssumed) return { text: purpose, kind: 'role' };
+  const segments = sentenceOf(purpose, true);
+  return { text: textOf(segments), kind: 'role', segments };
+}
 
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
 const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';
@@ -759,11 +831,12 @@ const signalKey = (signal: Signal) => signal.name ?? `pins ${[...signal.pins].so
 const carriedKey = (box: OutsideBox) => `${box.name ?? ''}\n${box.selection.map(signalKey).sort().join('\n')}`;
 
 const inWords = (references: readonly string[]) => (references.length === 1 ? references[0]! : `${references.slice(0, -1).join(', ')} and ${references.at(-1)!}`);
-const asClause = (text: string) => (/^[A-Z][a-z]/.test(text) ? `${text[0]!.toLowerCase()}${text.slice(1)}` : text).replace(/\.$/, '');
+const asLowerStart = (text: string) => (/^[A-Z][a-z]/.test(text) ? `${text[0]!.toLowerCase()}${text.slice(1)}` : text);
 
 function groupsOf(boxes: readonly OutsideBox[]): OutsideBox[][] {
   const groups = new Map<string, OutsideBox[]>();
-  for (const box of boxes) groups.set(carriedKey(box), [...(groups.get(carriedKey(box)) ?? []), box]);
+  const sharedKey = (box: OutsideBox) => `${box.isDirectionAssumed === true}\n${carriedKey(box)}`;
+  for (const box of boxes) groups.set(sharedKey(box), [...(groups.get(sharedKey(box)) ?? []), box]);
   return [...groups.values()];
 }
 
@@ -788,40 +861,45 @@ function columnsOf(board: Board): PlacedColumn[] {
   const keyOf = (supply: Supply) => board.root.blocks.filter((block) => supply.sources.includes(block.name)).map(blockKey).sort(inNaturalOrder)[0] ?? supply.net;
   const byKey = (first: Supply, second: Supply) => inNaturalOrder(keyOf(first), keyOf(second)) || inNaturalOrder(first.net, second.net);
   const described = new Set<string>();
-  const roleOf = (name: string | undefined) => {
-    const role = board.root.blocks.find((block) => block.name === name)?.role;
-    if (name === undefined || role === undefined || described.has(name)) return undefined;
+  const rolePartsOf = (name: string | undefined) => {
+    const parts = board.root.blocks.find((block) => block.name === name)?.roleParts;
+    if (name === undefined || parts === undefined || described.has(name)) return undefined;
     described.add(name);
-    return asClause(role);
+    return parts;
   };
   const connectorSentences = (boxes: readonly OutsideBox[], column: 'in' | 'out') =>
-    groupsOf(boxes).flatMap((group) => {
-      const role = roleOf(group[0]!.holder);
-      return [connectorSentence(board, group, column), ...(role === undefined ? [] : [`${group[0]!.holder}: ${role}.`])];
+    groupsOf(boxes).flatMap((group): Sentence[] => {
+      const parts = rolePartsOf(group[0]!.holder);
+      const sentence = sentenceOf(connectorSentence(board, group, column), group[0]!.isDirectionAssumed);
+      return [sentence, ...(parts === undefined ? [] : [repeatedRole(`${group[0]!.holder}: `, parts)])];
     });
   const sourceOf = (supply: Supply) => (supply.sources.length > 0 ? supply.sources.join(', ') : supply.from);
-  const comesIn = [...connectorSentences(incoming, 'in'), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map((supply) => `${supply.net} comes in through ${sourceOf(supply)}.`)];
+  const sureEntryHolders = new Set(incoming.filter((box) => !box.isDirectionAssumed).map((box) => box.holder));
+  const entersByAssumption = (supply: Supply) => supply.isAssumed === true || !supply.sources.some((source) => sureEntryHolders.has(source));
+  const comesIn = [...connectorSentences(incoming, 'in'), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map((supply) => sentenceOf(`${supply.net} comes in through ${sourceOf(supply)}.`, entersByAssumption(supply)))];
   const makes = [...made].sort(byKey).map((supply) => {
-    const role = supply.sources.length === 1 ? roleOf(supply.sources[0]) : undefined;
-    return `${supply.net} is made by ${sourceOf(supply)}${role === undefined ? '' : `: ${role}`}.`;
+    const parts = supply.sources.length === 1 ? rolePartsOf(supply.sources[0]) : undefined;
+    const lead = `${supply.net} is made by ${sourceOf(supply)}`;
+    return parts === undefined ? sentenceOf(`${lead}.`, supply.isAssumed) : repeatedRole(`${lead}: `, parts, supply.isAssumed);
   });
   const goesOut = connectorSentences(board.outsideBoxes.filter((box) => box.direction === 'out'), 'out');
   const explained = board.explanations ?? {};
+  const written = (explanation: Explanation | undefined, derived: readonly Sentence[]) => (explanation === undefined ? derived : [sentenceOf(explanation.text, explanation.isAssumed)]);
   return [
-    { title: 'What comes in', sentences: explained.in !== undefined ? [explained.in] : comesIn, emptyNotice: WRITE_A_CONNECTOR },
-    { title: 'What it makes', sentences: explained.makes !== undefined ? [explained.makes] : makes, emptyNotice: NO_POWER_OUTPUT },
-    { title: 'What goes out', sentences: explained.out !== undefined ? [explained.out] : goesOut, emptyNotice: WRITE_A_CONNECTOR },
+    columnOf('What comes in', written(explained.in, comesIn), WRITE_A_CONNECTOR),
+    columnOf('What it makes', written(explained.makes, makes), NO_POWER_OUTPUT),
+    columnOf('What goes out', written(explained.out, goesOut), WRITE_A_CONNECTOR),
   ];
 }
 
-function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsOrigin: boolean): PlacedLevel {
+function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean, hasAssumptionInside: boolean): PlacedLevel {
   const title = board.root.title;
   const count = board.componentCount;
-  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
+  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin) }));
   const size = sizeOf;
   const kindOf = (box: OutsideBox): Kind => (isPowerEntry(board, box) ? 'power' : 'signal');
-  const edges = outsides.map(({ box }, index) => (box.direction === 'out' ? `  b -- o${index}` : `  o${index} -- b`) + ` [label=${JSON.stringify(linkLabel(box, kindOf(box), box.direction))}];`);
+  const edges = outsides.map(({ box }, index) => (box.direction === 'out' ? `  b -- o${index}` : `  o${index} -- b`) + ` [label=${JSON.stringify(linkLabel(box, kindOf(box)))}];`);
   const dot = ['graph {', '  graph [rankdir=LR, nodesep=0.5, ranksep=0.9];', '  node [shape=box, fixedsize=true, label=""];', '  edge [fontsize=11, fontname="sans-serif"];',
     `  b [${size(title, boardLines)}];`, ...outsides.map(({ name, lines }, index) => `  o${index} [${size(name, lines)}];`), ...edges, '}'].join('\n');
   const json = JSON.parse(graphviz.layout(dot, 'json', 'dot')) as GraphvizJson;
@@ -842,7 +920,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
     const label = middleOf(points);
     const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
     const kind = kindOf(box);
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
+    return { ...strokeOf(box, kind), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}) };
   });
   return {
     title: BOARD_LEVEL_TITLE,
@@ -862,15 +940,20 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
   };
 }
 
+function placeWithBelow(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, board: Board | undefined, showsOrigin: boolean): PlacedLevel[] {
+  const below = level.blocks.map((block) => ({ block, levels: block.inside ? placeWithBelow(graphviz, block.inside, purpose, undefined, showsOrigin) : [] }));
+  const opensOntoAssumption = below.filter(({ block, levels }) => block.inside && block.inside.blocks.length > 0 && levels.some(showsAssumption));
+  const placed = place(graphviz, withAssumptionsInside(level, new Set(opensOntoAssumption.map(({ block }) => block.name))), purpose, board, showsOrigin);
+  return [placed, ...below.flatMap(({ levels }) => levels)];
+}
+
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
   const graphviz = await Graphviz.load();
-  const purpose: BlockLine = board.purpose === undefined ? { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' } : { text: board.purpose, kind: 'role' };
-  const both = (without: PlacedLevel, withOrigin: PlacedLevel): PlacedLevel => ({ ...without, withOrigin });
-  return [
-    both(placeBoard(graphviz, board, purpose, false), placeBoard(graphviz, board, purpose, true)),
-    ...levelsOf(board.root).map((level) => {
-      const framed = level === board.root ? board : undefined;
-      return both(place(graphviz, level, purpose, framed, false), place(graphviz, level, purpose, framed, true));
-    }),
-  ];
+  const purpose = purposeOf(board);
+  const variant = (showsOrigin: boolean) => {
+    const levels = placeWithBelow(graphviz, board.root, purpose, board, showsOrigin);
+    return [placeBoard(graphviz, board, purpose, showsOrigin, levels.some(showsAssumption)), ...levels].map(withAssumptionEntry);
+  };
+  const withOrigin = variant(true);
+  return variant(false).map((level, position) => ({ ...level, withOrigin: withOrigin[position]! }));
 }

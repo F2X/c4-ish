@@ -99,6 +99,7 @@ details + details { margin-top: 0.25rem; }
 .block-popover { position: fixed; inset: auto; margin: 0; max-width: 22rem; max-height: 70vh; overflow: auto; padding: 0.75rem 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); font-size: 0.85rem; }
 .block-popover h2 { margin: 0 0 0.4rem; font-size: 0.95rem; }
 .block-popover ul { margin: 0; padding-left: 1.1rem; }
+.assumption-mark { border: 1px dashed var(--text); padding: 0 0.25rem; font-size: 0.75rem; white-space: nowrap; }
 .block-popover .hint { margin: 0.5rem 0 0; color: var(--muted); }
 .block.can-open:hover rect, .block.can-open:focus rect { stroke: var(--accent); }
 .block-name { fill: var(--text); font-weight: 600; font-size: 13px; text-anchor: start; }
@@ -109,6 +110,8 @@ details + details { margin-top: 0.25rem; }
 .block-line.is-note { fill: var(--text); font-style: italic; }
 .block-line.is-small { font-size: 10px; }
 .block-line.is-origin { font-size: 10px; font-style: italic; }
+.block-line.is-assumption { fill: var(--text); font-size: 10px; }
+.assumption-frame { fill: none; stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 2; }
 .origin-switch { margin-left: auto; display: inline-flex; gap: 0.35rem; align-items: center; }
 .block-line.is-category { fill: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .purpose { order: 1; flex-basis: 100%; margin: 0; }
@@ -120,6 +123,7 @@ details + details { margin-top: 0.25rem; }
 .link-line.is-power { stroke: var(--power); }
 .link-line.is-signal { stroke: var(--signal); }
 .link-line.is-dotted { stroke-dasharray: 1 5; stroke-linecap: round; }
+.link-line.is-dashed { stroke-dasharray: 6 6; }
 .link-hit { fill: none; stroke: transparent; stroke-width: 14; }
 .link:hover .link-line, .link:focus .link-line { stroke: var(--accent); }
 .link.is-selected .link-line { stroke: var(--selected); stroke-width: 4; stroke-dasharray: 10 3; }
@@ -172,6 +176,8 @@ details + details { margin-top: 0.25rem; }
       <li data-legend="outside"><svg class="sample is-outside" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><rect x="3" y="3" width="34" height="20" rx="3" stroke-dasharray="3 4"/></svg><span>Outside the board</span></li>
       <li data-legend="stroke-power"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-power" x1="3" y1="13" x2="37" y2="13"/></svg><span>power</span></li>
       <li data-legend="stroke-signal"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="stroke-line stroke-signal" x1="3" y1="13" x2="37" y2="13"/></svg><span>signal</span></li>
+      <li data-legend="feedback"><svg viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><line class="link-line is-signal is-dashed" x1="3" y1="13" x2="37" y2="13"/></svg><span>feedback</span></li>
+      <li data-legend="assumption"><span class="assumption-mark">? assumption</span> <span>not checked</span></li>
   </ul>
 </section>
 </template>

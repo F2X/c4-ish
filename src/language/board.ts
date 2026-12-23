@@ -1,5 +1,5 @@
-import { type Connector, type Explanations, readBlocksText, TO_PLACE } from './blocks-text.ts';
-import { type Circuit, type Net, type SymbolState, markPower, readCircuit } from './nets.ts';
+import { type CategoryLine, type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, ASSUMPTION, TO_PLACE } from './blocks-text.ts';
+import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
 import { type Schematic, type SheetSymbol, readSchematic } from './schematic.ts';
@@ -31,7 +31,8 @@ export interface Block {
   readonly flags: readonly Flag[];
   readonly notes: readonly string[];
   readonly role?: string;
-  readonly category?: string;
+  readonly roleParts?: readonly RolePart[];
+  readonly category?: CategoryLine;
   readonly shownCategory?: ShownCategory;
   readonly smallLine?: string;
   readonly isRoleToReread?: boolean;
@@ -46,6 +47,7 @@ export interface Block {
 export interface ShownCategory {
   readonly name: string;
   readonly origin: 'read' | 'written';
+  readonly isAssumed?: boolean;
 }
 
 export interface SharedFile {
@@ -55,6 +57,7 @@ export interface SharedFile {
 
 export interface Signal {
   readonly name?: string;
+  readonly feedbackName?: string;
   readonly otherNames: readonly string[];
   readonly pins: readonly string[];
 }
@@ -65,6 +68,7 @@ export interface Link {
   readonly unnamedSignals: number;
   readonly selection: readonly Signal[];
   readonly arrowheads: readonly string[];
+  readonly isDirectionAssumed?: boolean;
 }
 
 export interface SharedSignal {
@@ -77,6 +81,9 @@ export interface Supply {
   readonly sources: readonly string[];
   readonly receivers: readonly string[];
   readonly isDeclared?: boolean;
+  readonly isAssumed?: boolean;
+  readonly isPowerAssumed?: boolean;
+  readonly assumedSources?: readonly string[];
   readonly producers?: readonly string[];
   readonly from?: string;
 }
@@ -85,7 +92,9 @@ export interface OutsideBox {
   readonly reference: string;
   readonly value: string;
   readonly name?: string;
+  readonly isNameAssumed?: boolean;
   readonly direction: Connector['direction'];
+  readonly isDirectionAssumed?: boolean;
   readonly signals: readonly string[];
   readonly unnamedSignals: number;
   readonly selection: readonly Signal[];
@@ -126,6 +135,7 @@ export interface UnknownSource {
 export interface Board {
   readonly name: string;
   readonly purpose?: string;
+  readonly isPurposeAssumed?: boolean;
   readonly explanations?: Explanations;
   readonly format?: number;
   readonly componentCount: number;
@@ -168,9 +178,9 @@ interface Group {
   readonly isProposed: boolean;
   readonly members: readonly Component[];
   readonly named?: readonly string[];
-  readonly supplies?: readonly string[];
-  readonly role?: string;
-  readonly category?: string;
+  readonly supplies?: readonly SupplyLine[];
+  readonly roleParts?: readonly RolePart[];
+  readonly category?: CategoryLine;
 }
 
 interface Changes {
@@ -182,6 +192,7 @@ interface Changes {
 interface DeclaredSupply {
   readonly net: string;
   readonly references: ReadonlySet<string>;
+  readonly isAssumed: boolean;
 }
 
 const ANCHOR_PINS = 4;
@@ -219,6 +230,8 @@ function componentFlags(symbol: SymbolState | undefined): Flag[] {
 
 const isGround = (netName: string) => /^(GND|Earth)/.test(netName);
 
+const isSupplyNet = (net: Net) => powerName(net) !== undefined || net.names.some(({ name }) => isGround(name));
+
 const hasOnlyNoConnectPins = (symbol: SymbolState | undefined) => (symbol?.pins ?? []).every((pin) => pin.isNoConnect);
 
 const referenceOfPin = (pin: string) => pin.slice(0, pin.lastIndexOf('.'));
@@ -246,7 +259,7 @@ function signalOf(net: Net): Signal {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
   const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
   if (shown === undefined) return { otherNames: [], pins: net.pins };
-  return { name: shown, otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
+  return { name: shown, ...(net.feedback ? { feedbackName: `${shown} ↩ feedback${net.feedback.isAssumed ? ` · ${ASSUMPTION}` : ''}` } : {}), otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
 const pinNumberOf = (pin: string) => pin.slice(pin.lastIndexOf('.') + 1);
@@ -331,7 +344,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
       if (reference !== written) warnings.push(`Renumbered in the ${source}: ${written} is now ${reference}, on "${block.name}"`);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }), ...categoryOf(block.category) };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.roleParts === undefined ? {} : { roleParts: block.roleParts }), ...categoryOf(block.category) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === TO_PLACE);
@@ -340,8 +353,9 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
   return groups.map((group) => (group === ungrouped ? { ...group, members: [...group.members, ...leftovers] } : group));
 }
 
-const categoryOf = (category: string | undefined) => (category === undefined ? {} : { category });
-const roleOf = (role: string | undefined, isStale: boolean) => (role === undefined ? {} : { role, ...(isStale ? { isRoleToReread: true } : {}) });
+const categoryOf = (category: CategoryLine | undefined) => (category === undefined ? {} : { category });
+const roleOf = (roleParts: readonly RolePart[] | undefined, isStale: boolean) =>
+  roleParts === undefined ? {} : { role: roleParts.map((part) => part.text).join(' '), roleParts, ...(isStale ? { isRoleToReread: true } : {}) };
 
 const hasChangedComponent = (components: readonly Component[], changes: Changes | undefined) =>
   changes !== undefined && components.some((component) => changes.added.has(component.reference) || changes.revalued.has(component.reference));
@@ -400,9 +414,10 @@ class SheetReader {
   readonly isPowerMarked: boolean;
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
-  connectors: ReadonlyMap<string, Connector['direction']> = new Map();
-  outsideNames: ReadonlyMap<string, string> = new Map();
+  connectors: ReadonlyMap<string, Connector> = new Map();
+  outsideNames: ReadonlyMap<string, Pick<OutsideName, 'name' | 'isAssumed'>> = new Map();
   splits: readonly DesignatedBlock[] = [];
+  assumedPowerNets: ReadonlySet<string> = new Set();
   rootProposal: Level | undefined;
   readonly #nonComponents = new Set<string>();
   readonly #identities = new Map<string, string[]>();
@@ -518,8 +533,8 @@ class SheetReader {
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], innerSignals: this.#innerSignals(components, inside), ...(inside ? { inside } : {}) };
   }
 
-  #shownCategoryOf(components: readonly Component[], written: string | undefined): { shownCategory?: ShownCategory } {
-    if (written !== undefined) return { shownCategory: { name: written, origin: 'written' } };
+  #shownCategoryOf(components: readonly Component[], written: CategoryLine | undefined): { shownCategory?: ShownCategory } {
+    if (written !== undefined) return { shownCategory: { name: written.name, origin: 'written', ...(written.isAssumed ? { isAssumed: true } : {}) } };
     const holdsPowerOutput = components.some((component) => this.#circuit.symbols.get(component.reference)?.pins.some(({ pin }) => this.#circuit.powerOutputPins.has(pin)));
     if (holdsPowerOutput) return { shownCategory: { name: 'power', origin: 'read' } };
     const isOnlyConnectors = components.length > 0 && components.every((component) => this.connectors.has(component.reference));
@@ -531,10 +546,12 @@ class SheetReader {
       const references = new Set(members.map((member) => member.reference));
       return net.pins.length > 0 && net.pins.every((pin) => references.has(referenceOfPin(pin)));
     };
-    const names = this.#nets
+    const signals = this.#nets
       .filter((net) => powerName(net) === undefined && holds(components, net) && !(inside?.blocks ?? []).some((child) => holds(child.components, net)))
-      .flatMap((net) => signalOf(net).name ?? []);
-    return [...new Set(names)].sort(inReferenceOrder);
+      .map(signalOf)
+      .filter((signal) => signal.name !== undefined)
+      .sort((first, second) => inReferenceOrder(first.name!, second.name!));
+    return [...new Set(signals.map((signal) => signal.feedbackName ?? signal.name!))];
   }
 
   #noPowerFlag(name: string, components: readonly Component[]): Flag {
@@ -554,7 +571,7 @@ class SheetReader {
   #levelOf(path: readonly string[], blocks: readonly Block[], sheetNotes: readonly string[]): Level {
     const shared = netsAcross(blocks, this.#nets).filter(({ touched }) => touched.length > 2);
     const sharedNets = new Set(shared.map(({ net }) => net));
-    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net))).map((link) => ({ ...link, arrowheads: this.#arrowheadsOf(link, blocks) }));
+    const links = linksBetween(blocks, this.#nets.filter((net) => !sharedNets.has(net))).map((link) => ({ ...link, ...this.#directionOf(link, blocks) }));
     const sharedSignals = shared.map(({ net, touched }) => ({ blocks: touched.map((index) => blocks[index]!.name), signal: signalOf(net) }));
     const isOnlyPowerShared = links.length === 0 && sharedSignals.length === 0 && sharesPower(blocks);
     return { title: this.#title, path, blocks, links, sharedSignals, ...(isOnlyPowerShared ? { notice: 'No signal between these blocks' } : {}), supplies: this.#supplies(blocks), sheetNotes };
@@ -568,9 +585,9 @@ class SheetReader {
     const components = this.allComponents(schematic, instancePath);
     const changes = this.#changes();
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
-    const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
+    const roleParts = text.find((candidate) => candidate.name === name && candidate.roleParts !== undefined)?.roleParts;
     const category = text.find((candidate) => candidate.name === name && candidate.category !== undefined)?.category;
-    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category), ...this.#shownCategoryOf(components, category) };
+    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(roleParts, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category), ...this.#shownCategoryOf(components, category) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -581,7 +598,7 @@ class SheetReader {
     const mine = this.splits.filter((block) => instanceOf(block.references[0]?.current) !== undefined);
     const usePath = instanceOf(mine[0]?.references[0]?.current)?.instance.path;
     const inThisUse = (written: string | undefined) => schematic.symbols.find((candidate) => candidate.instances.some((instance) => instance.path === usePath && instance.reference === written))?.instances.find((instance) => instance.path === instancePath)?.reference;
-    const connectors = mine.flatMap((block) => block.connectors.flatMap(({ reference, direction }) => (inThisUse(reference) === undefined ? [] : [[inThisUse(reference)!, direction] as const])));
+    const connectors = mine.flatMap((block) => block.connectors.flatMap((connector) => (inThisUse(connector.reference) === undefined ? [] : [[inThisUse(connector.reference)!, connector] as const])));
     this.connectors = new Map([...this.connectors, ...connectors]);
     return mine.map((block) => ({
       ...block,
@@ -616,30 +633,36 @@ class SheetReader {
       if (receivers.length > 0) supplies.push({ net: name, sources: [source.name], receivers, producers: [...producers] });
     }
     for (const net of new Set(this.#declared.map((declared) => declared.net))) {
-      const references = this.#declared.filter((declared) => declared.net === net).map((declared) => declared.references);
-      const sources = blocks.filter((block) => block.components.some((component) => references.some((declared) => declared.has(component.reference))));
+      const declarations = this.#declared.filter((declared) => declared.net === net);
+      const sources = blocks.filter((block) => block.components.some((component) => declarations.some((declared) => declared.references.has(component.reference))));
       const receivers = receiversOf(net, blocks, sources);
-      if (receivers.length > 0 || sources.length > 1) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true });
+      const isAssumed = declarations.some((declared) => declared.isAssumed);
+      const assumedSources = sources.filter((source) => source.components.some((component) => declarations.some((declared) => declared.isAssumed && declared.references.has(component.reference))));
+      if (receivers.length > 0 || sources.length > 1) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true, ...(isAssumed ? { isAssumed } : {}), ...(assumedSources.length > 0 ? { assumedSources: assumedSources.map((source) => source.name) } : {}) });
     }
-    return supplies;
+    return supplies.map((supply) => (this.assumedPowerNets.has(supply.net) ? { ...supply, isPowerAssumed: true } : supply));
   }
 
-  #arrowheadsOf({ blocks: pair, selection }: Omit<Link, 'arrowheads'>, blocks: readonly Block[]): string[] {
+  #directionOf({ blocks: pair, selection }: Omit<Link, 'arrowheads'>, blocks: readonly Block[]): Pick<Link, 'arrowheads' | 'isDirectionAssumed'> {
     const reached = new Set(selection.flatMap((signal) => signal.pins.map((pin) => pin.slice(0, pin.lastIndexOf('.')))));
     const connectorsOf = (name: string) => (blocks.find((block) => block.name === name)?.components ?? []).flatMap(({ reference }) => {
-      const direction = this.connectors.get(reference);
-      return direction !== undefined && reached.has(reference) ? [{ reference, direction }] : [];
+      const connector = this.connectors.get(reference);
+      return connector !== undefined && reached.has(reference) ? [{ ...connector, reference }] : [];
     });
     const [first, second] = pair;
     const toward = new Set<string>();
+    const given = [...connectorsOf(first), ...connectorsOf(second)];
     for (const [holder, other] of [[first, second], [second, first]] as const) {
       for (const { direction } of connectorsOf(holder)) toward.add(direction === 'both' ? 'both' : direction === 'in' ? other : holder);
     }
-    if (toward.size < 2) return toward.has('both') ? [...pair] : pair.filter((name) => toward.has(name));
-    const named = [...connectorsOf(first), ...connectorsOf(second)].map(({ reference, direction }) => `${reference} ${direction}`).join(', ');
+    if (toward.size < 2) {
+      const isAssumed = given.length > 0 && given.every((connector) => connector.isAssumed);
+      return { arrowheads: toward.has('both') ? [...pair] : pair.filter((name) => toward.has(name)), ...(isAssumed ? { isDirectionAssumed: true } : {}) };
+    }
+    const named = given.map(({ reference, direction }) => `${reference} ${direction}`).join(', ');
     const warning = `Directions disagree: "${first}" — "${second}" (${named})`;
     if (!this.textWarnings.includes(warning)) this.textWarnings.push(warning);
-    return [];
+    return { arrowheads: [] };
   }
 
   #signalsOf(reference: string): Signal[] {
@@ -656,16 +679,18 @@ class SheetReader {
     return [...this.connectors]
       .filter(([reference]) => this.#circuit.symbols.has(reference))
       .sort(([first], [second]) => inReferenceOrder(first, second))
-      .map(([reference, direction]): OutsideBox => {
+      .map(([reference, { direction, isAssumed }]): OutsideBox => {
         const carried: Carried = { signals: [], unnamedSignals: 0, selection: [] };
         for (const signal of this.#signalsOf(reference)) carry(carried, signal);
-        const name = this.outsideNames.get(reference);
+        const outsideName = this.outsideNames.get(reference);
         const holder = blocks.find((block) => block.components.some((component) => component.reference === reference))?.name;
         return {
           reference,
           value: this.#values.get(reference) ?? '',
-          ...(name === undefined ? {} : { name }),
+          ...(outsideName === undefined ? {} : { name: outsideName.name }),
+          ...(outsideName?.isAssumed ? { isNameAssumed: true } : {}),
           direction,
+          ...(isAssumed ? { isDirectionAssumed: true } : {}),
           signals: [...carried.signals].sort(inReferenceOrder),
           unnamedSignals: carried.unnamedSignals,
           selection: unnamedInReferenceOrder(carried.selection),
@@ -693,10 +718,11 @@ class SheetReader {
   #declareSupplies(groups: readonly Group[]): void {
     for (const group of groups) {
       const suppliable = powerNetsOf(group.members, this.#nets).filter((name) => !isGround(name));
-      for (const net of new Set(group.supplies)) {
+      const lines = group.supplies ?? [];
+      for (const net of new Set(lines.map((line) => line.net))) {
         if (!suppliable.includes(net)) this.textWarnings.push(`Supply not found in this block: ${net} on "${group.name}"`);
         else if (this.#isDriven(net)) this.textWarnings.push(`Source already in the schematic: ${net} on "${group.name}"`);
-        else this.#declared.push({ net, references: new Set(group.members.map((member) => member.reference)) });
+        else this.#declared.push({ net, references: new Set(group.members.map((member) => member.reference)), isAssumed: lines.every((line) => line.net !== net || line.isAssumed) });
       }
     }
   }
@@ -818,7 +844,7 @@ class SheetReader {
           isProposed: group.isProposed,
           smallLine: namesIt ? `${namesIt.reference} · ${namesIt.value}` : referencesLine(group.members),
           ...(isChanged ? { changedIn: this.source } : {}),
-          ...roleOf(group.role, isStale),
+          ...roleOf(group.roleParts, isStale),
           ...categoryOf(group.category),
           ...this.#shownCategoryOf(group.members, group.category),
           powerOnly: group.name === TO_PLACE ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
@@ -843,11 +869,11 @@ class SheetReader {
 }
 
 function withRailSources(root: Level): Level {
-  const deepest = new Map<string, { depth: number; names: readonly string[] }>();
+  const deepest = new Map<string, { depth: number; names: readonly string[]; isAssumed?: boolean }>();
   const collect = (level: Level): void => {
     for (const supply of level.supplies) {
       const known = deepest.get(supply.net);
-      if (supply.sources.length > 0 && (known === undefined || level.path.length > known.depth)) deepest.set(supply.net, { depth: level.path.length, names: supply.sources });
+      if (supply.sources.length > 0 && (known === undefined || level.path.length > known.depth)) deepest.set(supply.net, { depth: level.path.length, names: supply.sources, ...(supply.isAssumed ? { isAssumed: true } : {}) });
     }
     for (const block of level.blocks) if (block.inside) collect(block.inside);
   };
@@ -857,7 +883,7 @@ function withRailSources(root: Level): Level {
     supplies: level.supplies.flatMap((supply) => {
       if (supply.sources.length > 0) return [supply];
       const source = deepest.get(supply.net);
-      return source ? [{ ...supply, from: source.names.join(', ') }] : [];
+      return source ? [{ ...supply, from: source.names.join(', '), ...(source.isAssumed ? { isAssumed: true } : {}) }] : [];
     }),
     blocks: level.blocks.map((block) => (block.inside ? { ...block, inside: withFrom(block.inside) } : block)),
   });
@@ -871,12 +897,19 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const { rootFileName } = design;
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const powerLines = read?.powerLines ?? [];
-  const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies)]);
-  const reader = new SheetReader(design.schematic, marked?.circuit ?? design.circuit, name, rootFileName, design.source, design.marksFormerValues ?? false);
+  const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies.map((line) => line.net))]);
+  const feedback = markFeedback(marked?.circuit ?? design.circuit, read?.feedbackLines ?? [], isSupplyNet);
+  const reader = new SheetReader(design.schematic, feedback.circuit, name, rootFileName, design.source, design.marksFormerValues ?? false);
   for (const { net, line } of powerLines) {
     if (!marked) reader.textWarnings.push(`Unreadable line ${line}: power ${net}, ignored`);
     else if (marked.missing.includes(net)) reader.textWarnings.push(`${reader.notFound}: ${net}`);
   }
+  reader.textWarnings.push(...feedback.missing.map((net) => `${reader.notFound}: ${net}`), ...feedback.notSignals.map((net) => `Not a signal: ${net}`));
+  reader.assumedPowerNets = new Set(feedback.circuit.nets.flatMap((net) => {
+    const lines = powerLines.filter((line) => net.names.some(({ name }) => name === line.net));
+    const name = powerName(net);
+    return name !== undefined && lines.length > 0 && lines.every((line) => line.isAssumed) ? [name] : [];
+  }));
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);
@@ -885,21 +918,23 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const heldBySheet = reader.sheetReferences(schematic, `/${schematic.uuid}`);
   const designated = read && designate(read.blocks, reader.inventory, saved).map((block, index): DesignatedBlock => {
     const held = new Set([...block.references.flatMap(({ current }) => (current === undefined ? [] : [current])), ...(heldBySheet.get(block.name) ?? [])]);
-    const connectors = block.connectors.flatMap(({ reference, direction }): Connector[] => {
+    const connectors = block.connectors.flatMap((connector): Connector[] => {
+      const { reference } = connector;
       const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
       if (current === undefined) reader.textWarnings.push(`${reader.isNotAComponent(reference) ? 'Not a component' : reader.notFound}: ${reference} on "${block.name}"`);
       else if (!held.has(current)) reader.textWarnings.push(`Connector not in its block: ${current} on "${block.name}", ignored`);
-      return current !== undefined && held.has(current) ? [{ reference: current, direction }] : [];
+      return current !== undefined && held.has(current) ? [{ ...connector, reference: current }] : [];
     });
     return { ...block, connectors };
   });
-  const outsideNames = new Map<string, string>();
+  const outsideNames = new Map<string, OutsideName>();
   const directedReferences = new Set((designated ?? []).flatMap((block) => block.connectors.map(({ reference }) => reference)));
   for (const [index, block] of (designated ?? []).entries()) {
-    for (const { reference, name, line } of block.outsides) {
+    for (const outside of block.outsides) {
+      const { reference, line } = outside;
       const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
       if (current === undefined || !directedReferences.has(current)) reader.textWarnings.push(`Outside name ignored: ${reference} on line ${line} has no direction, add the line \`connector ${reference} in\`, \`connector ${reference} out\` or \`connector ${reference} both\``);
-      else if (!outsideNames.has(current)) outsideNames.set(current, name);
+      else if (!outsideNames.has(current)) outsideNames.set(current, outside);
     }
   }
   reader.outsideNames = outsideNames;
@@ -925,17 +960,17 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   });
   const text = designated?.filter((block) => !isSplit(block));
   reader.textWarnings.push(...(read?.warnings ?? []));
-  reader.connectors = new Map((designated ?? []).flatMap((block) => block.connectors.map(({ reference, direction }) => [reference, direction] as const)));
+  reader.connectors = new Map((designated ?? []).flatMap((block) => block.connectors.map((connector) => [connector.reference, connector] as const)));
   const sheets = withRailSources(reader.level(schematic, `/${schematic.uuid}`, [name], text));
   const root = sheets.blocks.length > 0 ? sheets : withRailSources(reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text));
   const proposal = root === sheets ? reader.rootProposal : root;
   const everyBlock = (level: Level): Block[] => level.blocks.flatMap((block) => [block, ...(block.inside ? everyBlock(block.inside) : [])]);
   const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));
-  for (const block of text ?? []) if (block.role !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
+  for (const block of text ?? []) if (block.roleParts !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
