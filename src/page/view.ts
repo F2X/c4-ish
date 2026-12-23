@@ -226,7 +226,7 @@ function outsideLink(link: PlacedLink): SVGGElement {
     ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#link-arrow-${link.kind})` } : {}),
     ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
   };
-  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}`, ...ends }));
+  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}${link.isDashed ? ' is-dashed' : ''}`, ...ends }));
   const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
   if (middle) {
     group.append(linkLabel(middle, link.lines, link.kindLine, link.labelBox));
@@ -301,7 +301,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#link-arrow-${placedLink.kind})` } : {}),
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}`, ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}${placedLink.isDashed ? ' is-dashed' : ''}`, ...ends }));
     const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
     if (middle) {
       group.append(linkLabel(middle, placedLink.lines, placedLink.kindLine, placedLink.labelBox));

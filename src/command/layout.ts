@@ -40,6 +40,7 @@ export interface PlacedLink {
   readonly kind: Kind;
   readonly stroke: Stroke;
   readonly isDotted: boolean;
+  readonly isDashed: boolean;
   readonly blocks: readonly [string, string];
   readonly arrowheads: readonly string[];
   readonly points: readonly (readonly [number, number])[];
@@ -309,6 +310,10 @@ const lengthOf = (points: readonly Point[]) => {
 };
 
 const isUnnamedOnly = ({ signals, unnamedSignals }: Pick<Link, 'signals' | 'unnamedSignals'>) => signals.length === 0 && unnamedSignals > 0;
+
+const isFeedbackOnly = ({ selection }: Pick<Link, 'selection'>) => selection.length > 0 && selection.every((signal) => signal.feedbackName !== undefined);
+
+const strokeOf = (link: Carried, kind: Kind): Pick<PlacedLink, 'kind' | 'stroke' | 'isDotted' | 'isDashed'> => ({ kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(link), isDashed: kind === 'signal' && isFeedbackOnly(link) });
 
 const sharedSignalLabel = ({ signal }: SharedSignal) => signal.feedbackName ?? signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
@@ -658,7 +663,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     (edge, position): PlacedLink => {
       const [fromName, toName] = level.links[position]!.blocks;
       const { points, lines, label, labelBox } = routeOf(routes, [fromName, toName], signalNameParts(level.links[position]!), kindLineOf('signal'), boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
-      return { kind: 'signal', stroke: STROKES.signal, isDotted: isUnnamedOnly(level.links[position]!), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines, kindLine: kindLineOf('signal'), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
+      return { ...strokeOf(level.links[position]!, 'signal'), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines, kindLine: kindLineOf('signal'), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
@@ -743,7 +748,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board
     const kind: Kind = board !== undefined && isPowerEntry(board, box) ? 'power' : 'signal';
     const { points, lines, label, labelBox } = routeOf(routes, [name, box.holder!], signalNameParts(box), kindLineOf(kind, box.direction), placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines, kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
+    return { ...strokeOf(box, kind), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines, kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
   });
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
@@ -859,7 +864,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
     const label = middleOf(points);
     const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
     const kind = kindOf(box);
-    return { kind, stroke: STROKES[kind], isDotted: isUnnamedOnly(box), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
+    return { ...strokeOf(box, kind), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind, box.direction), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box.direction), outside: box.reference, ...(label ? { label } : {}) };
   });
   return {
     title: BOARD_LEVEL_TITLE,
