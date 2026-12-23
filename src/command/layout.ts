@@ -867,10 +867,12 @@ function columnsOf(board: Board): PlacedColumn[] {
     described.add(name);
     return parts;
   };
+  const carriesAssumedSupply = (box: OutsideBox) =>
+    entering.some((supply) => supply.isAssumed === true && box.holder !== undefined && supply.sources.includes(box.holder) && box.selection.some((signal) => signal.name === supply.net));
   const connectorSentences = (boxes: readonly OutsideBox[], column: 'in' | 'out') =>
     groupsOf(boxes).flatMap((group): Sentence[] => {
       const parts = rolePartsOf(group[0]!.holder);
-      const sentence = sentenceOf(connectorSentence(board, group, column), group[0]!.isDirectionAssumed);
+      const sentence = sentenceOf(connectorSentence(board, group, column), group[0]!.isDirectionAssumed || (column === 'in' && group.some(carriesAssumedSupply)));
       return [sentence, ...(parts === undefined ? [] : [repeatedRole(`${group[0]!.holder}: `, parts)])];
     });
   const sourceOf = (supply: Supply) => (supply.sources.length > 0 ? supply.sources.join(', ') : supply.from);
