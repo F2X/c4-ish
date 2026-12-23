@@ -1,5 +1,5 @@
 Mode: auto
-Iteration: 0 of 2
+Iteration: 2 of 2 — stable
 
 PM review of 2026-12-18, by theme: all the other T23–T38 choices confirmed as written (warning words, demos moved to pic_programmer, splits and sheets, exchanges table and rails, boxes, origin of detail lines). Corrected: T33, a link row of the exchanges table shows the label of the link, 3 names then "+N" then "· N unnamed" ([REQ-VUE-ya6h]).
 
@@ -30,17 +30,17 @@ Scope of this run: the view as living documentation, cases C138–C141 and what 
 | F18 | Vocabulary | A feedback is a signal that brings a measure of an output back to an earlier stage; the schematic does not say it, only the engineer declares it | `S_OUT+` inside each amplifier of `complex_hierarchy`, from the output stage back to the adjustable amplification, as the prototype draws it | Not in the code; label `S_OUT+` at `ampli_ht.kicad_sch:2673`; `proto-level-3-inside-amplifier.png` and `proto-legend.png` ("retour (mesure) : tirets") |
 | F19 | Vocabulary | A link is of kind power or signal; dotted means only unnamed signals, and a dashed link is today the selected one | `VCC · power`; `PIEZO_IN · signal · in` | `layout.ts:34-37, 268, 294`; `index.html:118-125` |
 
-Foundations of V3: F15–F19 shown to the PM on 2026-12-23, not validated yet. Found while checking them, against what the spec says: the test set does hold a feedback for the prototype (`S_OUT+`, F18), while the question of the case "tell a rail from a signal by its stroke" says none does; `S_OUT+` stays inside the sheet of each amplifier, which the prototype text does not split into blocks, and F6 says the text does not reach inside a sub-sheet (not checked again): listed under "Pending investigations" for iteration 1.
+Foundations of V3: F15–F19 validated (PM `Ok`, 2026-12-23). Found while checking them, against what the spec says: the test set does hold a feedback for the prototype (`S_OUT+`, F18), while the question of the case "tell a rail from a signal by its stroke" says none does; `S_OUT+` stays inside the sheet of each amplifier, which the prototype text does not split into blocks, and F6 says the text does not reach inside a sub-sheet (not checked again): listed under "Pending investigations" for iteration 1.
 
 Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions in the prototype session, 2026-12-18, the PM keeping auto mode (`reste en mode auto, ok pour tout`)
 
 ## Pending investigations
 
-- V3, cases 6 to 8 (feedback): can the blocks text split the sheet of an amplifier of `complex_hierarchy` into blocks, so that `S_OUT+` becomes a link between two of them? Where to look: `src/language/board.ts` (levels and drafted blocks), `src/language/blocks-text.ts`, and the rules on sheet blocks in `specs/vue.md`.
+None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: exploration — target V3, ten candidate cases picked, none played; foundations F15–F19 wait for the PM
+Phase: exploration — target V3, auto loop stopped, cases 1 to 9 played, final review of its choices with the PM
 
-PM's move (V3): `ok` for F15 to F19, or the corrections only (`F16 non · F18 : correction`).
+PM's move (V3), review group 3, high-impact choices: `ok`, or the corrections only (`H2 non · H4 ?`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2595,6 +2595,47 @@ Candidate cases (proposed, not picked yet); the cases the MVP intent needs first
 10. Left out by the MVP intent (V3), kept for a later target: two references of the same value swapped in a netlist converted again (`R1` and `R2`, both 1.5K), from the open question of that case.
 
 Cases picked (PM `Ok pour cet ordre`, 2026-12-23): the ten above, in that order. Auto mode kept from the top of the page: a further run, `Iteration: 0 of 2`; no choice of an earlier run is left under "Auto-accepted, not reviewed".
+
+### Auto run of V3, 2026-12-23
+
+Investigation of iteration 1 (one read-only subagent, 12 facts, all found with their source): the blocks text can split a leaf sheet into blocks, for every use of its file ([REQ-VUE-bf2q], `board.ts:566-596, 906-925`), so `S_OUT+` becomes a link between two blocks of an amplifier (run on the fixture: blocks with `R209 R208` and `R210 RV201`); without a split it is an inner signal of the amplifier block ([REQ-VUE-hzpz]). A `power <net>` line matches the bare label in a project and the full name in a netlist (`nets.ts:155-160`). The role shows in the box, in the details only when cut ([REQ-VUE-vfpj]). The kind of a row of the exchanges table is "signal" for a link and "power" for a rail (`layout.ts:155-162`). A selected link is drawn with long dashes (`index.html:125`), and no rule says so.
+
+Iteration 1 played cases 1 to 9 and wrote 18 rules; iteration 2 had no fact left to investigate and no choice contradicted, and added nothing. Case 10 was not played: the MVP intent (V3) leaves it out, and its `Question:` line stays.
+
+Two `Question:` lines were removed from the spec, since the MVP intent (V3) the PM accepted answers them and the rules below settle how: the one on `feedback <signal>` (which also said that no project of the test set has a feedback, corrected by F18) and the one on marking a line as an assumption.
+
+Seen on the way, not changed (outside V3): a declared rail reads "· Declared" in the exchanges table with "Show origin" off (`layout.ts:161`), while [REQ-VUE-ygs9] says "when Show origin is on"; no rule says how a selected link is drawn.
+
+Counts after the loop (`sdd count`, target V3, 2026-12-23): 447 rules, none prioritised for V3, 1 open question, 0 facts to verify. Maturity: open questions went from 3 to 1.
+
+### Auto-accepted, not reviewed (V3)
+
+Themes: T1 writing an assumption · T2 showing an assumption · T3 writing a feedback · T4 showing a feedback.
+
+| Case | Decision | Choice | Reason | Situation | Result | Depends on | Next option |
+|---|---|---|---|---|---|---|---|
+| 1 Mark an assumption | [REQ-VUE-3ajt] · T1 · **high impact** (eight choices cite it) | ok | A mark on a line she already writes: one gesture for a role, a supply, a direction, a feedback; a second role line holds the one unsure sentence | Under the block "Alimentation négative" (`U102`, the charge pump that makes `-VAA`), she writes `? role -VAA is about -5 V` after the role line | The line applies as a role line, and is known as an assumption | F15, [REQ-VUE-mqna] | A line `assumption <sentence>` under the block |
+| 1 Mark an assumption | [REQ-VUE-0kwf] · T2 | ok | The prototype shows "? hypothèse" in a dashed frame; shown with the switch off, since a reader must not take it for checked | Same text, "Show origin" off | The box reads "Makes -VAA from VCC with a charge pump -VAA is about -5 V", the second sentence followed by "? assumption" in a dashed frame | [REQ-VUE-3ajt], [REQ-VUE-hh13] | Shown only with "Show origin" on |
+| 2 Next to the origins | [REQ-VUE-0x36] · T2 · **high impact** (settles F17; the prototype caption says "read, written or assumption") | ok | The origin says who gave it, the mark says how sure it is; a role with one unsure sentence out of two is still written by her | Same text, "Show origin" on | The last line of the box reads "Role: ▲ written · ? assumption"; the other parts are unchanged | F17, [REQ-VUE-3ajt], [REQ-VUE-6sbq], [REQ-VUE-ydww] | A fourth origin "? assumption" in place of "▲ written" |
+| 3 Long role | [REQ-VUE-3x8d] · T2 | ok | A cut must not hide that something is unsure | A role of more than 80 characters whose last line is marked (assumption, no such role in the set) | The box cuts after 80 characters, "…", and still shows "? assumption" | [REQ-VUE-0kwf], [REQ-VUE-vfpj] | none |
+| 3 Long role | [REQ-VUE-bd72] · T2 | ok | The details show the role whole, so the mark sits where the sentence is | Same role, block selected | The details show the role whole, "? assumption" after the assumed sentence | [REQ-VUE-0kwf], [REQ-VUE-vfpj] | none |
+| 3 On a rail | [REQ-VUE-kbk7] · T2 | ok | A declared source is what she is most often unsure of; same place as "Declared" | `? supplies HT` under "Entrée haute tension", the block of `P101` where the high voltage enters | The rail reads "HT · power · ? assumption", on the diagram and in its row of the exchanges table | [REQ-VUE-3ajt], [REQ-VUE-ygs9] | Marked only in the exchanges table |
+| 3 On a direction | [REQ-VUE-7ckd] · T2 | ok | The direction is her word (F13), shown on the link | `? connector P201 in` under `ampli_ht_vertical`, `P201` being the connector of the command `PIEZO_IN` | The link from outside reads "PIEZO_IN · signal · in · ? assumption" | [REQ-VUE-3ajt], [REQ-VUE-4j1x] | Not accepted on `connector` |
+| 4 Misplaced mark | [REQ-VUE-8658] · T1 | ok | The line is still what she meant; dropping it would lose a block for a mark | `? block "Alimentation négative"` then `? U102 C105 C103`, lines 12 and 13 of the prototype text | Both lines apply; "Checks" shows "Assumption mark ignored on line 12" and "… on line 13" | [REQ-VUE-3ajt] | The whole line ignored as unreadable |
+| 4 Misplaced mark | citations [REQ-VUE-cjbn], [REQ-VUE-6c0s], [REQ-VUE-y6tz] | cited | They already settle a lone `?` and a marked supply the schematic contradicts | `?` alone on a line; `? supplies VCC` while `U101 · 78L05` already drives `VCC` | "Unreadable line"; "Source already in the schematic", nothing marked | [REQ-VUE-3ajt] | none |
+| 5 Schematic changes | [REQ-VUE-478w] · T1 | ok | Only she can know that it is checked (F16) | The role line is marked and saved; the author then changes the value of `C105`, a capacitor of that block | The role is marked "To re-read" ([REQ-VUE-9020]) and its sentence still carries "? assumption", until she removes the `?` | F16, [REQ-VUE-3ajt], [REQ-VUE-9020] | A warning of its own "Assumption to check" when the block changes |
+| 6 Declare a feedback | [REQ-VUE-qtn4] · T3 · **high impact** (six choices cite it) | ok | Same shape as `power <net>`, the other thing she declares about a net | `feedback S_OUT+`, `S_OUT+` being the measure of the output of each amplifier | That signal is known as a feedback | F18 | A word after the name of a block's signal list |
+| 6 Declare a feedback | [REQ-VUE-kg1c] · T3 | ok | One line for both amplifiers, as the split of their shared sheet; it is how `power` matches a label today | Same line, project `complex_hierarchy` | Marks the `S_OUT+` of `ampli_ht_vertical` and of `ampli_ht_horizontal`: 2 nets, none in `ecc83-pp` nor `pic_programmer` | [REQ-VUE-qtn4], [REQ-VUE-bf2q] | The name with its sheet, one line per amplifier |
+| 6 Declare a feedback | [REQ-VUE-tk8p] · T4 · **high impact** (a third stroke; the kind words of [REQ-VUE-6yzw] are kept) | ok | The prototype draws it dashed; keeping the kind "signal" leaves [REQ-VUE-6yzw] and [REQ-VUE-gxx9] as they are (F18: a feedback is a signal) | The amplifier sheet split into two blocks (`R209 R208` and `R210 RV201`), linked only by `S_OUT+` | The link is dashed and reads "S_OUT+ ↩ feedback · signal" | [REQ-VUE-qtn4], F19, [REQ-VUE-6yzw] | A third kind word "feedback", rewording [REQ-VUE-6yzw] and [REQ-VUE-gxx9] |
+| 6 Declare a feedback | [REQ-VUE-cte4] · T4 | ok | A dash is also how a selected link is drawn today: the word carries the meaning | Same split; and the prototype text, with no split | On the link "S_OUT+ ↩ feedback"; with no split, the details of each amplifier read "Inner signals: S_OUT+ ↩ feedback" | [REQ-VUE-qtn4], [REQ-VUE-hzpz] | The word on the link only |
+| 7 Mixed link | [REQ-VUE-grrx] · T4 | ok | A dashed link would say that everything on it is a measure | A link carrying `S_OUT+` and a second signal that is no feedback (assumption, none in the set) | Thin plain stroke; "S_OUT+ ↩ feedback" next to the other name | [REQ-VUE-tk8p], [REQ-VUE-cte4] | Dashed as soon as one signal is a feedback |
+| 8 Names nothing | [REQ-VUE-8crt] · T3 | ok | Same warning as a reference or a power net that is not there | `feedback S_OUT`, the `+` forgotten | Line ignored; "Checks" shows "Not in the schematic: S_OUT" | [REQ-VUE-qtn4], [REQ-VUE-sqkm] | none |
+| 8 Names a supply | [REQ-VUE-dk4a] · T3 | ok | A rail is not a signal (F14, F18) | `feedback VCC`, `VCC` being the 5 V rail | Line ignored; "Not a signal: VCC" | [REQ-VUE-qtn4], F14 | Accepted, the rail drawn dashed |
+| 8 Unsure feedback | [REQ-VUE-p9dj] · T4 | ok | Both marks are hers, and both must be read | `? feedback S_OUT+` | The name reads "S_OUT+ ↩ feedback · ? assumption" | [REQ-VUE-3ajt], [REQ-VUE-cte4] | none |
+| 9 Legend | [REQ-VUE-8aw1] · T2, T4 | ok | The legend names what the level draws ([REQ-VUE-x6z3]) | Inside `ampli_ht_vertical`, split, with the feedback link; the board level, with the assumption on "Alimentation négative" | Legend: the dashed stroke "feedback" inside the amplifier; the dashed frame "? assumption", "not checked", on the board level; neither elsewhere | [REQ-VUE-tk8p], [REQ-VUE-0kwf], [REQ-VUE-x6z3] | none |
+| 9 Exchanges table | citations [REQ-VUE-ya6h], [REQ-VUE-gxx9] | cited | The row shows the signals as the link does, and the kind stays "signal" | Same level inside `ampli_ht_vertical` | Row: "S_OUT+ ↩ feedback" under "Exchanged", "signal" under "Kind" | [REQ-VUE-cte4], [REQ-VUE-tk8p] | none |
+
+Example the PM did not give, proposed for the test lists: every text line and value above is the agent's, read in `test/support/prototype-text.ts` and in the fixture where the row does not say "assumption".
 
 ## Chained slices (sdd-build)
 

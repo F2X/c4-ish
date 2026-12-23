@@ -2508,9 +2508,6 @@ link that carries only unnamed signals is dotted; in the fixed test set, no link
 | [REQ-VUE-3eqh] | |
 | [REQ-VUE-x6z3] | |
 
-Question: Should the blocks text accept `feedback <signal>`, so that a link carrying only feedback signals is drawn
-dashed? The schematic does not say which signal is a measure, and no project of the test set has one.
-
 ## Case: read the diagram from top to bottom
 
 Looks like: [Level 2](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
@@ -2552,9 +2549,6 @@ A block still marked "Proposed" shows "◇ drafted" for what the tool wrote. Whe
 | [REQ-VUE-391a] | |
 | [REQ-VUE-ab79] | |
 | [REQ-VUE-ygs9] | |
-
-Question: Should the blocks text be able to mark a line as an assumption, shown "? assumption" in a dashed frame? The
-prototype shows some (−5 V on `U102`), and the tool cannot guess them.
 
 ## Case: what comes in, what the board makes, what goes out
 
@@ -3231,3 +3225,165 @@ is converted again: that netlist gives its components no identifier, so each ref
 | [REQ-VUE-9020] | |
 
 Question: When a converted netlist swaps two references of the same value (`R1` and `R2`, both 1.5K), should the tool notice it from their connections, or leave it unseen?
+
+## Case: mark as an assumption what the schematic cannot confirm
+
+An electronics engineer has written the blocks of `complex_hierarchy`. The block "Alimentation négative" holds
+`U102 · ICL7660`, a charge pump that makes the negative supply `-VAA` from `VCC`; the schematic gives no voltage for
+`-VAA`. She believes it is about −5 V and writes it as a second role line, starting with `?`:
+
+```text
+block "Alimentation négative"
+  U102 C105 C103
+  role Makes -VAA from VCC with a charge pump
+  ? role -VAA is about -5 V
+```
+
+The box reads "Makes -VAA from VCC with a charge pump -VAA is about -5 V", the second sentence followed by the mark
+"? assumption" in a dashed frame. The mark is there with "Show origin" off: a colleague who opens the folder sees at
+once which part nobody checked.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-3ajt In the blocks text, a `role`, `supplies`, `connector` or `feedback` line that starts with `?` followed by a space is marked as an assumption; it applies as the same line without the mark. | |
+| REQ-VUE-0kwf The part of a role that comes from a `role` line marked as an assumption is followed, in the box, by the mark "? assumption" in a dashed frame, whether "Show origin" is on or off. | |
+| [REQ-VUE-mqna] | |
+| [REQ-VUE-hh13] | |
+
+## Case: an assumption next to the origins
+
+An electronics engineer opens `complex_hierarchy`, where the role of "Alimentation négative" has one line marked as
+an assumption ("-VAA is about -5 V"), and turns on "Show origin". The last line of the box reads
+`Name: ▲ written · Role: ▲ written · ? assumption · Category: ■ read · Components: ■ read · Supply: ■ read`: she wrote
+the role, so its origin stays "written", and the mark says that part of it is not checked. The box of
+"Régulateur 5 V", which has no marked line, reads as before.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-0x36 An assumption is not an origin: with "Show origin" on, the part of a box that a marked line gives keeps the origin "▲ written", followed by "? assumption". | |
+| [REQ-VUE-6sbq] | |
+| [REQ-VUE-ydww] | |
+
+## Case: an assumption in a long role, on a rail and on a direction
+
+An electronics engineer writes three assumptions in the blocks text of `complex_hierarchy`. Under "Alimentation
+négative", a role of more than 80 characters whose last line is marked (assumption: the prototype text has no role
+that long). Under "Entrée haute tension", `? supplies HT`: she believes the high voltage enters there. Under
+`ampli_ht_vertical`, `? connector P201 in`: she believes `P201` is an input.
+
+The box of "Alimentation négative" cuts the role after 80 characters, "…", and still shows "? assumption"; its
+details show the role whole, the mark after the assumed sentence. The rail reads "HT · power · ? assumption", on the
+diagram and in its row of the exchanges table. The link from outside reads "PIEZO_IN · signal · in · ? assumption".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-3x8d When the box cuts a role that holds an assumed part, the mark "? assumption" is still shown after the "…". | |
+| REQ-VUE-bd72 In the details of a block, a role shown whole carries the mark "? assumption" after each of its assumed parts. | |
+| REQ-VUE-kbk7 A rail whose source comes from a `supplies` line marked as an assumption carries "? assumption" at the end of its label, on the diagram and in its row of the exchanges table. | |
+| REQ-VUE-7ckd A direction that comes from a `connector` line marked as an assumption is followed by "? assumption" on the link that shows it. | |
+| [REQ-VUE-vfpj] | |
+| [REQ-VUE-ygs9] | |
+| [REQ-VUE-4j1x] | |
+
+## Case: an assumption mark where it cannot apply
+
+An electronics engineer writes `? block "Alimentation négative"` in the blocks text of `complex_hierarchy`, then
+`? U102 C105 C103`. Neither says anything she could be unsure of in one sentence: both lines apply as if the mark
+were not there, and "Checks" shows "Assumption mark ignored on line 12" and "Assumption mark ignored on line 13".
+A line that holds only `?` is an unreadable line. She also writes `? supplies VCC` under "Alimentation négative",
+while the schematic already gives the source of `VCC`, an output pin of `U101 · 78L05`: the line is ignored with the
+warning "Source already in the schematic", and nothing is marked.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-8658 A `?` mark on any other line of the blocks text (a block line, a line of references, `purpose`, `category`, `power`, `explain`, `outside`) is ignored, with the warning "Assumption mark ignored" and its line number; the line applies without the mark. | |
+| [REQ-VUE-cjbn] | |
+| [REQ-VUE-6c0s] | |
+| [REQ-VUE-y6tz] | |
+
+## Case: the schematic changes under an assumption
+
+An electronics engineer marked as an assumption the role line "-VAA is about -5 V" of "Alimentation négative" and
+saved the text. The author then replaces `C105` by a capacitor of another value. At the next opening the role is
+marked "To re-read", as any role of a block whose component changed, and its second sentence still carries
+"? assumption": the tool cannot know whether the change confirms it. The mark goes only when she removes the `?`
+from the text, for instance after measuring −5 V on the board.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-478w The tool never adds nor removes an assumption mark: a marked line stays marked at each opening, whatever changes in the schematic, until the user removes the `?` from the blocks text. | |
+| [REQ-VUE-9020] | |
+| [REQ-VUE-6c0s] | |
+
+## Case: declare a feedback signal
+
+In `complex_hierarchy`, each amplifier sheet holds the signal `S_OUT+`, which brings a measure of the output back to
+the adjustable stage (`R209`, `R210` and `RV201` in `ampli_ht_vertical`; `R309`, `R310` and `RV301` in
+`ampli_ht_horizontal`). The schematic does not say it is a measure. An electronics engineer splits the amplifier
+sheet into two blocks in the blocks text, "Étage de sortie" with `R209 R208` and "Amplification réglable" with
+`R210 RV201` (block names are examples), and adds the line `feedback S_OUT+`.
+
+Inside `ampli_ht_vertical`, the link between the two blocks carries only `S_OUT+`: it is drawn dashed and reads
+"S_OUT+ ↩ feedback · signal". Inside `ampli_ht_horizontal`, the same line marks the `S_OUT+` of that sheet. Without
+the split, `S_OUT+` stays inside the block of each amplifier, whose details read "Inner signals: S_OUT+ ↩ feedback".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-qtn4 The line `feedback <signal>` in the blocks text declares a feedback: the signal that links show under that name. | |
+| REQ-VUE-kg1c In a KiCad project, a `feedback` line marks every net that carries the name it gives. | |
+| REQ-VUE-tk8p A link that carries only feedback signals is drawn dashed; its kind stays "signal". | |
+| REQ-VUE-cte4 Wherever the view gives a signal by its name (on a link, in the exchanges table, in a selected link, among the inner signals of a block), the name of a feedback signal is followed by "↩ feedback", so a feedback never rests on the stroke alone. | |
+| [REQ-VUE-bf2q] | |
+| [REQ-VUE-6yzw] | |
+| [REQ-VUE-hzpz] | |
+
+What [REQ-VUE-kg1c] selects in the test set, for `feedback S_OUT+`:
+
+| File | Selected | Not in the case |
+|---|---|---|
+| `complex_hierarchy` | 2 nets | none |
+| `ecc83-pp` | 0 | none |
+| `pic_programmer` | 0 | none |
+
+## Case: a link that carries a feedback and another signal
+
+An electronics engineer has declared `feedback S_OUT+` in `complex_hierarchy`, and a link between two blocks of an
+amplifier carries `S_OUT+` and a second signal that is not a feedback (assumption: the split played in the case
+above gives no such link). The link keeps the thin plain stroke of a signal link, and reads `S_OUT+ ↩ feedback`
+next to the other name: the stroke says "signals", the word says which one is a measure.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-grrx A link that carries a feedback signal and at least one signal that is not a feedback keeps the stroke of a link of signals. | |
+| [REQ-VUE-cte4] | |
+| [REQ-VUE-69wm] | |
+
+## Case: a feedback line that names nothing, or names a supply
+
+An electronics engineer writes `feedback S_OUT` in the blocks text of `complex_hierarchy`, forgetting the `+`: no
+signal has that name, the line is ignored and "Checks" shows "Not in the schematic: S_OUT". She then writes
+`feedback VCC`: `VCC` is a power net, drawn as a rail, and the line is ignored with "Not a signal: VCC". She
+finally writes `? feedback S_OUT+`, unsure that it is a measure: the name reads "S_OUT+ ↩ feedback · ? assumption".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-8crt A `feedback` line that names no signal of the schematic is ignored and pointed out with the warning "Not in the schematic", naming it. | |
+| REQ-VUE-dk4a A `feedback` line that names a power net or ground is ignored, with the warning "Not a signal", naming the net. | |
+| REQ-VUE-p9dj A feedback declared by a line marked as an assumption reads "↩ feedback · ? assumption" after the name of its signal. | |
+| [REQ-VUE-sqkm] | |
+| [REQ-VUE-3ajt] | |
+
+## Case: the legend of a level with an assumption or a feedback
+
+An electronics engineer opens the inside of `ampli_ht_vertical` in `complex_hierarchy`, split into two blocks linked
+by the feedback `S_OUT+`. The legend of that level shows the dashed stroke with the word "feedback". On the board
+level, where the box of "Alimentation négative" carries an assumption, the legend shows the dashed frame
+"? assumption" with the words "not checked"; it shows neither on a level that draws neither. In the exchanges
+table, the row of the link reads "S_OUT+ ↩ feedback" under "Exchanged" and "signal" under "Kind".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-8aw1 The legend of a level shows the dashed stroke with the word "feedback" when that level draws a dashed link, and the mark "? assumption" with the words "not checked" when that level shows one. | |
+| [REQ-VUE-x6z3] | |
+| [REQ-VUE-ya6h] | |
+| [REQ-VUE-gxx9] | |
