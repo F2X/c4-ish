@@ -165,8 +165,9 @@ const ASSUMPTION_FRAME = { width: 72, height: 13, padding: 4 };
 function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
   const top = placedBlock.y - placedBlock.height / 2;
   const left = placedBlock.x - placedBlock.width / 2 + BOX_PADDING + (placedBlock.shape.hasBar ? BAR_WIDTH : 0);
-  const headers = placedBlock.lines.filter((line) => line.kind === 'category');
-  const body = placedBlock.lines.filter((line) => line.kind !== 'category');
+  const isHeader = (line: BlockLine) => line.kind === 'category' || line.isInHeader === true;
+  const headers = placedBlock.lines.filter(isHeader);
+  const body = placedBlock.lines.filter((line) => !isHeader(line));
   const drawLine = (line: BlockLine, y: number) => {
     const indent = line.pictogram === undefined ? 0 : PICTOGRAM_SIZE + 4;
     const isAssumption = line.kind === 'assumption';

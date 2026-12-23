@@ -1,6 +1,6 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, inReferenceOrder, pinGroupOf } from '../language/board.ts';
-import { type RolePart, TO_PLACE } from '../language/blocks-text.ts';
+import { type Explanation, type RolePart, TO_PLACE } from '../language/blocks-text.ts';
 import { type DetailLine, type DetailSegment, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
 import { ASSUMPTION, blockOriginLine, holdsAssumption, outsideOriginLine, showsAssumption, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
@@ -10,6 +10,7 @@ export interface BlockLine {
   readonly text: string;
   readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'port' | 'origin' | 'assumption';
   readonly pictogram?: string;
+  readonly isInHeader?: true;
 }
 
 export interface BlockShape {
@@ -206,7 +207,8 @@ const CATEGORIES: Readonly<Record<string, { readonly word: string; readonly pict
 
 const categoryLines = (block: Block): BlockLine[] => {
   const shown = block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name];
-  return shown === undefined ? [] : [{ text: shown.word, kind: 'category', pictogram: shown.pictogram }];
+  if (shown === undefined) return [];
+  return [{ text: shown.word, kind: 'category', pictogram: shown.pictogram }, ...(block.shownCategory!.isAssumed ? [{ ...assumptionLine, isInHeader: true } as const] : [])];
 };
 
 const shapeOf = (block: Block): BlockShape => (block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name]?.shape) ?? PLAIN_SHAPE;
@@ -336,7 +338,7 @@ const strokeOf = (link: Carried, kind: Kind): Pick<PlacedLink, 'kind' | 'stroke'
 const sharedSignalLabel = ({ signal }: SharedSignal) => signal.feedbackName ?? signal.name ?? 'Unnamed signal';
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
-const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}${supply.isAssumed ? ` · ${ASSUMPTION}` : ''}`;
+const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}${supply.isAssumed || supply.isPowerAssumed ? ` · ${ASSUMPTION}` : ''}`;
 
 interface RootOutside {
   readonly box: OutsideBox;
@@ -882,7 +884,7 @@ function columnsOf(board: Board): PlacedColumn[] {
   });
   const goesOut = connectorSentences(board.outsideBoxes.filter((box) => box.direction === 'out'), 'out');
   const explained = board.explanations ?? {};
-  const written = (text: string | undefined, derived: readonly Sentence[]) => (text === undefined ? derived : [[{ text }]]);
+  const written = (explanation: Explanation | undefined, derived: readonly Sentence[]) => (explanation === undefined ? derived : [sentenceOf(explanation.text, explanation.isAssumed)]);
   return [
     columnOf('What comes in', written(explained.in, comesIn), WRITE_A_CONNECTOR),
     columnOf('What it makes', written(explained.makes, makes), NO_POWER_OUTPUT),

@@ -1,4 +1,4 @@
-import { type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, ASSUMPTION, TO_PLACE } from './blocks-text.ts';
+import { type CategoryLine, type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, ASSUMPTION, TO_PLACE } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -32,7 +32,7 @@ export interface Block {
   readonly notes: readonly string[];
   readonly role?: string;
   readonly roleParts?: readonly RolePart[];
-  readonly category?: string;
+  readonly category?: CategoryLine;
   readonly shownCategory?: ShownCategory;
   readonly smallLine?: string;
   readonly isRoleToReread?: boolean;
@@ -47,6 +47,7 @@ export interface Block {
 export interface ShownCategory {
   readonly name: string;
   readonly origin: 'read' | 'written';
+  readonly isAssumed?: boolean;
 }
 
 export interface SharedFile {
@@ -81,6 +82,7 @@ export interface Supply {
   readonly receivers: readonly string[];
   readonly isDeclared?: boolean;
   readonly isAssumed?: boolean;
+  readonly isPowerAssumed?: boolean;
   readonly assumedSources?: readonly string[];
   readonly producers?: readonly string[];
   readonly from?: string;
@@ -178,7 +180,7 @@ interface Group {
   readonly named?: readonly string[];
   readonly supplies?: readonly SupplyLine[];
   readonly roleParts?: readonly RolePart[];
-  readonly category?: string;
+  readonly category?: CategoryLine;
 }
 
 interface Changes {
@@ -351,7 +353,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
   return groups.map((group) => (group === ungrouped ? { ...group, members: [...group.members, ...leftovers] } : group));
 }
 
-const categoryOf = (category: string | undefined) => (category === undefined ? {} : { category });
+const categoryOf = (category: CategoryLine | undefined) => (category === undefined ? {} : { category });
 const roleOf = (roleParts: readonly RolePart[] | undefined, isStale: boolean) =>
   roleParts === undefined ? {} : { role: roleParts.map((part) => part.text).join(' '), roleParts, ...(isStale ? { isRoleToReread: true } : {}) };
 
@@ -415,6 +417,7 @@ class SheetReader {
   connectors: ReadonlyMap<string, Connector> = new Map();
   outsideNames: ReadonlyMap<string, Pick<OutsideName, 'name' | 'isAssumed'>> = new Map();
   splits: readonly DesignatedBlock[] = [];
+  assumedPowerNets: ReadonlySet<string> = new Set();
   rootProposal: Level | undefined;
   readonly #nonComponents = new Set<string>();
   readonly #identities = new Map<string, string[]>();
@@ -530,8 +533,8 @@ class SheetReader {
     return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], innerSignals: this.#innerSignals(components, inside), ...(inside ? { inside } : {}) };
   }
 
-  #shownCategoryOf(components: readonly Component[], written: string | undefined): { shownCategory?: ShownCategory } {
-    if (written !== undefined) return { shownCategory: { name: written, origin: 'written' } };
+  #shownCategoryOf(components: readonly Component[], written: CategoryLine | undefined): { shownCategory?: ShownCategory } {
+    if (written !== undefined) return { shownCategory: { name: written.name, origin: 'written', ...(written.isAssumed ? { isAssumed: true } : {}) } };
     const holdsPowerOutput = components.some((component) => this.#circuit.symbols.get(component.reference)?.pins.some(({ pin }) => this.#circuit.powerOutputPins.has(pin)));
     if (holdsPowerOutput) return { shownCategory: { name: 'power', origin: 'read' } };
     const isOnlyConnectors = components.length > 0 && components.every((component) => this.connectors.has(component.reference));
@@ -637,7 +640,7 @@ class SheetReader {
       const assumedSources = sources.filter((source) => source.components.some((component) => declarations.some((declared) => declared.isAssumed && declared.references.has(component.reference))));
       if (receivers.length > 0 || sources.length > 1) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true, ...(isAssumed ? { isAssumed } : {}), ...(assumedSources.length > 0 ? { assumedSources: assumedSources.map((source) => source.name) } : {}) });
     }
-    return supplies;
+    return supplies.map((supply) => (this.assumedPowerNets.has(supply.net) ? { ...supply, isPowerAssumed: true } : supply));
   }
 
   #directionOf({ blocks: pair, selection }: Omit<Link, 'arrowheads'>, blocks: readonly Block[]): Pick<Link, 'arrowheads' | 'isDirectionAssumed'> {
@@ -902,6 +905,11 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
     else if (marked.missing.includes(net)) reader.textWarnings.push(`${reader.notFound}: ${net}`);
   }
   reader.textWarnings.push(...feedback.missing.map((net) => `${reader.notFound}: ${net}`), ...feedback.notSignals.map((net) => `Not a signal: ${net}`));
+  reader.assumedPowerNets = new Set(feedback.circuit.nets.flatMap((net) => {
+    const lines = powerLines.filter((line) => net.names.some(({ name }) => name === line.net));
+    const name = powerName(net);
+    return name !== undefined && lines.length > 0 && lines.every((line) => line.isAssumed) ? [name] : [];
+  }));
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);

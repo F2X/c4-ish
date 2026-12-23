@@ -31,6 +31,7 @@ export function blockOriginLine(block: Block, level: Level): string {
     block.role === undefined ? undefined : originOf('Role', 'written'),
     holdsAssumption(block) ? ASSUMPTION : undefined,
     block.shownCategory === undefined ? undefined : originOf('Category', block.shownCategory.origin),
+    block.shownCategory?.isAssumed ? ASSUMPTION : undefined,
     block.components.length === 0 ? undefined : originOf('Components', isDrafted ? 'drafted' : 'read'),
     isDeclaredSource ? originOf('Supply', 'written') : block.powerNets.length > 0 ? originOf('Supply', 'read') : undefined,
     isAssumedSource ? ASSUMPTION : undefined,
