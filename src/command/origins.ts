@@ -8,6 +8,11 @@ const SEPARATOR = ' · ';
 const LINE_WIDTH = 36;
 export const ASSUMPTION = '? assumption';
 
+export const showsAssumption = (shown: unknown): boolean =>
+  typeof shown === 'string'
+    ? shown.split(SEPARATOR).includes(ASSUMPTION)
+    : typeof shown === 'object' && shown !== null && Object.entries(shown).some(([field, value]) => field !== 'originLine' && showsAssumption(value));
+
 export const holdsAssumption = (block: Block) => block.roleParts?.some((part) => part.isAssumed) === true;
 
 export const originOf = (part: string, origin: Origin) => `${part}: ${WORDS[origin]}`;

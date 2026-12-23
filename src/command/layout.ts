@@ -2,7 +2,7 @@ import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, inReferenceOrder, pinGroupOf } from '../language/board.ts';
 import { type RolePart, TO_PLACE } from '../language/blocks-text.ts';
 import { type DetailLine, type DetailSegment, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
-import { ASSUMPTION, blockOriginLine, holdsAssumption, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
+import { ASSUMPTION, blockOriginLine, holdsAssumption, outsideOriginLine, showsAssumption, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
 export type { DetailLine };
 
@@ -210,6 +210,7 @@ const shapeOf = (block: Block): BlockShape => (block.shownCategory === undefined
 
 
 const assumptionLine: BlockLine = { text: ASSUMPTION, kind: 'assumption' };
+const assumptionInsideLine: BlockLine = { text: `${ASSUMPTION} inside`, kind: 'status' };
 
 const textRoleLines = (text: string): BlockLine[] => wrapped(text).map((line) => ({ text: line, kind: 'role' }));
 
@@ -242,7 +243,7 @@ function sharedFileLines({ sharedFile }: Block): BlockLine[] {
 
 const originLines = (originLine: string | undefined): BlockLine[] => (originLine === undefined ? [] : wrappedOrigin(originLine).map((text): BlockLine => ({ text, kind: 'origin' })));
 
-type PortedBlock = Block & { readonly ports?: readonly OutsideBox[] };
+type PortedBlock = Block & { readonly ports?: readonly OutsideBox[]; readonly hasAssumptionInside?: boolean };
 
 const portLines = (block: PortedBlock): BlockLine[] => (block.ports ?? []).map((box) => ({ text: `${box.reference} · ${box.direction}`, kind: 'port', pictogram: 'plug' }));
 
@@ -257,6 +258,11 @@ function withPorts(level: Level, board: Board | undefined): Level {
   };
 }
 
+const withAssumptionsInside = (level: Level, names: ReadonlySet<string>): Level => ({
+  ...level,
+  blocks: level.blocks.map((block): PortedBlock => (names.has(block.name) ? { ...block, hasAssumptionInside: true } : block)),
+});
+
 function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   const statuses: string[] = [];
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
@@ -268,7 +274,7 @@ function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   const warnings = block.flags.length - information;
   if (warnings > 0) statuses.push(`⚠️ ${warnings} warning${warnings === 1 ? '' : 's'}`);
   if (information > 0) statuses.push(`ℹ️ ${information} information`);
-  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...portLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
+  return [...categoryLines(block), ...roleLines(block), ...(block.smallLine ? [{ text: block.smallLine, kind: 'technology' } as const] : []), ...portLines(block), ...statuses.map((text): BlockLine => ({ text, kind: 'status' })), ...(block.hasAssumptionInside ? [assumptionInsideLine] : []), ...sharedFileLines(block), ...block.notes.flatMap(noteLines), ...originLines(originLine)];
 }
 
 const widthOf = (name: string, lines: readonly BlockLine[]) => Math.max(170, name.length * 8 + 40, ...lines.map((line) => line.text.length * 6.5 + 20));
@@ -328,8 +334,6 @@ const sharedSignalLabel = ({ signal }: SharedSignal) => signal.feedbackName ?? s
 const sharedSignalWidth = (shared: SharedSignal) => sharedSignalLabel(shared).length * 6.5 + 20;
 
 const supplyLabel = (supply: Supply, showsOrigin: boolean) => `${supply.net} · power${supply.isDeclared && showsOrigin ? ' · Declared' : ''}${supply.from === undefined ? '' : ` · from ${supply.from}`}${supply.isAssumed ? ` · ${ASSUMPTION}` : ''}`;
-
-const levelsOf = (level: Level): Level[] => [level, ...level.blocks.flatMap((block) => (block.inside ? levelsOf(block.inside) : []))];
 
 interface RootOutside {
   readonly box: OutsideBox;
@@ -883,10 +887,10 @@ function columnsOf(board: Board): PlacedColumn[] {
   ];
 }
 
-function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean): PlacedLevel {
+function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean, hasAssumptionInside: boolean): PlacedLevel {
   const title = board.root.title;
   const count = board.componentCount;
-  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
+  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin) }));
   const size = sizeOf;
   const kindOf = (box: OutsideBox): Kind => (isPowerEntry(board, box) ? 'power' : 'signal');
@@ -931,15 +935,20 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, sh
   };
 }
 
+function placeWithBelow(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, board: Board | undefined, showsOrigin: boolean): PlacedLevel[] {
+  const below = level.blocks.map((block) => ({ block, levels: block.inside ? placeWithBelow(graphviz, block.inside, purpose, undefined, showsOrigin) : [] }));
+  const opensOntoAssumption = below.filter(({ block, levels }) => block.inside && block.inside.blocks.length > 0 && levels.some(showsAssumption));
+  const placed = place(graphviz, withAssumptionsInside(level, new Set(opensOntoAssumption.map(({ block }) => block.name))), purpose, board, showsOrigin);
+  return [placed, ...below.flatMap(({ levels }) => levels)];
+}
+
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
   const graphviz = await Graphviz.load();
   const purpose = purposeOf(board);
-  const both = (without: PlacedLevel, withOrigin: PlacedLevel): PlacedLevel => ({ ...without, withOrigin });
-  return [
-    both(placeBoard(graphviz, board, purpose, false), placeBoard(graphviz, board, purpose, true)),
-    ...levelsOf(board.root).map((level) => {
-      const framed = level === board.root ? board : undefined;
-      return both(place(graphviz, level, purpose, framed, false), place(graphviz, level, purpose, framed, true));
-    }),
-  ];
+  const variant = (showsOrigin: boolean) => {
+    const levels = placeWithBelow(graphviz, board.root, purpose, board, showsOrigin);
+    return [placeBoard(graphviz, board, purpose, showsOrigin, levels.some(showsAssumption)), ...levels];
+  };
+  const withOrigin = variant(true);
+  return variant(false).map((level, position) => ({ ...level, withOrigin: withOrigin[position]! }));
 }
