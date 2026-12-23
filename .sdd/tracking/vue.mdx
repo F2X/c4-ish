@@ -269,7 +269,7 @@ T54 coded (`1add691` red, `06e03fa` green; links squared after the Graphviz plac
 
 Plan reopened: 2026-12-19, critique of the rendering by a senior product designer persona (PM `je veux une derniere passe focalisee sur le rendu`, then `pour 16, replie la, ok pour tout le reste`, then `ok pour tout`): 6 S rules in the case "only the marks that say something", 6 rules reworded ([REQ-VUE-645q], [REQ-VUE-374g], [REQ-VUE-nr1s], [REQ-VUE-ygs9], [REQ-VUE-x6z3], [REQ-VUE-ed3b]), slice T55. Plan reopened: 2026-12-19, slice T56 "Links clear of the blocks" added (PM `ok`), delivering [REQ-VUE-te1g] and [REQ-VUE-4mqp].
 
-Current slice: T56.
+Current slice: T57.
 
 T56 tests (PM `ok pour tout`, 2026-12-19), in `test/acceptance/t56-links-clear-of-blocks.test.ts`:
 
@@ -279,6 +279,27 @@ T56 tests (PM `ok pour tout`, 2026-12-19), in `test/acceptance/t56-links-clear-o
 - should draw no link under a block other than its two ends when pic_programmer is opened with the blocks text of the living doc gaps ([REQ-VUE-te1g]); Observed on: the same link paths.
 
 No older test to rewrite found; the T43 tests (top to bottom) bound the fix.
+
+T56 coded (`d761a1d` red, `f024d93` green; a link that would cross a block, or whose label would sit on a block or on an earlier label, runs through a clear lane above its two ends; the label box now comes with the placed link, and the page draws its background from it). All four tests implemented.
+
+Demo reviewed: 2026-12-19, T56, its surprises sorted below and sent to the T55 fix and to T57. Demo of T56 played on 2026-12-19: the PM found marks that say nothing (PM `j'ai a nouveau des elements qui semblent ne servir a rien`). Sorted with the PM (`ok`): the branch points drawn in the middle of the lines that leave the middle point of `VCC` in `pic_programmer` broke [REQ-VUE-pjcx], fixed in T55 (`d86dcb3` red, `8faf4c8` green; its older test was green, it checked only the rails on a bus); "1 unnamed" said nothing, so [REQ-VUE-dea6] was reworded (`38306db`), then [REQ-VUE-69wm], [REQ-VUE-ya6h] and [REQ-VUE-0j82] which counted the unnamed signals (`7faee94`, PM `ok`). The corpus stays the three demos of the MVP intent (PM `je ne veux pas elargir le corpus pour le moment, mais couvrir ces derniers en tests e2e, pour de la non-reg`). Candidate case, no rule yet: the rail `VCC` of `pic_programmer` passes under "VPP converter" on its way to "VCC_PIC switch".
+
+Plan reopened: 2026-12-19, slice T57 "Unnamed signals read by their pins" (PM `ok pour tout`), reopening the four reworded rules, with an end-to-end non-regression suite.
+
+T57 tests (PM `ok pour tout`, 2026-12-19; Q1 answered by the PM: `ce qui m'interesse c'est le regroupement en blocs et les relations entre eux`, so the snapshot holds the blocks with their components and the links, rails and outside boxes between them, with no geometry; the geometry invariants are left out):
+
+- should read "R4.1 – U2.1" and no name on the link when a net with no label touches R4 in Sensor and U2 in Radio ([REQ-VUE-dea6], rewritten in `t2-links-between-blocks`); Observed on: intermediate: the label of the placed link, which the page draws.
+- should read the pins of each unnamed signal on the outside boxes P1 to P4 of ecc83-pp ([REQ-VUE-69wm], rewritten in `t47-connector-carries`); Observed on: the same labels.
+- should read "R8.1 – U2.3" between Level buffers and VPP switch and "D11.1 – Q1.1 – R11.1" between VPP switch and VCC_PIC switch in pic_programmer with the blocks text of the living doc gaps ([REQ-VUE-69wm], `t57-unnamed-by-pins`); Observed on: the same labels.
+- should read "DATA, R1.3 – R2.3" on the exchanges row of Stage 10 and Stage 2 ([REQ-VUE-ya6h], rewritten in `t33-finished-exchanges`); Observed on: intermediate: the exchanges row the page lists.
+- should read "P1.2 – R4.1 – U1.2" on the row of P1 · IN as its link does ([REQ-VUE-0j82]), and give P1 and P2 their own rows ([REQ-VUE-j8zd]), rewritten in `t46-grouped-columns`; Observed on: intermediate: the rows of "What comes in".
+- should draw dotted the link of P1 · IN reading "P1.2 – R4.1 – U1.2" ([REQ-VUE-rmez], rewritten in `t44-kind-and-direction`); Observed on: the placed link.
+- should break the label of Low-pass filter and Ungrouped between signals, never inside a name or a group of pins ([REQ-VUE-a9xa], rewritten in `t50-finishing-touches`); Observed on: the label lines.
+- end to end, in `test/e2e`: the page written by `--static` for complex_hierarchy, ecc83-pp, ecc83-pp_v2 and pic_programmer raw, and for complex_hierarchy and pic_programmer with their blocks texts, matches its snapshot in `test/expected/e2e`: each level, its blocks with their components, and the links, rails and outside boxes between them, updated on purpose only; Observed on: user: the page written by `--static`.
+
+T57 coded (`f0aaa0b` red, `24eda5c` green; 358 of 358 tests, `npm run e2e:update` rewrites the six snapshots on purpose). All tests implemented. Seen on the demo copy: the link of "Level buffers" and "VPP switch" reads `R8.1 – U2.3`, no "unnamed" left on the page. Gap seen, not fixed: the link of "Serial port" and "Level buffers" lists `VPP_ON, PC-DATA-OUT, PC-CLOCK-OUT +1`, not in the natural order [REQ-VUE-69wm] asks for; sorting them changes the example of the older test of [REQ-VUE-wxd9] in `t26-exchanges-table`, which waits for the PM.
+
+Demo reviewed: 2026-12-19, T57, PM `ok`; the natural order of the names of [REQ-VUE-69wm] stays open, the PM left the sort out of that `ok`.
 
 Case "a link that passes under another block" added on 2026-12-19, from the demo of `pic_programmer` with no blocks text (PM `Oui, propose la règle`, then `R1 ok · R2 ok`): [REQ-VUE-te1g] and [REQ-VUE-4mqp], both S V1 (PM `S pour les deux`, 2026-12-19). Measured on the test set: 2 of 2 links of `pic_programmer` pass under a block with their label covered; 0 in `complex_hierarchy` (with or without the prototype text), `ecc83-pp` and `ecc83-pp_v2`. With the blocks text of "Corrected blocks texts" in `docs/living-doc-gaps.md` (PM `tu croisera avec la doc existante pour complete le schema`), 2 of 7 labels stay covered by `pic_sockets`, and two labels overlap each other: no rule covers that yet.
 
