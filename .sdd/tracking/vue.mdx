@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T9 handed to a subagent
+Phase: review — target V3, demo of T9 shown to the PM
 Current slice: T9 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T9 is being coded; its demo review comes next.
+PM's move (V3), demo review of T9: `ok`, or what surprises them.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2796,6 +2796,12 @@ On `complex_hierarchy` with the prototype text, where `block "Alimentation néga
 | should show "Assumption mark ignored on line 13" in "Checks" and keep U102 in the box of "Alimentation négative" when line 13 of the blocks text of complex_hierarchy is ? U102 C105 C103 ([REQ-VUE-8658]) | pending | user: the displayed page |
 | should show "Not in the schematic: S_OUT" in "Checks" when the blocks text of complex_hierarchy holds feedback S_OUT ([REQ-VUE-8crt]) | pending | user: the displayed page, "Checks" |
 | should show no "↩ feedback" inside ampli_ht_vertical, the link of S_OUT+ staying plain, when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT ([REQ-VUE-8crt]) | pending | user: the displayed page, inside the amplifier |
+
+T9 of V3 coded by a subagent and merged on 2026-12-23 (`2c99f2e` red, `b1621e9` green): 483 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T9` 0, run after the merge. Two tests were green before the code and are kept: the box of "Alimentation négative" with its role and no mark, and no "↩ feedback" inside `ampli_ht_vertical`. Before the slice, a `?` on a block line or on a line of references was already dropped and the line applied; only the warning was missing.
+
+Demo of T9 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, line 12 `? block "Alimentation négative"`, line 13 `? U102 C105 C103` and a last line `feedback S_OUT`. "Checks", read in the page on the first level and on the blocks level (its list, not a screenshot of the open panel): "3 checks found nothing: Unconnected, Unconnected pin, No power", "Revision not set in KiCad", "Different title block: …", "Not in the schematic: S_OUT", "Assumption mark ignored on line 12", "Assumption mark ignored on line 13". The box of "Alimentation négative" reads "Power supply", its name, "Makes -VAA from VCC with a charge pump", "U102 · ICL7660", with no mark. Not seen by the main session: "Not in the netlist: S_OUT" on `ecc83-pp.net`, the inside of an amplifier.
+
+Choices made in the PM's place, from the subagent's report: the lines that take the mark are listed once in the parser (role, supplies, purpose, connector, outside, feedback), so until T12 `? category power`, `? explain …` and `? power HT` apply and show "Assumption mark ignored on line N", which the rule states only for block lines and lines of references; "Not in the schematic" for a feedback comes above the mark warnings, which follow line order; `feedback S_OUT` written twice gives one warning; a feedback line under a block is read; the name is matched with its case (`feedback s_out+` warns); `feedback VCC` gives no warning yet (T11); a marked line that is unreadable shows only "Unreadable line"; a marked line that is read but faulty shows both warnings. The boards `pic_programmer` and `ecc83-pp`, whose older tests write `feedback S_OUT+` with no such signal, now show the new warning; those tests do not read it.
 
 ## Chained slices (sdd-build)
 
