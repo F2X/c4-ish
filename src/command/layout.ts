@@ -1,7 +1,7 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, inReferenceOrder, pinGroupOf } from '../language/board.ts';
 import { type RolePart, TO_PLACE } from '../language/blocks-text.ts';
-import { type DetailLine, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
+import { type DetailLine, type DetailSegment, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
 import { ASSUMPTION, blockOriginLine, holdsAssumption, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
 export type { DetailLine };
@@ -113,10 +113,14 @@ export interface PlacedColumn {
   readonly emptyNotice: string;
 }
 
+export interface PlacedPurpose extends BlockLine {
+  readonly segments?: readonly DetailSegment[];
+}
+
 export interface PlacedLevel {
   readonly title: string;
   readonly path: readonly string[];
-  readonly purpose: BlockLine;
+  readonly purpose: PlacedPurpose;
   readonly width: number;
   readonly height: number;
   readonly blocks: readonly PlacedBlock[];
@@ -629,14 +633,14 @@ function restore<T>(placed: readonly T[], order: readonly number[]): T[] {
   return original;
 }
 
-function place(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
+function place(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
   const { level: sorted, order } = canonical(level);
   const placed = placeSorted(graphviz, withPorts(sorted, board), purpose, board, showsOrigin);
   const outsideLinks = placed.links.slice(order.links.length);
   return { ...placed, blocks: restore(placed.blocks, order.blocks), links: [...restore(placed.links.slice(0, order.links.length), order.links), ...outsideLinks], sharedSignals: restore(placed.sharedSignals, order.sharedSignals), supplies: restore(placed.supplies, order.supplies) };
 }
 
-function placeSorted(graphviz: Graphviz, level: Level, purpose: BlockLine, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
+function placeSorted(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, board: Board | undefined, showsOrigin: boolean): PlacedLevel {
   const outsides = board === undefined ? [] : board.outsideBoxes.map((box): RootOutside => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin), isAbove: isPowerEntry(board, box) }));
   const { text, rows } = dotOf(level, outsides, showsOrigin);
   const json = JSON.parse(graphviz.layout(text, 'json', 'dot')) as GraphvizJson;
@@ -776,7 +780,14 @@ const BOARD_LEVEL_TITLE = 'The board and its outside';
 const OUTSIDE_TAG = '┄ Outside the board';
 
 const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
-const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, ...(outsideName(box).startsWith(box.reference) ? [] : [{ text: `On connector ${box.reference}`, kind: 'role' } as const]), ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
+const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, ...(box.isNameAssumed ? [assumptionLine] : []), ...(outsideName(box).startsWith(box.reference) ? [] : [{ text: `On connector ${box.reference}`, kind: 'role' } as const]), ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
+
+function purposeOf({ purpose, isPurposeAssumed }: Board): PlacedPurpose {
+  if (purpose === undefined) return { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' };
+  if (!isPurposeAssumed) return { text: purpose, kind: 'role' };
+  const segments: DetailSegment[] = [{ text: `${purpose} ` }, { text: ASSUMPTION, isMark: true }];
+  return { text: segments.map((segment) => segment.text).join(''), kind: 'role', segments };
+}
 
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
 const NO_POWER_OUTPUT = 'No rail made by a power output pin was found in the schematic';
@@ -840,7 +851,7 @@ function columnsOf(board: Board): PlacedColumn[] {
   ];
 }
 
-function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsOrigin: boolean): PlacedLevel {
+function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean): PlacedLevel {
   const title = board.root.title;
   const count = board.componentCount;
   const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }];
@@ -890,7 +901,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: BlockLine, showsO
 
 export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
   const graphviz = await Graphviz.load();
-  const purpose: BlockLine = board.purpose === undefined ? { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' } : { text: board.purpose, kind: 'role' };
+  const purpose = purposeOf(board);
   const both = (without: PlacedLevel, withOrigin: PlacedLevel): PlacedLevel => ({ ...without, withOrigin });
   return [
     both(placeBoard(graphviz, board, purpose, false), placeBoard(graphviz, board, purpose, true)),

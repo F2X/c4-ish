@@ -423,7 +423,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const main = element('main');
   const header = element('header');
   header.append(element('h1', title));
-  if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
+  if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
   header.append(originSwitch(), toggle);
@@ -507,12 +507,22 @@ function blockPopover(): HTMLElement {
   return popover;
 }
 
+const segmentNodes = (segments: NonNullable<PlacedBlock['details'][number]['segments']>) => segments.map(({ text, isMark }) => (isMark ? element('span', text, 'assumption-mark') : text));
+
+function purposeParagraph({ text, kind, segments }: PlacedLevel['purpose']): HTMLParagraphElement {
+  const className = `purpose is-${kind}`;
+  if (segments === undefined) return element('p', text, className);
+  const paragraph = element('p', undefined, className);
+  paragraph.append(...segmentNodes(segments));
+  return paragraph;
+}
+
 function detailItem(line: PlacedBlock['details'][number]): HTMLLIElement {
   const origin = line.origin === undefined ? '' : ` · ${line.origin}`;
   const className = DETAIL_CLASSES[line.kind];
   if (line.segments === undefined) return element('li', `${line.text}${origin}`, className);
   const item = element('li', undefined, className);
-  item.append(...line.segments.map(({ text, isMark }) => (isMark ? element('span', text, 'assumption-mark') : text)), origin);
+  item.append(...segmentNodes(line.segments), origin);
   return item;
 }
 
@@ -637,7 +647,7 @@ function render(): void {
   const main = element('main');
   const header = element('header');
   header.append(element('h1', level.title), breadcrumb(level));
-  if (placed) header.append(element('p', placed.purpose.text, `purpose is-${placed.purpose.kind}`));
+  if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
   header.append(originSwitch(), toggle);

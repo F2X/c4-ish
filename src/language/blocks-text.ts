@@ -19,6 +19,7 @@ export interface TextBlock {
 export interface OutsideName {
   readonly reference: string;
   readonly name: string;
+  readonly isAssumed: boolean;
   readonly line: number;
 }
 
@@ -42,10 +43,15 @@ export interface PowerLine {
   readonly line: number;
 }
 
+export interface Purpose {
+  readonly sentence: string;
+  readonly isAssumed: boolean;
+}
+
 export interface BlocksText {
   readonly powerLines: readonly PowerLine[];
   readonly feedbackNames: readonly string[];
-  readonly purpose?: string;
+  readonly purpose?: Purpose;
   readonly explanations?: Explanations;
   readonly blocks: readonly TextBlock[];
   readonly warnings: readonly string[];
@@ -78,7 +84,7 @@ export function readBlocksText(text: string): BlocksText {
   const powerLines: PowerLine[] = [];
   const feedbackNames: string[] = [];
   let current: (typeof blocks)[number] | undefined;
-  let purpose: string | undefined;
+  let purpose: Purpose | undefined;
   const explanations: Partial<Record<ExplainedColumn, string>> = {};
   const directed = new Set<string>();
   const named = new Set<string>();
@@ -102,7 +108,7 @@ export function readBlocksText(text: string): BlocksText {
     const wrongDirection = connector ? undefined : ANY_CONNECTOR_LINE.exec(line);
     if (purposeLine === '') warnings.push(`Empty purpose on line ${index + 1}, ignored`);
     else if (purposeLine !== undefined && purpose !== undefined) warnings.push(`Second purpose on line ${index + 1}, ignored`);
-    else if (purposeLine !== undefined) purpose = purposeLine;
+    else if (purposeLine !== undefined) purpose = { sentence: purposeLine, isAssumed };
     else if (explain && explain[2]!.trim() === '') warnings.push(`Empty explain ${explain[1]} on line ${index + 1}, ignored`);
     else if (explain && explanations[explain[1] as ExplainedColumn] !== undefined) warnings.push(`Second explain ${explain[1]} on line ${index + 1}, ignored`);
     else if (explain) explanations[explain[1] as ExplainedColumn] = explain[2]!.trim();
@@ -127,7 +133,7 @@ export function readBlocksText(text: string): BlocksText {
     else if (current && outside && named.has(outside[1]!)) warnings.push(`Second outside name on line ${index + 1} for ${outside[1]}, ignored`);
     else if (current && outside) {
       named.add(outside[1]!);
-      current.outsides.push({ reference: outside[1]!, name: outside[2]!, line: index + 1 });
+      current.outsides.push({ reference: outside[1]!, name: outside[2]!, isAssumed, line: index + 1 });
     }
     else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/).map((net) => ({ net, isAssumed })));
     else if (current && !/^(block|connector|category|outside)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);

@@ -31,7 +31,7 @@ export function blockOriginLine(block: Block, level: Level): string {
   ]);
 }
 
-export const outsideOriginLine = (box: OutsideBox) => lineOf([originOf('Name', box.name === undefined ? 'read' : 'written'), originOf('Connector', 'read')]);
+export const outsideOriginLine = (box: OutsideBox) => lineOf([originOf('Name', box.name === undefined ? 'read' : 'written'), box.isNameAssumed ? ASSUMPTION : undefined, originOf('Connector', 'read')]);
 
 export const signalsOrigin = originOf('Signals', 'read');
 

@@ -1,4 +1,4 @@
-import { type Connector, type Explanations, type RolePart, type SupplyLine, readBlocksText, TO_PLACE } from './blocks-text.ts';
+import { type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, TO_PLACE } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -90,6 +90,7 @@ export interface OutsideBox {
   readonly reference: string;
   readonly value: string;
   readonly name?: string;
+  readonly isNameAssumed?: boolean;
   readonly direction: Connector['direction'];
   readonly isDirectionAssumed?: boolean;
   readonly signals: readonly string[];
@@ -132,6 +133,7 @@ export interface UnknownSource {
 export interface Board {
   readonly name: string;
   readonly purpose?: string;
+  readonly isPurposeAssumed?: boolean;
   readonly explanations?: Explanations;
   readonly format?: number;
   readonly componentCount: number;
@@ -409,7 +411,7 @@ class SheetReader {
   readonly textWarnings: string[] = [];
   readonly #declared: DeclaredSupply[] = [];
   connectors: ReadonlyMap<string, Connector> = new Map();
-  outsideNames: ReadonlyMap<string, string> = new Map();
+  outsideNames: ReadonlyMap<string, Pick<OutsideName, 'name' | 'isAssumed'>> = new Map();
   splits: readonly DesignatedBlock[] = [];
   rootProposal: Level | undefined;
   readonly #nonComponents = new Set<string>();
@@ -675,12 +677,13 @@ class SheetReader {
       .map(([reference, { direction, isAssumed }]): OutsideBox => {
         const carried: Carried = { signals: [], unnamedSignals: 0, selection: [] };
         for (const signal of this.#signalsOf(reference)) carry(carried, signal);
-        const name = this.outsideNames.get(reference);
+        const outsideName = this.outsideNames.get(reference);
         const holder = blocks.find((block) => block.components.some((component) => component.reference === reference))?.name;
         return {
           reference,
           value: this.#values.get(reference) ?? '',
-          ...(name === undefined ? {} : { name }),
+          ...(outsideName === undefined ? {} : { name: outsideName.name }),
+          ...(outsideName?.isAssumed ? { isNameAssumed: true } : {}),
           direction,
           ...(isAssumed ? { isDirectionAssumed: true } : {}),
           signals: [...carried.signals].sort(inReferenceOrder),
@@ -912,13 +915,14 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
     });
     return { ...block, connectors };
   });
-  const outsideNames = new Map<string, string>();
+  const outsideNames = new Map<string, OutsideName>();
   const directedReferences = new Set((designated ?? []).flatMap((block) => block.connectors.map(({ reference }) => reference)));
   for (const [index, block] of (designated ?? []).entries()) {
-    for (const { reference, name, line } of block.outsides) {
+    for (const outside of block.outsides) {
+      const { reference, line } = outside;
       const current = connectorReferences![index]!.references.find(({ written }) => written === reference)?.current;
       if (current === undefined || !directedReferences.has(current)) reader.textWarnings.push(`Outside name ignored: ${reference} on line ${line} has no direction, add the line \`connector ${reference} in\`, \`connector ${reference} out\` or \`connector ${reference} both\``);
-      else if (!outsideNames.has(current)) outsideNames.set(current, name);
+      else if (!outsideNames.has(current)) outsideNames.set(current, outside);
     }
   }
   reader.outsideNames = outsideNames;
@@ -954,7 +958,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose }), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
