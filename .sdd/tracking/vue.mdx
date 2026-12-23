@@ -2721,7 +2721,8 @@ Plan closed: 2026-12-23 (PM `Ok`): `sdd check plan`, `sdd check contract --plan 
 5. a sure line wins over a marked line on the same signal or net, with no warning;
 6. the legend wraps to two rows on the blocks level and covers link labels.
 7. a line holding only `?` under a block is read as a component reference (cold review of the pull request of V3, 2026-12-23);
-8. a connector direction marked as an assumption carries no mark on the port line inside its block box, only on the link ([REQ-VUE-7ckd] names the link alone; same review).
+8. a connector direction marked as an assumption carries no mark on the port line inside its block box, only on the link ([REQ-VUE-7ckd] names the link alone; same review);
+9. `? supplies HT` written under a block other than the one whose connector carries `HT` in, when that block has an incoming connector of its own (`ampli_ht_vertical`, which holds `P201`, while `HT` comes in on `P101`): no line of "What comes in" carries the mark, against [REQ-VUE-r8xk]. Which sentence should carry it is the PM's call (cold review of the pull request of the fix, 2026-12-23; 0 of the 1 blocks text of the repo has this shape).
 
 Fixed after the closing, 2026-12-23, on the PM's `corrige en PR`: with `? supplies HT`, no line of "What comes in" carried the mark, against [REQ-VUE-r8xk], because the supply `HT` has no line of its own there (its connector `P101` carries it in). The sentence "Power comes from "Source haute tension", on connector P101." now ends with "? assumption". Choice made in the PM's place: `? supplies +12V` still marks only the line "+12V comes in through Entrée 12 V.", as its accepted test says, not the sentence of `P102`. Seen in the browser by the main session; one test added under [REQ-VUE-r8xk], 503 tests pass.
 
