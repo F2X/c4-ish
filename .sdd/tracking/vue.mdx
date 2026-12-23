@@ -38,9 +38,9 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: exploration — target V3, auto run reviewed in full by the PM; next step to pick
+Phase: exploration — target V3, gap evaluation run, five themes framed, none decided
 
-PM's move (V3): pick the next step, a gap evaluation (`trous`), the MVP priorities (`mvp`) or one more case.
+PM's move (V3): pick the themes of gaps to dig into and how many gaps to show (`G1 G3 · 5`), or decide a whole theme (`G5 : mis de côté`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2639,6 +2639,22 @@ Example the PM did not give, proposed for the test lists: every text line and va
 Review group 3 reviewed (PM `Ok`, 2026-12-23): the four high-impact choices confirmed as written, [REQ-VUE-3ajt] (a line starting with `?` is an assumption), [REQ-VUE-0x36] (an assumption is not an origin), [REQ-VUE-qtn4] (the line `feedback <signal>`) and [REQ-VUE-tk8p] (a link of feedbacks only is dashed, its kind stays "signal"); no dependent to replay. Groups 1 and 2 were empty.
 
 Review group 4 reviewed (PM `Ok`, 2026-12-23): the fourteen other choices and their citations confirmed as written, themes T1 to T4. The review of the auto run of V3 is done; the examples marked "assumption" (a role of more than 80 characters, a link with a feedback and another signal) stay the agent's.
+
+### Gap evaluation of V3, 2026-12-23
+
+One fresh subagent read the spec, the three demos and the prototype text, never the conversation: 18 gaps, 3 conflicts, 4 points out of scope. More than the budget of 5, so they are framed in five themes; nothing is written in the spec before the PM's decisions.
+
+| Theme | Gaps | Example |
+|---|---|---|
+| G1 An assumption shown elsewhere than in the box | First-level columns after an assumed role; a column entry that exists only through a marked `connector` or `supplies` line; a level above a block that holds one; the exchanges table for an assumed direction; a column line shared by a sure and an assumed connector | `? role Takes the external 12 V on P102…` under "Entrée 12 V": "What comes in" repeats that role as a fact |
+| G2 A sure line and an assumed line on the same thing | Same direction given by a sure and an assumed `connector`; a rail with a sure and an assumed source; `supplies` written twice, once marked; `feedback` written twice, once marked; two assumed role lines in a row; `? role` with no sentence | `supplies +12V` under "Entrée 12 V" and `? supplies +12V` under "Régulateur 5 V" |
+| G3 Where and how a `feedback` line is written | Its place in the text; two names on one line; upper and lower case; a netlist opened on its own | `feedback S_OUT+` before the first `block` line, or under `block "ampli_ht_vertical"` |
+| G4 Which signal a feedback can name | One of the other names of a net; a signal the author did not name | `pic_programmer`: the link shows `VPP-MCLR`, she writes `feedback VPP/MCLR`, the name on the root labels |
+| G5 A feedback the link does not show | A feedback beyond the first three names of a link | A link of four signals shows three names and "+1", the feedback being the fourth (assumption) |
+
+Conflicts, for the facilitator: [REQ-VUE-tk8p] (a link of feedbacks only is dashed, kind "signal") against [REQ-VUE-6yzw] and [REQ-VUE-4d8c] (the link of a power entry is of kind "power", thick), on `feedback 12Vext`, the only signal of the outside link of `P102`; [REQ-VUE-qtn4] (the name links show) against [REQ-VUE-kg1c] (every net that carries the name), on a net with two names; [REQ-VUE-8658] (a `?` mark ignored on other lines) found debatable for `purpose`, `category` and `outside`, which can be guesses too.
+
+Out of scope: who checked an assumption and when; adding a mark by clicking in the view (left out by the MVP intent); the marks in an exported report (projection); the marks after a netlist is re-read (left out by the MVP intent).
 
 ## Chained slices (sdd-build)
 
