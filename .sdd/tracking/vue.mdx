@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: review — target V3, every slice reviewed, closing of the plan shown to the PM
+Phase: closed — target V3, plan closed on 2026-12-23
 Current slice: none
 
-PM's move (V3), closing of the plan: `ok`, or the exceptions by line.
+PM's move (V3): the plan of V3 is closed; what can still be asked: play a candidate case left for later, answer the open question of `specs/vue.md` (outside V3), a small addition, or open the next target.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2712,6 +2712,14 @@ MVP pass of V3 done (PM `Ok`, 2026-12-23): the proposal accepted as a whole and 
 
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+
+Plan closed: 2026-12-23 (PM `Ok`): `sdd check plan`, `sdd check contract --plan docs/plan-v3.md` exit 0, 498 tests pass, `tsc --noEmit` 0, no M, S or C rule of V3 outside the plan (26 of 26 delivered), every slice reviewed; the open question of the spec is outside V3. Left for later, as candidate cases for the next exploration:
+1. the legend of a level shows "? assumption" when the only mark is in the details of a box (inner signals), not in the drawing;
+2. the mark of `? category` sits on its own line under the pictogram, against the name of the block;
+3. `? purpose` alone puts "? assumption" in every legend and "? assumption inside" on every box that opens a level;
+4. `? power` on a net the schematic already makes a supply marks its rail; the outside link and the first-level sentences of that net carry no mark;
+5. a sure line wins over a marked line on the same signal or net, with no warning;
+6. the legend wraps to two rows on the blocks level and covers link labels.
 
 - T1 · An assumption on a role — Demo reviewed: 2026-12-23, ok; "To re-read" with the mark and the `?` removed were not seen in the browser, tests only
 - T2 · A feedback given by its name — Demo reviewed: 2026-12-23, ok; `pic_programmer` and the exchanges row were not seen by the main session, tests only
