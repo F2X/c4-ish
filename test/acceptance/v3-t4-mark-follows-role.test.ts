@@ -19,10 +19,12 @@ const OTHER_ASSUMED = 'It draws only a few milliamps from VCC';
 const sure = (sentence: string) => `  role ${sentence}`;
 const assumed = (sentence: string) => `  ? role ${sentence}`;
 
-async function openedPage(roleLines: readonly string[]): Promise<ShownNode> {
+const openedPage = (roleLines: readonly string[]) => openedWith(PROTOTYPE_TEXT.replace(PROTOTYPE_ROLE, `${roleLines.join('\n')}\n`));
+
+async function openedWith(blocksText: string): Promise<ShownNode> {
   const folder = await copyFixture('complex_hierarchy');
   await startProject(folder);
-  await writeFile(join(folder, 'complex_hierarchy.blocks'), PROTOTYPE_TEXT.replace(PROTOTYPE_ROLE, `${roleLines.join('\n')}\n`));
+  await writeFile(join(folder, 'complex_hierarchy.blocks'), blocksText);
   const board = await startProject(folder);
   return shownPage(board, [board.root.title]);
 }
@@ -119,5 +121,12 @@ describe('the assumption mark on a role, wherever the role is shown', () => {
     assertCutBeforeMark(page, `${ASSUMED} ${SURE} ${OTHER_SURE}`);
   });
 
-  it.todo('should read "Name: ▲ written · Role: ▲ written · Components: ■ read · Supply: ▲ written · ? assumption" on the origins line of the box of "Entrée haute tension" when "Show origin" is on and the blocks text of complex_hierarchy holds ? supplies HT under it · REQ-VUE-0x36');
+  it('should read "Name: ▲ written · Role: ▲ written · Components: ■ read · Supply: ▲ written · ? assumption" on the origins line of the box of "Entrée haute tension" when "Show origin" is on and the blocks text of complex_hierarchy holds ? supplies HT under it · REQ-VUE-0x36', async () => {
+    const page = await openedWith(PROTOTYPE_TEXT.replace('  supplies HT\n', '  ? supplies HT\n'));
+
+    showOrigin(page);
+    const lines = linesOf(page, 'Entrée haute tension');
+
+    assert.equal(textsOf(lines, 'origin').join(' · '), `Name: ▲ written · Role: ▲ written · Components: ■ read · Supply: ▲ written · ${MARK}`);
+  });
 });
