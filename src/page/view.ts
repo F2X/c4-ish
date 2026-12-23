@@ -507,13 +507,22 @@ function blockPopover(): HTMLElement {
   return popover;
 }
 
+function detailItem(line: PlacedBlock['details'][number]): HTMLLIElement {
+  const origin = line.origin === undefined ? '' : ` · ${line.origin}`;
+  const className = DETAIL_CLASSES[line.kind];
+  if (line.segments === undefined) return element('li', `${line.text}${origin}`, className);
+  const item = element('li', undefined, className);
+  item.append(...line.segments.map(({ text, isMark }) => (isMark ? element('span', text, 'assumption-mark') : text)), origin);
+  return item;
+}
+
 function showBlockPopover(anchor: Element, title: string, lines: PlacedBlock['details'], hint: string | undefined): void {
   clearTimeout(hidesPopover);
   const popover = blockPopover();
   const list = element('ul');
   let members: HTMLElement | undefined;
   for (const line of lines) {
-    const item = element('li', line.origin === undefined ? line.text : `${line.text} · ${line.origin}`, DETAIL_CLASSES[line.kind]);
+    const item = detailItem(line);
     if (line.kind === 'power-only-header') {
       members = element('ul');
       item.append(members);

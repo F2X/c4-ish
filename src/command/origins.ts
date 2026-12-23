@@ -6,6 +6,9 @@ export type Origin = 'read' | 'written' | 'drafted';
 const WORDS: Readonly<Record<Origin, string>> = { read: '■ read', written: '▲ written', drafted: '◇ drafted' };
 const SEPARATOR = ' · ';
 const LINE_WIDTH = 36;
+export const ASSUMPTION = '? assumption';
+
+export const holdsAssumption = (block: Block) => block.roleParts?.some((part) => part.isAssumed) === true;
 
 export const originOf = (part: string, origin: Origin) => `${part}: ${WORDS[origin]}`;
 
@@ -18,6 +21,7 @@ export function blockOriginLine(block: Block, level: Level): string {
   return lineOf([
     originOf('Name', name),
     block.role === undefined ? undefined : originOf('Role', 'written'),
+    holdsAssumption(block) ? ASSUMPTION : undefined,
     block.shownCategory === undefined ? undefined : originOf('Category', block.shownCategory.origin),
     block.components.length === 0 ? undefined : originOf('Components', isDrafted ? 'drafted' : 'read'),
     isDeclaredSource ? originOf('Supply', 'written') : block.powerNets.length > 0 ? originOf('Supply', 'read') : undefined,
@@ -33,9 +37,12 @@ export const supplyOrigin = ({ isDeclared, producers = [] }: { readonly isDeclar
   return lineOf([source, originOf('Receivers', 'read')]);
 };
 
+const unbrokenParts = (line: string) =>
+  line.split(SEPARATOR).reduce<string[]>((parts, part) => (part === ASSUMPTION ? [...parts.slice(0, -1), `${parts.at(-1)}${SEPARATOR}${part}`] : [...parts, part]), []);
+
 export function wrappedOrigin(line: string): string[] {
   const lines: string[] = [];
-  for (const part of line.split(SEPARATOR)) {
+  for (const part of unbrokenParts(line)) {
     const last = lines.at(-1);
     if (last === undefined || last.length + SEPARATOR.length + part.length > LINE_WIDTH) lines.push(part);
     else lines[lines.length - 1] = `${last}${SEPARATOR}${part}`;

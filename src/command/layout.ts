@@ -2,7 +2,7 @@ import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, inReferenceOrder, pinGroupOf } from '../language/board.ts';
 import { type RolePart, TO_PLACE } from '../language/blocks-text.ts';
 import { type DetailLine, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
-import { blockOriginLine, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
+import { ASSUMPTION, blockOriginLine, holdsAssumption, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
 export type { DetailLine };
 
@@ -204,7 +204,7 @@ const categoryLines = (block: Block): BlockLine[] => {
 const shapeOf = (block: Block): BlockShape => (block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name]?.shape) ?? PLAIN_SHAPE;
 
 
-const ASSUMPTION = '? assumption';
+const assumptionLine: BlockLine = { text: ASSUMPTION, kind: 'assumption' };
 
 const textRoleLines = (text: string): BlockLine[] => wrapped(text).map((line) => ({ text: line, kind: 'role' }));
 
@@ -214,7 +214,7 @@ function markedRoleLines(parts: readonly RolePart[]): BlockLine[] {
   for (const { text, isAssumed } of parts) {
     pending.push(text);
     if (!isAssumed) continue;
-    lines.push(...textRoleLines(pending.join(' ')), { text: ASSUMPTION, kind: 'assumption' });
+    lines.push(...textRoleLines(pending.join(' ')), assumptionLine);
     pending = [];
   }
   return pending.length === 0 ? lines : [...lines, ...textRoleLines(pending.join(' '))];
@@ -222,9 +222,10 @@ function markedRoleLines(parts: readonly RolePart[]): BlockLine[] {
 
 function roleLines(block: Block): BlockLine[] {
   if (block.role === undefined) return block.name === TO_PLACE ? [] : [{ text: 'ℹ️ Role not written', kind: 'status' }];
-  const role = block.role.length > ROLE_IN_BOX ? `${block.role.slice(0, ROLE_IN_BOX).trimEnd()}…` : block.role;
+  const isCut = block.role.length > ROLE_IN_BOX;
+  const cutLines = () => [...textRoleLines(`${block.role!.slice(0, ROLE_IN_BOX).trimEnd()}…`), ...(holdsAssumption(block) ? [assumptionLine] : [])];
   return [
-    ...(role === block.role ? markedRoleLines(block.roleParts ?? []) : textRoleLines(role)),
+    ...(isCut ? cutLines() : markedRoleLines(block.roleParts ?? [])),
     ...(block.isRoleToReread ? [{ text: '🔁 To re-read', kind: 'status' } as const] : []),
   ];
 }
