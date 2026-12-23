@@ -3280,7 +3280,7 @@ diagram and in its row of the exchanges table. The link from outside reads "PIEZ
 | REQ-VUE-3x8d When the box cuts a role that holds an assumed part, the mark "? assumption" is still shown after the "…". | |
 | REQ-VUE-bd72 In the details of a block, a role shown whole carries the mark "? assumption" after each of its assumed parts. | |
 | REQ-VUE-kbk7 A rail whose source comes from a `supplies` line marked as an assumption carries "? assumption" at the end of its label, on the diagram and in its row of the exchanges table. | |
-| REQ-VUE-7ckd A direction that comes from a `connector` line marked as an assumption is followed by "? assumption" on the link that shows it. | |
+| REQ-VUE-7ckd A direction is followed by "? assumption" on the link that shows it when every `connector` line that gives it is marked as an assumption. | |
 | [REQ-VUE-vfpj] | |
 | [REQ-VUE-ygs9] | |
 | [REQ-VUE-4j1x] | |
@@ -3396,3 +3396,81 @@ table, the row of the link reads "S_OUT+ ↩ feedback" under "Exchanged" and "si
 | [REQ-VUE-x6z3] | |
 | [REQ-VUE-ya6h] | |
 | [REQ-VUE-gxx9] | |
+
+## Case: an assumption on the first level, in the three columns
+
+An electronics engineer has written the blocks of `complex_hierarchy`. Under "Entrée 12 V", the block of the
+connector `P102`, she marks the role: `? role Takes the external 12 V on P102, D101 guards against reversed polarity`.
+Under "Entrée haute tension", she marks `? supplies HT`; under `ampli_ht_vertical`, `? connector P202 out`. A colleague
+opens the folder on the first level. Under "What comes in", the sentence of `P102` repeats that role, followed by
+"? assumption", and the line of the supply `HT` ends with "? assumption". Under "What goes out", the line of `P202`
+ends with "? assumption": it is there only because she supposed `P202` is an output.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-bmrh A sentence of the first-level columns that repeats a role carries "? assumption" after each assumed part of that role, as the box does. | |
+| REQ-VUE-r8xk A line of the first-level columns that is there through a `connector` or a `supplies` line marked as an assumption ends with "? assumption". | |
+| [REQ-VUE-8txh] | |
+| [REQ-VUE-mcgv] | |
+| [REQ-VUE-3z5m] | |
+| [REQ-VUE-0kwf] | |
+
+## Case: an assumption deeper than the level shown
+
+An electronics engineer splits the amplifier sheet of `complex_hierarchy` into two blocks, and marks the role of one
+of them, "Amplification réglable" (block name is an example): `? role Sets the gain with RV201`. The split applies to
+both amplifiers. On the blocks level, the boxes of `ampli_ht_vertical` and `ampli_ht_horizontal` each carry the
+information "? assumption inside"; on the first level, the box of the board carries it too. A colleague who never
+opens an amplifier still sees that something below was not checked. The box of "Régulateur 5 V", which holds no
+assumption, carries nothing.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-f9wx A box carries the information "? assumption inside" when a level it opens onto, at any depth, shows an assumption. | |
+| [REQ-VUE-a2t8] | |
+| [REQ-VUE-0kwf] | |
+
+## Case: a direction given by an assumed line, or by two lines
+
+An electronics engineer writes `? connector P201 in` under `ampli_ht_vertical` of `complex_hierarchy`. On the first
+level, the row of the outside box of `P201` in the exchanges table reads "in · ? assumption" under its direction,
+as its link does. On another board, two connectors of one link give the same direction, one by a line she is sure
+of and one by a marked line (assumption: no link of the test set has two connectors): the direction is known from
+the sure line, and the link carries no mark.
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-yqwt In the exchanges table of the first level, a direction that its link shows with "? assumption" is followed by "? assumption". | |
+| [REQ-VUE-7ckd] | |
+| [REQ-VUE-nr5f] | |
+| [REQ-VUE-egqs] | |
+
+## Case: an assumption on a name, a purpose, a category, a supply or a column text
+
+An electronics engineer is unsure of five things she writes in the blocks text of `complex_hierarchy`, and marks
+each line:
+
+```text
+? purpose Amplifies two commands to high voltage to drive two piezo actuators.
+? outside P101 "Source haute tension"
+? category power
+? power HT
+? explain out "Two high-voltage outputs, one per piezo actuator"
+```
+
+The purpose under the title of the page ends with "? assumption", at every level. The outside box of `P101` reads
+"Source haute tension ? assumption". The box of "Régulateur 5 V", under which `? category power` stands, shows
+"? assumption" next to its category pictogram. The rail of `HT`, a net she marked as a supply herself, reads
+"HT · power · ? assumption". The column "What goes out" shows her text, followed by "? assumption".
+
+| Rule | Priority |
+|---|---|
+| REQ-VUE-xpvq A purpose that comes from a `purpose` line marked as an assumption ends with "? assumption" wherever the page shows it. | |
+| REQ-VUE-q7jq The name of an outside box that comes from an `outside` line marked as an assumption is followed by "? assumption". | |
+| REQ-VUE-83ff The category pictogram of a block whose `category` line is marked as an assumption is followed by "? assumption" in the box. | |
+| REQ-VUE-rmxn The rail of a net that a `power` line marked as an assumption marks as a power net carries "? assumption" at the end of its label. | |
+| REQ-VUE-0n81 A column text that comes from an `explain` line marked as an assumption is followed by "? assumption". | |
+| [REQ-VUE-3ajt] | |
+| [REQ-VUE-b8ch] | |
+| [REQ-VUE-az4c] | |
+| [REQ-VUE-gxa0] | |

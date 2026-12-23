@@ -38,9 +38,9 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: exploration — target V3, the three conflicts decided; candidate cases 11 to 16 not played
+Phase: exploration — target V3, second auto run stopped, cases 11 to 16 played, final review with the PM
 
-PM's move (V3): an auto run on candidate cases 11 to 16 (`jouer`), the six gaps not shown (`suite`) or the MVP priorities (`mvp`).
+PM's move (V3), review of the second run, high-impact choices: `ok`, or the corrections only (`H1 non · H2 ?`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2675,6 +2675,29 @@ Conflict 3 decided (PM `A`, 2026-12-23), the lines an assumption mark is accepte
 16. She writes `? outside P101 "Source haute tension"`, then marks a `purpose`, a `category`, a `power` and an `explain` line: where does each show "? assumption"?
 
 The three conflicts of the gap evaluation are decided.
+
+### Second auto run of V3, 2026-12-23 (candidate cases 11 to 16)
+
+No foundations entry added or changed, so no gate. No fact to investigate: the rules the cases meet were read in the spec ([REQ-VUE-8txh], [REQ-VUE-mcgv], [REQ-VUE-3z5m], [REQ-VUE-nr5f], [REQ-VUE-egqs], [REQ-VUE-b8ch], [REQ-VUE-az4c], [REQ-VUE-gxa0]), and the code holds nothing on assumptions (checked for F15). Iteration 1 wrote 9 rules and reworded one; iteration 2 added nothing. Cases 14 and 15 are written as one case in the spec.
+
+Counts after the run (`sdd count`, target V3): 456 rules, none prioritised for V3, 1 open question, 0 facts to verify.
+
+### Auto-accepted, not reviewed (V3, second run)
+
+Themes: T5 an assumption on the first level · T6 an assumption seen from above · T7 an assumed direction · T8 the other lines that take a mark.
+
+| Case | Decision | Choice | Reason | Situation | Result | Depends on | Next option |
+|---|---|---|---|---|---|---|---|
+| 11 Columns, role | [REQ-VUE-bmrh] · T5 | ok | The first screen is what a newcomer reads; it repeats the role, so it repeats the mark | `? role Takes the external 12 V on P102…` under "Entrée 12 V", the block of the connector `P102`; a colleague opens the first level | Under "What comes in", the sentence of `P102` repeats the role, followed by "? assumption" | [REQ-VUE-0kwf], [REQ-VUE-8txh] | One mark at the head of the column |
+| 12 Columns, entry | [REQ-VUE-r8xk] · T5 | ok | The line would not be there without the supposition | `? connector P202 out` under `ampli_ht_vertical` (`P202`, a connector of that amplifier); `? supplies HT` under "Entrée haute tension" | The line of `P202` under "What goes out" and the line of `HT` under "What comes in" each end with "? assumption" | [REQ-VUE-3ajt], [REQ-VUE-mcgv], [REQ-VUE-3z5m] | none |
+| 13 Seen from above | [REQ-VUE-f9wx] · T6 · **high impact** (a new information on every box above an assumption, the board box included) | ok | The case of the first mark says a colleague sees it "at once"; without it the first screen hides it | The amplifier sheet split in two blocks, `? role Sets the gain with RV201` under one of them (block name is an example) | The boxes of `ampli_ht_vertical` and `ampli_ht_horizontal` carry "? assumption inside", and so does the box of the board on the first level | [REQ-VUE-0kwf], [REQ-VUE-a2t8] | Nothing above: the mark shows only on its own level |
+| 14 Table, direction | [REQ-VUE-yqwt] · T7 | ok | The table says what the link says; it rests on [REQ-VUE-nr5f], the first-level table, which no target has built yet | `? connector P201 in` under `ampli_ht_vertical`, `P201` being the connector of the command `PIEZO_IN` | First level, exchanges table: the row of the outside box of `P201` reads "in · ? assumption" | [REQ-VUE-7ckd], [REQ-VUE-nr5f] | none |
+| 15 Sure and assumed | [REQ-VUE-7ckd] reworded · T7 · **high impact** (changes a rule the PM confirmed on 2026-12-23) | reworded | One sure line is enough to know the direction; was: "A direction that comes from a `connector` line marked as an assumption is followed by "? assumption" on the link that shows it" | Two connectors of one link give the same direction, one line sure and one marked (assumption, no such link in the set) | The link carries no mark; with every line marked, it carries "? assumption" | [REQ-VUE-3ajt], [REQ-VUE-egqs] | Marked as soon as one line is assumed |
+| 16 Purpose | [REQ-VUE-xpvq] · T8 | ok | The purpose is shown at every level; the mark follows it | `? purpose Amplifies two commands to high voltage to drive two piezo actuators.` | The purpose under the title ends with "? assumption", at every level | [REQ-VUE-3ajt], [REQ-VUE-b8ch] | none |
+| 16 Outside name | [REQ-VUE-q7jq] · T8 | ok | It is the example that opened conflict 3 | `? outside P101 "Source haute tension"`, `P101` being the connector of the high voltage | The outside box reads "Source haute tension ? assumption" | [REQ-VUE-3ajt] | none |
+| 16 Category | [REQ-VUE-83ff] · T8 | ok | The category shows as a shape and a pictogram on the box; the mark sits next to it, switch on or off | `? category power` under "Régulateur 5 V", the block of `U101` | The box shows "? assumption" next to its category pictogram | [REQ-VUE-3ajt] | Only on the origin line, with "Show origin" on |
+| 16 Power net | [REQ-VUE-rmxn] · T8 | ok | Same place as an assumed source ([REQ-VUE-kbk7]) | `? power HT`: she supposes that `HT` is a supply | The rail reads "HT · power · ? assumption" | [REQ-VUE-3ajt], [REQ-VUE-gxa0] | none |
+| 16 Column text | [REQ-VUE-0n81] · T8 | ok | Her text replaces the assembled sentences; the mark covers it whole | `? explain out "Two high-voltage outputs, one per piezo actuator"` | "What goes out" shows her text, followed by "? assumption" | [REQ-VUE-3ajt], [REQ-VUE-az4c] | none |
 
 ## Chained slices (sdd-build)
 
