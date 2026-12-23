@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T6 handed to a subagent
+Phase: review — target V3, demo of T6 shown to the PM
 Current slice: T6 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T6 is being coded; its demo review comes next.
+PM's move (V3), demo review of T6: `ok`, or what surprises them.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2776,6 +2776,14 @@ On `complex_hierarchy` with the prototype text, where the `purpose` line and `ou
 | should read "Source haute tension ? assumption" on the outside box of P101 of the first level when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
 | should read "Source haute tension ? assumption" on the outside box of P101 of the blocks level when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
 | should read "Alimentation 12 V", with no mark, on the outside box of P102 whose outside line is not marked when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
+
+T6 of V3 coded by a subagent and merged on 2026-12-23 (`cf2fe32` red, `66aac86` green): 464 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T6` 0, run after the merge. One test was green before the code and is kept: the outside box of `P102`, whose line is not marked, without a mark.
+
+Demo of T6 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, `? purpose …` and `? outside P101 "Source haute tension"`: on the first level and on the blocks level the purpose under the title ends with a framed "? assumption" (dashed border); the outside box of `P101` reads "Source haute tension", then "? assumption" framed on a line of its own, then "On connector P101"; the box of `P102` carries no mark; with "Show origin" on, the box of `P101` reads "Name: ▲ written · ? assumption" then "Connector: ■ read". Not seen by the main session: the purpose inside `ampli_ht_vertical` (its test and the subagent's screenshot only).
+
+Places that still show the assumed outside name without the mark, unchanged by T6: the sentence of "What comes in" on the first level ("Power comes from "Source haute tension", on connector P101."), the accessible name of its link ("Link Source haute tension – …") and the heading of the side panel after selecting that link.
+
+Choices made in the PM's place, from the subagent's report: the mark is framed next to the purpose and under the outside name, as on a role, and plain text on the origins line; on the outside box the mark takes a line of its own between the name and "On connector P101", so the box grows by one line, where the case of the spec writes "Source haute tension ? assumption" in one run; with two `purpose` lines or two `outside` lines for one connector, the first one wins, its mark included (not tested).
 
 ## Chained slices (sdd-build)
 
