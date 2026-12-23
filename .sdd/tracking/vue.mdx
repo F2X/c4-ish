@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: review — target V3, demo of T10 shown to the PM
-Current slice: T10 (plan of V3, `docs/plan-v3.md`)
+Phase: tests — target V3, T10 reviewed, T11 not listed yet
+Current slice: T11 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3), demo review of T10: `ok`, or what surprises them.
+PM's move (V3): none; on 2026-12-23 the PM asked the main session to go on without a confirmation at each step: T11 and T12 are listed, coded and merged in a row, the PM's proposals and questions taking the main session's recommendation, and one demo review covers both.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2722,7 +2722,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T7 · Assumptions on the first level — Demo reviewed: 2026-12-23, ok; the pair `P201`/`P301` with one marked connector, a "What it makes" line from an assumed supply, the light theme and the static page were not seen by the main session; candidate cases: a mark after a full stop can wrap to the start of the next line and read as part of the next sentence; `? supplies +12V` does not mark "Power comes from …" on `P102`; `? supplies HT` shows no mark in any column
 - T8 · An assumption seen from above — Demo reviewed: 2026-12-23, ok; the inside of `ampli_ht_vertical`, "Show origin" on and the light theme were not seen by the main session; candidate cases: `? purpose` alone makes every box that opens a level read "? assumption inside"; "? assumption inside" is a plain line with no frame and no pictogram; a level counts as showing an assumption from the text it draws, not from the declarations
 - T9 · Lines that cannot apply — Demo reviewed: 2026-12-23, ok; "Not in the netlist: S_OUT" on `ecc83-pp.net` and the inside of an amplifier were not seen by the main session; candidate cases: until T12, `? category`, `? explain` and `? power` show "Assumption mark ignored"; the order of the warnings in "Checks"; a feedback name is matched with its case
-- T10 · The legend
+- T10 · The legend — Demo reviewed: 2026-12-23, ok; the light theme and a `? purpose` alone were not seen by the main session; candidate cases: on the blocks level the legend wraps to two rows and covers link labels; the dotted line of unnamed shared signals has no legend entry; `? purpose` alone puts "? assumption" in the legend of every level
 - T11 · Rare feedback lines
 - T12 · The mark on a category, a declared supply and a column text
 
@@ -2789,19 +2789,6 @@ T9 of V3 coded by a subagent and merged on 2026-12-23 (`2c99f2e` red, `b1621e9` 
 Demo of T9 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, line 12 `? block "Alimentation négative"`, line 13 `? U102 C105 C103` and a last line `feedback S_OUT`. "Checks", read in the page on the first level and on the blocks level (its list, not a screenshot of the open panel): "3 checks found nothing: Unconnected, Unconnected pin, No power", "Revision not set in KiCad", "Different title block: …", "Not in the schematic: S_OUT", "Assumption mark ignored on line 12", "Assumption mark ignored on line 13". The box of "Alimentation négative" reads "Power supply", its name, "Makes -VAA from VCC with a charge pump", "U102 · ICL7660", with no mark. Not seen by the main session: "Not in the netlist: S_OUT" on `ecc83-pp.net`, the inside of an amplifier.
 
 Choices made in the PM's place, from the subagent's report: the lines that take the mark are listed once in the parser (role, supplies, purpose, connector, outside, feedback), so until T12 `? category power`, `? explain …` and `? power HT` apply and show "Assumption mark ignored on line N", which the rule states only for block lines and lines of references; "Not in the schematic" for a feedback comes above the mark warnings, which follow line order; `feedback S_OUT` written twice gives one warning; a feedback line under a block is read; the name is matched with its case (`feedback s_out+` warns); `feedback VCC` gives no warning yet (T11); a marked line that is unreadable shows only "Unreadable line"; a marked line that is read but faulty shows both warnings. The boards `pic_programmer` and `ecc83-pp`, whose older tests write `feedback S_OUT+` with no such signal, now show the new warning; those tests do not read it.
-
-### T10 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t10-legend.test.ts`
-
-On `complex_hierarchy` with the prototype text; the split of the amplifier sheet is the one of the tests of T3 and T8. Two examples are proposals the PM accepted: "? assumption inside" alone does not make the legend of a level show the mark, and the legend of the first level shows it too.
-
-| Test | State | Observed on |
-|---|---|---|
-| should show no "? assumption" in the legend of the blocks level, where both amplifiers read only "? assumption inside", when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
-| should show "? assumption" with the words "not checked" in the legend of the first level when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
-| should show a dashed stroke with the word "feedback" in the legend inside ampli_ht_vertical when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT+ ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
-| should show the dashed frame "? assumption" with the words "not checked" in the legend of the blocks level when a role line of "Alimentation négative" is marked as an assumption in complex_hierarchy ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
-| should show neither "feedback" nor "? assumption" in the legend of the blocks level when the blocks text of complex_hierarchy is the prototype text as it is ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
-| should show "feedback" without "? assumption" in the legend inside ampli_ht_vertical, and no "feedback" in the legend of the blocks level, when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT+ and no marked line ([REQ-VUE-8aw1]) | pending | user: the displayed page, the legend |
 
 T10 of V3 coded by a subagent and merged on 2026-12-23 (`e861e43` red, `3b76b5b` green): 489 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T10` 0, run after the merge. Two tests were green before the code and are kept: no mark in the legend when the boxes read only "? assumption inside", and neither entry with the prototype text as it is. The test helper `test/support/shown-page.ts` now builds the legend from the template of `src/page/index.html` instead of an empty one; no older test changed.
 
