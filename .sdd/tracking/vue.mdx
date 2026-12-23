@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T4 reviewed, T5 not listed yet
+Phase: tests — target V3, T5 listed, its code not started
 Current slice: T5 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T5, an assumed supply and direction (`tests`).
+PM's move (V3): the code of T5, an assumed supply and direction (`code T5`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2751,6 +2751,19 @@ T4 of V3 coded by a subagent and merged on 2026-12-23 (`04c645e` red, `a9d9af0` 
 Demo of T4 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text and a role of four lines for "Alimentation négative", the second and the fourth marked: the box cuts the role at "only the nega…" and shows "? assumption" once in its dashed frame; with "Show origin" on, the box reads "Name: ▲ written", "Role: ▲ written · ? assumption", "Category: ■ read", "Components: ■ read · Supply: ■ read" on four lines, and "Régulateur 5 V" has no mark; the details read the role whole with "? assumption" in a dashed border after each of the two assumed sentences. Not seen by the main session: the short role of the first case with "Show origin" (reported seen by the subagent), the dark theme.
 
 Choices made in the PM's place, from the subagent's report: a cut box shows one mark after the "…", however many assumed parts the role has; the details show a role only when it is longer than 80 characters (older behaviour), so a short assumed role has its mark in the box only; on the origins line the mark has no frame; the long role texts are examples. Reported and not investigated: after the blocks text is rewritten under a running server, the first read of the page sometimes still shows the previous text.
+
+### T5 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t5-assumed-supply-direction.test.ts`
+
+On `complex_hierarchy` with the prototype text, where `supplies HT` and `connector P201 in` get the mark; the two-connector test builds a small board of its own, since no link of the test set has two connectors: its references are examples, not checked against the fixtures. Two examples are proposals the PM accepted: the order "Declared · ? assumption" with "Show origin" on, and the rail `+12V` left without a mark. `sdd check contract --listed --plan docs/plan-v3.md --slice T5`: exit 0.
+
+| Test | State | Observed on |
+|---|---|---|
+| should read "HT · power · Declared · ? assumption" on the rail HT, the mark staying at the end of the label, when "Show origin" is on and the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" ([REQ-VUE-kbk7]) | pending | user: the displayed page |
+| should carry no "? assumption" on a link whose two connectors give the same direction when one connector line is not marked and the other is marked as an assumption ([REQ-VUE-7ckd]) | pending | user: the displayed page |
+| should read "HT · power · ? assumption" on the rail HT of the diagram when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" ([REQ-VUE-kbk7]) | pending | user: the displayed page |
+| should end the row of HT in the exchanges table with "? assumption" when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" ([REQ-VUE-kbk7]) | pending | user: the displayed page, exchanges table |
+| should read "PIEZO_IN · signal · in · ? assumption" on the link from outside of ampli_ht_vertical when the blocks text of complex_hierarchy holds ? connector P201 in ([REQ-VUE-7ckd]) | pending | user: the displayed page |
+| should read "+12V · power", with no mark, on the rail +12V whose supplies line is not marked when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" ([REQ-VUE-kbk7]) | pending | user: the displayed page |
 
 ## Chained slices (sdd-build)
 
