@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: plan — target V3, plan written, no slice started
+Phase: tests — target V3, T1 listed, its code not started
 Current slice: T1 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T1, an assumption on a role (`tests`), or a slice to move.
+PM's move (V3): the code of T1, an assumption on a role (`code T1`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2727,6 +2727,19 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T12 · The mark on a category, a declared supply and a column text
 
 `sdd check plan docs/plan-v3.md specs/vue.md`: exit 0. No decision outside the spec cites one of the seven M rules. Suspicion, not checked in the code: [REQ-VUE-478w] needs no code of its own and comes with T1. The demo of T3 adds a split of the amplifier sheet, which the prototype text does not hold.
+
+### T1 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t1-assumed-role.test.ts`
+
+Two examples are proposals the PM accepted: no mark on "Régulateur 5 V", and the line left as written in the file. The new value of `C105`, 22uF, is made up for the test (10uF in the fixture). No older test writes a line that starts with `?`: nothing to rewrite. `sdd check contract --listed --plan docs/plan-v3.md --slice T1`: exit 0.
+
+| Test | State | Observed on |
+|---|---|---|
+| should show "? assumption" in a dashed frame after "-VAA is about -5 V" and nothing after the first sentence, with "Show origin" off, when the role of "Alimentation négative" holds the line ? role -VAA is about -5 V ([REQ-VUE-0kwf]) | pending | user: the displayed page |
+| should mark the role of "Alimentation négative" "To re-read" and still show "? assumption" after its second sentence when C105 went from 10uF to 22uF since the user last saved the text ([REQ-VUE-478w]) | pending | user: the displayed page |
+| should show the role "Makes -VAA from VCC with a charge pump -VAA is about -5 V" in the box of "Alimentation négative" when its second role line is ? role -VAA is about -5 V ([REQ-VUE-3ajt]) | pending | user: the displayed page |
+| should keep the sentence "-VAA is about -5 V" without "? assumption" when the user removes the ? from its line and reopens complex_hierarchy ([REQ-VUE-478w]) | pending | user: the displayed page |
+| should show no "? assumption" in the box of "Régulateur 5 V" when only "Alimentation négative" holds a marked line ([REQ-VUE-0kwf]) | pending | user: the displayed page |
+| should leave the line ? role -VAA is about -5 V as written in complex_hierarchy.blocks when the folder is opened twice with no change ([REQ-VUE-478w]) | pending | user: the file `complex_hierarchy.blocks` |
 
 ## Chained slices (sdd-build)
 
