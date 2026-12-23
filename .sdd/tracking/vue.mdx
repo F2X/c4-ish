@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T2 handed to a subagent
+Phase: review — target V3, demo of T2 shown to the PM
 Current slice: T2 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T2 is being coded; its demo review comes next.
+PM's move (V3), demo review of T2: `ok`, or what surprises them, in their own words.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2748,6 +2748,12 @@ Two examples are proposals the PM accepted: the selected link of `VPP-MCLR` and 
 | should follow no name with "↩ feedback" when the blocks text of ecc83-pp holds feedback S_OUT+ ([REQ-VUE-kg1c]) | pending | user: the displayed page |
 | should read "VPP-MCLR ↩ feedback" in the selected link when the blocks text of pic_programmer holds feedback VPP/MCLR and its link is selected ([REQ-VUE-cte4]) | pending | user: the displayed page, selected link |
 | should read "12Vext ↩ feedback" in the row of 12Vext of the exchanges table when the blocks text of complex_hierarchy holds feedback 12Vext ([REQ-VUE-cte4]) | pending | user: the displayed page, exchanges table |
+
+T2 of V3 coded by a subagent and merged on 2026-12-23 (`ac41ac8` red, `c838c18` green): 441 tests pass, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T2` 0, run after the merge. Two tests were green before the code and are kept: no name follows with the word on `pic_programmer` and on `ecc83-pp`.
+
+Demo of T2 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, `feedback S_OUT+` and `feedback 12Vext`: the details of `ampli_ht_vertical` and of `ampli_ht_horizontal` each read "Inner signals: PIEZO_IN, PIEZO_OUT, S_OUT+ ↩ feedback, Vpil_0_3,3V"; the link from outside reads "12Vext ↩ feedback · power · in", on the first level and on the blocks level. Not seen by the main session: `pic_programmer` (link and selected link, reported seen by the subagent) and the exchanges row.
+
+Choices made in the PM's place, from the subagent's report: with the prototype text the exchanges table has no row for `12Vext` (it lists links between blocks and rails, never a link from outside), so the test of that row moves `D101` into a block of its own, its title unchanged; `feedback` matches like `power` and also applies to a netlist; in the selected link the word follows the shown name, before "= other name"; `feedback VCC` and `feedback S_OUT` do nothing and warn nothing until T9 and T11; `feedback` alone or with two names gives "Unreadable line"; untested: two nets showing the same name on one link, only the second flagged through another name, show the name without the word; a new test helper `test/support/shown-page.ts` runs the page script on a minimal fake page.
 
 ## Chained slices (sdd-build)
 
