@@ -3245,7 +3245,7 @@ once which part nobody checked.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-3ajt In the blocks text, a `role`, `supplies`, `connector` or `feedback` line that starts with `?` followed by a space is marked as an assumption; it applies as the same line without the mark. | |
+| REQ-VUE-3ajt In the blocks text, a line that starts with `?` followed by a space is marked as an assumption, unless it is a block line or a line of references; it applies as the same line without the mark. | |
 | REQ-VUE-0kwf The part of a role that comes from a `role` line marked as an assumption is followed, in the box, by the mark "? assumption" in a dashed frame, whether "Show origin" is on or off. | |
 | [REQ-VUE-mqna] | |
 | [REQ-VUE-hh13] | |
@@ -3296,7 +3296,7 @@ warning "Source already in the schematic", and nothing is marked.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-8658 A `?` mark on any other line of the blocks text (a block line, a line of references, `purpose`, `category`, `power`, `explain`, `outside`) is ignored, with the warning "Assumption mark ignored" and its line number; the line applies without the mark. | |
+| REQ-VUE-8658 A `?` mark on a block line or on a line of references is ignored, with the warning "Assumption mark ignored" and its line number; the line applies without the mark. | |
 | [REQ-VUE-cjbn] | |
 | [REQ-VUE-6c0s] | |
 | [REQ-VUE-y6tz] | |
