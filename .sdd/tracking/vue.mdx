@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T5 reviewed, T6 not listed yet
+Phase: tests — target V3, T6 listed, its code not started
 Current slice: T6 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T6, an assumed purpose and an assumed outside name (`tests de T6`).
+PM's move (V3): the code of T6, an assumed purpose and outside name (`code T6`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2763,6 +2763,19 @@ Choices made in the PM's place, from the subagent's report, none tested: a link 
 Fix of T5 coded by a subagent and merged on 2026-12-23 (`7f2f9e7` red, `9f3d695` green): 458 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md` 0 for `--slice T4` and `--slice T5`, run after the merge. Demo played again by the main session on the same scratch copy, "Show origin" on: the box of "Entrée haute tension" ends with "Supply: ▲ written · ? assumption", the box of "Entrée 12 V" with "Supply: ▲ written" and no mark, the rail still reads "HT · power · Declared · ? assumption".
 
 Choices made in the PM's place by the fix, none tested: only the box whose `supplies` line is marked gets the mark, not another box declaring the same rail unmarked; a box with several declared supplies shows one mark on its "Supply" part when at least one of its lines is marked; a box with a marked role and a marked supply shows the mark twice, once after each part.
+
+### T6 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t6-assumed-purpose-outside.test.ts`
+
+On `complex_hierarchy` with the prototype text, where the `purpose` line and `outside P101 "Source haute tension"` get the mark. Three examples are proposals the PM accepted: the origins line of the outside box, which extends [REQ-VUE-0x36] to that box, the outside box on the blocks level, and the unmarked box of `P102`. Question put to the PM with the list and not answered, kept as a candidate case: whether the outside name repeated in a sentence of "What comes in" ("Power comes from "Source haute tension", on connector P101.") carries the mark; recommended: not in T6, the first-level columns belong to T7.
+
+| Test | State | Observed on |
+|---|---|---|
+| should read "Source haute tension ? assumption" and the origins line "Name: ▲ written · ? assumption · Connector: ■ read" on the outside box of P101 of the blocks level when "Show origin" is on and the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
+| should end the purpose under the title of ampli_ht_vertical with "piezo actuators. ? assumption" when the blocks text of complex_hierarchy holds ? purpose Amplifies two commands to high voltage to drive two piezo actuators. ([REQ-VUE-xpvq]) | pending | user: the displayed page |
+| should end the purpose under the title of the first level with "piezo actuators. ? assumption" when the blocks text of complex_hierarchy holds ? purpose Amplifies two commands to high voltage to drive two piezo actuators. ([REQ-VUE-xpvq]) | pending | user: the displayed page |
+| should read "Source haute tension ? assumption" on the outside box of P101 of the first level when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
+| should read "Source haute tension ? assumption" on the outside box of P101 of the blocks level when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
+| should read "Alimentation 12 V", with no mark, on the outside box of P102 whose outside line is not marked when the blocks text of complex_hierarchy holds ? outside P101 "Source haute tension" ([REQ-VUE-q7jq]) | pending | user: the displayed page |
 
 ## Chained slices (sdd-build)
 
