@@ -143,7 +143,10 @@ const legendOf = (blocks: readonly PlacedBlock[], outside: readonly unknown[], l
   ...(blocks.some((block) => block.lines.some((line) => line.kind === 'port')) ? ['port'] : []),
   ...(outside.length > 0 ? ['outside'] : []),
   ...new Set([...links.map((link) => link.kind), ...(supplies.length > 0 ? ['power'] : [])].map((kind) => `stroke-${kind}`)),
+  ...(links.some((link) => link.isDashed) ? ['feedback'] : []),
 ];
+
+const withAssumptionEntry = (level: PlacedLevel): PlacedLevel => (showsAssumption(level) ? { ...level, legend: [...level.legend, 'assumption'] } : level);
 
 export interface Exchange {
   readonly between: string;
@@ -947,7 +950,7 @@ export async function placeLevels(board: Board): Promise<PlacedLevel[]> {
   const purpose = purposeOf(board);
   const variant = (showsOrigin: boolean) => {
     const levels = placeWithBelow(graphviz, board.root, purpose, board, showsOrigin);
-    return [placeBoard(graphviz, board, purpose, showsOrigin, levels.some(showsAssumption)), ...levels];
+    return [placeBoard(graphviz, board, purpose, showsOrigin, levels.some(showsAssumption)), ...levels].map(withAssumptionEntry);
   };
   const withOrigin = variant(true);
   return variant(false).map((level, position) => ({ ...level, withOrigin: withOrigin[position]! }));
