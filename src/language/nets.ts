@@ -13,7 +13,7 @@ export interface NetName {
 export interface Net {
   readonly pins: readonly string[];
   readonly names: readonly NetName[];
-  readonly isFeedback?: boolean;
+  readonly feedback?: { readonly isAssumed: boolean };
 }
 
 export interface PinState {
@@ -164,10 +164,15 @@ function namesOfNoNet(circuit: Circuit, netNames: ReadonlySet<string>): string[]
   return [...netNames].filter((name) => !named.has(name));
 }
 
-export function markFeedback(circuit: Circuit, netNames: readonly string[]): { readonly circuit: Circuit; readonly missing: readonly string[] } {
-  const marked = new Set(netNames);
-  const nets = circuit.nets.map((net) => (net.names.some(({ name }) => marked.has(name)) ? { ...net, isFeedback: true } : net));
-  return { circuit: { ...circuit, nets }, missing: namesOfNoNet(circuit, marked) };
+export function markFeedback(circuit: Circuit, declared: readonly { readonly net: string; readonly isAssumed: boolean }[], isSupply: (net: Net) => boolean): { readonly circuit: Circuit; readonly missing: readonly string[]; readonly notSignals: readonly string[] } {
+  const marked = new Set(declared.map(({ net }) => net));
+  const supplies = new Set(circuit.nets.filter(isSupply).flatMap((net) => net.names.map(({ name }) => name)));
+  const nets = circuit.nets.map((net) => {
+    const names = new Set(net.names.map(({ name }) => name).filter((name) => !supplies.has(name)));
+    const lines = declared.filter((line) => names.has(line.net));
+    return lines.length === 0 ? net : { ...net, feedback: { isAssumed: lines.every((line) => line.isAssumed) } };
+  });
+  return { circuit: { ...circuit, nets }, missing: namesOfNoNet(circuit, marked), notSignals: [...marked].filter((name) => supplies.has(name)) };
 }
 
 export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {

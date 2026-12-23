@@ -43,6 +43,11 @@ export interface PowerLine {
   readonly line: number;
 }
 
+export interface FeedbackLine {
+  readonly net: string;
+  readonly isAssumed: boolean;
+}
+
 export interface Purpose {
   readonly sentence: string;
   readonly isAssumed: boolean;
@@ -50,7 +55,7 @@ export interface Purpose {
 
 export interface BlocksText {
   readonly powerLines: readonly PowerLine[];
-  readonly feedbackNames: readonly string[];
+  readonly feedbackLines: readonly FeedbackLine[];
   readonly purpose?: Purpose;
   readonly explanations?: Explanations;
   readonly blocks: readonly TextBlock[];
@@ -58,6 +63,7 @@ export interface BlocksText {
 }
 
 export const TO_PLACE = 'To place';
+export const ASSUMPTION = '? assumption';
 const FORMER_NAMES: Readonly<Record<string, string>> = { Ungrouped: TO_PLACE };
 
 const BLOCK_LINE = /^block\s+"([^"]+)"\s*(.*)$/;
@@ -83,7 +89,7 @@ export function readBlocksText(text: string): BlocksText {
   const blocks: { name: string; isProposed: boolean; references: string[]; supplies: SupplyLine[]; roleParts?: RolePart[]; category?: string; connectors: Connector[]; outsides: OutsideName[] }[] = [];
   const warnings: string[] = [];
   const powerLines: PowerLine[] = [];
-  const feedbackNames: string[] = [];
+  const feedbackLines: FeedbackLine[] = [];
   let current: (typeof blocks)[number] | undefined;
   let purpose: Purpose | undefined;
   const explanations: Partial<Record<ExplainedColumn, string>> = {};
@@ -114,7 +120,7 @@ export function readBlocksText(text: string): BlocksText {
     else if (explain && explanations[explain[1] as ExplainedColumn] !== undefined) warnings.push(`Second explain ${explain[1]} on line ${index + 1}, ignored`);
     else if (explain) explanations[explain[1] as ExplainedColumn] = explain[2]!.trim();
     else if (powered !== undefined) powerLines.push({ net: powered, line: index + 1 });
-    else if (feedback !== undefined) feedbackNames.push(feedback);
+    else if (feedback !== undefined) feedbackLines.push({ net: feedback, isAssumed });
     else if (match) {
       const mark = match[2]!;
       const isProposed = mark.toLowerCase() === 'proposed';
@@ -145,7 +151,7 @@ export function readBlocksText(text: string): BlocksText {
     }
     if (isAssumed && !LINES_TAKING_THE_MARK.some((pattern) => pattern.test(line))) warnings.push(`Assumption mark ignored on line ${index + 1}`);
   });
-  return { blocks, warnings, powerLines, feedbackNames, ...(purpose === undefined ? {} : { purpose }), ...(Object.keys(explanations).length === 0 ? {} : { explanations }) };
+  return { blocks, warnings, powerLines, feedbackLines, ...(purpose === undefined ? {} : { purpose }), ...(Object.keys(explanations).length === 0 ? {} : { explanations }) };
 }
 
 export function draftBlocksText(board: Board): string {

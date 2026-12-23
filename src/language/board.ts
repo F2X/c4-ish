@@ -1,4 +1,4 @@
-import { type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, TO_PLACE } from './blocks-text.ts';
+import { type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, ASSUMPTION, TO_PLACE } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -228,6 +228,8 @@ function componentFlags(symbol: SymbolState | undefined): Flag[] {
 
 const isGround = (netName: string) => /^(GND|Earth)/.test(netName);
 
+const isSupplyNet = (net: Net) => powerName(net) !== undefined || net.names.some(({ name }) => isGround(name));
+
 const hasOnlyNoConnectPins = (symbol: SymbolState | undefined) => (symbol?.pins ?? []).every((pin) => pin.isNoConnect);
 
 const referenceOfPin = (pin: string) => pin.slice(0, pin.lastIndexOf('.'));
@@ -255,7 +257,7 @@ function signalOf(net: Net): Signal {
   const names = net.names.filter((name) => name.kind === 'label' || name.kind === 'sheet-pin');
   const shown = (names.find((name) => name.kind === 'sheet-pin') ?? names[0])?.name;
   if (shown === undefined) return { otherNames: [], pins: net.pins };
-  return { name: shown, ...(net.isFeedback ? { feedbackName: `${shown} ↩ feedback` } : {}), otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
+  return { name: shown, ...(net.feedback ? { feedbackName: `${shown} ↩ feedback${net.feedback.isAssumed ? ` · ${ASSUMPTION}` : ''}` } : {}), otherNames: [...new Set(names.map((name) => name.name))].filter((name) => name !== shown), pins: net.pins };
 }
 
 const pinNumberOf = (pin: string) => pin.slice(pin.lastIndexOf('.') + 1);
@@ -893,13 +895,13 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const powerLines = read?.powerLines ?? [];
   const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies.map((line) => line.net))]);
-  const feedback = markFeedback(marked?.circuit ?? design.circuit, read?.feedbackNames ?? []);
+  const feedback = markFeedback(marked?.circuit ?? design.circuit, read?.feedbackLines ?? [], isSupplyNet);
   const reader = new SheetReader(design.schematic, feedback.circuit, name, rootFileName, design.source, design.marksFormerValues ?? false);
   for (const { net, line } of powerLines) {
     if (!marked) reader.textWarnings.push(`Unreadable line ${line}: power ${net}, ignored`);
     else if (marked.missing.includes(net)) reader.textWarnings.push(`${reader.notFound}: ${net}`);
   }
-  reader.textWarnings.push(...feedback.missing.map((net) => `${reader.notFound}: ${net}`));
+  reader.textWarnings.push(...feedback.missing.map((net) => `${reader.notFound}: ${net}`), ...feedback.notSignals.map((net) => `Not a signal: ${net}`));
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);

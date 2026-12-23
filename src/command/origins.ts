@@ -1,4 +1,4 @@
-import { TO_PLACE } from '../language/blocks-text.ts';
+import { ASSUMPTION, TO_PLACE } from '../language/blocks-text.ts';
 import { type Block, type Level, type OutsideBox } from '../language/board.ts';
 
 export type Origin = 'read' | 'written' | 'drafted';
@@ -6,11 +6,12 @@ export type Origin = 'read' | 'written' | 'drafted';
 const WORDS: Readonly<Record<Origin, string>> = { read: '■ read', written: '▲ written', drafted: '◇ drafted' };
 const SEPARATOR = ' · ';
 const LINE_WIDTH = 36;
-export const ASSUMPTION = '? assumption';
+const PARTS_OF_SHOWN_TEXT = / · |, /;
+export { ASSUMPTION };
 
 export const showsAssumption = (shown: unknown): boolean =>
   typeof shown === 'string'
-    ? shown.split(SEPARATOR).includes(ASSUMPTION)
+    ? shown.split(PARTS_OF_SHOWN_TEXT).includes(ASSUMPTION)
     : typeof shown === 'object' && shown !== null && Object.entries(shown).some(([field, value]) => field !== 'originLine' && showsAssumption(value));
 
 export const holdsAssumption = (block: Block) => block.roleParts?.some((part) => part.isAssumed) === true;
