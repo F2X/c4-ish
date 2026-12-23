@@ -3401,10 +3401,11 @@ table, the row of the link reads "S_OUT+ ↩ feedback" under "Exchanged" and "si
 
 An electronics engineer has written the blocks of `complex_hierarchy`. Under "Entrée 12 V", the block of the
 connector `P102`, she marks the role: `? role Takes the external 12 V on P102, D101 guards against reversed polarity`.
-Under "Entrée haute tension", she marks `? supplies HT`; under `ampli_ht_vertical`, `? connector P202 out`. A colleague
+Under the same block, she marks `? supplies +12V`; under `ampli_ht_vertical`, `? connector P202 out`. A colleague
 opens the folder on the first level. Under "What comes in", the sentence of `P102` repeats that role, followed by
-"? assumption", and the line of the supply `HT` ends with "? assumption". Under "What goes out", the line of `P202`
-ends with "? assumption": it is there only because she supposed `P202` is an output.
+"? assumption", and the line of the supply `+12V` ends with "? assumption". Under "What goes out", the line of `P202`
+ends with "? assumption": it is there only because she supposed `P202` is an output. `P202` and `P302`, which share
+one sentence when both lines are sure, each get a sentence of their own, and the one of `P302` carries no mark.
 
 | Rule | Priority |
 |---|---|

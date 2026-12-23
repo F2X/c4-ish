@@ -44,7 +44,7 @@ Delivers: [REQ-VUE-xpvq], [REQ-VUE-q7jq]
 
 ## T7 · Assumptions on the first level
 
-Demo: In the columns of the first level, the sentence of `P102` and the lines of `HT` and `P202` each end with "? assumption".
+Demo: In the columns of the first level, the sentence of `P102` and the lines of `+12V` and `P202` each end with "? assumption".
 Depends on: T5
 Delivers: [REQ-VUE-bmrh], [REQ-VUE-r8xk]
 
