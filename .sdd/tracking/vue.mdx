@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T11 and T12 handed to one subagent
+Phase: review — target V3, demos of T11 and T12 shown to the PM in one review
 Current slice: T11 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none; on 2026-12-23 the PM asked the main session to go on without a confirmation at each step: T11 and T12 are listed, coded and merged in a row, the PM's proposals and questions taking the main session's recommendation, and one demo review covers both.
+PM's move (V3), one demo review for T11 and T12: `ok`, or what surprises them; the test lists of both were not reviewed either.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2818,6 +2818,14 @@ On `complex_hierarchy` with the prototype text. Not reviewed by the PM: the firs
 | should show "? assumption" next to the category pictogram in the box of "Régulateur 5 V" when its category line in complex_hierarchy is ? category power ([REQ-VUE-83ff]) | pending | user: the displayed page, blocks level |
 | should read "HT · power · ? assumption" on the rail of HT when the blocks text of complex_hierarchy holds ? power HT ([REQ-VUE-rmxn]) | pending | user: the displayed page, blocks level |
 | should show "Two high-voltage outputs, one per piezo actuator" followed by "? assumption" under "What goes out" when the blocks text of complex_hierarchy holds ? explain out "Two high-voltage outputs, one per piezo actuator" ([REQ-VUE-0n81]) | pending | user: the displayed page, first level |
+
+T11 and T12 of V3 coded by one subagent and merged on 2026-12-23 (T11: `9b00743` red, `5756257` green; T12: `dde00bf` red, `5f3f09f` green): 498 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md` 0 for `--slice T11` and `--slice T12`, run after the merge. Green before the code and kept: the link carrying a feedback and another signal keeps the plain stroke ([REQ-VUE-grrx]); its test uses another split than T3's, "Étage de sortie" `R209 R208 R207 P202` and "Amplification réglable" `R210 RV201 R206`, whose link reads "S_OUT+ ↩ feedback, PIEZO_OUT · signal".
+
+Demo of T11 played by the main session (prototype text, split of T3, `feedback VCC`, `? feedback S_OUT+`, dark theme, 1211 px wide). "Checks" on the blocks level ends with "Not a signal: VCC", after the two "No power" lines of the split blocks, "2 checks found nothing", "Revision not set in KiCad" and "Different title block". Inside `ampli_ht_vertical` the link between "Étage de sortie" and "Amplification réglable" reads "S_OUT+ ↩ feedback · ? assumption" over "signal", plain text, stroke dashed; the row of "Exchanged" reads the same; the legend is "signal", "feedback", "? assumption" "not checked". On the blocks level both amplifier boxes read "? assumption inside" and the legend shows "? assumption" "not checked", although no mark is drawn on that level: it sits in the inner signals of the amplifier boxes' details. Not seen by the main session: `feedback GND`, the link with two signals (tests only).
+
+Demo of T12 played by the main session (prototype text, `? category power` under "Régulateur 5 V", `? power HT`, `? explain out "Two high-voltage outputs, one per piezo actuator"`). First level: "What goes out" shows the text followed by the framed "? assumption"; the board box reads "? assumption inside"; the outside link "HT · power · in" has no mark. Blocks level: the box of "Régulateur 5 V" shows the framed "? assumption" on a line of its own under "POWER SUPPLY" and right above the name, not beside the pictogram; the rail reads "HT · power · ? assumption", plain; "Checks" holds no "Assumption mark ignored". Not seen by the main session: "Show origin" on.
+
+Choices made in the PM's place for T11 and T12, not reviewed. In the test lists: `feedback GND` gives "Not a signal: GND"; the exchanges table shows the mark of `? feedback`; the three lines of T12 leave "Assumption mark ignored". In the code, from the subagent's report: a supply is any net with a power name or a ground name; a sure `feedback` or `power` line on the same net wins over a marked one; "Not a signal" comes after the "Not in the schematic" warnings; `showsAssumption` now also reads a mark followed by another name ("… ? assumption, PIEZO_OUT"), a change no listed test covers; `? power HT` marks the rail of `HT` although a schematic symbol already makes it a power net, where [REQ-VUE-rmxn] says "a net that the line marks as a power net"; only the rail and its row of exchanges take that mark; the category mark is on its own line; with "Show origin" on it follows "Category: ▲ written".
 
 ## Chained slices (sdd-build)
 
