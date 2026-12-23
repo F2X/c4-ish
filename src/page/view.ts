@@ -407,12 +407,18 @@ function emptyNotice(notice: string): HTMLElement {
   return paragraph;
 }
 
+function columnProse(segments: PlacedLevel['columns'][number]['segments']): HTMLParagraphElement {
+  const paragraph = element('p', undefined, 'prose');
+  paragraph.append(...segmentNodes(segments));
+  return paragraph;
+}
+
 function columnsSection(placed: PlacedLevel): HTMLElement {
   const section = element('section', undefined, 'columns');
   for (const column of placed.columns) {
     const panel = element('div', undefined, 'panel');
     panel.append(element('h2', column.title));
-    panel.append(column.sentences.length === 0 ? emptyNotice(column.emptyNotice) : element('p', column.sentences.join(' '), 'prose'));
+    panel.append(column.sentences.length === 0 ? emptyNotice(column.emptyNotice) : columnProse(column.segments));
     section.append(panel);
   }
   return section;

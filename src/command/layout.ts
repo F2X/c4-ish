@@ -110,6 +110,7 @@ export interface PlacedFrame {
 export interface PlacedColumn {
   readonly title: string;
   readonly sentences: readonly string[];
+  readonly segments: readonly DetailSegment[];
   readonly emptyNotice: string;
 }
 
@@ -782,11 +783,36 @@ const OUTSIDE_TAG = '┄ Outside the board';
 const outsideName = ({ name, reference, value }: OutsideBox) => name ?? (value === '' ? reference : `${reference} · ${value}`);
 const outsideLines = (box: OutsideBox, showsOrigin: boolean): BlockLine[] => [{ text: OUTSIDE_TAG, kind: 'category' }, ...(box.isNameAssumed ? [assumptionLine] : []), ...(outsideName(box).startsWith(box.reference) ? [] : [{ text: `On connector ${box.reference}`, kind: 'role' } as const]), ...originLines(showsOrigin ? outsideOriginLine(box) : undefined)];
 
+const assumptionMark: DetailSegment = { text: ASSUMPTION, isMark: true };
+
+type Sentence = readonly DetailSegment[];
+
+const textOf = (segments: readonly DetailSegment[]) => segments.map((segment) => segment.text).join('');
+
+const sentenceOf = (text: string, isAssumed: boolean | undefined): Sentence => (isAssumed ? [{ text: `${text} ` }, assumptionMark] : [{ text }]);
+
+function repeatedRole(lead: string, parts: readonly RolePart[], isAssumedLine?: boolean): Sentence {
+  const segments = parts.flatMap(({ text, isAssumed }, index): DetailSegment[] => {
+    const opening = index === 0 ? lead : ' ';
+    const clause = index === 0 ? asLowerStart(text) : text;
+    const repeated = index === parts.length - 1 ? `${clause.replace(/\.$/, '')}.` : clause;
+    return isAssumed ? [{ text: `${opening}${repeated} ` }, assumptionMark] : [{ text: `${opening}${repeated}` }];
+  });
+  return isAssumedLine && segments.at(-1) !== assumptionMark ? [...segments, { text: ' ' }, assumptionMark] : segments;
+}
+
+const columnOf = (title: string, sentences: readonly Sentence[], emptyNotice: string): PlacedColumn => ({
+  title,
+  sentences: sentences.map(textOf),
+  segments: sentences.flatMap((sentence, index) => (index === 0 ? sentence : [{ text: ' ' }, ...sentence])),
+  emptyNotice,
+});
+
 function purposeOf({ purpose, isPurposeAssumed }: Board): PlacedPurpose {
   if (purpose === undefined) return { text: 'ℹ️ Purpose not written: add the line `purpose <sentence>` to the blocks text', kind: 'status' };
   if (!isPurposeAssumed) return { text: purpose, kind: 'role' };
-  const segments: DetailSegment[] = [{ text: `${purpose} ` }, { text: ASSUMPTION, isMark: true }];
-  return { text: segments.map((segment) => segment.text).join(''), kind: 'role', segments };
+  const segments = sentenceOf(purpose, true);
+  return { text: textOf(segments), kind: 'role', segments };
 }
 
 const WRITE_A_CONNECTOR = 'Nothing written yet: add the line `connector <reference> in`, `connector <reference> out` or `connector <reference> both` under the block that holds the connector';
@@ -796,11 +822,12 @@ const signalKey = (signal: Signal) => signal.name ?? `pins ${[...signal.pins].so
 const carriedKey = (box: OutsideBox) => `${box.name ?? ''}\n${box.selection.map(signalKey).sort().join('\n')}`;
 
 const inWords = (references: readonly string[]) => (references.length === 1 ? references[0]! : `${references.slice(0, -1).join(', ')} and ${references.at(-1)!}`);
-const asClause = (text: string) => (/^[A-Z][a-z]/.test(text) ? `${text[0]!.toLowerCase()}${text.slice(1)}` : text).replace(/\.$/, '');
+const asLowerStart = (text: string) => (/^[A-Z][a-z]/.test(text) ? `${text[0]!.toLowerCase()}${text.slice(1)}` : text);
 
 function groupsOf(boxes: readonly OutsideBox[]): OutsideBox[][] {
   const groups = new Map<string, OutsideBox[]>();
-  for (const box of boxes) groups.set(carriedKey(box), [...(groups.get(carriedKey(box)) ?? []), box]);
+  const sharedKey = (box: OutsideBox) => `${box.isDirectionAssumed === true}\n${carriedKey(box)}`;
+  for (const box of boxes) groups.set(sharedKey(box), [...(groups.get(sharedKey(box)) ?? []), box]);
   return [...groups.values()];
 }
 
@@ -825,29 +852,34 @@ function columnsOf(board: Board): PlacedColumn[] {
   const keyOf = (supply: Supply) => board.root.blocks.filter((block) => supply.sources.includes(block.name)).map(blockKey).sort(inNaturalOrder)[0] ?? supply.net;
   const byKey = (first: Supply, second: Supply) => inNaturalOrder(keyOf(first), keyOf(second)) || inNaturalOrder(first.net, second.net);
   const described = new Set<string>();
-  const roleOf = (name: string | undefined) => {
-    const role = board.root.blocks.find((block) => block.name === name)?.role;
-    if (name === undefined || role === undefined || described.has(name)) return undefined;
+  const rolePartsOf = (name: string | undefined) => {
+    const parts = board.root.blocks.find((block) => block.name === name)?.roleParts;
+    if (name === undefined || parts === undefined || described.has(name)) return undefined;
     described.add(name);
-    return asClause(role);
+    return parts;
   };
   const connectorSentences = (boxes: readonly OutsideBox[], column: 'in' | 'out') =>
-    groupsOf(boxes).flatMap((group) => {
-      const role = roleOf(group[0]!.holder);
-      return [connectorSentence(board, group, column), ...(role === undefined ? [] : [`${group[0]!.holder}: ${role}.`])];
+    groupsOf(boxes).flatMap((group): Sentence[] => {
+      const parts = rolePartsOf(group[0]!.holder);
+      const sentence = sentenceOf(connectorSentence(board, group, column), group[0]!.isDirectionAssumed);
+      return [sentence, ...(parts === undefined ? [] : [repeatedRole(`${group[0]!.holder}: `, parts)])];
     });
   const sourceOf = (supply: Supply) => (supply.sources.length > 0 ? supply.sources.join(', ') : supply.from);
-  const comesIn = [...connectorSentences(incoming, 'in'), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map((supply) => `${supply.net} comes in through ${sourceOf(supply)}.`)];
+  const sureEntryHolders = new Set(incoming.filter((box) => !box.isDirectionAssumed).map((box) => box.holder));
+  const entersByAssumption = (supply: Supply) => supply.isAssumed === true || !supply.sources.some((source) => sureEntryHolders.has(source));
+  const comesIn = [...connectorSentences(incoming, 'in'), ...[...entering].filter((supply) => !carriedIn.has(supply.net)).sort(byKey).map((supply) => sentenceOf(`${supply.net} comes in through ${sourceOf(supply)}.`, entersByAssumption(supply)))];
   const makes = [...made].sort(byKey).map((supply) => {
-    const role = supply.sources.length === 1 ? roleOf(supply.sources[0]) : undefined;
-    return `${supply.net} is made by ${sourceOf(supply)}${role === undefined ? '' : `: ${role}`}.`;
+    const parts = supply.sources.length === 1 ? rolePartsOf(supply.sources[0]) : undefined;
+    const lead = `${supply.net} is made by ${sourceOf(supply)}`;
+    return parts === undefined ? sentenceOf(`${lead}.`, supply.isAssumed) : repeatedRole(`${lead}: `, parts, supply.isAssumed);
   });
   const goesOut = connectorSentences(board.outsideBoxes.filter((box) => box.direction === 'out'), 'out');
   const explained = board.explanations ?? {};
+  const written = (text: string | undefined, derived: readonly Sentence[]) => (text === undefined ? derived : [[{ text }]]);
   return [
-    { title: 'What comes in', sentences: explained.in !== undefined ? [explained.in] : comesIn, emptyNotice: WRITE_A_CONNECTOR },
-    { title: 'What it makes', sentences: explained.makes !== undefined ? [explained.makes] : makes, emptyNotice: NO_POWER_OUTPUT },
-    { title: 'What goes out', sentences: explained.out !== undefined ? [explained.out] : goesOut, emptyNotice: WRITE_A_CONNECTOR },
+    columnOf('What comes in', written(explained.in, comesIn), WRITE_A_CONNECTOR),
+    columnOf('What it makes', written(explained.makes, makes), NO_POWER_OUTPUT),
+    columnOf('What goes out', written(explained.out, goesOut), WRITE_A_CONNECTOR),
   ];
 }
 
