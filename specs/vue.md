@@ -3330,15 +3330,20 @@ the split, `S_OUT+` stays inside the block of each amplifier, whose details read
 She also writes `feedback 12Vext`, the signal the connector `P102` brings from outside: its link is the link of a power
 entry, so it stays thick and reads "12Vext ↩ feedback · power · in".
 
+On `pic_programmer`, one signal carries the label `VPP/MCLR` on the root sheet and the name `VPP-MCLR` on the sheet pin
+of `pic_sockets`, which is the name its link shows. She writes `feedback VPP/MCLR`, the name she reads on the root
+sheet: the signal is a feedback, and the link reads "VPP-MCLR ↩ feedback".
+
 | Rule | Priority |
 |---|---|
-| REQ-VUE-qtn4 The line `feedback <signal>` in the blocks text declares a feedback: the signal that links show under that name. | |
+| REQ-VUE-qtn4 The line `feedback <signal>` in the blocks text declares a feedback: the signal that carries that name, whether a link shows that name or another name of the same signal. | |
 | REQ-VUE-kg1c In a KiCad project, a `feedback` line marks every net that carries the name it gives. | |
 | REQ-VUE-tk8p A link of signals that carries only feedback signals is drawn dashed; its kind stays "signal". The link of a power entry keeps its thick stroke and its kind "power", whatever its signals. | |
 | REQ-VUE-cte4 Wherever the view gives a signal by its name (on a link, in the exchanges table, in a selected link, among the inner signals of a block), the name of a feedback signal is followed by "↩ feedback", so a feedback never rests on the stroke alone. | |
 | [REQ-VUE-bf2q] | |
 | [REQ-VUE-6yzw] | |
 | [REQ-VUE-4d8c] | |
+| [REQ-VUE-wtcj] | |
 | [REQ-VUE-hzpz] | |
 
 What [REQ-VUE-kg1c] selects in the test set, for `feedback S_OUT+`:
