@@ -14,10 +14,10 @@
     "c4-ish": "src/command/cli.ts"
   },
   "scripts": {
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node scripts/in-temp-folder.ts --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "demo-page": "node scripts/demo-page.ts",
-    "e2e:update": "UPDATE_E2E=1 node --test test/e2e/*.test.ts"
+    "e2e:update": "UPDATE_E2E=1 node scripts/in-temp-folder.ts --test test/e2e/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "~22.20.8",
