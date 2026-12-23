@@ -31,6 +31,8 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None.
 
+Phase: exploration — target V3, candidate cases proposed, none picked
+
 # c4-ish — functional spec "View": tracking page
 
 Tracking page derived from `specs/vue.md` (the spec remains the source of truth). Updated: 2026-12-15.
@@ -2559,6 +2561,31 @@ Choices made in the PM's place, reviewed by the PM (`ok`, 2026-12-22):
 Current slice: none, every slice of the plan is coded.
 
 PM's move: none on V2; the open points of the closed plan wait for the PM's call.
+
+## Target V3 — what the schematic cannot say
+
+Opened: 2026-12-23 (PM `Ouvre V3`): V1 and V2 stay as written and are merged in `main` (`1244c8c`). Branch `spec/v3-blocks-text`, cut from it.
+
+MVP intent (V3), a draft asked for by the PM (`Propose un brouillon`) and accepted as written (PM `A`, 2026-12-23): "An electronics engineer writes in the blocks text what the schematic cannot say, that a line is an assumption and that a signal is a feedback, and sees it in the view, on the three KiCad demos with the prototype's blocks text for complex_hierarchy. Changes to how a netlist is re-read, correcting blocks with the mouse and everything in the projection are left out."
+
+Said to the PM with the draft: no project of the fixed test set holds a feedback signal, so a feedback case plays on a signal the case names as one (assumption) until the PM adds an example to the set.
+
+Counts (`sdd count`, target V3, 2026-12-23): 429 rules, none prioritised for V3, 3 open questions, 0 facts to verify.
+
+Candidate cases (proposed, not picked yet); the cases the MVP intent needs first, the one it leaves out last:
+
+1. Mark as an assumption the line of the blocks text of `complex_hierarchy` that gives −5 V on `U102 · ICL7660`, as the prototype shows it: what the box of that block shows. From the open question of the case "see where each part of a box comes from".
+2. Turn on "Show origin" on that level: how the assumption reads next to "■ read", "▲ written" and "◇ drafted".
+3. Select that block: what the line marked as an assumption says in its details.
+4. Mark as an assumption a line the tool reads from the schematic, or write the mark where the text does not expect it: which warning.
+5. The schematic changes under a line marked as an assumption: is the engineer told to read it again.
+6. Write `feedback &lt;signal&gt;` for a signal of a link that carries only that signal (assumption: the test set has none): the stroke of the link and the word of its kind. From the open question of the case "tell a rail from a signal by its stroke".
+7. A link that carries a feedback signal and an ordinary signal: which stroke, which words.
+8. `feedback` names a signal the schematic does not have: which warning.
+9. The legend and the exchanges table of a level that holds an assumption or a feedback.
+10. Left out by the MVP intent (V3), kept for a later target: two references of the same value swapped in a netlist converted again (`R1` and `R2`, both 1.5K), from the open question of that case.
+
+PM's move: pick, reorder or add cases.
 
 ## Chained slices (sdd-build)
 
