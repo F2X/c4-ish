@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T1 reviewed, T2 not listed yet
+Phase: tests — target V3, T2 listed, its code not started
 Current slice: T2 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T2, a feedback given by its name (`tests`).
+PM's move (V3): the code of T2, a feedback given by its name (`code T2`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2733,6 +2733,21 @@ T1 of V3 coded by a subagent and merged on 2026-12-23 (`f6680a3` red, `1fb7288` 
 Demo of T1 of V3 played by the main session on 2026-12-23, on a scratch copy of `complex_hierarchy` with the prototype text and the line `? role -VAA is about -5 V`: on the blocks level, the box of "Alimentation négative" reads "Makes -VAA from VCC with a charge pump -VAA is about -5 V", then "? assumption" in a dashed frame on its own line; no other box carries the mark; the line is unchanged in the file after the opening. Not seen in the browser: "To re-read" together with the mark, and the `?` removed (tests only). Seen, older than T1: reloading the page at `#complex_hierarchy` opens the first level; and the first level repeats the assumed role with no mark (T7 of V3).
 
 Candidate case, seen at the demo of T1 of V3 and covered by no rule found: reloading the page at the address of a level (`#complex_hierarchy`) opens the first level instead of that level. Outside the MVP intent (V3).
+
+### T2 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t2-feedback-name.test.ts`
+
+Two examples are proposals the PM accepted: the selected link of `VPP-MCLR` and the exchanges row of `12Vext`. The first test does not fix the list of inner signals: the case writes `S_OUT+` alone, the product lists four without a blocks text. The thick stroke of the `12Vext` link belongs to T3. No older test writes a `feedback` line: nothing to rewrite. `sdd check contract --listed --plan docs/plan-v3.md --slice T2`: exit 0.
+
+| Test | State | Observed on |
+|---|---|---|
+| should read "S_OUT+ ↩ feedback" among the inner signals of ampli_ht_vertical, and no other inner signal with that word, when the blocks text of complex_hierarchy holds feedback S_OUT+ ([REQ-VUE-cte4]) | pending | user: the displayed page, details panel of the block |
+| should read "12Vext ↩ feedback · power · in" on the link that P102 brings from outside when the blocks text of complex_hierarchy holds feedback 12Vext ([REQ-VUE-cte4]) | pending | user: the displayed page |
+| should read "S_OUT+ ↩ feedback" among the inner signals of ampli_ht_horizontal too when the blocks text of complex_hierarchy holds the single line feedback S_OUT+ ([REQ-VUE-kg1c]) | pending | user: the displayed page, details panel of the block |
+| should read "VPP-MCLR ↩ feedback" on the link of pic_sockets when the blocks text of pic_programmer holds feedback VPP/MCLR, the name on the root sheet ([REQ-VUE-qtn4]) | pending | user: the displayed page |
+| should follow no name with "↩ feedback" when the blocks text of pic_programmer holds feedback S_OUT+ ([REQ-VUE-kg1c]) | pending | user: the displayed page |
+| should follow no name with "↩ feedback" when the blocks text of ecc83-pp holds feedback S_OUT+ ([REQ-VUE-kg1c]) | pending | user: the displayed page |
+| should read "VPP-MCLR ↩ feedback" in the selected link when the blocks text of pic_programmer holds feedback VPP/MCLR and its link is selected ([REQ-VUE-cte4]) | pending | user: the displayed page, selected link |
+| should read "12Vext ↩ feedback" in the row of 12Vext of the exchanges table when the blocks text of complex_hierarchy holds feedback 12Vext ([REQ-VUE-cte4]) | pending | user: the displayed page, exchanges table |
 
 ## Chained slices (sdd-build)
 
