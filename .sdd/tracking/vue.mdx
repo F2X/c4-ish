@@ -38,7 +38,7 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T10 reviewed, T11 not listed yet
+Phase: build — target V3, T11 and T12 handed to one subagent
 Current slice: T11 (plan of V3, `docs/plan-v3.md`)
 
 PM's move (V3): none; on 2026-12-23 the PM asked the main session to go on without a confirmation at each step: T11 and T12 are listed, coded and merged in a row, the PM's proposals and questions taking the main session's recommendation, and one demo review covers both.
@@ -2796,11 +2796,34 @@ Demo of T10 played by the main session on a scratch copy of `complex_hierarchy` 
 
 Choices made in the PM's place, from the subagent's report: "feedback" comes after "power" and "signal", "? assumption" last; the assumption entry is the mark, a space and "not checked", with no punctuation; the feedback sample takes the colour and dashes of the link; the mark counts wherever the level shows it, text outside the drawing included (purpose, first-level columns, exchanges table, details), so `? purpose` alone puts "? assumption" in the legend of every level, as the only entry inside an amplifier.
 
+### T11 of V3 acceptance tests (sdd-tests, by slice for this run, listed without a PM reply on the PM's ask of 2026-12-23): `test/acceptance/v3-t11-rare-feedback-lines.test.ts`
+
+On `complex_hierarchy` with the prototype text and the split of the tests of T3. Not reviewed by the PM: the first two examples are proposals of the main session (ground named `GND`, the mark in the exchanges table), and the last one needs a split that puts `S_OUT+` and a second signal on one link, which the case says it did not find.
+
+| Test | State | Observed on |
+|---|---|---|
+| should show "Not a signal: GND" in "Checks" when the blocks text of complex_hierarchy holds feedback GND ([REQ-VUE-dk4a]) | pending | user: the displayed page, "Checks" |
+| should read "S_OUT+ ↩ feedback · ? assumption" in the row of the link under "Exchanged" inside ampli_ht_vertical when the amplifier sheet of complex_hierarchy is split and the blocks text holds ? feedback S_OUT+ ([REQ-VUE-p9dj]) | pending | user: the displayed page, the exchanges table |
+| should show "Not a signal: VCC" in "Checks" and draw no dashed link when the blocks text of complex_hierarchy holds feedback VCC ([REQ-VUE-dk4a]) | pending | user: the displayed page, "Checks" |
+| should read "S_OUT+ ↩ feedback · ? assumption" on the link between "Étage de sortie" and "Amplification réglable" inside ampli_ht_vertical when the amplifier sheet of complex_hierarchy is split and the blocks text holds ? feedback S_OUT+ ([REQ-VUE-p9dj]) | pending | user: the displayed page, inside the amplifier |
+| should keep the thin plain stroke of a link of signals, reading "S_OUT+ ↩ feedback" next to the other name, when a link between two blocks of an amplifier of complex_hierarchy carries S_OUT+ and a second signal that is not a feedback and the blocks text holds feedback S_OUT+ ([REQ-VUE-grrx]) | pending | user: the displayed page, inside the amplifier |
+
+### T12 of V3 acceptance tests (sdd-tests, by slice for this run, listed without a PM reply on the PM's ask of 2026-12-23): `test/acceptance/v3-t12-mark-on-category-power-explain.test.ts`
+
+On `complex_hierarchy` with the prototype text. Not reviewed by the PM: the first example is a proposal of the main session, the three lines stop showing the warning of [REQ-VUE-8658] once they take the mark.
+
+| Test | State | Observed on |
+|---|---|---|
+| should show no "Assumption mark ignored" in "Checks" when the blocks text of complex_hierarchy holds ? category power, ? power HT and ? explain out "Two high-voltage outputs, one per piezo actuator" ([REQ-VUE-8658]) | pending | user: the displayed page, "Checks" |
+| should show "? assumption" next to the category pictogram in the box of "Régulateur 5 V" when its category line in complex_hierarchy is ? category power ([REQ-VUE-83ff]) | pending | user: the displayed page, blocks level |
+| should read "HT · power · ? assumption" on the rail of HT when the blocks text of complex_hierarchy holds ? power HT ([REQ-VUE-rmxn]) | pending | user: the displayed page, blocks level |
+| should show "Two high-voltage outputs, one per piezo actuator" followed by "? assumption" under "What goes out" when the blocks text of complex_hierarchy holds ? explain out "Two high-voltage outputs, one per piezo actuator" ([REQ-VUE-0n81]) | pending | user: the displayed page, first level |
+
 ## Chained slices (sdd-build)
 
 Chain up to T8 of V2, PM `enchaîne jusqu'à T8` on 2026-12-22: the demo review of T8 is skipped by the PM. Chain branch: `spec/v2-netlist`, in the worktree `~/.worktrees/perso/c4-ish/v2-netlist`.
 
-Chain of one, T1 of V3 (`docs/plan-v3.md`), PM `Code T1` on 2026-12-23: its demo review is not skipped. Then a chain of one, T2 of V3, PM `Code T2` on 2026-12-23: its demo review is not skipped. Then a chain of one, T3 of V3, PM `Code T3` on 2026-12-23: its demo review is not skipped. Then a chain of one, T4 of V3, PM `Code T4` on 2026-12-23: its demo review is not skipped. Then a chain of one, T5 of V3, PM `Code T5` on 2026-12-23: its demo review is not skipped. Then a chain of one, T6 of V3, PM `Code T6` on 2026-12-23: its demo review is not skipped. Then a chain of one, T7 of V3, PM `Code T7` on 2026-12-23: its demo review is not skipped. Then a chain of one, T8 of V3, PM `Code T8` on 2026-12-23: its demo review is not skipped. Then a chain of one, T9 of V3, PM `Code T9` on 2026-12-23: its demo review is not skipped. Then a chain of one, T10 of V3, PM `Code T10` on 2026-12-23: its demo review is not skipped. Chain branch: `spec/v3-blocks-text`, in the worktree `~/.worktrees/perso/c4-ish/v2-netlist`.
+Chain of one, T1 of V3 (`docs/plan-v3.md`), PM `Code T1` on 2026-12-23: its demo review is not skipped. Then a chain of one, T2 of V3, PM `Code T2` on 2026-12-23: its demo review is not skipped. Then a chain of one, T3 of V3, PM `Code T3` on 2026-12-23: its demo review is not skipped. Then a chain of one, T4 of V3, PM `Code T4` on 2026-12-23: its demo review is not skipped. Then a chain of one, T5 of V3, PM `Code T5` on 2026-12-23: its demo review is not skipped. Then a chain of one, T6 of V3, PM `Code T6` on 2026-12-23: its demo review is not skipped. Then a chain of one, T7 of V3, PM `Code T7` on 2026-12-23: its demo review is not skipped. Then a chain of one, T8 of V3, PM `Code T8` on 2026-12-23: its demo review is not skipped. Then a chain of one, T9 of V3, PM `Code T9` on 2026-12-23: its demo review is not skipped. Then a chain of one, T10 of V3, PM `Code T10` on 2026-12-23: its demo review is not skipped. Then a chain of two in one group, T11 then T12 of V3 (both change the parser of marked lines), on the PM's ask of 2026-12-23 to go on without a confirmation at each step: one demo review covers both, shown after T12. Chain branch: `spec/v3-blocks-text`, in the worktree `~/.worktrees/perso/c4-ish/v2-netlist`.
 
 ## Slice brief
 
