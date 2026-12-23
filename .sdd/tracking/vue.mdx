@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: review — target V3, demos of T11 and T12 shown to the PM in one review
-Current slice: T11 (plan of V3, `docs/plan-v3.md`)
+Phase: review — target V3, every slice reviewed, closing of the plan shown to the PM
+Current slice: none
 
-PM's move (V3), one demo review for T11 and T12: `ok`, or what surprises them; the test lists of both were not reviewed either.
+PM's move (V3), closing of the plan: `ok`, or the exceptions by line.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2723,8 +2723,8 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T8 · An assumption seen from above — Demo reviewed: 2026-12-23, ok; the inside of `ampli_ht_vertical`, "Show origin" on and the light theme were not seen by the main session; candidate cases: `? purpose` alone makes every box that opens a level read "? assumption inside"; "? assumption inside" is a plain line with no frame and no pictogram; a level counts as showing an assumption from the text it draws, not from the declarations
 - T9 · Lines that cannot apply — Demo reviewed: 2026-12-23, ok; "Not in the netlist: S_OUT" on `ecc83-pp.net` and the inside of an amplifier were not seen by the main session; candidate cases: until T12, `? category`, `? explain` and `? power` show "Assumption mark ignored"; the order of the warnings in "Checks"; a feedback name is matched with its case
 - T10 · The legend — Demo reviewed: 2026-12-23, ok; the light theme and a `? purpose` alone were not seen by the main session; candidate cases: on the blocks level the legend wraps to two rows and covers link labels; the dotted line of unnamed shared signals has no legend entry; `? purpose` alone puts "? assumption" in the legend of every level
-- T11 · Rare feedback lines
-- T12 · The mark on a category, a declared supply and a column text
+- T11 · Rare feedback lines — Demo reviewed: 2026-12-23, ok; `feedback GND` and the link with two signals were seen in tests only; candidate cases: the legend of the blocks level shows "? assumption" when the only mark is in the inner signals of a box's details; a sure line wins over a marked one on the same signal
+- T12 · The mark on a category, a declared supply and a column text — Demo reviewed: 2026-12-23, ok; "Show origin" on was not seen by the main session; candidate cases: the category mark sits on its own line under the pictogram, against the name; `? power` on a net the schematic already makes a supply marks its rail; the outside link and the first-level sentences of that net carry no mark
 
 `sdd check plan docs/plan-v3.md specs/vue.md`: exit 0. No decision outside the spec cites one of the seven M rules. Suspicion, not checked in the code: [REQ-VUE-478w] needs no code of its own and comes with T1. The demo of T3 adds a split of the amplifier sheet, which the prototype text does not hold.
 
@@ -2795,29 +2795,6 @@ T10 of V3 coded by a subagent and merged on 2026-12-23 (`e861e43` red, `3b76b5b`
 Demo of T10 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the role of "Alimentation négative" marked, the amplifier sheet split and `feedback S_OUT+`, dark theme, 1211 px wide. Legend of the first level: "The board", "Outside the board", "power", "signal", then the dashed frame "? assumption" followed by "not checked" (the first level shows the mark in "What it makes"). Legend of the blocks level: "Power supply", "The board", "Connector to the outside", "Outside the board", "power", "signal", "? assumption" "not checked", and no "feedback"; at this width the new entry wraps to a second row and the legend covers the labels of the links under the board frame. Legend inside `ampli_ht_vertical`: "signal", then a dashed stroke "feedback", and no "? assumption". Seen there: the dotted line of the unnamed shared signals is drawn and the legend has no entry for it, as before the slice. Not seen by the main session: the light theme, a `? purpose` alone.
 
 Choices made in the PM's place, from the subagent's report: "feedback" comes after "power" and "signal", "? assumption" last; the assumption entry is the mark, a space and "not checked", with no punctuation; the feedback sample takes the colour and dashes of the link; the mark counts wherever the level shows it, text outside the drawing included (purpose, first-level columns, exchanges table, details), so `? purpose` alone puts "? assumption" in the legend of every level, as the only entry inside an amplifier.
-
-### T11 of V3 acceptance tests (sdd-tests, by slice for this run, listed without a PM reply on the PM's ask of 2026-12-23): `test/acceptance/v3-t11-rare-feedback-lines.test.ts`
-
-On `complex_hierarchy` with the prototype text and the split of the tests of T3. Not reviewed by the PM: the first two examples are proposals of the main session (ground named `GND`, the mark in the exchanges table), and the last one needs a split that puts `S_OUT+` and a second signal on one link, which the case says it did not find.
-
-| Test | State | Observed on |
-|---|---|---|
-| should show "Not a signal: GND" in "Checks" when the blocks text of complex_hierarchy holds feedback GND ([REQ-VUE-dk4a]) | pending | user: the displayed page, "Checks" |
-| should read "S_OUT+ ↩ feedback · ? assumption" in the row of the link under "Exchanged" inside ampli_ht_vertical when the amplifier sheet of complex_hierarchy is split and the blocks text holds ? feedback S_OUT+ ([REQ-VUE-p9dj]) | pending | user: the displayed page, the exchanges table |
-| should show "Not a signal: VCC" in "Checks" and draw no dashed link when the blocks text of complex_hierarchy holds feedback VCC ([REQ-VUE-dk4a]) | pending | user: the displayed page, "Checks" |
-| should read "S_OUT+ ↩ feedback · ? assumption" on the link between "Étage de sortie" and "Amplification réglable" inside ampli_ht_vertical when the amplifier sheet of complex_hierarchy is split and the blocks text holds ? feedback S_OUT+ ([REQ-VUE-p9dj]) | pending | user: the displayed page, inside the amplifier |
-| should keep the thin plain stroke of a link of signals, reading "S_OUT+ ↩ feedback" next to the other name, when a link between two blocks of an amplifier of complex_hierarchy carries S_OUT+ and a second signal that is not a feedback and the blocks text holds feedback S_OUT+ ([REQ-VUE-grrx]) | pending | user: the displayed page, inside the amplifier |
-
-### T12 of V3 acceptance tests (sdd-tests, by slice for this run, listed without a PM reply on the PM's ask of 2026-12-23): `test/acceptance/v3-t12-mark-on-category-power-explain.test.ts`
-
-On `complex_hierarchy` with the prototype text. Not reviewed by the PM: the first example is a proposal of the main session, the three lines stop showing the warning of [REQ-VUE-8658] once they take the mark.
-
-| Test | State | Observed on |
-|---|---|---|
-| should show no "Assumption mark ignored" in "Checks" when the blocks text of complex_hierarchy holds ? category power, ? power HT and ? explain out "Two high-voltage outputs, one per piezo actuator" ([REQ-VUE-8658]) | pending | user: the displayed page, "Checks" |
-| should show "? assumption" next to the category pictogram in the box of "Régulateur 5 V" when its category line in complex_hierarchy is ? category power ([REQ-VUE-83ff]) | pending | user: the displayed page, blocks level |
-| should read "HT · power · ? assumption" on the rail of HT when the blocks text of complex_hierarchy holds ? power HT ([REQ-VUE-rmxn]) | pending | user: the displayed page, blocks level |
-| should show "Two high-voltage outputs, one per piezo actuator" followed by "? assumption" under "What goes out" when the blocks text of complex_hierarchy holds ? explain out "Two high-voltage outputs, one per piezo actuator" ([REQ-VUE-0n81]) | pending | user: the displayed page, first level |
 
 T11 and T12 of V3 coded by one subagent and merged on 2026-12-23 (T11: `9b00743` red, `5756257` green; T12: `dde00bf` red, `5f3f09f` green): 498 tests pass in one command with a private temp folder, 0 pending, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md` 0 for `--slice T11` and `--slice T12`, run after the merge. Green before the code and kept: the link carrying a feedback and another signal keeps the plain stroke ([REQ-VUE-grrx]); its test uses another split than T3's, "Étage de sortie" `R209 R208 R207 P202` and "Amplification réglable" `R210 RV201 R206`, whose link reads "S_OUT+ ↩ feedback, PIEZO_OUT · signal".
 
