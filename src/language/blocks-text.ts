@@ -9,7 +9,7 @@ export interface TextBlock {
   readonly name: string;
   readonly isProposed: boolean;
   readonly references: readonly string[];
-  readonly supplies: readonly string[];
+  readonly supplies: readonly SupplyLine[];
   readonly roleParts?: readonly RolePart[];
   readonly category?: string;
   readonly connectors: readonly Connector[];
@@ -25,6 +25,12 @@ export interface OutsideName {
 export interface Connector {
   readonly reference: string;
   readonly direction: 'in' | 'out' | 'both';
+  readonly isAssumed: boolean;
+}
+
+export interface SupplyLine {
+  readonly net: string;
+  readonly isAssumed: boolean;
 }
 
 export type ExplainedColumn = 'in' | 'makes' | 'out';
@@ -67,7 +73,7 @@ const ASSUMPTION_MARK = /^\?\s+/;
 const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
 
 export function readBlocksText(text: string): BlocksText {
-  const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; roleParts?: RolePart[]; category?: string; connectors: Connector[]; outsides: OutsideName[] }[] = [];
+  const blocks: { name: string; isProposed: boolean; references: string[]; supplies: SupplyLine[]; roleParts?: RolePart[]; category?: string; connectors: Connector[]; outsides: OutsideName[] }[] = [];
   const warnings: string[] = [];
   const powerLines: PowerLine[] = [];
   const feedbackNames: string[] = [];
@@ -114,7 +120,7 @@ export function readBlocksText(text: string): BlocksText {
     else if (current && connector && directed.has(connector[1]!)) warnings.push(`Second connector on line ${index + 1} for ${connector[1]}, ignored`);
     else if (current && connector) {
       directed.add(connector[1]!);
-      current.connectors.push({ reference: connector[1]!, direction: connector[2] as Connector['direction'] });
+      current.connectors.push({ reference: connector[1]!, direction: connector[2] as Connector['direction'], isAssumed });
     }
     else if (current && wrongDirection) warnings.push(`Unknown direction "${wrongDirection[2]}" on line ${index + 1} for ${wrongDirection[1]}, ignored (allowed: ${DIRECTION_WORDS.join(', ')})`);
     else if (current && outside && outside[2] === '') warnings.push(`Empty outside name on line ${index + 1} for ${outside[1]}, ignored`);
@@ -123,7 +129,7 @@ export function readBlocksText(text: string): BlocksText {
       named.add(outside[1]!);
       current.outsides.push({ reference: outside[1]!, name: outside[2]!, line: index + 1 });
     }
-    else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/));
+    else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/).map((net) => ({ net, isAssumed })));
     else if (current && !/^(block|connector|category|outside)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
     else {
       unreadable(`${written}, ignored`);
