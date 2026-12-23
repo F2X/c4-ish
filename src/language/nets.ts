@@ -156,13 +156,18 @@ export function readNets(rootFileName: string, sources: ReadonlyMap<string, stri
 export function markPower(circuit: Circuit, netNames: readonly string[]): { readonly circuit: Circuit; readonly missing: readonly string[] } {
   const marked = new Set(netNames);
   const asPower = (net: Net): Net => (net.names.some(({ name }) => marked.has(name)) ? { ...net, names: net.names.map((name) => ({ ...name, kind: 'power' })) } : net);
-  const named = new Set(circuit.nets.flatMap((net) => net.names.map(({ name }) => name)));
-  return { circuit: { ...circuit, nets: circuit.nets.map(asPower) }, missing: [...marked].filter((name) => !named.has(name)) };
+  return { circuit: { ...circuit, nets: circuit.nets.map(asPower) }, missing: namesOfNoNet(circuit, marked) };
 }
 
-export function markFeedback(circuit: Circuit, netNames: readonly string[]): Circuit {
+function namesOfNoNet(circuit: Circuit, netNames: ReadonlySet<string>): string[] {
+  const named = new Set(circuit.nets.flatMap((net) => net.names.map(({ name }) => name)));
+  return [...netNames].filter((name) => !named.has(name));
+}
+
+export function markFeedback(circuit: Circuit, netNames: readonly string[]): { readonly circuit: Circuit; readonly missing: readonly string[] } {
   const marked = new Set(netNames);
-  return { ...circuit, nets: circuit.nets.map((net) => (net.names.some(({ name }) => marked.has(name)) ? { ...net, isFeedback: true } : net)) };
+  const nets = circuit.nets.map((net) => (net.names.some(({ name }) => marked.has(name)) ? { ...net, isFeedback: true } : net));
+  return { circuit: { ...circuit, nets }, missing: namesOfNoNet(circuit, marked) };
 }
 
 export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, string>): Circuit {

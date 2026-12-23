@@ -75,6 +75,7 @@ const DIRECTION_WORDS = ['in', 'out', 'both'];
 const OUTSIDE_LINE = /^outside\s+(\S+)\s+"([^"]*)"$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
 const ASSUMPTION_MARK = /^\?\s+/;
+const LINES_TAKING_THE_MARK = [ROLE_LINE, SUPPLIES_LINE, PURPOSE_LINE, ANY_CONNECTOR_LINE, OUTSIDE_LINE, FEEDBACK_LINE];
 
 const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
 
@@ -140,7 +141,9 @@ export function readBlocksText(text: string): BlocksText {
     else {
       unreadable(`${written}, ignored`);
       if (looksLikeBlockLine(raw, line)) current = undefined;
+      return;
     }
+    if (isAssumed && !LINES_TAKING_THE_MARK.some((pattern) => pattern.test(line))) warnings.push(`Assumption mark ignored on line ${index + 1}`);
   });
   return { blocks, warnings, powerLines, feedbackNames, ...(purpose === undefined ? {} : { purpose }), ...(Object.keys(explanations).length === 0 ? {} : { explanations }) };
 }

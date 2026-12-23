@@ -893,11 +893,13 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const read = blocksText === undefined ? undefined : readBlocksText(blocksText);
   const powerLines = read?.powerLines ?? [];
   const marked = design.markedPower?.([...powerLines.map(({ net }) => net), ...(read?.blocks ?? []).flatMap((block) => block.supplies.map((line) => line.net))]);
-  const reader = new SheetReader(design.schematic, markFeedback(marked?.circuit ?? design.circuit, read?.feedbackNames ?? []), name, rootFileName, design.source, design.marksFormerValues ?? false);
+  const feedback = markFeedback(marked?.circuit ?? design.circuit, read?.feedbackNames ?? []);
+  const reader = new SheetReader(design.schematic, feedback.circuit, name, rootFileName, design.source, design.marksFormerValues ?? false);
   for (const { net, line } of powerLines) {
     if (!marked) reader.textWarnings.push(`Unreadable line ${line}: power ${net}, ignored`);
     else if (marked.missing.includes(net)) reader.textWarnings.push(`${reader.notFound}: ${net}`);
   }
+  reader.textWarnings.push(...feedback.missing.map((net) => `${reader.notFound}: ${net}`));
   const schematic = reader.schematic(rootFileName);
   const componentCount = reader.allComponents(schematic, `/${schematic.uuid}`).length;
   reader.locateSheets(schematic, `/${schematic.uuid}`);
