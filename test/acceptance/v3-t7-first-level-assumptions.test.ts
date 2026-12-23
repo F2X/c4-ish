@@ -81,6 +81,15 @@ describe('an assumption in the three columns of the first level', () => {
     assert.deepEqual(marksIn(column), [MARK]);
   });
 
+  it('should read "Power comes from "Source haute tension", on connector P101. ? assumption" under "What comes in" when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension", whose supply has no line of its own · REQ-VUE-r8xk', async () => {
+    const page = await openedFirstLevel(marked('supplies HT'));
+
+    const column = columnOf(page, 'What comes in');
+
+    assert.equal(column.text, comesIn({ [P101]: `${P101} ${MARK}` }));
+    assert.deepEqual(marksIn(column), [MARK]);
+  });
+
   it('should read "Power comes from "Alimentation 12 V", on connector P102. ? assumption" under "What comes in" when the blocks text of complex_hierarchy holds ? connector P102 in · REQ-VUE-r8xk', async () => {
     const page = await openedFirstLevel(marked('connector P102 in'));
 
