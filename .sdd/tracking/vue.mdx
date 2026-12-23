@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T3 reviewed, T4 not listed yet
+Phase: tests — target V3, T4 listed, its code not started
 Current slice: T4 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T4, the mark follows the role everywhere (`tests`).
+PM's move (V3): the code of T4, the mark follows the role everywhere (`code T4`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2745,6 +2745,19 @@ T3 of V3 coded by a subagent and merged on 2026-12-23 (`203ba0a` red, `277e10f` 
 Demo of T3 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the split, `feedback S_OUT+` and `feedback 12Vext`: inside `ampli_ht_vertical`, the link between "Étage de sortie" and "Amplification réglable" reads "S_OUT+ ↩ feedback" over "signal" and is dashed (6 px dash, 6 px gap, 1.5 px wide), its two neighbours of unnamed signals stay dotted (1 px, 5 px); on the first level the `12Vext` link stays thick (4 px, no dash), "12Vext ↩ feedback · power · in". Seen: the label covers most of that short link, so about four dashes show on each side of it. Not seen by the main session: `ampli_ht_horizontal`, the selected link and the dark theme (reported seen by the subagent).
 
 Choices made in the PM's place, from the subagent's report: the dash pattern 6 6 at the normal width; "only feedback signals" means at least one signal and all of them feedbacks, so an unnamed signal in the link keeps it plain; the grey lines of a signal shared by several blocks are not dashed, even for a feedback (no kind nor thickness there today, no test, the name already shows the word); the legend has no entry for the dashed stroke until T10.
+
+### T4 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t4-mark-follows-role.test.ts`
+
+All on `complex_hierarchy` with the prototype text. Two examples are proposals the PM accepted: a role with two assumed parts, whose details show the mark twice, and a long role whose first line is the marked one. The spec gives no text for the long role: its text is an example, the tests fix only the cut after 80 characters, the "…" and the mark. Today a cut role loses its mark. `sdd check contract --listed --plan docs/plan-v3.md --slice T4`: exit 0.
+
+| Test | State | Observed on |
+|---|---|---|
+| should show "? assumption" twice in the details of "Alimentation négative", once after each assumed sentence, when its role in complex_hierarchy has three lines, the first and the third marked as assumptions ([REQ-VUE-bd72]) | pending | user: the displayed page, details panel of the block |
+| should still show "? assumption" after the "…" in the box of "Alimentation négative" when its role in complex_hierarchy is longer than 80 characters and its last line is marked as an assumption ([REQ-VUE-3x8d]) | pending | user: the displayed page |
+| should show the role whole in the details of "Alimentation négative", with "? assumption" after the assumed sentence, when its role in complex_hierarchy is longer than 80 characters and its last line is marked as an assumption ([REQ-VUE-bd72]) | pending | user: the displayed page, details panel of the block |
+| should read "Name: ▲ written · Role: ▲ written · ? assumption · Category: ■ read · Components: ■ read · Supply: ■ read" on the last line of the box of "Alimentation négative" when "Show origin" is on and the line role -VAA is about -5 V is marked as an assumption ([REQ-VUE-0x36]) | pending | user: the displayed page |
+| should show "? assumption" nowhere in the box of "Régulateur 5 V", which has no marked line, when "Show origin" is on and a role line of "Alimentation négative" is marked as an assumption ([REQ-VUE-0x36]) | pending | user: the displayed page |
+| should still show "? assumption" after the "…" in the box of "Alimentation négative" when its role in complex_hierarchy is longer than 80 characters, its first line is marked as an assumption and the cut falls in the part that is not ([REQ-VUE-3x8d]) | pending | user: the displayed page |
 
 ## Chained slices (sdd-build)
 
