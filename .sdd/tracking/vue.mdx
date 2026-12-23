@@ -24,14 +24,23 @@ Scope of this run: the view as living documentation, cases C138–C141 and what 
 | F12 | Vocabulary | A category is the kind of function of a block, from a short closed list written by the engineer; not to be confused with the three kinds of blocks of F5 | `category power` on the block of `U101` | PM decision 4, prototype session, 2026-12-18 |
 | F13 | State | A connector's direction is written by the engineer, `in` or `out`; without it, a link has no arrowhead | `connector P102 in` | PM decision 2, prototype session, 2026-12-18 |
 | F14 | Vocabulary | A rail is one line per supply net, from its source to every block that receives it; ground is never drawn | `VCC` from `U101 · 78L05` | PM decision 8, prototype session, 2026-12-18 |
+| F15 | Vocabulary | An assumption is something the engineer wrote without being able to check it in the schematic; only the engineer marks it, the tool never guesses one | "≈ −5 V" in the role of "Alimentation négative" (`U102`), as the prototype draws it | Not in the code: no mark and no origin for it (`blocks-text.ts:45-57`, `origins.ts:4`); the prototype text itself has no −5 V (`test/support/prototype-text.ts:15`), only the drawing `proto-level-2-origin-shown.png` |
+| F16 | State | A marked assumption stays one until the engineer removes the mark; the tool never lifts it | She measures −5 V on the board, then removes the mark | Not in the code; same transition as "Proposed" (F6) |
+| F17 | Vocabulary | The origin of an information is read, written or drafted; whether an assumption is a fourth origin or a mark on a written one is left to the cases | "■ read", "▲ written", "◇ drafted" | `origins.ts:4-6`, `detail-lines.ts:13-15` |
+| F18 | Vocabulary | A feedback is a signal that brings a measure of an output back to an earlier stage; the schematic does not say it, only the engineer declares it | `S_OUT+` inside each amplifier of `complex_hierarchy`, from the output stage back to the adjustable amplification, as the prototype draws it | Not in the code; label `S_OUT+` at `ampli_ht.kicad_sch:2673`; `proto-level-3-inside-amplifier.png` and `proto-legend.png` ("retour (mesure) : tirets") |
+| F19 | Vocabulary | A link is of kind power or signal; dotted means only unnamed signals, and a dashed link is today the selected one | `VCC · power`; `PIEZO_IN · signal · in` | `layout.ts:34-37, 268, 294`; `index.html:118-125` |
+
+Foundations of V3: F15–F19 shown to the PM on 2026-12-23, not validated yet. Found while checking them, against what the spec says: the test set does hold a feedback for the prototype (`S_OUT+`, F18), while the question of the case "tell a rail from a signal by its stroke" says none does; `S_OUT+` stays inside the sheet of each amplifier, which the prototype text does not split into blocks, and F6 says the text does not reach inside a sub-sheet (not checked again): listed under "Pending investigations" for iteration 1.
 
 Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions in the prototype session, 2026-12-18, the PM keeping auto mode (`reste en mode auto, ok pour tout`)
 
 ## Pending investigations
 
-None.
+- V3, cases 6 to 8 (feedback): can the blocks text split the sheet of an amplifier of `complex_hierarchy` into blocks, so that `S_OUT+` becomes a link between two of them? Where to look: `src/language/board.ts` (levels and drafted blocks), `src/language/blocks-text.ts`, and the rules on sheet blocks in `specs/vue.md`.
 
-Phase: exploration — target V3, candidate cases proposed, none picked
+Phase: exploration — target V3, ten candidate cases picked, none played; foundations F15–F19 wait for the PM
+
+PM's move (V3): `ok` for F15 to F19, or the corrections only (`F16 non · F18 : correction`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2568,7 +2577,7 @@ Opened: 2026-12-23 (PM `Ouvre V3`): V1 and V2 stay as written and are merged in 
 
 MVP intent (V3), a draft asked for by the PM (`Propose un brouillon`) and accepted as written (PM `A`, 2026-12-23): "An electronics engineer writes in the blocks text what the schematic cannot say, that a line is an assumption and that a signal is a feedback, and sees it in the view, on the three KiCad demos with the prototype's blocks text for complex_hierarchy. Changes to how a netlist is re-read, correcting blocks with the mouse and everything in the projection are left out."
 
-Said to the PM with the draft: no project of the fixed test set holds a feedback signal, so a feedback case plays on a signal the case names as one (assumption) until the PM adds an example to the set.
+Said to the PM with the draft: no project of the fixed test set holds a feedback signal. Corrected the same day by the check of F18: the prototype draws `S_OUT+` of `complex_hierarchy` as one.
 
 Counts (`sdd count`, target V3, 2026-12-23): 429 rules, none prioritised for V3, 3 open questions, 0 facts to verify.
 
@@ -2585,7 +2594,7 @@ Candidate cases (proposed, not picked yet); the cases the MVP intent needs first
 9. The legend and the exchanges table of a level that holds an assumption or a feedback.
 10. Left out by the MVP intent (V3), kept for a later target: two references of the same value swapped in a netlist converted again (`R1` and `R2`, both 1.5K), from the open question of that case.
 
-PM's move: pick, reorder or add cases.
+Cases picked (PM `Ok pour cet ordre`, 2026-12-23): the ten above, in that order. Auto mode kept from the top of the page: a further run, `Iteration: 0 of 2`; no choice of an earlier run is left under "Auto-accepted, not reviewed".
 
 ## Chained slices (sdd-build)
 
