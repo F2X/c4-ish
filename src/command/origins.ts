@@ -17,7 +17,9 @@ const lineOf = (parts: readonly (string | undefined)[]) => parts.filter((part) =
 export function blockOriginLine(block: Block, level: Level): string {
   const isDrafted = block.isProposed === true || block.name === TO_PLACE;
   const name: Origin = isDrafted ? 'drafted' : block.isProposed === false ? 'written' : 'read';
-  const isDeclaredSource = level.supplies.some((supply) => supply.isDeclared === true && supply.sources.includes(block.name));
+  const declaredSupplies = level.supplies.filter((supply) => supply.isDeclared === true && supply.sources.includes(block.name));
+  const isDeclaredSource = declaredSupplies.length > 0;
+  const isAssumedSource = declaredSupplies.some((supply) => supply.assumedSources?.includes(block.name));
   return lineOf([
     originOf('Name', name),
     block.role === undefined ? undefined : originOf('Role', 'written'),
@@ -25,6 +27,7 @@ export function blockOriginLine(block: Block, level: Level): string {
     block.shownCategory === undefined ? undefined : originOf('Category', block.shownCategory.origin),
     block.components.length === 0 ? undefined : originOf('Components', isDrafted ? 'drafted' : 'read'),
     isDeclaredSource ? originOf('Supply', 'written') : block.powerNets.length > 0 ? originOf('Supply', 'read') : undefined,
+    isAssumedSource ? ASSUMPTION : undefined,
   ]);
 }
 

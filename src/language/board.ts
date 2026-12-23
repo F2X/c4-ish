@@ -81,6 +81,7 @@ export interface Supply {
   readonly receivers: readonly string[];
   readonly isDeclared?: boolean;
   readonly isAssumed?: boolean;
+  readonly assumedSources?: readonly string[];
   readonly producers?: readonly string[];
   readonly from?: string;
 }
@@ -629,7 +630,8 @@ class SheetReader {
       const sources = blocks.filter((block) => block.components.some((component) => declarations.some((declared) => declared.references.has(component.reference))));
       const receivers = receiversOf(net, blocks, sources);
       const isAssumed = declarations.some((declared) => declared.isAssumed);
-      if (receivers.length > 0 || sources.length > 1) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true, ...(isAssumed ? { isAssumed } : {}) });
+      const assumedSources = sources.filter((source) => source.components.some((component) => declarations.some((declared) => declared.isAssumed && declared.references.has(component.reference))));
+      if (receivers.length > 0 || sources.length > 1) supplies.push({ net, sources: sources.map((source) => source.name), receivers, isDeclared: true, ...(isAssumed ? { isAssumed } : {}), ...(assumedSources.length > 0 ? { assumedSources: assumedSources.map((source) => source.name) } : {}) });
     }
     return supplies;
   }
