@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T7 reviewed, T8 not listed yet
+Phase: tests — target V3, T8 listed, its code not started
 Current slice: T8 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T8, an assumption seen from above (`tests de T8`).
+PM's move (V3): the code of T8, an assumption seen from above (`code T8`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2777,6 +2777,19 @@ T7 of V3 coded by a subagent and merged on 2026-12-23 (`7a6390e` red, `3e7bbc0` 
 Demo of T7 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the role of "Entrée 12 V" marked, `? supplies +12V` and `? connector P202 out`. "What comes in" reads: "Power comes from "Source haute tension", on connector P101. Entrée haute tension: takes the high voltage HT on P101 for the output stages. Power comes from "Alimentation 12 V", on connector P102. Entrée 12 V: takes the external 12 V on P102, D101 guards against reversed polarity. ? assumption Connectors P201 and P301 come in. ampli_ht_vertical: high-voltage amplifier, vertical channel. +12V comes in through Entrée 12 V. ? assumption". "What it makes" carries no mark. "What goes out" reads: ""P202 · CONN_2" goes out on connector P202. ? assumption "P302 · CONN_2" goes out on connector P302. ampli_ht_horizontal: high-voltage amplifier, horizontal channel." Each mark is framed with a dashed border, after the full stop. Seen: the sentences of a column run on as one paragraph, so the first mark of "What comes in" wraps to the start of the next line, right before "Connectors P201 and P301 come in.", and can be read as belonging to that sentence. Not seen by the main session: the light theme and the static page.
 
 Choices made in the PM's place, from the subagent's report: splitting a sentence shared by two connectors also gives the second block its role sentence under "What goes out" ("ampli_ht_horizontal: …"), which the shared sentence did not show; `? connector P102 in` also marks "+12V comes in through Entrée 12 V.", there only through that connector; the role sentence after a marked connector sentence carries only the marks of the role; a line that ends with an assumed role part and is there through an assumed supply shows one mark; several blocks supplying one net, one line marked: the line is marked, as the rail is. Open, not built: "Power comes from …" on `P102` is not marked by `? supplies +12V`; `? supplies HT` shows no mark in any column, its line being merged into the sentence of `P101`. Reported by the subagent, not seen by the main session: with only `? connector P201 in`, `P201` and `P301` each get a sentence and a role sentence; a "What it makes" line whose supply is assumed ends with the mark.
+
+### T8 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t8-assumption-inside.test.ts`
+
+On `complex_hierarchy` with the prototype text; the split of the amplifier sheet is the one of the tests of T3, "Étage de sortie" (`R209 R208`) and "Amplification réglable" (`R210 RV201`). Two examples are proposals the PM accepted: an assumption on a rail of the blocks level counts as an assumption shown there, and a box that opens onto no level shows "? assumption" without "inside".
+
+| Test | State | Observed on |
+|---|---|---|
+| should carry "? assumption inside" on the box of the board of the first level when the blocks text of complex_hierarchy holds ? supplies HT under "Entrée haute tension" and no other marked line ([REQ-VUE-f9wx]) | pending | user: the displayed page |
+| should carry "? assumption inside" on the box of the board of the first level, and "? assumption" without "inside" on the box of "Alimentation négative" of the blocks level, when a role line of "Alimentation négative" is marked as an assumption in complex_hierarchy ([REQ-VUE-f9wx]) | pending | user: the displayed page |
+| should carry "? assumption inside" on the box of ampli_ht_vertical of the blocks level when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
+| should carry "? assumption inside" on the box of ampli_ht_horizontal of the blocks level too when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
+| should carry "? assumption inside" on the box of the board of the first level, two levels above the assumption, when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
+| should carry no "? assumption inside" on the box of "Régulateur 5 V", which holds no assumption, when the amplifier sheet of complex_hierarchy is split and the role of "Amplification réglable" is ? role Sets the gain with RV201 ([REQ-VUE-f9wx]) | pending | user: the displayed page |
 
 ## Chained slices (sdd-build)
 
