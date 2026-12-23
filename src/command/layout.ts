@@ -1,6 +1,6 @@
 import { Graphviz } from '@hpcc-js/wasm-graphviz';
 import { type Block, type Board, type Level, type Link, type OutsideBox, type SharedSignal, type Signal, type ShownCategory, type Supply, inReferenceOrder, pinGroupOf } from '../language/board.ts';
-import { TO_PLACE } from '../language/blocks-text.ts';
+import { type RolePart, TO_PLACE } from '../language/blocks-text.ts';
 import { type DetailLine, detailLinesOf, ROLE_IN_BOX } from './detail-lines.ts';
 import { blockOriginLine, outsideOriginLine, signalsOrigin, supplyOrigin, wrappedOrigin } from './origins.ts';
 
@@ -8,7 +8,7 @@ export type { DetailLine };
 
 export interface BlockLine {
   readonly text: string;
-  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'port' | 'origin';
+  readonly kind: 'category' | 'role' | 'status' | 'note' | 'small' | 'technology' | 'port' | 'origin' | 'assumption';
   readonly pictogram?: string;
 }
 
@@ -203,11 +203,27 @@ const categoryLines = (block: Block): BlockLine[] => {
 const shapeOf = (block: Block): BlockShape => (block.shownCategory === undefined ? undefined : CATEGORIES[block.shownCategory.name]?.shape) ?? PLAIN_SHAPE;
 
 
+const ASSUMPTION = '? assumption';
+
+const textRoleLines = (text: string): BlockLine[] => wrapped(text).map((line) => ({ text: line, kind: 'role' }));
+
+function markedRoleLines(parts: readonly RolePart[]): BlockLine[] {
+  const lines: BlockLine[] = [];
+  let pending: string[] = [];
+  for (const { text, isAssumed } of parts) {
+    pending.push(text);
+    if (!isAssumed) continue;
+    lines.push(...textRoleLines(pending.join(' ')), { text: ASSUMPTION, kind: 'assumption' });
+    pending = [];
+  }
+  return pending.length === 0 ? lines : [...lines, ...textRoleLines(pending.join(' '))];
+}
+
 function roleLines(block: Block): BlockLine[] {
   if (block.role === undefined) return block.name === TO_PLACE ? [] : [{ text: 'ℹ️ Role not written', kind: 'status' }];
   const role = block.role.length > ROLE_IN_BOX ? `${block.role.slice(0, ROLE_IN_BOX).trimEnd()}…` : block.role;
   return [
-    ...wrapped(role).map((text): BlockLine => ({ text, kind: 'role' })),
+    ...(role === block.role ? markedRoleLines(block.roleParts ?? []) : textRoleLines(role)),
     ...(block.isRoleToReread ? [{ text: '🔁 To re-read', kind: 'status' } as const] : []),
   ];
 }

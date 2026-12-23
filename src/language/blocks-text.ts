@@ -1,11 +1,16 @@
 import type { Board } from './board.ts';
 
+export interface RolePart {
+  readonly text: string;
+  readonly isAssumed: boolean;
+}
+
 export interface TextBlock {
   readonly name: string;
   readonly isProposed: boolean;
   readonly references: readonly string[];
   readonly supplies: readonly string[];
-  readonly role?: string;
+  readonly roleParts?: readonly RolePart[];
   readonly category?: string;
   readonly connectors: readonly Connector[];
   readonly outsides: readonly OutsideName[];
@@ -55,11 +60,12 @@ const ANY_CONNECTOR_LINE = /^connector\s+(\S+)\s+(\S+)$/;
 const DIRECTION_WORDS = ['in', 'out', 'both'];
 const OUTSIDE_LINE = /^outside\s+(\S+)\s+"([^"]*)"$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
+const ASSUMPTION_MARK = /^\?\s+/;
 
 const looksLikeBlockLine = (raw: string, line: string) => /^block\b/i.test(line) || line.includes('"') || !/^\s/.test(raw);
 
 export function readBlocksText(text: string): BlocksText {
-  const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; role?: string; category?: string; connectors: Connector[]; outsides: OutsideName[] }[] = [];
+  const blocks: { name: string; isProposed: boolean; references: string[]; supplies: string[]; roleParts?: RolePart[]; category?: string; connectors: Connector[]; outsides: OutsideName[] }[] = [];
   const warnings: string[] = [];
   const powerLines: PowerLine[] = [];
   let current: (typeof blocks)[number] | undefined;
@@ -68,7 +74,9 @@ export function readBlocksText(text: string): BlocksText {
   const directed = new Set<string>();
   const named = new Set<string>();
   text.split('\n').forEach((raw, index) => {
-    const line = raw.trim();
+    const written = raw.trim();
+    const isAssumed = ASSUMPTION_MARK.test(written);
+    const line = written.replace(ASSUMPTION_MARK, '');
     if (line === '' || line.startsWith('#')) return;
     const unreadable = (part: string) => warnings.push(`Unreadable line ${index + 1}: ${part}`);
     const match = BLOCK_LINE.exec(line);
@@ -94,7 +102,7 @@ export function readBlocksText(text: string): BlocksText {
       const isProposed = mark.toLowerCase() === 'proposed';
       if (mark !== '' && !isProposed) unreadable(`"${mark}" after block "${match[1]}" is not "proposed", ignored`);
       blocks.push((current = { name: FORMER_NAMES[match[1]!] ?? match[1]!, isProposed, references: [], supplies: [], connectors: [], outsides: [] }));
-    } else if (current && role !== undefined) current.role = current.role === undefined ? role : `${current.role} ${role}`;
+    } else if (current && role !== undefined) current.roleParts = [...(current.roleParts ?? []), { text: role, isAssumed }];
     else if (current && category !== undefined && !CATEGORY_WORDS.includes(category)) warnings.push(`Unknown category "${category}" on line ${index + 1}, ignored (allowed: ${CATEGORY_WORDS.join(', ')})`);
     else if (current && category !== undefined && current.category !== undefined) warnings.push(`Second category on line ${index + 1} for "${current.name}", ignored`);
     else if (current && category !== undefined) current.category = category;
@@ -113,7 +121,7 @@ export function readBlocksText(text: string): BlocksText {
     else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/));
     else if (current && !/^(block|connector|category|outside)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
     else {
-      unreadable(`${line}, ignored`);
+      unreadable(`${written}, ignored`);
       if (looksLikeBlockLine(raw, line)) current = undefined;
     }
   });

@@ -1,4 +1,4 @@
-import { type Connector, type Explanations, readBlocksText, TO_PLACE } from './blocks-text.ts';
+import { type Connector, type Explanations, type RolePart, readBlocksText, TO_PLACE } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -31,6 +31,7 @@ export interface Block {
   readonly flags: readonly Flag[];
   readonly notes: readonly string[];
   readonly role?: string;
+  readonly roleParts?: readonly RolePart[];
   readonly category?: string;
   readonly shownCategory?: ShownCategory;
   readonly smallLine?: string;
@@ -169,7 +170,7 @@ interface Group {
   readonly members: readonly Component[];
   readonly named?: readonly string[];
   readonly supplies?: readonly string[];
-  readonly role?: string;
+  readonly roleParts?: readonly RolePart[];
   readonly category?: string;
 }
 
@@ -331,7 +332,7 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
       if (reference !== written) warnings.push(`Renumbered in the ${source}: ${written} is now ${reference}, on "${block.name}"`);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.role === undefined ? {} : { role: block.role }), ...categoryOf(block.category) };
+    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.roleParts === undefined ? {} : { roleParts: block.roleParts }), ...categoryOf(block.category) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === TO_PLACE);
@@ -341,7 +342,8 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
 }
 
 const categoryOf = (category: string | undefined) => (category === undefined ? {} : { category });
-const roleOf = (role: string | undefined, isStale: boolean) => (role === undefined ? {} : { role, ...(isStale ? { isRoleToReread: true } : {}) });
+const roleOf = (roleParts: readonly RolePart[] | undefined, isStale: boolean) =>
+  roleParts === undefined ? {} : { role: roleParts.map((part) => part.text).join(' '), roleParts, ...(isStale ? { isRoleToReread: true } : {}) };
 
 const hasChangedComponent = (components: readonly Component[], changes: Changes | undefined) =>
   changes !== undefined && components.some((component) => changes.added.has(component.reference) || changes.revalued.has(component.reference));
@@ -568,9 +570,9 @@ class SheetReader {
     const components = this.allComponents(schematic, instancePath);
     const changes = this.#changes();
     const hasLostComponent = (changes?.removed ?? []).some((component) => component.identities.some((identity) => identity.startsWith(`${instancePath}/`)));
-    const role = text.find((candidate) => candidate.name === name && candidate.role !== undefined)?.role;
+    const roleParts = text.find((candidate) => candidate.name === name && candidate.roleParts !== undefined)?.roleParts;
     const category = text.find((candidate) => candidate.name === name && candidate.category !== undefined)?.category;
-    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(role, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category), ...this.#shownCategoryOf(components, category) };
+    const block = { ...this.block(name, components, inside), smallLine: fileName, ...this.#sharedFile(fileName, instancePath), ...roleOf(roleParts, hasLostComponent || hasChangedComponent(components, changes)), ...categoryOf(category), ...this.#shownCategoryOf(components, category) };
     if (inside.blocks.length > 0) return block;
     const { onHolders, sheetNotes } = this.#placeNotes(schematic, instancePath, [block]);
     return { ...block, notes: onHolders[0] ?? [], inside: { ...inside, sheetNotes } };
@@ -818,7 +820,7 @@ class SheetReader {
           isProposed: group.isProposed,
           smallLine: namesIt ? `${namesIt.reference} · ${namesIt.value}` : referencesLine(group.members),
           ...(isChanged ? { changedIn: this.source } : {}),
-          ...roleOf(group.role, isStale),
+          ...roleOf(group.roleParts, isStale),
           ...categoryOf(group.category),
           ...this.#shownCategoryOf(group.members, group.category),
           powerOnly: group.name === TO_PLACE ? group.members.filter((member) => onPower.has(member.reference) && !onSignal.has(member.reference)) : [],
@@ -931,7 +933,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const proposal = root === sheets ? reader.rootProposal : root;
   const everyBlock = (level: Level): Block[] => level.blocks.flatMap((block) => [block, ...(block.inside ? everyBlock(block.inside) : [])]);
   const withRole = new Set(everyBlock(root).filter((block) => block.role !== undefined).map((block) => block.name));
-  for (const block of text ?? []) if (block.role !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
+  for (const block of text ?? []) if (block.roleParts !== undefined && !withRole.has(block.name)) reader.textWarnings.push(`Role ignored: "${block.name}"`);
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;

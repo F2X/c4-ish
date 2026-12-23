@@ -160,6 +160,7 @@ const PICTOGRAM_SIZE = 14;
 
 const BOX_PADDING = 12;
 const BAR_WIDTH = 8;
+const ASSUMPTION_FRAME = { width: 72, height: 13, padding: 4 };
 
 function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): void {
   const top = placedBlock.y - placedBlock.height / 2;
@@ -167,7 +168,10 @@ function boxText(group: SVGGElement, placedBlock: PlacedBlock, title: string): v
   const headers = placedBlock.lines.filter((line) => line.kind === 'category');
   const body = placedBlock.lines.filter((line) => line.kind !== 'category');
   const drawLine = (line: BlockLine, y: number) => {
-    const text = svg('text', { x: left + (line.pictogram === undefined ? 0 : PICTOGRAM_SIZE + 4), y, class: `block-line is-${line.kind}` });
+    const indent = line.pictogram === undefined ? 0 : PICTOGRAM_SIZE + 4;
+    const isAssumption = line.kind === 'assumption';
+    if (isAssumption) group.append(svg('path', { d: `M${left},${y - 10}h${ASSUMPTION_FRAME.width}v${ASSUMPTION_FRAME.height}h${-ASSUMPTION_FRAME.width}z`, class: 'assumption-frame' }));
+    const text = svg('text', { x: left + (isAssumption ? ASSUMPTION_FRAME.padding : indent), y, class: `block-line is-${line.kind}` });
     text.textContent = line.text;
     group.append(text);
     if (line.pictogram !== undefined) {
