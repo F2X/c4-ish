@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: tests — target V3, T8 reviewed, T9 not listed yet
+Phase: tests — target V3, T9 listed, its code not started
 Current slice: T9 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): the test list of T9, lines that cannot apply (`tests de T9`).
+PM's move (V3): the code of T9, lines that cannot apply (`code T9`), or a test to change.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2783,6 +2783,19 @@ T8 of V3 coded by a subagent and merged on 2026-12-23 (`4b7530a` red, `652b589` 
 Demo of T8 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the amplifier sheet split and `? role Sets the gain with RV201` under "Amplification réglable", dark theme. First level: the box of the board reads "68 components" then "? assumption inside". Blocks level: the boxes of `ampli_ht_vertical` and `ampli_ht_horizontal` each read "? assumption inside" after their connector lines and before "Shared file"; no other box reads it. Inside `ampli_ht_horizontal`: "Amplification réglable" shows its framed "? assumption" under its role, and no box reads "inside". "? assumption inside" is a plain grey line with no frame and no pictogram, where the other status lines of a box open with one. Not seen by the main session: the inside of `ampli_ht_vertical`, "Show origin" on, the light theme.
 
 Choices made in the PM's place, from the subagent's report: `? purpose` alone makes every box that opens a level read "? assumption inside" (the board, and both amplifiers once their sheet is split), since the purpose is shown on every level and the rule is applied to the letter; the information is an unframed status line; a level counts as showing an assumption when a text it draws holds "? assumption" as a whole part between " · " (`showsAssumption`, `src/command/origins.ts`), so a text the author writes as exactly "? assumption" would count too, and a later mark written another way would not; the fact is computed with "Show origin" on and off separately, so a mark only the origins lines show adds "inside" only with it on (no test).
+
+### T9 of V3 acceptance tests (sdd-tests, by slice for this run, PM `Ok pour tout`, 2026-12-23): `test/acceptance/v3-t9-lines-that-cannot-apply.test.ts`
+
+On `complex_hierarchy` with the prototype text, where `block "Alimentation négative"` is line 12 and `U102 C105 C103` line 13. The first example is a proposal the PM accepted: in a netlist opened on its own the warning names the netlist, as [REQ-VUE-sqkm] says for the warnings that name the schematic; `ecc83-pp.net` holds no `S_OUT` (read in the fixture).
+
+| Test | State | Observed on |
+|---|---|---|
+| should show "Not in the netlist: S_OUT" in "Checks" when the netlist ecc83-pp.net is opened on its own and its blocks text holds feedback S_OUT ([REQ-VUE-8crt]) | pending | user: the displayed page, "Checks" |
+| should show "Assumption mark ignored on line 12" in "Checks" when line 12 of the blocks text of complex_hierarchy is ? block "Alimentation négative" ([REQ-VUE-8658]) | pending | user: the displayed page, "Checks" |
+| should draw the box of "Alimentation négative" with its role and no "? assumption" when line 12 of the blocks text of complex_hierarchy is ? block "Alimentation négative" ([REQ-VUE-8658]) | pending | user: the displayed page, blocks level |
+| should show "Assumption mark ignored on line 13" in "Checks" and keep U102 in the box of "Alimentation négative" when line 13 of the blocks text of complex_hierarchy is ? U102 C105 C103 ([REQ-VUE-8658]) | pending | user: the displayed page |
+| should show "Not in the schematic: S_OUT" in "Checks" when the blocks text of complex_hierarchy holds feedback S_OUT ([REQ-VUE-8crt]) | pending | user: the displayed page, "Checks" |
+| should show no "↩ feedback" inside ampli_ht_vertical, the link of S_OUT+ staying plain, when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT ([REQ-VUE-8crt]) | pending | user: the displayed page, inside the amplifier |
 
 ## Chained slices (sdd-build)
 
