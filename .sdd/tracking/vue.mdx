@@ -40,7 +40,7 @@ None: the fact listed for V3 (can the blocks text split the sheet of an amplifie
 
 Phase: exploration — target V3, auto loop stopped, cases 1 to 9 played, final review of its choices with the PM
 
-PM's move (V3), review group 3, high-impact choices: `ok`, or the corrections only (`H2 non · H4 ?`).
+PM's move (V3), review group 4, the rest by theme: `ok` per theme, or the corrections only (`T2 ok · R9 non`).
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2614,9 +2614,7 @@ Themes: T1 writing an assumption · T2 showing an assumption · T3 writing a fee
 
 | Case | Decision | Choice | Reason | Situation | Result | Depends on | Next option |
 |---|---|---|---|---|---|---|---|
-| 1 Mark an assumption | [REQ-VUE-3ajt] · T1 · **high impact** (eight choices cite it) | ok | A mark on a line she already writes: one gesture for a role, a supply, a direction, a feedback; a second role line holds the one unsure sentence | Under the block "Alimentation négative" (`U102`, the charge pump that makes `-VAA`), she writes `? role -VAA is about -5 V` after the role line | The line applies as a role line, and is known as an assumption | F15, [REQ-VUE-mqna] | A line `assumption <sentence>` under the block |
 | 1 Mark an assumption | [REQ-VUE-0kwf] · T2 | ok | The prototype shows "? hypothèse" in a dashed frame; shown with the switch off, since a reader must not take it for checked | Same text, "Show origin" off | The box reads "Makes -VAA from VCC with a charge pump -VAA is about -5 V", the second sentence followed by "? assumption" in a dashed frame | [REQ-VUE-3ajt], [REQ-VUE-hh13] | Shown only with "Show origin" on |
-| 2 Next to the origins | [REQ-VUE-0x36] · T2 · **high impact** (settles F17; the prototype caption says "read, written or assumption") | ok | The origin says who gave it, the mark says how sure it is; a role with one unsure sentence out of two is still written by her | Same text, "Show origin" on | The last line of the box reads "Role: ▲ written · ? assumption"; the other parts are unchanged | F17, [REQ-VUE-3ajt], [REQ-VUE-6sbq], [REQ-VUE-ydww] | A fourth origin "? assumption" in place of "▲ written" |
 | 3 Long role | [REQ-VUE-3x8d] · T2 | ok | A cut must not hide that something is unsure | A role of more than 80 characters whose last line is marked (assumption, no such role in the set) | The box cuts after 80 characters, "…", and still shows "? assumption" | [REQ-VUE-0kwf], [REQ-VUE-vfpj] | none |
 | 3 Long role | [REQ-VUE-bd72] · T2 | ok | The details show the role whole, so the mark sits where the sentence is | Same role, block selected | The details show the role whole, "? assumption" after the assumed sentence | [REQ-VUE-0kwf], [REQ-VUE-vfpj] | none |
 | 3 On a rail | [REQ-VUE-kbk7] · T2 | ok | A declared source is what she is most often unsure of; same place as "Declared" | `? supplies HT` under "Entrée haute tension", the block of `P101` where the high voltage enters | The rail reads "HT · power · ? assumption", on the diagram and in its row of the exchanges table | [REQ-VUE-3ajt], [REQ-VUE-ygs9] | Marked only in the exchanges table |
@@ -2624,9 +2622,7 @@ Themes: T1 writing an assumption · T2 showing an assumption · T3 writing a fee
 | 4 Misplaced mark | [REQ-VUE-8658] · T1 | ok | The line is still what she meant; dropping it would lose a block for a mark | `? block "Alimentation négative"` then `? U102 C105 C103`, lines 12 and 13 of the prototype text | Both lines apply; "Checks" shows "Assumption mark ignored on line 12" and "… on line 13" | [REQ-VUE-3ajt] | The whole line ignored as unreadable |
 | 4 Misplaced mark | citations [REQ-VUE-cjbn], [REQ-VUE-6c0s], [REQ-VUE-y6tz] | cited | They already settle a lone `?` and a marked supply the schematic contradicts | `?` alone on a line; `? supplies VCC` while `U101 · 78L05` already drives `VCC` | "Unreadable line"; "Source already in the schematic", nothing marked | [REQ-VUE-3ajt] | none |
 | 5 Schematic changes | [REQ-VUE-478w] · T1 | ok | Only she can know that it is checked (F16) | The role line is marked and saved; the author then changes the value of `C105`, a capacitor of that block | The role is marked "To re-read" ([REQ-VUE-9020]) and its sentence still carries "? assumption", until she removes the `?` | F16, [REQ-VUE-3ajt], [REQ-VUE-9020] | A warning of its own "Assumption to check" when the block changes |
-| 6 Declare a feedback | [REQ-VUE-qtn4] · T3 · **high impact** (six choices cite it) | ok | Same shape as `power <net>`, the other thing she declares about a net | `feedback S_OUT+`, `S_OUT+` being the measure of the output of each amplifier | That signal is known as a feedback | F18 | A word after the name of a block's signal list |
 | 6 Declare a feedback | [REQ-VUE-kg1c] · T3 | ok | One line for both amplifiers, as the split of their shared sheet; it is how `power` matches a label today | Same line, project `complex_hierarchy` | Marks the `S_OUT+` of `ampli_ht_vertical` and of `ampli_ht_horizontal`: 2 nets, none in `ecc83-pp` nor `pic_programmer` | [REQ-VUE-qtn4], [REQ-VUE-bf2q] | The name with its sheet, one line per amplifier |
-| 6 Declare a feedback | [REQ-VUE-tk8p] · T4 · **high impact** (a third stroke; the kind words of [REQ-VUE-6yzw] are kept) | ok | The prototype draws it dashed; keeping the kind "signal" leaves [REQ-VUE-6yzw] and [REQ-VUE-gxx9] as they are (F18: a feedback is a signal) | The amplifier sheet split into two blocks (`R209 R208` and `R210 RV201`), linked only by `S_OUT+` | The link is dashed and reads "S_OUT+ ↩ feedback · signal" | [REQ-VUE-qtn4], F19, [REQ-VUE-6yzw] | A third kind word "feedback", rewording [REQ-VUE-6yzw] and [REQ-VUE-gxx9] |
 | 6 Declare a feedback | [REQ-VUE-cte4] · T4 | ok | A dash is also how a selected link is drawn today: the word carries the meaning | Same split; and the prototype text, with no split | On the link "S_OUT+ ↩ feedback"; with no split, the details of each amplifier read "Inner signals: S_OUT+ ↩ feedback" | [REQ-VUE-qtn4], [REQ-VUE-hzpz] | The word on the link only |
 | 7 Mixed link | [REQ-VUE-grrx] · T4 | ok | A dashed link would say that everything on it is a measure | A link carrying `S_OUT+` and a second signal that is no feedback (assumption, none in the set) | Thin plain stroke; "S_OUT+ ↩ feedback" next to the other name | [REQ-VUE-tk8p], [REQ-VUE-cte4] | Dashed as soon as one signal is a feedback |
 | 8 Names nothing | [REQ-VUE-8crt] · T3 | ok | Same warning as a reference or a power net that is not there | `feedback S_OUT`, the `+` forgotten | Line ignored; "Checks" shows "Not in the schematic: S_OUT" | [REQ-VUE-qtn4], [REQ-VUE-sqkm] | none |
@@ -2636,6 +2632,9 @@ Themes: T1 writing an assumption · T2 showing an assumption · T3 writing a fee
 | 9 Exchanges table | citations [REQ-VUE-ya6h], [REQ-VUE-gxx9] | cited | The row shows the signals as the link does, and the kind stays "signal" | Same level inside `ampli_ht_vertical` | Row: "S_OUT+ ↩ feedback" under "Exchanged", "signal" under "Kind" | [REQ-VUE-cte4], [REQ-VUE-tk8p] | none |
 
 Example the PM did not give, proposed for the test lists: every text line and value above is the agent's, read in `test/support/prototype-text.ts` and in the fixture where the row does not say "assumption".
+
+
+Review group 3 reviewed (PM `Ok`, 2026-12-23): the four high-impact choices confirmed as written, [REQ-VUE-3ajt] (a line starting with `?` is an assumption), [REQ-VUE-0x36] (an assumption is not an origin), [REQ-VUE-qtn4] (the line `feedback <signal>`) and [REQ-VUE-tk8p] (a link of feedbacks only is dashed, its kind stays "signal"); no dependent to replay. Groups 1 and 2 were empty.
 
 ## Chained slices (sdd-build)
 
