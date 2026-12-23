@@ -38,10 +38,10 @@ Foundations: validated (PM `ok`, 2026-12-15); F11–F14 from the PM's decisions 
 
 None: the fact listed for V3 (can the blocks text split the sheet of an amplifier) was found, see "Auto run of V3".
 
-Phase: build — target V3, T3 handed to a subagent
+Phase: review — target V3, demo of T3 shown to the PM
 Current slice: T3 (plan of V3, `docs/plan-v3.md`)
 
-PM's move (V3): none while T3 is being coded; its demo review comes next.
+PM's move (V3), demo review of T3: `ok`, or what surprises them, in their own words.
 
 # c4-ish — functional spec "View": tracking page
 
@@ -2750,6 +2750,12 @@ The split is the one of the case: "Étage de sortie" with `R209 R208` and "Ampli
 | should keep the thick stroke and the kind "power" on the link that P102 brings from outside, not dashed, when the blocks text of complex_hierarchy holds feedback 12Vext ([REQ-VUE-tk8p]) | pending | user: the displayed page |
 | should draw dashed the link between the two blocks inside ampli_ht_horizontal too when the amplifier sheet of complex_hierarchy is split and the blocks text holds feedback S_OUT+ ([REQ-VUE-tk8p]) | pending | user: the displayed page |
 | should keep the thin plain stroke of a link of signals between the two blocks inside ampli_ht_vertical when the amplifier sheet is split and the blocks text holds no feedback line ([REQ-VUE-tk8p]) | pending | user: the displayed page |
+
+T3 of V3 coded by a subagent and merged on 2026-12-23 (`203ba0a` red, `277e10f` green): 445 tests pass, `tsc --noEmit` 0, `sdd check contract --plan docs/plan-v3.md --slice T3` 0, run after the merge. Two tests were green before the code and are kept: the `12Vext` link stays thick, and the split with no feedback line stays plain. The suspicion is settled: `S_OUT+` is the only signal of the link between the two blocks, in both sheets.
+
+Demo of T3 played by the main session on a scratch copy of `complex_hierarchy` with the prototype text, the split, `feedback S_OUT+` and `feedback 12Vext`: inside `ampli_ht_vertical`, the link between "Étage de sortie" and "Amplification réglable" reads "S_OUT+ ↩ feedback" over "signal" and is dashed (6 px dash, 6 px gap, 1.5 px wide), its two neighbours of unnamed signals stay dotted (1 px, 5 px); on the first level the `12Vext` link stays thick (4 px, no dash), "12Vext ↩ feedback · power · in". Seen: the label covers most of that short link, so about four dashes show on each side of it. Not seen by the main session: `ampli_ht_horizontal`, the selected link and the dark theme (reported seen by the subagent).
+
+Choices made in the PM's place, from the subagent's report: the dash pattern 6 6 at the normal width; "only feedback signals" means at least one signal and all of them feedbacks, so an unnamed signal in the link keeps it plain; the grey lines of a signal shared by several blocks are not dashed, even for a feedback (no kind nor thickness there today, no test, the name already shows the word); the legend has no entry for the dashed stroke until T10.
 
 ## Chained slices (sdd-build)
 
