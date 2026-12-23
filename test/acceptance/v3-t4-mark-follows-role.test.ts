@@ -118,4 +118,6 @@ describe('the assumption mark on a role, wherever the role is shown', () => {
 
     assertCutBeforeMark(page, `${ASSUMED} ${SURE} ${OTHER_SURE}`);
   });
+
+  it.todo('should read "Name: ▲ written · Role: ▲ written · Components: ■ read · Supply: ▲ written · ? assumption" on the origins line of the box of "Entrée haute tension" when "Show origin" is on and the blocks text of complex_hierarchy holds ? supplies HT under it · REQ-VUE-0x36');
 });
