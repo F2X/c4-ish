@@ -2,7 +2,7 @@
 
 Mode: step-by-step
 Phase: tests
-Current slice: T3
+Current slice: T4
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -34,11 +34,11 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 - T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
-- T3 · A gate that may be cut off
-  - Its demo already plays since T2: `TD0-DONE` reads "unknown" until `TD0-PROG-D4` is set.
-  - Test list proposed on 2026-12-31, not answered yet: two tests, both green on today's code. With an unknown enable counted as cut off, no test of V4 fails today and the first of the two would.
+- T3 · A gate that may be cut off — no code: tests green on 2026-12-31, done by T2; its row joins the demo review of T4
 - T4 · The stop at the transistor
-  - Wrong until this slice: `VPP-MCLR` reads `0 (deduced)` though it touches the PICs `U5` and `U6`, which are not simulated, and so do four unnamed signals that touch `Q1`, `Q2`, `Q3` and `RV1` (0, 0, 1 and 0).
+  - Test list proposed on 2026-12-31, not answered yet.
+  - Wrong until this slice, on `pic_programmer`: `VPP/MCLR`, and five unnamed signals: three that touch `Q2`, `Q3` and `RV1`, two one resistor further (`D8.2 – R9.2`, `D11.2 – R19.1`). The signal between `R8` and `Q1` is right: its state comes out of `U2`.
+  - The demo needs a blocks text that puts `U2` and `Q1` in two blocks: without one, no link shows the signal that reaches `Q1`.
 - T5 · Set and read everywhere
   - Already there since T1: the buttons 0 and 1 in the details of a link, half of [REQ-SIM-xet7], and the states on links, shared signals and supply rails.
   - For its test list: the examples of the spec that set `TDI-DIN-D0` on `sonde xilinx`, the word "ground" on `GND`, and no button on `VCC`, `GND` or an unnamed signal. The details of a block are a tooltip today, which cannot hold buttons.
@@ -61,7 +61,7 @@ None.
 
 ## PM's move
 
-À toi : `ok pour tout`, `ok` (sans A2), ou les exceptions seulement (`A2 retirer` · `A1 : <correction>`).
+À toi : `ok pour tout`, `ok` (sans A1 ni A2), ou les exceptions seulement (`A1 : <correction>` · `A2 retirer`).
 
 ## Slice brief
 
