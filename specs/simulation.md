@@ -53,6 +53,20 @@ She sets `CTRL-D3` to 1, which cuts off three gates of `U1` at once. The probe l
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-528f When every logic output that reaches a signal, directly or through a resistor, is cut off, the signal shows "not driven" instead of "unknown". | |
+| REQ-SIM-528f When every logic output that reaches a signal, directly or through a resistor, is cut off and no resistor pulls it, the signal shows "not driven" instead of "unknown". | |
 | REQ-SIM-xbwb The details of a signal that is not driven name the output that is cut off and the signal that cuts it off. | |
 | REQ-SIM-ffkk The output of a chip is deduced as soon as its known inputs are enough; otherwise it is unknown. | |
+
+## Case: read a signal that a resistor pulls
+
+On `sonde xilinx`, the input of gate A of `U1` is wired to ground, so the gate can only output a 0,
+and `R2` links its output to `VCC`. An electronics engineer sets `TD0-PROG-D4` to 0: the gate is on
+and `TD0-DONE` is 0. She sets it to 1: the gate is cut off, `R2` pulls, and `TD0-DONE` is 1.
+`TD0-DONE` also goes to a connector, but nothing counts as plugged in there: the board is simulated
+alone, and she sets a signal herself to play what is outside.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-kkkb A signal that nothing drives takes the state of the supply or the ground that resistors link it to. | |
+| REQ-SIM-hgwf A state that was set, or that comes out of a chip, wins over a resistor that pulls the signal. | |
+| REQ-SIM-j3wy The details of a pulled signal name the resistor and what it pulls toward. | |
