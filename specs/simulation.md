@@ -14,7 +14,7 @@ gate and `R11`, and reaches `TDI-DIN`. She sets `TDI-DIN-D0` back to 0, and `TDI
 | Rule | Priority |
 |---|---|
 | REQ-SIM-cnpn In the view, the engineer can set to 0 or to 1 any signal the author named, except the ground and a supply that [REQ-SIM-sd7q] holds at 1. | |
-| REQ-SIM-3ms0 A signal shows its state, 0 or 1, with a word that says whether it was set or deduced. | |
+| REQ-SIM-3ms0 A signal shows its state, 0 or 1, with a word that says whether it was set, was deduced, or comes from a supply or from the ground. | |
 | REQ-SIM-pq1x A state that was set, or that comes out of a logic chip, goes unchanged through a two-pin resistor to a signal that nothing else drives. | |
 | REQ-SIM-vrtb When the engineer changes an input, the deduced states update at once, with nothing to launch. | |
 
@@ -208,3 +208,15 @@ writes in the blocks text that `U1` behaves like a `74LS125`, and the simulation
 | [REQ-SIM-z592] | |
 | [REQ-SIM-sanb] | |
 | [REQ-SIM-2by4] | |
+
+## Case: read a supply, and a signal pulled both ways
+
+An electronics engineer turns "Simulate" on: `VCC` reads 1 with the word "supply", `GND` reads 0 with
+the word "ground". On a board of her own, one resistor links a signal to `VCC`, another links it to
+the ground, and nothing drives it: the real voltage is in between, which is analog, so the signal is
+unknown.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-ntwn A signal that resistors pull both toward a supply and toward the ground is unknown, when nothing drives it. | |
+| [REQ-SIM-3ms0] | |
