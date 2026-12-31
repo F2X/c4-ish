@@ -58,3 +58,6 @@ export const changeValue = (folder: string, file: string, reference: string, val
     const symbol = source.slice(start, end).replace(/\(property "Value" "[^"]*"/, `(property "Value" "${value}"`);
     return `${source.slice(0, start)}${symbol}${source.slice(end)}`;
   });
+
+export const changeValueOfEveryUnit = (folder: string, file: string, value: string, former: string) =>
+  editSheet(folder, file, (source) => source.replaceAll(`(property "Value" "${former}"`, `(property "Value" "${value}"`));

@@ -113,6 +113,11 @@ details + details { margin-top: 0.25rem; }
 .block-line.is-assumption { fill: var(--text); font-size: 10px; }
 .assumption-frame { fill: none; stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 2; }
 .origin-switch { margin-left: auto; display: inline-flex; gap: 0.35rem; align-items: center; }
+.simulate-switch { display: inline-flex; gap: 0.35rem; align-items: center; }
+.state-button { margin-left: 0.3rem; min-width: 1.6rem; padding: 0 0.35rem; text-align: center; text-decoration: none; border: 1px solid var(--line); border-radius: 4px; }
+.state-button[aria-pressed="true"] { font-weight: 700; border: 3px double var(--text); color: var(--text); }
+.signal-state { white-space: nowrap; }
+.state-buttons { white-space: nowrap; }
 .block-line.is-category { fill: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .purpose { order: 1; flex-basis: 100%; margin: 0; }
 .purpose.is-status { color: var(--muted); }
