@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — candidate cases proposed, order to be picked by the PM
+Phase: exploration — case S1 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -16,11 +16,13 @@ Branch: `spec/v4-simulation`
 
 Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` is not, it has to be copied there before the first test (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
 
+Today c4-ish refuses to open `sonde xilinx` from its schematic: "Library symbol sonde_xilinx:74LS125_2 missing". The reader looks a symbol up by its `lib_id` and ignores its `lib_name` (`src/language/nets.ts:249`). Opened from the netlist KiCad exports, the board shows. To fix before the first slice, in a pull request of its own.
+
 ## Candidate cases
 
 | # | Case | State |
 |---|---|---|
-| S1 | Set `CTRL-D3` to 0 and `TDI-DIN-D0` to 1 on `sonde xilinx`, follow the 1 through `U1` to `TDI-DIN` | proposed first |
+| S1 | Set `CTRL-D3` to 0 and `TDI-DIN-D0` to 1 on `sonde xilinx`, follow the 1 through `U1` to `TDI-DIN` | current |
 | S2 | Open `sonde xilinx`: the schematic does not say what the `74LS125` `U1` does | proposed |
 | S3 | Open a board before any input is set | proposed |
 | S4 | Set `CTRL-D3` to 1: nothing drives `TDI-DIN` any more | proposed |
@@ -40,4 +42,4 @@ None.
 
 ## PM's move
 
-À toi : `ok` pour cet ordre, ou les numéros à déplacer, retirer ou ajouter.
+À toi : `ok` pour les quatre règles de S1, ou les exceptions, par exemple `R1 non · R3 ?`.
