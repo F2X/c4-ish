@@ -26,7 +26,7 @@ description and its datasheet are empty.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-z592 The tool knows the function of a fixed list of common logic chips, and recognises them by their value in the schematic. | |
+| REQ-SIM-z592 The tool knows the function of a fixed list of common logic chips, and recognises a chip when its value in the schematic is exactly a name of the list, in upper or lower case. | |
 | REQ-SIM-sanb In the blocks text, the engineer can write that a chip behaves like a chip of the list; that line wins over the value. | |
 | REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | |
 
@@ -195,3 +195,16 @@ to 1, `DATA-RB7` goes to 1 although the diodes `D4` and `D5` touch the path. On 
 | REQ-SIM-pket As long as the tool cannot tell whether an output is cut off, the signal it reaches is unknown, even pulled by a resistor, unless a state was set on it. | |
 | [REQ-SIM-nwnc] | |
 | [REQ-SIM-5s26] | |
+
+## Case: open a board whose chip has another name
+
+An electronics engineer opens a board of her own, where the chip `U1` has the value `SN74LS125AN`.
+The tool does not recognise it, and the details of its block say that `U1` is not simulated. She
+writes in the blocks text that `U1` behaves like a `74LS125`, and the simulation goes through it.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-26zs In V4, the list of known chips holds the `74LS125` and the `74HC125`. | |
+| [REQ-SIM-z592] | |
+| [REQ-SIM-sanb] | |
+| [REQ-SIM-2by4] | |
