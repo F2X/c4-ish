@@ -42,7 +42,7 @@ are on before she does anything.
 |---|---|
 | REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | |
 | REQ-SIM-sd7q A supply counts as 1 and the ground as 0, without being set. | |
-| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default. | |
+| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz]. | |
 | REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | |
 
 ## Case: cut off the gates that drive a signal
@@ -70,3 +70,16 @@ alone, and she sets a signal herself to play what is outside.
 | REQ-SIM-kkkb A signal that nothing drives takes the state of the supply or the ground that resistors link it to. | |
 | REQ-SIM-hgwf A state that was set, or that comes out of a chip, wins over a resistor that pulls the signal. | |
 | REQ-SIM-j3wy The details of a pulled signal name the resistor and what it pulls toward. | |
+
+## Case: follow a signal up to a transistor
+
+On `pic_programmer`, an electronics engineer sets `VPP_ON` to 1. The gate of `U2` outputs a 1, which
+reaches the transistor `Q1`. On the real board, `Q1` then `Q2` send the programming voltage to
+`VPP/MCLR`; the tool does not simulate transistors, so it stops there. To go on, she sets `VPP/MCLR`
+to 1 herself.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. | |
+| REQ-SIM-q6tz An unnamed signal that touches no simulated chip shows no state. | |
+| REQ-SIM-z6qy The details of an unknown signal name the part that stops the simulation, if there is one. | |
