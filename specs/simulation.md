@@ -30,7 +30,7 @@ description and its datasheet are empty.
 | REQ-SIM-sanb In the blocks text, the engineer can write that a chip behaves like a chip of the list; that line wins over the value. | C V4 |
 | REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | C V4 |
 
-To verify: a gate of a `74LS125` or a `74HC125` copies `D` to `O` when `E` is 0, and is cut off when `E` is 1 — the manufacturers' datasheets of both chips
+Source: a gate of a `74LS125` or a `74HC125` copies its input to its output when its enable is 0, and is cut off when its enable is 1 (enable, input, output: 1, 2, 3 · 4, 5, 6 · 10, 9, 8 · 13, 12, 11; ground 7, supply 14) — Texas Instruments SN74LS125A, SDLS044A, and SN74HC125, SCLS104F, read on 2026-12-31.
 
 ## Case: open a board before any input is set
 
