@@ -130,3 +130,17 @@ inner signals and sets it to 1 there. On the drawing, the link between J1 and U1
 |---|---|
 | REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, among the inner signals of a block. | |
 | REQ-SIM-xet7 The engineer sets a named signal from the details that give it, those of a link or those of a block. | |
+
+## Case: write a wrong line about a chip
+
+In the blocks text of `pic_programmer`, an electronics engineer writes four wrong lines: `U9`, which
+is not on the board, behaves like a `74LS125`; `U2` behaves like a `74LS999`, which the tool does not
+know; `U5`, a PIC with 18 pins, behaves like a `74LS125`; and a second line about `U2`. The board
+opens anyway, each wrong line is ignored and pointed out, and `U2` keeps the function its value gives.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-nhnq A line that says how a chip behaves is ignored when it names no component of the schematic, and none renumbered since, with the warning "Not in the schematic" naming the reference. | |
+| REQ-SIM-fyp3 A line that says a chip behaves like a chip that is not in the list is ignored, with a text warning that gives its line number and the chips of the list. | |
+| REQ-SIM-afk9 A line that says how a chip behaves is ignored when that chip does not have the same pin numbers as the chip of the list, supply pins aside, with the warning "Pins do not match" naming both. | |
+| REQ-SIM-p134 A second line that says how the same chip behaves is ignored, even when the first one is wrong, with a text warning giving its line number. | |
