@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S9 shown, its rules wait for the PM
+Phase: exploration — S1 to S9 done, four added cases wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -20,11 +20,14 @@ c4-ish cannot open `sonde xilinx` before the fix on the local branch `fix/librar
 
 ## Candidate cases
 
-8 cases done.
+9 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S9 | Close the board with inputs set, then open it again | current |
+| S10 | On `sonde xilinx`, set `TDI-DIN-D0`: with the drafted blocks it runs only inside block J1 (`J1.2` to `R7`), so no link shows it; where are states read and set? | proposed |
+| S11 | A `behaves` line of the blocks text names a chip that is not on the board, or a model that is not in the list | proposed |
+| S12 | Go down from the board of `pic_programmer` into `pic_sockets` during a simulation: `DATA-RB7` crosses both levels | proposed |
+| S13 | Send the page written with `--static` to a colleague: can they simulate in it? | proposed |
 
 ## Refused rules
 
@@ -32,8 +35,8 @@ None.
 
 ## Counts
 
-23 rules, without priority; 0 open questions, 1 fact to verify.
+25 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour R24 et R25, ou les exceptions, par exemple `R24 non`.
+À toi : `ok` pour les quatre cas dans cet ordre, ou les exceptions, par exemple `S13 non` ou `S11 d'abord`.

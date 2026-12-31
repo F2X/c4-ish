@@ -106,3 +106,15 @@ a 1, and the two disagree.
 |---|---|
 | REQ-SIM-xhdb A signal that directly receives two opposite states shows "conflict" in place of 0 or 1. | |
 | REQ-SIM-73hp The details of a signal in conflict name the two sources and their states. | |
+
+## Case: change or reopen a board during a simulation
+
+On `sonde xilinx`, an electronics engineer has set `CTRL-D3` to 0 and `TDI-DIN-D0` to 1. With the
+page still open, she adds a line to the blocks text: the view updates and her inputs stay set. She
+closes the page and opens the board again the next day: nothing is set. A colleague who opens the
+same board never sees her inputs.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-4gky The states that were set last as long as the page stays open; each page has its own, and a page that is opened or reloaded has none. | |
+| REQ-SIM-80yr When the view updates after a change to the blocks text or the schematic, the states that were set are kept, except those of signals that no longer exist. | |
