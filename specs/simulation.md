@@ -13,7 +13,7 @@ gate and `R11`, and reaches `TDI-DIN`. She sets `TDI-DIN-D0` back to 0, and `TDI
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-cnpn In the view, the engineer can set to 0 or to 1 any signal the author named, except a supply or the ground. | |
+| REQ-SIM-cnpn In the view, the engineer can set to 0 or to 1 any signal the author named, except the ground and a supply that [REQ-SIM-sd7q] holds at 1. | |
 | REQ-SIM-3ms0 A signal shows its state, 0 or 1, with a word that says whether it was set or deduced. | |
 | REQ-SIM-pq1x A state that was set, or that comes out of a logic chip, goes unchanged through a two-pin resistor to a signal that nothing else drives. | |
 | REQ-SIM-vrtb When the engineer changes an input, the deduced states update at once, with nothing to launch. | |
@@ -41,7 +41,7 @@ are on before she does anything.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | |
-| REQ-SIM-sd7q A supply counts as 1 and the ground as 0, without being set. | |
+| REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1; a name that starts with `VCC` or `VDD` is not enough. | |
 | REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz]. | |
 | REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | |
 
@@ -128,7 +128,7 @@ inner signals and sets it to 1 there. On the drawing, the link between J1 and U1
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, among the inner signals of a block. | |
+| REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, on a rail, among the inner signals or the supplies of a block. | |
 | REQ-SIM-xet7 The engineer sets a named signal from the details that give it, those of a link or those of a block. | |
 
 ## Case: write a wrong line about a chip
@@ -167,3 +167,17 @@ colleague which inputs to set.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-vdh7 The simulation works the same way in the page written with `--static`. | |
+
+## Case: read a signal named like a supply
+
+On `pic_programmer`, `VCC_PIC` is the supply of the PIC, switched by the transistor `Q3`. The view
+draws it as a rail because of its name, but nothing says it is on. An electronics engineer turns
+"Simulate" on: the rail reads `VCC_PIC` unknown, and she sets it to 1 herself. On `sonde xilinx`,
+`VCC_SENSE-ERROR*` is a signal sent back to the PC, and is unknown too.
+
+| Rule | Priority |
+|---|---|
+| [REQ-SIM-sd7q] | |
+| [REQ-SIM-cnpn] | |
+| [REQ-SIM-ypq5] | |
+| [REQ-VUE-qned] | |
