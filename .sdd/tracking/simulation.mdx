@@ -3,11 +3,17 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: build
+Phase: review — the demo of T6 is shown, the PM has not replied yet
 Current slice: T6
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
+
+## Auto-accepted, not reviewed
+
+- T6: when several outputs reach a signal, the details name each one, separated by a comma.
+- T6: when no named signal gives the state that cuts an output off, the details show the pins of that signal.
+- T6: a cut-off signal that a part not simulated also touches stays unknown (told to the PM with the test list, not commented).
 
 ## Intention
 
@@ -41,7 +47,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T3 · A gate that may be cut off — Demo reviewed: 2026-12-31, ok (no code, done by T2)
 - T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
-- T6 · Not driven — tests in `test/acceptance/v4-t6-not-driven.test.ts`, all pending; `Observed on:` the displayed page
+- T6 · Not driven — tests in `test/acceptance/v4-t6-not-driven.test.ts`, all green; `Observed on:` the displayed page
   - should read "not driven: U1.6 cut off by CTRL-D3" on TDI-DIN, and name U1.8 on TCK-CCLK and U1.11 on TMS-PROG, when CTRL-D3 is set to 1 in sonde xilinx · [REQ-SIM-xbwb] — column "State" of the details of the signal
   - should read "not driven" on TDI-DIN, TCK-CCLK and TMS-PROG when TDI-DIN-D0 and CTRL-D3 are set to 1 in sonde xilinx · [REQ-SIM-528f] — drawing
   - should read "not driven" on the signal between U1.6 and R11.2 when CTRL-D3 is set to 1 in sonde xilinx, with R11, R12 and R13 in a block of their own · [REQ-SIM-528f] — drawing, link between the two blocks
@@ -50,6 +56,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
   - The enable pins of the three gates are on an unnamed signal; its state comes from `CTRL-D3` through `R8`, and that name is the one shown.
   - A cut-off signal that also touches a part the tool does not simulate stays unknown ([REQ-SIM-nwnc]); neither board has that case.
   - Measured blocks text for the third test: `block "Probe"` with `U1 U2 R2 R14 C2 C3 C4 C5`, `block "Output resistors"` with `R11 R12 R13`, `block "Target"` with `J2 P1 D2`.
+  - Gap found at the demo, no rule covers it: the labels of `TCK-CCLK` and `TMS-PROG` touch on the drawing. Proposed to the PM: a label that would touch its neighbour goes up one line.
 - T7 · Why a signal is unknown
 - T8 · Conflict
 - T9 · Keep or remove the set states
@@ -68,7 +75,7 @@ None.
 
 ## PM's move
 
-À toi : `trajet` (rejouer le chemin d'un état), `scénario` (rejouer une liste d'entrées que tu écris), ou ton idée, dans tes mots.
+À toi : `ok, puis trajet` · `ok, puis scénario` · `ok, puis T7`, ou ce qui te surprend dans la démo, dans tes mots.
 
 ## Slice brief
 
