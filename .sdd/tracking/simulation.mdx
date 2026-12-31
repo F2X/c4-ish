@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S13 shown, its rules wait for the PM
+Phase: exploration — case S14 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -20,12 +20,11 @@ c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch 
 
 ## Candidate cases
 
-12 cases done.
+13 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S13 | Send the page written with `--static` to a colleague: can they simulate in it? | current |
-| S14 | `VCC_PIC` and `VCC_SENSE-ERROR*`: the view takes any label starting with VCC or VDD for a supply, so [REQ-SIM-sd7q] would hold them at 1, while case S6 expects them unknown | proposed |
+| S14 | `VCC_PIC` and `VCC_SENSE-ERROR*`: the view takes any label starting with VCC or VDD for a supply, so [REQ-SIM-sd7q] would hold them at 1, while case S6 expects them unknown | current |
 
 ## Refused rules
 
@@ -33,8 +32,8 @@ None.
 
 ## Counts
 
-33 rules, without priority; 0 open questions, 1 fact to verify.
+34 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour R34, ou `R34 non`.
+À toi : `ok` pour les trois reformulations (R1, R9, R26), ou les exceptions, par exemple `R26 non`.

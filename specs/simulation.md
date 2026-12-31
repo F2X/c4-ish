@@ -156,3 +156,14 @@ the board shows it at 0 as well, and `PC-DATA-IN` follows.
 |---|---|
 | REQ-SIM-z0gc A signal has one state on the whole board, whatever the level where it is read or set and whatever its name at that level. | |
 | REQ-SIM-h9kb The switch "Simulate" stays as the engineer left it when she changes level. | |
+
+## Case: simulate in a page received from a colleague
+
+An electronics engineer writes the view of `pic_programmer` to a file with `--static` and sends it to
+a colleague who has neither c4-ish nor KiCad. The colleague opens the file, turns "Simulate" on, sets
+`PC-DATA-OUT` to 1 and sees `DATA-RB7` go to 1. The page opens with nothing set: she tells the
+colleague which inputs to set.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-vdh7 The simulation works the same way in the page written with `--static`. | |
