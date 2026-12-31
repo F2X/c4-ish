@@ -94,3 +94,15 @@ counts as silent, and she sets `DATA-RB7` herself to play its answer.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-2by4 The details of a block list the chips it holds that are not simulated. | |
+
+## Case: set a signal against what a chip outputs
+
+On `pic_programmer`, `PC-DATA-OUT` is at 1, so `U2` outputs a 1 toward the PIC and toward the PC. An
+electronics engineer sets `DATA-RB7` to 0 to play the PIC: `R12` stands between `U2` and that signal,
+so her 0 holds. She then sets `PC-DATA-IN` to 0: that signal is wired straight to `U2`, which outputs
+a 1, and the two disagree.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-xhdb A signal that directly receives two opposite states shows "conflict" in place of 0 or 1. | |
+| REQ-SIM-73hp The details of a signal in conflict name the two sources and their states. | |
