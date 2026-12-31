@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — S1 to S14 done, gap evaluation shown, its themes wait for the PM
+Phase: exploration — case T1 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -22,9 +22,7 @@ c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch 
 
 14 cases done.
 
-None left.
-
-## Gap evaluation of 2026-12-31, not decided yet
+From the gap evaluation of 2026-12-31, all accepted by the PM, played in this order; T1 is current.
 
 - T1, wordings to finish: an unknown gate that a resistor pulls (`TD0-DONE` with `TD0-PROG-D4` not set) stays unknown; diodes, capacitors and connectors neither stop nor pass a state; [REQ-SIM-nwnc] must spare the ground and the supplies; [REQ-SIM-5s26] must spare "not driven".
 - T2, the list of known chips: which chips V4 knows; whether `SN74LS125AN` is recognised.
@@ -41,4 +39,4 @@ None.
 
 ## PM's move
 
-À toi : `ok` pour jouer les quatre thèmes, ou les exceptions, par exemple `T3 T4 de côté`.
+À toi : `ok` pour T1 (R35, R36, R18 et R10 reformulées), ou les exceptions, par exemple `R36 non`.
