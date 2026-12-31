@@ -1,72 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { openProject } from '../../src/command/project-folder.ts';
-import { changeValueOfEveryUnit, copyFixture } from '../support/kicad-edit.ts';
 import { LIVING_DOC_PIC_PROGRAMMER_TEXT } from '../support/living-doc-text.ts';
-import { type ShownNode, shownPage } from '../support/shown-page.ts';
-
-interface Opening {
-  readonly u2?: string;
-  readonly blocksText?: string;
-}
-
-async function picProgrammer({ u2, blocksText }: Opening = {}): Promise<ShownNode> {
-  const folder = await copyFixture('pic_programmer');
-  if (u2 !== undefined) await changeValueOfEveryUnit(folder, 'pic_programmer.kicad_sch', u2, '74HC125');
-  const board = await openProject(folder, 'pic_programmer', blocksText);
-  return shownPage(board, [board.root.title]);
-}
-
-async function sondeXilinx(): Promise<ShownNode> {
-  const board = await openProject(await copyFixture('sonde_xilinx'));
-  return shownPage(board, [board.root.title]);
-}
-
-const classOf = (node: ShownNode) => node.attributes.get('class') ?? node.className;
-const labelOf = (node: ShownNode) => node.attributes.get('aria-label') ?? '';
-
-function turnSimulateOn(page: ShownNode): void {
-  const [label] = page.findAll((node) => node.tag === 'label' && node.text.trim() === 'Simulate');
-  assert.ok(label, 'no "Simulate" switch is shown');
-  const [box] = label.findAll((node) => node.tag === 'input');
-  Object.assign(box!, { checked: true });
-  box!.fire('change');
-}
-
-async function simulating(page: Promise<ShownNode>): Promise<ShownNode> {
-  const shown = await page;
-  turnSimulateOn(shown);
-  return shown;
-}
-
-type Wanted = string | { readonly pins: string };
-
-const rowOf = (page: ShownNode, wanted: Wanted) =>
-  page.findAll((node) => node.tag === 'tr').find((row) =>
-    typeof wanted === 'string'
-      ? row.findAll((node) => classOf(node) === 'signal-name').some((name) => name.text === wanted)
-      : row.findAll((node) => node.tag === 'td').some((cell) => cell.text === wanted.pins),
-  );
-
-function detailsOf(page: ShownNode, wanted: Wanted): ShownNode {
-  const links = () => page.findAll((node) => /^(Link|Signal) /.test(labelOf(node)));
-  for (const label of links().map(labelOf)) {
-    if (rowOf(page, wanted)) break;
-    links().find((node) => labelOf(node) === label)!.click();
-  }
-  const row = rowOf(page, wanted);
-  assert.ok(row, `no details give ${JSON.stringify(wanted)}`);
-  return row;
-}
-
-const stateOf = (page: ShownNode, wanted: Wanted) =>
-  detailsOf(page, wanted).findAll((node) => classOf(node) === 'signal-state').map((cell) => cell.text).join('');
-
-function set(page: ShownNode, name: string, value: 0 | 1): void {
-  const [button] = detailsOf(page, name).findAll((node) => node.tag === 'button' && labelOf(node) === `Set ${name} to ${value}`);
-  assert.ok(button, `no button sets ${name} to ${value}`);
-  button.click();
-}
+import { type ShownNode } from '../support/shown-page.ts';
+import { classOf, detailsOf, labelOf, picProgrammer, set, simulating, sondeXilinx, stateOf, turnSimulateOn } from '../support/simulated-page.ts';
 
 function railLabel(page: ShownNode, net: string): string {
   const label = page.findAll((node) => classOf(node) === 'supply-label').find((candidate) => candidate.findAll((node) => classOf(node) === 'supply-name').some((name) => name.text === net));
@@ -141,7 +77,7 @@ describe('a simulation that goes through a logic chip', () => {
     turnSimulateOn(page);
 
     assert.deepEqual(atOpening, ['VCC · power', 0]);
-    assert.deepEqual([railLabel(page, 'VCC'), stateOf(page, 'PC-DATA-OUT')], ['VCC · power · 1 (supply)', 'unknown']);
+    assert.deepEqual([railLabel(page, 'VCC'), stateOf(page, 'PC-DATA-OUT')], ['VCC · power · 1 (supply)', '0 (deduced)']);
   });
 
   it('should read 1 on PC-DATA-OUT when the engineer sets it to 1 in pic_programmer · REQ-SIM-cnpn', async () => {
