@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: tests — the test list of T2 is proposed
+Phase: build — T2
 Current slice: T2
 
 Spec: `specs/simulation.md`
@@ -34,6 +34,14 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 - T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor
+  - Tests, all pending, in `test/acceptance/v4-t2-pull-resistor.test.ts`. Observed on: user: the displayed page, "Simulate" clicked.
+    - should read 0 with the word "deduced" on DATA-RB7, through U2, when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-kkkb]
+    - should read 0 with the word "deduced" on PC-DATA-OUT, pulled by R4, when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-kkkb]
+    - should read 1 with the word "deduced" on TD0-DONE, pulled by R2 through R14, when TD0-PROG-D4 is set to 1 in sonde xilinx · [REQ-SIM-kkkb]
+    - should read 0 with the word "deduced" on TD0-DONE, against R2, when TD0-PROG-D4 is set to 0 in sonde xilinx · [REQ-SIM-hgwf]
+  - The two tests on `sonde xilinx` open it with a blocks text that puts `R6` in the block of `U1`: `TD0-PROG-D4` is then carried by a link, which gives its buttons.
+  - Test to rewrite, title unchanged, in `test/acceptance/v4-t1-through-a-chip.test.ts`: "should show no state when pic_programmer opens, then the states once "Simulate" is turned on" reads `0 (deduced)` on PC-DATA-OUT, no longer `unknown` · [REQ-SIM-6amv]
+  - Until T4, `VPP-MCLR` reads `0 (deduced)` though the transistor `Q2` touches it; told to the PM with the test list.
 - T3 · A gate that may be cut off
 - T4 · The stop at the transistor
 - T5 · Set and read everywhere
@@ -58,7 +66,7 @@ None.
 
 ## PM's move
 
-À toi : `ok pour tout`, `ok` (sans A1, ma proposition), ou les exceptions seulement, par exemple `A1 retirer` · `A3 : <correction>`.
+À toi : rien, T2 est en cours de code ; sa démo suit.
 
 ## Slice brief
 
