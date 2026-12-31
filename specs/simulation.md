@@ -17,3 +17,17 @@ gate and `R11`, and reaches `TDI-DIN`. She sets `TDI-DIN-D0` back to 0, and `TDI
 | REQ-SIM-3ms0 A signal shows its state, 0 or 1, with a word that says whether it was set or deduced. | |
 | REQ-SIM-pq1x A state that was set, or that comes out of a logic chip, goes unchanged through a two-pin resistor to a signal that nothing else drives. | |
 | REQ-SIM-vrtb When the engineer changes an input, the deduced states update at once, with nothing to launch. | |
+
+## Case: simulate a chip whose function the schematic does not say
+
+An electronics engineer opens `sonde xilinx` and sets `TDI-DIN-D0` to 1. What comes out of `U1`
+depends on its function, and the schematic only gives its value, `74LS125`, and its pins: its
+description and its datasheet are empty.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-z592 The tool knows the function of a fixed list of common logic chips, and recognises them by their value in the schematic. | |
+| REQ-SIM-sanb In the blocks text, the engineer can write that a chip behaves like a chip of the list; that line wins over the value. | |
+| REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | |
+
+To verify: a gate of a `74LS125` or a `74HC125` copies `D` to `O` when `E` is 0, and is cut off when `E` is 1 — the manufacturers' datasheets of both chips

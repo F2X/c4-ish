@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S2 shown, its rules wait for the PM
+Phase: exploration — case S3 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -20,12 +20,11 @@ Today c4-ish refuses to open `sonde xilinx` from its schematic: "Library symbol 
 
 ## Candidate cases
 
-1 case done.
+2 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S2 | Open `sonde xilinx`: the schematic does not say what the `74LS125` `U1` does | current |
-| S3 | Open a board before any input is set | proposed |
+| S3 | Open a board before any input is set | current |
 | S4 | Set `CTRL-D3` to 1: nothing drives `TDI-DIN` any more | proposed |
 | S5 | Set `TD0-PROG-D4` to 1: gate A of `U1` is off, `R2` still pulls `TD0-DONE` to `VCC` | proposed |
 | S6 | On `pic_programmer`, set `VPP_ON`: the signal reaches transistor `Q1` | proposed |
@@ -39,8 +38,8 @@ None.
 
 ## Counts
 
-4 rules, without priority; 0 open questions, 0 facts to verify.
+7 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour les trois règles de S2 et le fait à vérifier, ou les exceptions, par exemple `R6 non · R7 ?`.
+À toi : `ok` pour les quatre règles de S3, ou les exceptions, par exemple `R8 non · R10 ?`.
