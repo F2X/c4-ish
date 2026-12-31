@@ -118,3 +118,15 @@ same board never sees her inputs.
 |---|---|
 | REQ-SIM-4gky The states that were set last as long as the page stays open; each page has its own, and a page that is opened or reloaded has none. | |
 | REQ-SIM-80yr When the view updates after a change to the blocks text or the schematic, the states that were set are kept, except those of signals that no longer exist. | |
+
+## Case: set an input that sits inside a block
+
+On `sonde xilinx`, `TDI-DIN-D0` runs from `J1` to `R7`, two components of the same block, so no link
+carries it. An electronics engineer opens the details of the block J1, finds the signal among its
+inner signals and sets it to 1 there. On the drawing, the link between J1 and U1 then reads
+`R7.1 – U1.5` at 1, deduced.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, among the inner signals of a block. | |
+| REQ-SIM-xet7 The engineer sets a named signal from the details that give it, those of a link or those of a block. | |

@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S10 shown, its rules wait for the PM
+Phase: exploration — case S11 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -20,12 +20,11 @@ c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch 
 
 ## Candidate cases
 
-9 cases done.
+10 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S10 | On `sonde xilinx`, set `TDI-DIN-D0`: with the drafted blocks it runs only inside block J1 (`J1.2` to `R7`), so no link shows it; where are states read and set? | current |
-| S11 | A `behaves` line of the blocks text names a chip that is not on the board, or a model that is not in the list | proposed |
+| S11 | A `behaves` line of the blocks text names a chip that is not on the board, or a model that is not in the list | current |
 | S12 | Go down from the board of `pic_programmer` into `pic_sockets` during a simulation: `DATA-RB7` crosses both levels | proposed |
 | S13 | Send the page written with `--static` to a colleague: can they simulate in it? | proposed |
 | S14 | `VCC_PIC` and `VCC_SENSE-ERROR*`: the view takes any label starting with VCC or VDD for a supply, so [REQ-SIM-sd7q] would hold them at 1, while case S6 expects them unknown | proposed |
@@ -36,8 +35,8 @@ None.
 
 ## Counts
 
-25 rules, without priority; 0 open questions, 1 fact to verify.
+27 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour R26 et R27, ou les exceptions, par exemple `R27 non`.
+À toi : `ok` pour R28 à R30, ou les exceptions, par exemple `R30 non`.
