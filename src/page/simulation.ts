@@ -2,10 +2,14 @@ import type { Board, BoardSignal } from '../language/board.ts';
 
 export type Bit = 0 | 1;
 
-export interface SignalState {
-  readonly value: Bit;
-  readonly origin: 'set' | 'deduced' | 'supply' | 'ground';
+export interface CutOff {
+  readonly output: string;
+  readonly by: string;
 }
+
+export type SignalState =
+  | { readonly value: Bit; readonly origin: 'set' | 'deduced' | 'supply' | 'ground' }
+  | { readonly origin: 'not driven'; readonly cutOffs: readonly CutOff[] };
 
 type Reading = Bit | undefined;
 
@@ -13,6 +17,7 @@ interface Gate {
   readonly enable: number | undefined;
   readonly input: number | undefined;
   readonly output: number;
+  readonly outputPin: string;
 }
 
 const QUAD_BUFFER_ENABLED_BY_0 = [[1, 2, 3], [4, 5, 6], [10, 9, 8], [13, 12, 11]] as const;
@@ -40,7 +45,7 @@ function gatesOf(board: Pick<Board, 'inventory'>, signalOfPin: ReadonlyMap<strin
     (chipAt(value) ?? []).flatMap(([enable, input, output]) => {
       const at = (pin: number) => signalOfPin.get(`${reference}.${pin}`);
       const driven = at(output);
-      return driven === undefined ? [] : [{ enable: at(enable), input: at(input), output: driven }];
+      return driven === undefined ? [] : [{ enable: at(enable), input: at(input), output: driven, outputPin: `${reference}.${output}` }];
     }),
   );
 }
@@ -78,45 +83,73 @@ export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: Re
     let values = signals.map(heldAt);
     for (;;) {
       const outputs = signals.map((): Reading[] => []);
-      for (const { enable, input, output } of gates) {
+      const cut = signals.map((): { readonly output: string; readonly enable: number }[] => []);
+      for (const { enable, input, output, outputPin } of gates) {
         const enabling = enable === undefined ? undefined : values[enable];
-        if (enabling !== 1) outputs[output]!.push(enabling === 0 && input !== undefined ? values[input] : undefined);
+        if (enabling === 1) cut[output]!.push({ output: outputPin, enable: enable! });
+        else outputs[output]!.push(enabling === 0 && input !== undefined ? values[input] : undefined);
       }
       const drives = setStates.map((state, index) => (state === undefined ? outputs[index]! : [conflicts.has(index) ? undefined : state]));
       const throughResistors = (start: number) => {
         const visited = new Set([start]);
         const driving: Reading[] = [];
         const pulling: Reading[] = [];
+        const drivers: number[] = [];
+        const pullers: number[] = [];
+        const cutOffs: (typeof cut)[number] = [];
         let meetsStopped = isStopped[start]!;
+        let meetsRail = false;
         for (const current of visited) {
+          cutOffs.push(...cut[current]!);
           for (const next of neighbours[current]!) {
             if (visited.has(next)) continue;
-            if (signals[next]!.held !== undefined) pulling.push(heldAt(signals[next]!));
-            else if (drives[next]!.length > 0) driving.push(...drives[next]!);
-            else {
+            if (signals[next]!.held !== undefined) {
+              pulling.push(heldAt(signals[next]!));
+              pullers.push(next);
+            } else if (drives[next]!.length > 0) {
+              driving.push(...drives[next]!);
+              drivers.push(next);
+            } else {
               meetsStopped ||= isStopped[next]!;
-              if (!signals[next]!.isRail) visited.add(next);
+              if (signals[next]!.isRail) meetsRail = true;
+              else visited.add(next);
             }
           }
         }
-        return agreed(driving.length > 0 ? driving : meetsStopped ? [] : pulling);
+        const isDriven = driving.length > 0;
+        const isNotDriven = !isDriven && !meetsStopped && !meetsRail && pulling.length === 0 && cutOffs.length > 0;
+        return { value: agreed(isDriven ? driving : meetsStopped ? [] : pulling), sources: isDriven ? drivers : pullers, cutOffs: isNotDriven ? cutOffs : [] };
       };
       const next = signals.map((signal, index) => {
         if (signal.held !== undefined) return heldAt(signal);
         if (drives[index]!.length > 0) return agreed(drives[index]!);
-        return signal.isRail ? undefined : throughResistors(index);
+        return signal.isRail ? undefined : throughResistors(index).value;
       });
-      if (next.every((value, index) => value === values[index])) return { values, outputs };
+      if (next.every((value, index) => value === values[index])) {
+        const sourceOf = (index: number) => {
+          const { names, pins } = signals[index]!;
+          if (names.length > 0) return names[0]!;
+          const named = drives[index]!.length > 0 ? [] : throughResistors(index).sources.flatMap((source) => signals[source]!.names.slice(0, 1));
+          return named.length > 0 ? named.join(', ') : pins.join(', ');
+        };
+        const cutOffs = signals.map((signal, index) =>
+          signal.held !== undefined || signal.isRail || drives[index]!.length > 0 ? [] : throughResistors(index).cutOffs.map(({ output, enable }): CutOff => ({ output, by: sourceOf(enable) })),
+        );
+        return { values, outputs, cutOffs };
+      }
       values = next;
     }
   };
 
   const conflicts = new Set<number>();
   for (;;) {
-    const { values, outputs } = settle(conflicts);
+    const { values, outputs, cutOffs } = settle(conflicts);
     const found = setStates.flatMap((state, index) => (state !== undefined && !conflicts.has(index) && outputs[index]!.some((output) => output !== undefined && output !== state) ? [index] : []));
     if (found.length === 0) {
-      return values.map((value, index) => (value === undefined ? undefined : { value, origin: signals[index]!.held ?? (setStates[index] === undefined ? 'deduced' : 'set') }));
+      return values.map((value, index): SignalState | undefined => {
+        if (value !== undefined) return { value, origin: signals[index]!.held ?? (setStates[index] === undefined ? 'deduced' : 'set') };
+        return cutOffs[index]!.length > 0 ? { origin: 'not driven', cutOffs: cutOffs[index]! } : undefined;
+      });
     }
     for (const index of found) conflicts.add(index);
   }
