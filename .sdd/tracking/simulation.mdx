@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — S1 to S9 done, four added cases wait for the PM
+Phase: exploration — case S10 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -16,7 +16,7 @@ Branch: `spec/v4-simulation`
 
 Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` comes with the fix below (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
 
-c4-ish cannot open `sonde xilinx` before the fix on the local branch `fix/library-symbol-lib-name` (`769f56d`), which also adds the board to `test/fixtures/sonde_xilinx`. It must reach `main` before the first slice.
+c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch `fix/library-symbol-lib-name`), which also adds the board to `test/fixtures/sonde_xilinx`. It must reach `main` before the first slice.
 
 ## Candidate cases
 
@@ -24,10 +24,11 @@ c4-ish cannot open `sonde xilinx` before the fix on the local branch `fix/librar
 
 | # | Case | State |
 |---|---|---|
-| S10 | On `sonde xilinx`, set `TDI-DIN-D0`: with the drafted blocks it runs only inside block J1 (`J1.2` to `R7`), so no link shows it; where are states read and set? | proposed |
+| S10 | On `sonde xilinx`, set `TDI-DIN-D0`: with the drafted blocks it runs only inside block J1 (`J1.2` to `R7`), so no link shows it; where are states read and set? | current |
 | S11 | A `behaves` line of the blocks text names a chip that is not on the board, or a model that is not in the list | proposed |
 | S12 | Go down from the board of `pic_programmer` into `pic_sockets` during a simulation: `DATA-RB7` crosses both levels | proposed |
 | S13 | Send the page written with `--static` to a colleague: can they simulate in it? | proposed |
+| S14 | `VCC_PIC` and `VCC_SENSE-ERROR*`: the view takes any label starting with VCC or VDD for a supply, so [REQ-SIM-sd7q] would hold them at 1, while case S6 expects them unknown | proposed |
 
 ## Refused rules
 
@@ -39,4 +40,4 @@ None.
 
 ## PM's move
 
-À toi : `ok` pour les quatre cas dans cet ordre, ou les exceptions, par exemple `S13 non` ou `S11 d'abord`.
+À toi : `ok` pour R26 et R27, ou les exceptions, par exemple `R27 non`.
