@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S12 shown, its rules wait for the PM
+Phase: exploration — case S13 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -20,12 +20,11 @@ c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch 
 
 ## Candidate cases
 
-11 cases done.
+12 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S12 | Go down from the board of `pic_programmer` into `pic_sockets` during a simulation: `DATA-RB7` crosses both levels | current |
-| S13 | Send the page written with `--static` to a colleague: can they simulate in it? | proposed |
+| S13 | Send the page written with `--static` to a colleague: can they simulate in it? | current |
 | S14 | `VCC_PIC` and `VCC_SENSE-ERROR*`: the view takes any label starting with VCC or VDD for a supply, so [REQ-SIM-sd7q] would hold them at 1, while case S6 expects them unknown | proposed |
 
 ## Refused rules
@@ -34,8 +33,8 @@ None.
 
 ## Counts
 
-31 rules, without priority; 0 open questions, 1 fact to verify.
+33 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour R32 et R33, ou les exceptions, par exemple `R33 non`.
+À toi : `ok` pour R34 et R35, ou les exceptions, par exemple `R35 non`.

@@ -144,3 +144,15 @@ opens anyway, each wrong line is ignored and pointed out, and `U2` keeps the fun
 | REQ-SIM-fyp3 A line that says a chip behaves like a chip that is not in the list is ignored, with a text warning that gives its line number and the chips of the list. | |
 | REQ-SIM-afk9 A line that says how a chip behaves is ignored when that chip does not have the same pin numbers as the chip of the list, supply pins aside, with the warning "Pins do not match" naming both. | |
 | REQ-SIM-p134 A second line that says how the same chip behaves is ignored, even when the first one is wrong, with a text warning giving its line number. | |
+
+## Case: follow a signal from one level to another
+
+An electronics engineer has split the sub-sheet `pic_sockets` of `pic_programmer` into two blocks. She
+sets `PC-DATA-OUT` to 1 on the board, then opens `pic_sockets`: `DATA-RB7` is at 1 there too, on the
+link between its two blocks. She sets it to 0 there to play the answer of the PIC, then goes back up:
+the board shows it at 0 as well, and `PC-DATA-IN` follows.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-z0gc A signal has one state on the whole board, whatever the level where it is read or set and whatever its name at that level. | |
+| REQ-SIM-h9kb The switch "Simulate" stays as the engineer left it when she changes level. | |
