@@ -117,7 +117,7 @@ same board never sees her inputs.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-4gky The states that were set last as long as the page stays open; each page has its own, and a page that is opened or reloaded has none. | |
-| REQ-SIM-80yr When the view updates after a change to the blocks text or the schematic, the states that were set are kept, except those of signals that no longer exist. | |
+| REQ-SIM-80yr When the view updates after a change to the blocks text or the schematic, the states that were set are kept, except those of signals that no longer exist or that have become a supply or the ground. | |
 
 ## Case: set an input that sits inside a block
 
@@ -155,7 +155,7 @@ the board shows it at 0 as well, and `PC-DATA-IN` follows.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-z0gc A signal has one state on the whole board, whatever the level where it is read or set and whatever its name at that level. | |
-| REQ-SIM-h9kb The switch "Simulate" stays as the engineer left it when she changes level. | |
+| REQ-SIM-h9kb The switch "Simulate" stays as the engineer left it when she changes level or when the view updates. | |
 
 ## Case: simulate in a page received from a colleague
 
@@ -220,3 +220,15 @@ unknown.
 |---|---|
 | REQ-SIM-ntwn A signal that resistors pull both toward a supply and toward the ground is unknown, when nothing drives it. | |
 | [REQ-SIM-3ms0] | |
+
+## Case: start over, and update the board during a simulation
+
+On `sonde xilinx`, an electronics engineer has set five signals, `PWR_3,3-5V` to 0 among them. She
+writes in the blocks text that `PWR_3,3-5V` is a supply: the view updates, "Simulate" stays on, and
+that signal is at 1, as a supply. She then removes all her inputs at once to try another setting.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-6j6s One action removes all the states that were set, and leaves the switch "Simulate" as it is. | |
+| [REQ-SIM-h9kb] | |
+| [REQ-SIM-80yr] | |
