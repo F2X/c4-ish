@@ -132,6 +132,13 @@ export interface UnknownSource {
   readonly declaration?: string;
 }
 
+export interface BoardSignal {
+  readonly pins: readonly string[];
+  readonly names: readonly string[];
+  readonly held?: 'supply' | 'ground';
+  readonly isRail?: boolean;
+}
+
 export interface Board {
   readonly name: string;
   readonly purpose?: string;
@@ -147,6 +154,7 @@ export interface Board {
   readonly textWarnings: readonly string[];
   readonly unknownSources: readonly UnknownSource[];
   readonly inventory: readonly SavedComponent[];
+  readonly signals: readonly BoardSignal[];
 }
 
 const CHECKS: readonly Check[] = ['Unconnected', 'Unconnected pin', 'No power'];
@@ -231,6 +239,18 @@ function componentFlags(symbol: SymbolState | undefined): Flag[] {
 const isGround = (netName: string) => /^(GND|Earth)/.test(netName);
 
 const isSupplyNet = (net: Net) => powerName(net) !== undefined || net.names.some(({ name }) => isGround(name));
+
+const MAY_NOT_BE_AT_1 = /GND|VSS|VEE|^-/i;
+
+function boardSignals({ circuit, source }: Design, marked: Circuit, powerLineNets: ReadonlySet<string>): BoardSignal[] {
+  const isRail = (net: Net) => isSupplyNet(net) || net.pins.some((pin) => circuit.powerOutputPins.has(pin));
+  return circuit.nets.map((net, index) => ({ net, isRail: isRail(marked.nets[index]!) })).filter(({ net }) => net.pins.length > 0).map(({ net: { pins, names }, isRail }) => {
+    const isSupply = names.some(({ name, kind }) => powerLineNets.has(name) || (source === 'schematic' && kind === 'power'))
+      && !names.some(({ name }) => MAY_NOT_BE_AT_1.test(name));
+    const held = names.some(({ name }) => isGround(name)) ? 'ground' : isSupply ? 'supply' : undefined;
+    return { pins, names: [...new Set(names.map(({ name }) => name))], ...(held === undefined ? {} : { held }), ...(isRail ? { isRail } : {}) };
+  });
+}
 
 const hasOnlyNoConnectPins = (symbol: SymbolState | undefined) => (symbol?.pins ?? []).every((pin) => pin.isNoConnect);
 
@@ -970,7 +990,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))) };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

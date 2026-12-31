@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
-import { changeValue, copyFixture } from '../support/kicad-edit.ts';
+import { changeValueOfEveryUnit, copyFixture } from '../support/kicad-edit.ts';
 import { LIVING_DOC_PIC_PROGRAMMER_TEXT } from '../support/living-doc-text.ts';
 import { type ShownNode, shownPage } from '../support/shown-page.ts';
 
@@ -12,7 +12,7 @@ interface Opening {
 
 async function picProgrammer({ u2, blocksText }: Opening = {}): Promise<ShownNode> {
   const folder = await copyFixture('pic_programmer');
-  if (u2 !== undefined) await changeValue(folder, 'pic_programmer.kicad_sch', 'U2', u2);
+  if (u2 !== undefined) await changeValueOfEveryUnit(folder, 'pic_programmer.kicad_sch', u2, '74HC125');
   const board = await openProject(folder, 'pic_programmer', blocksText);
   return shownPage(board, [board.root.title]);
 }

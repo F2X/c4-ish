@@ -1,5 +1,6 @@
 import type { BlockLine, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside } from '../command/layout.ts';
 import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import { type Bit, type SignalState, signalKey, simulate } from './simulation.ts';
 
 interface View {
   readonly board: Board;
@@ -22,6 +23,9 @@ let path: readonly string[] = [];
 let selected: string | undefined;
 let showsOrigin = false;
 let showsDetails = false;
+let isSimulating = false;
+let signalStates: readonly (SignalState | undefined)[] = [];
+const setStates = new Map<string, Bit>();
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -130,6 +134,67 @@ function originSwitch(): HTMLElement {
   });
   label.append(box, ' Show origin');
   return label;
+}
+
+const SIMULATE_ID = 'simulate';
+
+function simulateSwitch(): HTMLElement {
+  const label = element('label', undefined, 'simulate-switch');
+  const box = element('input');
+  box.type = 'checkbox';
+  box.id = SIMULATE_ID;
+  box.checked = isSimulating;
+  box.addEventListener('change', () => {
+    isSimulating = box.checked;
+    render();
+    document.getElementById(SIMULATE_ID)?.focus();
+  });
+  label.append(box, ' Simulate');
+  return label;
+}
+
+const stateText = (state: SignalState | undefined) => (state === undefined ? 'unknown' : `${state.value} (${state.origin})`);
+
+const stateOfSignal = (signal: Signal) => signalStates[view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''))];
+
+function stateOfRail(net: string): string {
+  const texts = new Set(view.board.signals.flatMap((signal, index) => (signal.names.includes(net) ? [stateText(signalStates[index])] : [])));
+  const [text = 'unknown'] = texts;
+  return texts.size > 1 ? 'unknown' : text;
+}
+
+function stateButtons(signal: Signal, name: string): HTMLButtonElement[] {
+  const key = signalKey(signal.pins);
+  return ([0, 1] as const).map((value) => {
+    const button = element('button', String(value), 'state-button');
+    button.type = 'button';
+    button.id = `set-${value}-${key}`;
+    button.setAttribute('aria-label', `Set ${name} to ${value}`);
+    button.setAttribute('aria-pressed', String(setStates.get(key) === value));
+    button.addEventListener('click', () => {
+      setStates.set(key, value);
+      render();
+      document.getElementById(button.id)?.focus();
+    });
+    return button;
+  });
+}
+
+function signalRow(signal: Signal): HTMLTableRowElement {
+  const row = element('tr');
+  const name = signal.name ? [signal.feedbackName ?? signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
+  const cell = element('td');
+  cell.append(element('span', name, 'signal-name'));
+  row.append(cell, element('td', signal.pins.join(', ')));
+  if (!isSimulating) return row;
+  const isHeld = view.board.signals.some((candidate) => candidate.held !== undefined && candidate.pins.includes(signal.pins[0] ?? ''));
+  if (signal.name && !isHeld) {
+    const buttons = element('span', undefined, 'state-buttons');
+    buttons.append(...stateButtons(signal, name));
+    cell.append(buttons);
+  }
+  row.append(element('td', stateText(stateOfSignal(signal)), 'signal-state'));
+  return row;
 }
 
 const DETAILS_ID = 'details-panel';
@@ -283,7 +348,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const label = rail.bus ? svg('text', { x: rail.x + 8, y: rail.y + 4, class: 'supply-label', 'text-anchor': 'start' }) : svg('text', { x: rail.x, y: rail.y - 9, class: 'supply-label', 'text-anchor': 'middle' });
     const name = svg('tspan', { class: 'supply-name' });
     name.textContent = rail.net;
-    label.append(name, rail.text.slice(rail.net.length));
+    label.append(name, `${rail.text.slice(rail.net.length)}${isSimulating ? ` · ${stateOfRail(rail.net)}` : ''}`);
     group.append(label);
     drawing.append(group);
   }
@@ -433,7 +498,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), toggle);
+  header.append(originSwitch(), simulateSwitch(), toggle);
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
@@ -486,13 +551,9 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
   const table = element('table');
   const head = element('tr');
   head.append(element('th', 'Signal'), element('th', 'Pins'));
+  if (isSimulating) head.append(element('th', 'State'));
   table.append(head);
-  for (const signal of signals) {
-    const row = element('tr');
-    const names = signal.name ? [signal.feedbackName ?? signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
-    row.append(element('td', names), element('td', signal.pins.join(', ')));
-    table.append(row);
-  }
+  for (const signal of signals) table.append(signalRow(signal));
   panel.append(table);
   return panel;
 }
@@ -647,6 +708,7 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
 
 
 function render(): void {
+  signalStates = isSimulating ? simulate(view.board, setStates) : [];
   if (path.length === 0) return renderBoardLevel(view.levels.find((candidate) => candidate.path.length === 0));
   const level = levelAt(path) ?? view.board.root;
   path = level.path;
@@ -657,7 +719,7 @@ function render(): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), toggle);
+  header.append(originSwitch(), simulateSwitch(), toggle);
   if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));

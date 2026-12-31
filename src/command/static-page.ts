@@ -15,7 +15,13 @@ const PAGE_SCRIPT = '<script type="module" src="/view.js"></script>';
 
 export const viewOf = async (board: Board): Promise<View> => ({ board, levels: await placeLevels(board) });
 
-export const pageScript = async () => stripTypeScriptTypes(await readFile(join(PAGE_FOLDER, 'view.ts'), 'utf8'));
+const strippedScript = async (fileName: string) => stripTypeScriptTypes(await readFile(join(PAGE_FOLDER, fileName), 'utf8'));
+
+export async function pageScript(): Promise<string> {
+  const simulation = (await strippedScript('simulation.ts')).replace(/^export /gm, '');
+  const view = (await strippedScript('view.ts')).replace(/^import [^\n]* from '\.\/simulation\.ts';$/m, '');
+  return `${simulation}${view}`;
+}
 
 const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
