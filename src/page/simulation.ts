@@ -72,22 +72,24 @@ export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: Re
         if (enabling !== 1) outputs[output]!.push(enabling === 0 && input !== undefined ? values[input] : undefined);
       }
       const drives = setStates.map((state, index) => (state === undefined ? outputs[index]! : [conflicts.has(index) ? undefined : state]));
-      const reachingThroughResistors = (start: number) => {
+      const throughResistors = (start: number) => {
         const visited = new Set([start]);
-        const reaching: Reading[] = [];
+        const driving: Reading[] = [];
+        const pulling: Reading[] = [];
         for (const current of visited) {
           for (const next of neighbours[current]!) {
-            if (visited.has(next) || signals[next]!.held !== undefined) continue;
-            if (drives[next]!.length > 0) reaching.push(...drives[next]!);
+            if (visited.has(next)) continue;
+            if (signals[next]!.held !== undefined) pulling.push(heldAt(signals[next]!));
+            else if (drives[next]!.length > 0) driving.push(...drives[next]!);
             else if (!signals[next]!.isRail) visited.add(next);
           }
         }
-        return reaching;
+        return agreed(driving.length > 0 ? driving : pulling);
       };
       const next = signals.map((signal, index) => {
         if (signal.held !== undefined) return heldAt(signal);
         if (drives[index]!.length > 0) return agreed(drives[index]!);
-        return signal.isRail ? undefined : agreed(reachingThroughResistors(index));
+        return signal.isRail ? undefined : throughResistors(index);
       });
       if (next.every((value, index) => value === values[index])) return { values, outputs };
       values = next;
