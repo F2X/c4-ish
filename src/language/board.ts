@@ -40,6 +40,7 @@ export interface Block {
   readonly changedIn?: Source;
   readonly powerOnly: readonly Component[];
   readonly innerSignals: readonly string[];
+  readonly innerSelection: readonly Signal[];
   readonly sharedFile?: SharedFile;
   readonly inside?: Level;
 }
@@ -550,7 +551,7 @@ class SheetReader {
     const powerNets = powerNetsOf(components, this.#nets);
     const receivesNoPower = !MADE_BY_THE_TOOL.includes(name) && this.isPowerMarked && components.length > 0 && powerNets.every(isGround);
     const blockFlags: Flag[] = receivesNoPower ? [this.#noPowerFlag(name, components), ...flags] : flags;
-    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], innerSignals: this.#innerSignals(components, inside), ...(inside ? { inside } : {}) };
+    return { name, components, powerNets, groundNets: powerNets.filter(isGround), flags: blockFlags, notes: [], powerOnly: [], ...this.#innerSignals(components, inside), ...(inside ? { inside } : {}) };
   }
 
   #shownCategoryOf(components: readonly Component[], written: CategoryLine | undefined): { shownCategory?: ShownCategory } {
@@ -561,7 +562,7 @@ class SheetReader {
     return isOnlyConnectors ? { shownCategory: { name: 'interface', origin: 'written' } } : {};
   }
 
-  #innerSignals(components: readonly Component[], inside?: Level): string[] {
+  #innerSignals(components: readonly Component[], inside?: Level): Pick<Block, 'innerSignals' | 'innerSelection'> {
     const holds = (members: readonly Component[], net: Net) => {
       const references = new Set(members.map((member) => member.reference));
       return net.pins.length > 0 && net.pins.every((pin) => references.has(referenceOfPin(pin)));
@@ -571,7 +572,7 @@ class SheetReader {
       .map(signalOf)
       .filter((signal) => signal.name !== undefined)
       .sort((first, second) => inReferenceOrder(first.name!, second.name!));
-    return [...new Set(signals.map((signal) => signal.feedbackName ?? signal.name!))];
+    return { innerSignals: [...new Set(signals.map((signal) => signal.feedbackName ?? signal.name!))], innerSelection: signals };
   }
 
   #noPowerFlag(name: string, components: readonly Component[]): Flag {
