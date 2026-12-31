@@ -87,15 +87,19 @@ export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: Re
         const visited = new Set([start]);
         const driving: Reading[] = [];
         const pulling: Reading[] = [];
+        let meetsStopped = isStopped[start]!;
         for (const current of visited) {
           for (const next of neighbours[current]!) {
             if (visited.has(next)) continue;
             if (signals[next]!.held !== undefined) pulling.push(heldAt(signals[next]!));
             else if (drives[next]!.length > 0) driving.push(...drives[next]!);
-            else if (!signals[next]!.isRail && !isStopped[next]) visited.add(next);
+            else {
+              meetsStopped ||= isStopped[next]!;
+              if (!signals[next]!.isRail) visited.add(next);
+            }
           }
         }
-        return agreed(driving.length > 0 ? driving : isStopped[start] ? [] : pulling);
+        return agreed(driving.length > 0 ? driving : meetsStopped ? [] : pulling);
       };
       const next = signals.map((signal, index) => {
         if (signal.held !== undefined) return heldAt(signal);
