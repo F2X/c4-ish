@@ -23,8 +23,13 @@ const CHIPS = new Map([
 ]);
 
 const RESISTOR = /^R[\d?]/;
+const DOES_NOT_STOP = /^(C|CN|D|J|LED|P|R)[\d?]/;
 
 export const signalKey = (pins: readonly string[]) => [...pins].sort().join(' ');
+
+const referenceOf = (pin: string) => pin.slice(0, pin.lastIndexOf('.'));
+
+const chipAt = (value: string | undefined) => CHIPS.get(value?.toLowerCase() ?? '');
 
 const heldAt = ({ held }: BoardSignal): Reading => (held === undefined ? undefined : held === 'supply' ? 1 : 0);
 
@@ -32,7 +37,7 @@ const agreed = (readings: readonly Reading[]): Reading => (readings.every((readi
 
 function gatesOf(board: Pick<Board, 'inventory'>, signalOfPin: ReadonlyMap<string, number>): Gate[] {
   return board.inventory.flatMap(({ reference, value }) =>
-    (CHIPS.get(value?.toLowerCase() ?? '') ?? []).flatMap(([enable, input, output]) => {
+    (chipAt(value) ?? []).flatMap(([enable, input, output]) => {
       const at = (pin: number) => signalOfPin.get(`${reference}.${pin}`);
       const driven = at(output);
       return driven === undefined ? [] : [{ enable: at(enable), input: at(input), output: driven }];
@@ -44,7 +49,7 @@ function resistorNeighbours(signals: readonly BoardSignal[]): number[][] {
   const ends = new Map<string, number[]>();
   signals.forEach(({ pins }, index) => {
     for (const pin of pins) {
-      const reference = pin.slice(0, pin.lastIndexOf('.'));
+      const reference = referenceOf(pin);
       if (RESISTOR.test(reference)) ends.set(reference, [...(ends.get(reference) ?? []), index]);
     }
   });
@@ -57,10 +62,16 @@ function resistorNeighbours(signals: readonly BoardSignal[]): number[][] {
   return neighbours;
 }
 
+function stoppedSignals({ signals, inventory }: Pick<Board, 'signals' | 'inventory'>): boolean[] {
+  const simulated = new Set(inventory.filter(({ value }) => chipAt(value)).map(({ reference }) => reference));
+  return signals.map(({ pins }) => pins.map(referenceOf).some((reference) => !DOES_NOT_STOP.test(reference) && !simulated.has(reference)));
+}
+
 export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: ReadonlyMap<string, Bit>): (SignalState | undefined)[] {
   const { signals } = board;
   const gates = gatesOf(board, new Map(signals.flatMap(({ pins }, index) => pins.map((pin) => [pin, index] as const))));
   const neighbours = resistorNeighbours(signals);
+  const isStopped = stoppedSignals(board);
   const setStates = signals.map((signal) => (signal.held === undefined ? inputs.get(signalKey(signal.pins)) : undefined));
 
   const settle = (conflicts: ReadonlySet<number>) => {
@@ -81,10 +92,10 @@ export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: Re
             if (visited.has(next)) continue;
             if (signals[next]!.held !== undefined) pulling.push(heldAt(signals[next]!));
             else if (drives[next]!.length > 0) driving.push(...drives[next]!);
-            else if (!signals[next]!.isRail) visited.add(next);
+            else if (!signals[next]!.isRail && !isStopped[next]) visited.add(next);
           }
         }
-        return agreed(driving.length > 0 ? driving : pulling);
+        return agreed(driving.length > 0 ? driving : isStopped[start] ? [] : pulling);
       };
       const next = signals.map((signal, index) => {
         if (signal.held !== undefined) return heldAt(signal);
