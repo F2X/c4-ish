@@ -44,3 +44,15 @@ are on before she does anything.
 | REQ-SIM-sd7q A supply counts as 1 and the ground as 0, without being set. | |
 | REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default. | |
 | REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | |
+
+## Case: cut off the gates that drive a signal
+
+On `sonde xilinx`, an electronics engineer has `TDI-DIN-D0` at 1 and sees that 1 reach `TDI-DIN`.
+She sets `CTRL-D3` to 1, which cuts off three gates of `U1` at once. The probe lets go of `TDI-DIN`,
+`TCK-CCLK` and `TMS-PROG`: the Xilinx board can then drive these wires itself.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-528f When every logic output that reaches a signal, directly or through a resistor, is cut off, the signal shows "not driven" instead of "unknown". | |
+| REQ-SIM-xbwb The details of a signal that is not driven name the output that is cut off and the signal that cuts it off. | |
+| REQ-SIM-ffkk The output of a chip is deduced as soon as its known inputs are enough; otherwise it is unknown. | |

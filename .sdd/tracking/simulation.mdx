@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S4 shown, its rules wait for the PM
+Phase: exploration — case S5 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -20,13 +20,12 @@ c4-ish cannot open `sonde xilinx` before the fix on the local branch `fix/librar
 
 ## Candidate cases
 
-3 cases done.
+4 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S4 | Set `CTRL-D3` to 1: nothing drives `TDI-DIN` any more | current |
-| S5 | Set `TD0-PROG-D4` to 1: gate A of `U1` is off, `R2` still pulls `TD0-DONE` to `VCC` | proposed |
-| S6 | On `pic_programmer`, set `VPP_ON`: the signal reaches transistor `Q1`; also decide whether purely analog signals, such as those around `U4`, show "unknown" or nothing | proposed |
+| S5 | Set `TD0-PROG-D4` to 1: gate A of `U1` is off, `R2` still pulls `TD0-DONE` to `VCC` | current |
+| S6 | On `pic_programmer`, set `VPP_ON`: the signal reaches transistor `Q1`; also decide whether purely analog signals, such as those around `U4`, show "unknown" or nothing, and what a transistor does to a signal pulled by a resistor | proposed |
 | S7 | On `pic_programmer`, `DATA-RB7` reaches the PIC `U5`, whose program is not in the schematic | proposed |
 | S8 | On `pic_programmer`, `U2` drives `DATA-RB7` to 1 while the engineer sets it to 0 | proposed |
 | S9 | Close the board with inputs set, then open it again | proposed |
@@ -37,8 +36,8 @@ None.
 
 ## Counts
 
-11 rules, without priority; 0 open questions, 1 fact to verify.
+14 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour les trois règles de S4, ou les exceptions, par exemple `R12 non · R14 ?`.
+À toi : `ok` pour R15 à R17 et la reformulation de R12, ou les exceptions, par exemple `R15 non · R17 ?`.
