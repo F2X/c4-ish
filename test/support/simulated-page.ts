@@ -65,3 +65,67 @@ export function set(page: ShownNode, name: string, value: 0 | 1): void {
   assert.ok(button, `no button sets ${name} to ${value}`);
   button.click();
 }
+
+const blockNode = (page: ShownNode, name: string) => {
+  const found = page.findAll((node) => node.tag === 'g' && [name, `Open ${name}`, `Details of ${name}`].includes(labelOf(node)))[0];
+  assert.ok(found, `no block ${name} is drawn`);
+  return found;
+};
+
+export function tooltipOf(page: ShownNode, name: string): string {
+  blockNode(page, name).fire('focus');
+  return page.findAll((node) => node.className === 'block-popover').at(-1)!.text;
+}
+
+export function openLevel(page: ShownNode, name: string): void {
+  blockNode(page, name).click();
+}
+
+export function goUp(page: ShownNode): void {
+  const [up] = page.findAll((node) => node.tag === 'button' && node.className === 'up');
+  assert.ok(up, 'no "Up" button is shown');
+  up.click();
+}
+
+const panelTitled = (page: ShownNode, title: string) =>
+  page.findAll((node) => node.tag === 'section' && node.findAll((child) => child.tag === 'h2' && child.text === title).length > 0)[0];
+
+export function blockPanel(page: ShownNode, name: string): ShownNode {
+  if (!panelTitled(page, name)) blockNode(page, name).click();
+  const panel = panelTitled(page, name);
+  assert.ok(panel, `no panel gives the details of ${name}`);
+  return panel;
+}
+
+export const namesIn = (panel: ShownNode) => panel.findAll((node) => classOf(node) === 'signal-name').map((node) => node.text);
+
+function rowIn(panel: ShownNode, name: string): ShownNode {
+  const row = panel.findAll((node) => node.tag === 'tr').find((candidate) => namesIn(candidate).includes(name));
+  assert.ok(row, `the panel does not give ${name}`);
+  return row;
+}
+
+export const stateIn = (page: ShownNode, block: string, name: string) =>
+  rowIn(blockPanel(page, block), name).findAll((node) => classOf(node) === 'signal-state').map((cell) => cell.text).join('');
+
+export const buttonsIn = (page: ShownNode, block: string, name: string) => rowIn(blockPanel(page, block), name).findAll((node) => node.tag === 'button').map(labelOf);
+
+export function setIn(page: ShownNode, block: string, name: string, value: 0 | 1): void {
+  const [button] = rowIn(blockPanel(page, block), name).findAll((node) => node.tag === 'button' && labelOf(node) === `Set ${name} to ${value}`);
+  assert.ok(button, `no button sets ${name} to ${value} in ${block}`);
+  button.click();
+}
+
+export const drawnSignals = (page: ShownNode) => page.findAll((node) => /(^| )(link-names|is-shared)( |$)/.test(classOf(node))).map((node) => node.text);
+
+export function signalsOnLink(page: ShownNode, first: string, second: string): string[] {
+  const link = page.findAll((node) => labelOf(node).startsWith(`Link ${first} – ${second}:`) || labelOf(node).startsWith(`Link ${second} – ${first}:`))[0];
+  assert.ok(link, `no link between ${first} and ${second} is drawn`);
+  return drawnSignals(link);
+}
+
+export function exchangedBetween(page: ShownNode, between: string): string {
+  const row = page.findAll((node) => node.tag === 'tr').find((candidate) => candidate.findAll((node) => node.tag === 'td')[0]?.text === between);
+  assert.ok(row, `no row of the exchanges table gives ${between}`);
+  return row.findAll((node) => node.tag === 'td')[1]!.text;
+}
