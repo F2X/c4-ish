@@ -247,8 +247,9 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
 
     for (const symbol of childrenNamed(root, 'symbol')) {
       const libraryName = required(valueOf(childNamed(symbol, 'lib_id')), 'lib_id');
-      const definition = library.get(libraryName);
-      if (!definition) throw new Error(`Library symbol ${libraryName} missing from ${fileName}`);
+      const definitionName = valueOf(childNamed(symbol, 'lib_name')) ?? libraryName;
+      const definition = library.get(definitionName);
+      if (!definition) throw new Error(`Library symbol ${definitionName} missing from ${fileName}`);
       const unit = Number(valueOf(childNamed(symbol, 'unit')) ?? 1);
       const bodyStyle = Number(valueOf(childNamed(symbol, 'body_style')) ?? 1);
       const instance = childNamed(symbol, 'instances');
