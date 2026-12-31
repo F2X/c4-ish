@@ -129,7 +129,7 @@ inner signals and sets it to 1 there. On the drawing, the link between J1 and U1
 | Rule | Priority |
 |---|---|
 | REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, on a rail, among the inner signals or the supplies of a block. | M V4 |
-| REQ-SIM-xet7 The engineer sets a named signal from the details that give it, those of a link or those of a block. | M V4 |
+| REQ-SIM-xet7 The engineer sets a named signal with two buttons, 0 and 1, next to its name, in the details that give it, those of a link or those of a block. | M V4 |
 
 ## Case: write a wrong line about a chip
 
