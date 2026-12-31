@@ -1,0 +1,320 @@
+[
+ {
+  "name": "/CLK-D1",
+  "pins": [
+   "J1.3",
+   "R10.2"
+  ]
+ },
+ {
+  "name": "/CTRL-D3",
+  "pins": [
+   "J1.5",
+   "R8.2"
+  ]
+ },
+ {
+  "name": "/DONE-SELECT*",
+  "pins": [
+   "J1.13",
+   "R4.2"
+  ]
+ },
+ {
+  "name": "/PWR_3,3-5V",
+  "pins": [
+   "D2.1",
+   "J2.1",
+   "P1.1"
+  ]
+ },
+ {
+  "name": "/TCK-CCLK",
+  "pins": [
+   "J2.4",
+   "P1.5",
+   "R12.1"
+  ]
+ },
+ {
+  "name": "/TD0-DONE",
+  "pins": [
+   "J2.2",
+   "P1.3",
+   "R14.1"
+  ]
+ },
+ {
+  "name": "/TD0-PROG-D4",
+  "pins": [
+   "J1.6",
+   "R6.2"
+  ]
+ },
+ {
+  "name": "/TDI-DIN",
+  "pins": [
+   "J2.3",
+   "P1.4",
+   "R11.1"
+  ]
+ },
+ {
+  "name": "/TDI-DIN-D0",
+  "pins": [
+   "J1.2",
+   "R7.2"
+  ]
+ },
+ {
+  "name": "/TMS-PROG",
+  "pins": [
+   "J2.5",
+   "P1.6",
+   "R13.1"
+  ]
+ },
+ {
+  "name": "/TMS-PROG-D2",
+  "pins": [
+   "J1.4",
+   "R9.2"
+  ]
+ },
+ {
+  "name": "/VCC_SENSE-ERROR*",
+  "pins": [
+   "J1.15",
+   "R1.2"
+  ]
+ },
+ {
+  "name": "GND",
+  "pins": [
+   "C1.2",
+   "C2.2",
+   "C3.2",
+   "C4.2",
+   "C5.2",
+   "J1.20",
+   "J1.25",
+   "J2.6",
+   "J2.7",
+   "J2.8",
+   "J2.9",
+   "P1.2",
+   "R5.2",
+   "U1.2",
+   "U1.7",
+   "U2.1",
+   "U2.10",
+   "U2.12",
+   "U2.13",
+   "U2.4",
+   "U2.5",
+   "U2.7",
+   "U2.9"
+  ]
+ },
+ {
+  "name": "Net-(D1-K)",
+  "pins": [
+   "D1.2",
+   "R1.1"
+  ]
+ },
+ {
+  "name": "Net-(J1-Pad11)",
+  "pins": [
+   "J1.11",
+   "J1.12",
+   "J1.8"
+  ]
+ },
+ {
+  "name": "Net-(U1A-E)",
+  "pins": [
+   "R6.1",
+   "U1.1"
+  ]
+ },
+ {
+  "name": "Net-(U1A-O)",
+  "pins": [
+   "C3.1",
+   "R14.2",
+   "R2.2",
+   "U1.3",
+   "U2.2"
+  ]
+ },
+ {
+  "name": "Net-(U1B-D)",
+  "pins": [
+   "R7.1",
+   "U1.5"
+  ]
+ },
+ {
+  "name": "Net-(U1B-E)",
+  "pins": [
+   "R8.1",
+   "U1.10",
+   "U1.13",
+   "U1.4"
+  ]
+ },
+ {
+  "name": "Net-(U1B-O)",
+  "pins": [
+   "C2.1",
+   "R11.2",
+   "U1.6"
+  ]
+ },
+ {
+  "name": "Net-(U1C-D)",
+  "pins": [
+   "R10.1",
+   "U1.9"
+  ]
+ },
+ {
+  "name": "Net-(U1C-O)",
+  "pins": [
+   "C5.1",
+   "R12.2",
+   "U1.8"
+  ]
+ },
+ {
+  "name": "Net-(U1D-D)",
+  "pins": [
+   "R9.1",
+   "U1.12"
+  ]
+ },
+ {
+  "name": "Net-(U1D-O)",
+  "pins": [
+   "C4.1",
+   "R13.2",
+   "U1.11"
+  ]
+ },
+ {
+  "name": "Net-(U2A-O)",
+  "pins": [
+   "R4.1",
+   "U2.3"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P14-Pad14)",
+  "pins": [
+   "J1.14"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P16-Pad16)",
+  "pins": [
+   "J1.16"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P17-Pad17)",
+  "pins": [
+   "J1.17"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P18-Pad18)",
+  "pins": [
+   "J1.18"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P19-Pad19)",
+  "pins": [
+   "J1.19"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P21-Pad21)",
+  "pins": [
+   "J1.21"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P22-Pad22)",
+  "pins": [
+   "J1.22"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P23-Pad23)",
+  "pins": [
+   "J1.23"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-P24-Pad24)",
+  "pins": [
+   "J1.24"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-Pad1)",
+  "pins": [
+   "J1.1"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-Pad10)",
+  "pins": [
+   "J1.10"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-Pad7)",
+  "pins": [
+   "J1.7"
+  ]
+ },
+ {
+  "name": "unconnected-(J1-Pad9)",
+  "pins": [
+   "J1.9"
+  ]
+ },
+ {
+  "name": "unconnected-(U2B-O-Pad6)",
+  "pins": [
+   "U2.6"
+  ]
+ },
+ {
+  "name": "unconnected-(U2C-O-Pad8)",
+  "pins": [
+   "U2.8"
+  ]
+ },
+ {
+  "name": "unconnected-(U2D-O-Pad11)",
+  "pins": [
+   "U2.11"
+  ]
+ },
+ {
+  "name": "VCC",
+  "pins": [
+   "C1.1",
+   "D1.1",
+   "D2.2",
+   "R2.1",
+   "R5.1",
+   "U1.14",
+   "U2.14"
+  ]
+ }
+]
