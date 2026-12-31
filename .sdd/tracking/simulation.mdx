@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: tests
+Phase: build — T4
 Current slice: T4
 
 Spec: `specs/simulation.md`
@@ -36,7 +36,13 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
 - T3 · A gate that may be cut off — no code: tests green on 2026-12-31, done by T2; its row joins the demo review of T4
 - T4 · The stop at the transistor
-  - Test list proposed on 2026-12-31, not answered yet.
+  - Tests, all pending, in `test/acceptance/v4-t4-stop-at-the-transistor.test.ts`. Observed on: user: the displayed page, "Simulate" clicked.
+    - should read "unknown" on VPP/MCLR when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-nwnc]
+    - should read "unknown" on the signal between R9 and D8, one resistor after Q2, when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-nwnc]
+    - should read "unknown" on the signal between R15 and the potentiometer RV1 when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-nwnc]
+    - should read 1 with the word "deduced" on the signal between R8 and Q1 when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-nwnc]
+    - should read 1 with the word "set" on VPP/MCLR when it is set to 1 in pic_programmer · [REQ-SIM-nwnc]
+    - should read 1 with the word "supply" on VCC, although it touches Q3, when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-nwnc]
   - Wrong until this slice, on `pic_programmer`: `VPP/MCLR`, and five unnamed signals: three that touch `Q2`, `Q3` and `RV1`, two one resistor further (`D8.2 – R9.2`, `D11.2 – R19.1`). The signal between `R8` and `Q1` is right: its state comes out of `U2`.
   - The demo needs a blocks text that puts `U2` and `Q1` in two blocks: without one, no link shows the signal that reaches `Q1`.
 - T5 · Set and read everywhere
@@ -61,7 +67,7 @@ None.
 
 ## PM's move
 
-À toi : `ok pour tout`, `ok` (sans A1 ni A2), ou les exceptions seulement (`A1 : <correction>` · `A2 retirer`).
+À toi : rien, T4 est en cours de code ; sa démo suit.
 
 ## Slice brief
 
