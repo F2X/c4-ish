@@ -1,7 +1,8 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: plan — slices proposed, they wait for the PM
+Phase: tests — list of T1 proposed, it waits for the PM
+Current slice: T1
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -14,9 +15,9 @@ Branch: `spec/v4-simulation`
 
 ## Test set
 
-Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` comes with the fix below (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
+Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` came with the fix below (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
 
-c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch `fix/library-symbol-lib-name`), which also adds the board to `test/fixtures/sonde_xilinx`. It must reach `main` before the first slice.
+c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought into this branch; the board is in `test/fixtures/sonde_xilinx`.
 
 ## Candidate cases
 
@@ -24,6 +25,26 @@ c4-ish cannot open `sonde xilinx` before the fix of F2X/c4-ish#4 (draft, branch 
 
 None left; the four themes of the gap evaluation of 2026-12-31 are played.
 
+## Slices
+
+Plan: `docs/plan-simulation-V4.md`. T1 rests on the fact to verify (the gates of the 74x125): read the datasheets before its code.
+
+Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
+Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+
+- T1 · A 1 goes through a chip
+- T2 · The pull resistor
+- T3 · A gate that may be cut off
+- T4 · The stop at the transistor
+- T5 · Set and read everywhere
+- T6 · Not driven
+- T7 · Why a signal is unknown
+- T8 · Conflict
+- T9 · Keep or remove the set states
+- T10 · The page sent to a colleague
+- T11 · The line that says how a chip behaves
+- T12 · Where a state comes from
+- T13 · Remove everything
 
 ## Refused rules
 
@@ -35,4 +56,4 @@ None.
 
 ## PM's move
 
-À toi : `ok` pour les 13 tranches, ou les exceptions, par exemple `T8 avant T6` ou `T2+T4 fusionner`.
+À toi : `ok pour tout`, `ok` sans les propositions, ou les exceptions, par exemple `A3 retirer`.
