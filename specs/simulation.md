@@ -99,8 +99,8 @@ counts as silent, and she sets `DATA-RB7` herself to play its answer.
 
 On `pic_programmer`, `PC-DATA-OUT` is at 1, so `U2` outputs a 1 toward the PIC and toward the PC. An
 electronics engineer sets `DATA-RB7` to 0 to play the PIC: `R12` stands between `U2` and that signal,
-so her 0 holds. She then sets `PC-DATA-IN` to 0: that signal is wired straight to `U2`, which outputs
-a 1, and the two disagree.
+so her 0 holds. She removes it, then sets `PC-DATA-IN` to 0: that signal is wired straight to `U2`,
+which outputs a 1 again, and the two disagree.
 
 | Rule | Priority |
 |---|---|
