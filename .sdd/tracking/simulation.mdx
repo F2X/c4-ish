@@ -1,11 +1,22 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: build — T1
+Phase: review — the demo of T1 is shown, the PM has not replied yet
 Current slice: T1
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
+
+## Auto-accepted, not reviewed
+
+Choices made while T1 was coded, that no rule or test settles:
+
+- On a board opened from a netlist, a supply reads "unknown" unless a `power` line names it: a netlist does not tell a power symbol apart ([REQ-SIM-sd7q]).
+- A supply whose name holds GND, VSS or VEE, or starts with "-" (`AGND`, `-12V`), reads "unknown", not 1, even with a power symbol.
+- A set signal that a chip output drives the other way reads "unknown" until T8 says "conflict".
+- A resistor is a part whose reference starts with R, with exactly 2 pins; "do not populate" is not read.
+- A resistor never carries a state into or through a supply rail.
+- The supply and ground pins of a chip are not checked: a chip with no supply is simulated all the same.
 
 ## Intention
 
@@ -33,7 +44,8 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
 - T1 · A 1 goes through a chip
-  - Tests, all pending, in `test/acceptance/v4-t1-through-a-chip.test.ts`. Observed on: user: the displayed page, "Simulate" clicked.
+  - Coded and merged on 2026-12-31, demo played on both boards.
+  - Tests, all passing, in `test/acceptance/v4-t1-through-a-chip.test.ts`. Observed on: user: the displayed page, "Simulate" clicked.
     - should read "unknown" on the rail VCC_PIC when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-sd7q]
     - should read 1 with the word "supply" on the rail VCC when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-sd7q]
     - should read "unknown" on TDI-DIN when "Simulate" is on in sonde xilinx and nothing is set · [REQ-SIM-ffkk]
@@ -73,7 +85,7 @@ None.
 
 ## PM's move
 
-À toi : rien, T1 est en cours de code ; sa démo suit.
+À toi : ouvre la page, mets `PC-DATA-OUT` à 1, puis réponds `ok` ou dis ce qui te surprend, dans tes mots.
 
 ## Slice brief
 
