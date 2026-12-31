@@ -13,10 +13,10 @@ gate and `R11`, and reaches `TDI-DIN`. She sets `TDI-DIN-D0` back to 0, and `TDI
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-cnpn In the view, the engineer can set to 0 or to 1 any signal the author named, except the ground and a supply that [REQ-SIM-sd7q] holds at 1. | |
-| REQ-SIM-3ms0 A signal shows its state, 0 or 1, with a word that says whether it was set, was deduced, or comes from a supply or from the ground. | |
-| REQ-SIM-pq1x A state that was set, or that comes out of a logic chip, goes unchanged through a two-pin resistor to a signal that nothing else drives. | |
-| REQ-SIM-vrtb When the engineer changes an input, the deduced states update at once, with nothing to launch. | |
+| REQ-SIM-cnpn In the view, the engineer can set to 0 or to 1 any signal the author named, except the ground and a supply that [REQ-SIM-sd7q] holds at 1. | M V4 |
+| REQ-SIM-3ms0 A signal shows its state, 0 or 1, with a word that says whether it was set, was deduced, or comes from a supply or from the ground. | M V4 |
+| REQ-SIM-pq1x A state that was set, or that comes out of a logic chip, goes unchanged through a two-pin resistor to a signal that nothing else drives. | M V4 |
+| REQ-SIM-vrtb When the engineer changes an input, the deduced states update at once, with nothing to launch. | M V4 |
 
 ## Case: simulate a chip whose function the schematic does not say
 
@@ -26,9 +26,9 @@ description and its datasheet are empty.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-z592 The tool knows the function of a fixed list of common logic chips, and recognises a chip when its value in the schematic is exactly a name of the list, in upper or lower case. | |
-| REQ-SIM-sanb In the blocks text, the engineer can write that a chip behaves like a chip of the list; that line wins over the value. | |
-| REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | |
+| REQ-SIM-z592 The tool knows the function of a fixed list of common logic chips, and recognises a chip when its value in the schematic is exactly a name of the list, in upper or lower case. | M V4 |
+| REQ-SIM-sanb In the blocks text, the engineer can write that a chip behaves like a chip of the list; that line wins over the value. | C V4 |
+| REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | C V4 |
 
 To verify: a gate of a `74LS125` or a `74HC125` copies `D` to `O` when `E` is 0, and is cut off when `E` is 1 — the manufacturers' datasheets of both chips
 
@@ -40,10 +40,10 @@ are on before she does anything.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | |
-| REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1; a name that starts with `VCC` or `VDD` is not enough. | |
-| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz] and those that are not driven ([REQ-SIM-528f]). | |
-| REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | |
+| REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | M V4 |
+| REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1; a name that starts with `VCC` or `VDD` is not enough. | M V4 |
+| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz] and those that are not driven ([REQ-SIM-528f]). | M V4 |
+| REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | S V4 |
 
 ## Case: cut off the gates that drive a signal
 
@@ -53,9 +53,9 @@ She sets `CTRL-D3` to 1, which cuts off three gates of `U1` at once. The probe l
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-528f When every logic output that reaches a signal, directly or through a resistor, is cut off and no resistor pulls it, the signal shows "not driven" instead of "unknown". | |
-| REQ-SIM-xbwb The details of a signal that is not driven name the output that is cut off and the signal that cuts it off. | |
-| REQ-SIM-ffkk The output of a chip is deduced as soon as its known inputs are enough; otherwise it is unknown. | |
+| REQ-SIM-528f When every logic output that reaches a signal, directly or through a resistor, is cut off and no resistor pulls it, the signal shows "not driven" instead of "unknown". | S V4 |
+| REQ-SIM-xbwb The details of a signal that is not driven name the output that is cut off and the signal that cuts it off. | S V4 |
+| REQ-SIM-ffkk The output of a chip is deduced as soon as its known inputs are enough; otherwise it is unknown. | M V4 |
 
 ## Case: read a signal that a resistor pulls
 
@@ -67,9 +67,9 @@ alone, and she sets a signal herself to play what is outside.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-kkkb A signal that nothing drives takes the state of the supply or the ground that resistors link it to. | |
-| REQ-SIM-hgwf A state that was set, or that comes out of a chip, wins over a resistor that pulls the signal. | |
-| REQ-SIM-j3wy The details of a pulled signal name the resistor and what it pulls toward. | |
+| REQ-SIM-kkkb A signal that nothing drives takes the state of the supply or the ground that resistors link it to. | M V4 |
+| REQ-SIM-hgwf A state that was set, or that comes out of a chip, wins over a resistor that pulls the signal. | M V4 |
+| REQ-SIM-j3wy The details of a pulled signal name the resistor and what it pulls toward. | C V4 |
 
 ## Case: follow a signal up to a transistor
 
@@ -80,9 +80,9 @@ to 1 herself.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper, or a chip that is not in the list) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. The ground and the supplies of [REQ-SIM-sd7q] keep their state. | |
-| REQ-SIM-q6tz An unnamed signal that touches no simulated chip shows no state. | |
-| REQ-SIM-z6qy The details of an unknown signal name the part that stops the simulation, if there is one. | |
+| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper, or a chip that is not in the list) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. The ground and the supplies of [REQ-SIM-sd7q] keep their state. | M V4 |
+| REQ-SIM-q6tz An unnamed signal that touches no simulated chip shows no state. | S V4 |
+| REQ-SIM-z6qy The details of an unknown signal name the part that stops the simulation, if there is one. | S V4 |
 
 ## Case: follow a signal up to a chip whose program is unknown
 
@@ -93,7 +93,7 @@ counts as silent, and she sets `DATA-RB7` herself to play its answer.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-2by4 The details of a block list the chips it holds that are not simulated. | |
+| REQ-SIM-2by4 The details of a block list the chips it holds that are not simulated. | C V4 |
 
 ## Case: set a signal against what a chip outputs
 
@@ -104,8 +104,8 @@ which outputs a 1 again, and the two disagree.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-xhdb A signal that directly receives two opposite states shows "conflict" in place of 0 or 1. | |
-| REQ-SIM-73hp The details of a signal in conflict name the two sources and their states. | |
+| REQ-SIM-xhdb A signal that directly receives two opposite states shows "conflict" in place of 0 or 1. | S V4 |
+| REQ-SIM-73hp The details of a signal in conflict name the two sources and their states. | C V4 |
 
 ## Case: change or reopen a board during a simulation
 
@@ -116,8 +116,8 @@ same board never sees her inputs.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-4gky The states that were set last as long as the page stays open; each page has its own, and a page that is opened or reloaded has none. | |
-| REQ-SIM-80yr When the view updates after a change to the blocks text or the schematic, the states that were set are kept, except those of signals that no longer exist or that have become a supply or the ground. | |
+| REQ-SIM-4gky The states that were set last as long as the page stays open; each page has its own, and a page that is opened or reloaded has none. | S V4 |
+| REQ-SIM-80yr When the view updates after a change to the blocks text or the schematic, the states that were set are kept, except those of signals that no longer exist or that have become a supply or the ground. | S V4 |
 
 ## Case: set an input that sits inside a block
 
@@ -128,8 +128,8 @@ inner signals and sets it to 1 there. On the drawing, the link between J1 and U1
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, on a rail, among the inner signals or the supplies of a block. | |
-| REQ-SIM-xet7 The engineer sets a named signal from the details that give it, those of a link or those of a block. | |
+| REQ-SIM-ypq5 During a simulation, the state of a signal follows its name, or its pins when it has no name, wherever the view gives that signal: on a link, in a selected link, in the exchanges table, on a rail, among the inner signals or the supplies of a block. | M V4 |
+| REQ-SIM-xet7 The engineer sets a named signal from the details that give it, those of a link or those of a block. | M V4 |
 
 ## Case: write a wrong line about a chip
 
@@ -140,10 +140,10 @@ opens anyway, each wrong line is ignored and pointed out, and `U2` keeps the fun
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-nhnq A line that says how a chip behaves is ignored when it names no component of the schematic, and none renumbered since, with the warning "Not in the schematic" naming the reference. | |
-| REQ-SIM-fyp3 A line that says a chip behaves like a chip that is not in the list is ignored, with a text warning that gives its line number and the chips of the list. | |
-| REQ-SIM-afk9 A line that says how a chip behaves is ignored when that chip does not have the same pin numbers as the chip of the list, supply pins aside, with the warning "Pins do not match" naming both. | |
-| REQ-SIM-p134 A second line that says how the same chip behaves is ignored, even when the first one is wrong, with a text warning giving its line number. | |
+| REQ-SIM-nhnq A line that says how a chip behaves is ignored when it names no component of the schematic, and none renumbered since, with the warning "Not in the schematic" naming the reference. | C V4 |
+| REQ-SIM-fyp3 A line that says a chip behaves like a chip that is not in the list is ignored, with a text warning that gives its line number and the chips of the list. | C V4 |
+| REQ-SIM-afk9 A line that says how a chip behaves is ignored when that chip does not have the same pin numbers as the chip of the list, supply pins aside, with the warning "Pins do not match" naming both. | C V4 |
+| REQ-SIM-p134 A second line that says how the same chip behaves is ignored, even when the first one is wrong, with a text warning giving its line number. | C V4 |
 
 ## Case: follow a signal from one level to another
 
@@ -154,8 +154,8 @@ the board shows it at 0 as well, and `PC-DATA-IN` follows.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-z0gc A signal has one state on the whole board, whatever the level where it is read or set and whatever its name at that level. | |
-| REQ-SIM-h9kb The switch "Simulate" stays as the engineer left it when she changes level or when the view updates. | |
+| REQ-SIM-z0gc A signal has one state on the whole board, whatever the level where it is read or set and whatever its name at that level. | M V4 |
+| REQ-SIM-h9kb The switch "Simulate" stays as the engineer left it when she changes level or when the view updates. | S V4 |
 
 ## Case: simulate in a page received from a colleague
 
@@ -166,7 +166,7 @@ colleague which inputs to set.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-vdh7 The simulation works the same way in the page written with `--static`. | |
+| REQ-SIM-vdh7 The simulation works the same way in the page written with `--static`. | S V4 |
 
 ## Case: read a signal named like a supply
 
@@ -191,8 +191,8 @@ to 1, `DATA-RB7` goes to 1 although the diodes `D4` and `D5` touch the path. On 
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-96cb A diode, an LED, a capacitor or a connector does not stop the simulation and passes no state. | |
-| REQ-SIM-pket As long as the tool cannot tell whether an output is cut off, the signal it reaches is unknown, even pulled by a resistor, unless a state was set on it. | |
+| REQ-SIM-96cb A diode, an LED, a capacitor or a connector does not stop the simulation and passes no state. | M V4 |
+| REQ-SIM-pket As long as the tool cannot tell whether an output is cut off, the signal it reaches is unknown, even pulled by a resistor, unless a state was set on it. | M V4 |
 | [REQ-SIM-nwnc] | |
 | [REQ-SIM-5s26] | |
 
@@ -204,7 +204,7 @@ writes in the blocks text that `U1` behaves like a `74LS125`, and the simulation
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-26zs In V4, the list of known chips holds the `74LS125` and the `74HC125`. | |
+| REQ-SIM-26zs In V4, the list of known chips holds the `74LS125` and the `74HC125`. | M V4 |
 | [REQ-SIM-z592] | |
 | [REQ-SIM-sanb] | |
 | [REQ-SIM-2by4] | |
@@ -218,7 +218,7 @@ unknown.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-ntwn A signal that resistors pull both toward a supply and toward the ground is unknown, when nothing drives it. | |
+| REQ-SIM-ntwn A signal that resistors pull both toward a supply and toward the ground is unknown, when nothing drives it. | C V4 |
 | [REQ-SIM-3ms0] | |
 
 ## Case: start over, and update the board during a simulation
@@ -229,6 +229,6 @@ that signal is at 1, as a supply. She then removes all her inputs at once to try
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-6j6s One action removes all the states that were set, and leaves the switch "Simulate" as it is. | |
+| REQ-SIM-6j6s One action removes all the states that were set, and leaves the switch "Simulate" as it is. | C V4 |
 | [REQ-SIM-h9kb] | |
 | [REQ-SIM-80yr] | |
