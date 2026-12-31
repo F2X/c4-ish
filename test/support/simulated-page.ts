@@ -77,6 +77,16 @@ export function tooltipOf(page: ShownNode, name: string): string {
   return page.findAll((node) => node.className === 'block-popover').at(-1)!.text;
 }
 
+export const isTooltipOpen = (page: ShownNode) => page.findAll((node) => node.className === 'block-popover').some((node) => node.matches(':popover-open'));
+
+export function hover(page: ShownNode, name: string): void {
+  blockNode(page, name).fire('mouseenter');
+}
+
+export function leave(page: ShownNode, name: string): void {
+  blockNode(page, name).fire('mouseleave');
+}
+
 export function openLevel(page: ShownNode, name: string): void {
   blockNode(page, name).click();
 }

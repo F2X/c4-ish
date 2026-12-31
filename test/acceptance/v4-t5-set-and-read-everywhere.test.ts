@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { LIVING_DOC_PIC_PROGRAMMER_TEXT } from '../support/living-doc-text.ts';
 import { type ShownNode } from '../support/shown-page.ts';
-import { blockPanel, buttonsIn, classOf, drawnSignals, exchangedBetween, goUp, namesIn, openLevel, picProgrammer, set, setIn, signalsOnLink, simulating, sondeXilinx, stateIn, tooltipOf } from '../support/simulated-page.ts';
+import { blockPanel, buttonsIn, classOf, drawnSignals, exchangedBetween, goUp, hover, isTooltipOpen, leave, namesIn, openLevel, picProgrammer, set, setIn, signalsOnLink, simulating, sondeXilinx, stateIn, tooltipOf } from '../support/simulated-page.ts';
 
 const J1 = 'J1 · DB25MALE';
 const U1 = 'U1 · 74LS125';
@@ -130,5 +130,20 @@ describe('a simulation set and read everywhere in the view', () => {
 
     const inner = namesIn(panel).filter((name) => !['GND', 'VCC_SENSE-ERROR*'].includes(name));
     assert.deepEqual(inner, ['CLK-D1', 'CTRL-D3', 'DONE-SELECT*', 'TD0-PROG-D4', 'TDI-DIN-D0', 'TMS-PROG-D2']);
+  });
+
+  it('should close the tooltip of the block J1 when J1 is clicked, and open it on the next hover, with "Simulate" on in sonde xilinx · REQ-SIM-y0wy', async () => {
+    const page = await simulatedSonde();
+    hover(page, J1);
+    const seen = [isTooltipOpen(page)];
+
+    blockPanel(page, J1);
+    hover(page, J1);
+    seen.push(isTooltipOpen(page));
+    leave(page, J1);
+    hover(page, J1);
+    seen.push(isTooltipOpen(page));
+
+    assert.deepEqual(seen, [true, false, true]);
   });
 });

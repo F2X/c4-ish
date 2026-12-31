@@ -13,6 +13,8 @@ export class ShownNode {
   readonly tag: string;
   textContent: string | undefined;
   className = '';
+  id = '';
+  #isPopoverOpen = false;
 
   constructor(tag: string, textContent?: string) {
     this.tag = tag;
@@ -29,10 +31,11 @@ export class ShownNode {
   addEventListener(type: string, listener: () => void) { this.#listeners.set(type, listener); }
   click() { this.fire('click'); }
   fire(type: string) { this.#listeners.get(type)!(); }
-  matches() { return false; }
-  showPopover() {}
+  matches(selector: string) { return selector === ':popover-open' && this.#isPopoverOpen; }
+  showPopover() { this.#isPopoverOpen = true; }
+  hidePopover() { this.#isPopoverOpen = false; }
   getBoundingClientRect() { return { left: 0, right: 0, top: 0 }; }
-  focus() {}
+  focus() { this.#listeners.get('focus')?.(); }
   remove() {}
   querySelector() { return null; }
   querySelectorAll() { return []; }
@@ -80,14 +83,14 @@ export async function shownPage(board: Board, levelPath: readonly string[]): Pro
   const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(page) : new ShownNode('shapes')) }) } };
   const document = {
     body,
-    getElementById: (id: string) => (id === 'c4-ish-views' ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : null),
+    getElementById: (id: string) => (id === 'c4-ish-views' ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
     createElement: (tag: string) => new ShownNode(tag),
     createElementNS: (_: string, tag: string) => new ShownNode(tag),
     querySelector: () => null,
     addEventListener: () => {},
   };
   const location = { search: '', pathname: '/', hash: `#${levelPath.map(encodeURIComponent).join('/')}` };
-  runInNewContext(await pageScript(), { document, location, URLSearchParams, history: { pushState: () => {} }, addEventListener: () => {}, clearTimeout: () => {}, innerWidth: 0, innerHeight: 0 });
+  runInNewContext(await pageScript(), { document, location, URLSearchParams, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout: (action: () => void) => action(), clearTimeout: () => {}, innerWidth: 0, innerHeight: 0 });
   await new Promise((resolve) => setImmediate(resolve));
   return body;
 }
