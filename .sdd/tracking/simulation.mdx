@@ -1,0 +1,43 @@
+# Tracking: Simulation
+
+Mode: step-by-step
+Phase: exploration — candidate cases proposed, order to be picked by the PM
+
+Spec: `specs/simulation.md`
+Branch: `spec/v4-simulation`
+
+## Intention
+
+- Intent: set the inputs of a digital board, see the 0s and 1s travel between its blocks.
+- MVP intent (V4): `sonde xilinx` and `pic_programmer`; a signal the tool cannot deduce is shown as unknown.
+- Projection: analog first, then time.
+
+## Test set
+
+Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` is not, it has to be copied there before the first test (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
+
+## Candidate cases
+
+| # | Case | State |
+|---|---|---|
+| S1 | Set `CTRL-D3` to 0 and `TDI-DIN-D0` to 1 on `sonde xilinx`, follow the 1 through `U1` to `TDI-DIN` | proposed first |
+| S2 | Open `sonde xilinx`: the schematic does not say what the `74LS125` `U1` does | proposed |
+| S3 | Open a board before any input is set | proposed |
+| S4 | Set `CTRL-D3` to 1: nothing drives `TDI-DIN` any more | proposed |
+| S5 | Set `TD0-PROG-D4` to 1: gate A of `U1` is off, `R2` still pulls `TD0-DONE` to `VCC` | proposed |
+| S6 | On `pic_programmer`, set `VPP_ON`: the signal reaches transistor `Q1` | proposed |
+| S7 | On `pic_programmer`, `DATA-RB7` reaches the PIC `U5`, whose program is not in the schematic | proposed |
+| S8 | On `pic_programmer`, `U2` drives `DATA-RB7` to 1 while the engineer sets it to 0 | proposed |
+| S9 | Close the board with inputs set, then open it again | proposed |
+
+## Refused rules
+
+None.
+
+## Counts
+
+0 rules, 0 open questions, 0 facts to verify.
+
+## PM's move
+
+À toi : `ok` pour cet ordre, ou les numéros à déplacer, retirer ou ajouter.

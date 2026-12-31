@@ -9,8 +9,8 @@
     "VUE": "Visualisation de l'architecture d'un projet existant"
   },
   "targets": {
-    "current": "V3",
-    "known": ["V1", "V2", "V3"]
+    "current": "V4",
+    "known": ["V1", "V2", "V3", "V4"]
   },
   "tests": {
     "acceptance": {
