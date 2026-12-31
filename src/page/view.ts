@@ -155,7 +155,13 @@ function simulateSwitch(): HTMLElement {
   return label;
 }
 
-const stateText = (state: SignalState | undefined) => (state === undefined ? 'unknown' : `${state.value} (${state.origin})`);
+const stateText = (state: SignalState | undefined) => {
+  if (state === undefined) return 'unknown';
+  return state.origin === 'not driven' ? state.origin : `${state.value} (${state.origin})`;
+};
+
+const detailedStateText = (state: SignalState | undefined) =>
+  state?.origin === 'not driven' ? `${stateText(state)}: ${state.cutOffs.map(({ output, by }) => `${output} cut off by ${by}`).join(', ')}` : stateText(state);
 
 const stateOfSignal = (signal: Pick<Signal, 'pins'>) => signalStates[view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''))];
 
@@ -199,7 +205,10 @@ function signalRow(signal: Signal, shownPins: readonly string[] = signal.pins): 
     buttons.append(...stateButtons(signal, name));
     cell.append(buttons);
   }
-  row.append(element('td', stateText(stateOfSignal(signal)), 'signal-state'));
+  const state = stateOfSignal(signal);
+  const stateCell = element('td', detailedStateText(state), 'signal-state');
+  if (state?.origin === 'not driven') stateCell.setAttribute('data-wraps', '');
+  row.append(stateCell);
   return row;
 }
 
