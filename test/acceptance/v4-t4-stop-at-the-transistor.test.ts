@@ -73,4 +73,6 @@ describe('a simulation that a part the tool does not simulate stops', () => {
 
     assert.equal(railLabel(page, 'VCC'), 'VCC · power · 1 (supply)');
   });
+
+  it.todo('should read 1 with the word "deduced" on the signal between R9 and D8 when VPP/MCLR is set to 1 in pic_programmer · REQ-SIM-pq1x');
 });

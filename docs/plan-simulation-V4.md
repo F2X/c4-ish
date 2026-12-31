@@ -32,7 +32,7 @@ Delivers: [REQ-SIM-nwnc]
 
 Demo: On `sonde xilinx`, with `TDI-DIN-D0` set to 1 in the details of the block J1, the link between J1 and U1 reads `R7.1 – U1.5` at 1.
 Depends on: T1
-Delivers: [REQ-SIM-ypq5], [REQ-SIM-xet7], [REQ-SIM-z0gc]
+Delivers: [REQ-SIM-ypq5], [REQ-SIM-xet7], [REQ-SIM-z0gc], [REQ-SIM-y0wy]
 
 ## T6 · Not driven
 

@@ -1,9 +1,9 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Accepted as proposed: tests 3
-Accepted as proposed: demo 3
-Phase: tests — the list of T5 is shown, the PM has not replied yet
+Accepted as proposed: tests 4
+Faster setting offered: demo on 2026-12-31, not taken
+Phase: build — T5
 Current slice: T5
 
 Spec: `specs/simulation.md`
@@ -40,9 +40,23 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere
   - Already there since T1: the buttons 0 and 1 and the states in the details of a link or of a shared signal, and the states on rails. Missing: the states on the drawing, in the exchanges table and in the details of a block, and the buttons there.
-  - Asked, not answered: no rule says how the engineer opens the details of a block to click in them; today they are a tooltip. Proposed rule, M V4: during a simulation, a click on a block, or Enter, shows its signals and its supplies in the side panel; a block that opens onto other blocks still opens.
-  - Proposed: 12 tests, one of them owed to T4: should read 1 with the word "deduced" on the signal between R9 and D8 when VPP/MCLR is set to 1 in pic_programmer · [REQ-SIM-pq1x]
+  - Tests, all pending, in `test/acceptance/v4-t5-set-and-read-everywhere.test.ts`. Observed on: user: the displayed page, "Simulate" clicked, at the place given.
+    - should read "R7.1 – U1.5 · 1 (deduced)" on the link between J1 and U1 when TDI-DIN-D0 is set to 1 in the details of the block J1 of sonde xilinx · [REQ-SIM-ypq5] — drawing
+    - should read VCC at 1 with the word "supply" and GND at 0 with the word "ground" in the details of the block U2, and "VCC_PIC · unknown" in the tooltip of pic_sockets, when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-ypq5] — panel of the block, tooltip of the block
+    - should give no button to VCC and GND in the details of the block U2 when "Simulate" is on in pic_programmer · [REQ-SIM-cnpn] — panel of the block
+    - should read "VCC_PIC · power · 1 (set)" on the rail VCC_PIC when it is set to 1 in the details of a block of pic_programmer · [REQ-SIM-xet7] — drawing
+    - should read 1 with the word "set" on TDI-DIN-D0 when its button 1 is pressed in the details of the block J1 of sonde xilinx · [REQ-SIM-xet7] — panel of the block
+    - should read "R7.1 – U1.5 · 1 (deduced)" in the row of J1 and U1 of the exchanges table when TDI-DIN-D0 is set to 1 in sonde xilinx · [REQ-SIM-ypq5] — exchanges table
+    - should read "unknown" on VCC_SENSE-ERROR* in the details of the block J1 when "Simulate" is on in sonde xilinx and nothing is set · [REQ-SIM-ypq5] — panel of the block
+    - should read 1 then 0 with the word "deduced" on TDI-DIN when CTRL-D3 is set to 0 and TDI-DIN-D0 to 1 then to 0 in sonde xilinx · [REQ-SIM-pq1x] — drawing
+    - should read 1 with the word "deduced" on DATA-RB7 between the two blocks of pic_sockets when PC-DATA-OUT is set to 1 on the board of pic_programmer · [REQ-SIM-z0gc] — drawing, inside pic_sockets
+    - should read 0 with the word "set" on DATA-RB7 and 0 with the word "deduced" on PC-DATA-IN when DATA-RB7 is set to 0 inside pic_sockets, with PC-DATA-OUT at 1 on the board of pic_programmer · [REQ-SIM-z0gc] — drawing, back on the board
+    - should list the 6 inner signals of the block J1 in the side panel when J1 is clicked, with "Simulate" on in sonde xilinx · [REQ-SIM-y0wy] — panel of the block
+  - Owed to T4, pending, in `test/acceptance/v4-t4-stop-at-the-transistor.test.ts`; it should be green before the code.
+    - should read 1 with the word "deduced" on the signal between R9 and D8 when VPP/MCLR is set to 1 in pic_programmer · [REQ-SIM-pq1x] — details of the link
+  - On the drawing and in the exchanges table, the state follows the name after " · ", as on a rail; on a link, one signal per line during a simulation (accepted on 2026-12-31).
   - Measured on the default blocks of `sonde xilinx`: with `TDI-DIN-D0` at 1, `R7.1 – U1.5` is 1; with `CTRL-D3` at 0 too, `TDI-DIN` is 1. The block J1 holds `TDI-DIN-D0` and `CTRL-D3` as inner signals.
+  - For the two tests inside `pic_sockets`, a blocks text such as `block "Socket 18"` with `U1` and `block "Others"` with `U5 U6 P2 P3` puts `DATA-RB7` on a link between the two.
 - T6 · Not driven
 - T7 · Why a signal is unknown
 - T8 · Conflict
@@ -58,11 +72,11 @@ None.
 
 ## Counts
 
-39 rules for V4: 18 M, 10 S, 11 C, 0 W; 0 open questions, 0 facts to verify.
+40 rules for V4: 19 M, 10 S, 11 C, 0 W; 0 open questions, 0 facts to verify.
 
 ## PM's move
 
-À toi : `Q1 ok, ok pour tout`, ou seulement les exceptions, par exemple `Q1 : <autre geste>` · `A2 retirer` · `A5 : <correction>`. En plus, si tu veux : `démos à la fin`.
+À toi : rien, T5 est en cours de code ; sa démo suit.
 
 ## Slice brief
 
