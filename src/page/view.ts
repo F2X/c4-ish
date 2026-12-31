@@ -356,7 +356,9 @@ function asBlockToggle(group: SVGGElement, block: Block): void {
   group.setAttribute('aria-expanded', String(selected === key));
   asButton(group, `Details of ${block.name}`, () => {
     selected = selected === key ? undefined : key;
+    hideBlockPopover();
     render();
+    dismissedBlock = block.name;
     document.getElementById(id)?.focus();
   });
 }
@@ -458,11 +460,17 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       group.setAttribute('aria-label', block.name);
     }
     group.setAttribute('aria-describedby', POPOVER_ID);
-    const show = () => showBlockPopover(group, `${block.name} · ${block.components.length} components`, isSimulating ? statedDetails(block, placedBlock.details) : placedBlock.details, canOpen ? 'Click to open its blocks' : undefined);
+    const show = () => {
+      if (dismissedBlock !== block.name) showBlockPopover(group, `${block.name} · ${block.components.length} components`, isSimulating ? statedDetails(block, placedBlock.details) : placedBlock.details, canOpen ? 'Click to open its blocks' : undefined);
+    };
+    const leave = () => {
+      dismissedBlock = undefined;
+      hidePopoverSoon();
+    };
     group.addEventListener('mouseenter', show);
     group.addEventListener('focus', show);
-    group.addEventListener('mouseleave', hidePopoverSoon);
-    group.addEventListener('blur', hidePopoverSoon);
+    group.addEventListener('mouseleave', leave);
+    group.addEventListener('blur', leave);
     drawing.append(group);
   }
   for (const box of placed.outside) drawing.append(outsideBox(box));
@@ -615,6 +623,7 @@ const DETAIL_CLASSES: Readonly<Record<string, string | undefined>> = { power: 'p
 const POPOVER_ID = 'block-popover';
 const POPOVER_GAP = 10;
 let hidesPopover: ReturnType<typeof setTimeout> | undefined;
+let dismissedBlock: string | undefined;
 
 function blockPopover(): HTMLElement {
   const existing = document.getElementById(POPOVER_ID);
