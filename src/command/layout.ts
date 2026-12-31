@@ -37,6 +37,16 @@ export type Stroke = 'thick' | 'thin';
 
 const STROKES: Readonly<Record<Kind, Stroke>> = { power: 'thick', signal: 'thin' };
 
+export interface ShownSignal {
+  readonly name: string;
+  readonly pins: readonly string[];
+}
+
+export interface SignalLabel {
+  readonly signals: readonly ShownSignal[];
+  readonly foldedCount: number;
+}
+
 export interface PlacedLink {
   readonly kind: Kind;
   readonly stroke: Stroke;
@@ -48,6 +58,7 @@ export interface PlacedLink {
   readonly text: string;
   readonly lines: readonly string[];
   readonly kindLine: string;
+  readonly signalLabel: SignalLabel;
   readonly label?: readonly [number, number];
   readonly labelBox?: PlacedArea;
   readonly outside?: string;
@@ -133,6 +144,7 @@ export interface PlacedLevel {
   readonly sharedSignals: readonly PlacedSharedSignal[];
   readonly supplies: readonly PlacedSupply[];
   readonly exchanges: readonly Exchange[];
+  readonly exchangeSubjects: readonly ExchangeSubject[];
   readonly exchangesNotice?: string;
   readonly legend: readonly string[];
   readonly exchangesCaption: string;
@@ -156,20 +168,22 @@ export interface Exchange {
   readonly origin: string;
 }
 
+export type ExchangeSubject = SignalLabel | { readonly net: string };
+
 
 
 const inNaturalOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
 const EMPTY_EXCHANGES = 'No exchange at this level';
 
-const exchangesOf = (level: Level): Exchange[] => [
-  ...[...level.links]
-    .sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]))
-    .map((link) => ({ between: link.blocks.join(' — '), exchanged: signalNames(link), kind: 'signal' as const, origin: signalsOrigin })),
-  ...[...level.supplies]
-    .sort((first, second) => inNaturalOrder(first.net, second.net))
-    .map((supply) => ({ between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply, true), kind: 'power' as const, origin: supplyOrigin(supply) })),
-];
+function exchangesOf(level: Level): { readonly row: Exchange; readonly subject: ExchangeSubject }[] {
+  const links = [...level.links].sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]));
+  const supplies = [...level.supplies].sort((first, second) => inNaturalOrder(first.net, second.net));
+  return [
+    ...links.map((link) => ({ row: { between: link.blocks.join(' — '), exchanged: signalNames(link), kind: 'signal' as const, origin: signalsOrigin }, subject: signalLabelOf(link) })),
+    ...supplies.map((supply) => ({ row: { between: `${supply.from ?? supply.sources.join(', ')} → ${supply.receivers.join(', ')}`, exchanged: supplyLabel(supply, true), kind: 'power' as const, origin: supplyOrigin(supply) }, subject: { net: supply.net } })),
+  ];
+}
 
 interface GraphvizJson {
   readonly bb: string;
@@ -289,11 +303,22 @@ const blockHeight = (block: Block, originLine?: string) => heightOf(blockLines(b
 
 type Carried = Pick<Link, 'signals' | 'unnamedSignals' | 'selection'>;
 
+const SIGNALS_IN_A_LABEL = 3;
+
+function signalLabelOf(link: Carried): SignalLabel {
+  const named = link.signals.map((name): ShownSignal => {
+    const signal = link.selection.find((candidate) => candidate.name === name);
+    return { name: signal?.feedbackName ?? name, pins: signal?.pins ?? [] };
+  });
+  const unnamed = link.selection.filter((signal) => signal.name === undefined).map((signal): ShownSignal => ({ name: pinGroupOf(signal), pins: signal.pins }));
+  const signals = [...named, ...unnamed];
+  return { signals: signals.slice(0, SIGNALS_IN_A_LABEL), foldedCount: Math.max(0, signals.length - SIGNALS_IN_A_LABEL) };
+}
+
 function signalNameParts(link: Carried): string[] {
-  const named = link.signals.map((name) => link.selection.find((signal) => signal.name === name)?.feedbackName ?? name);
-  const signals = [...named, ...link.selection.filter((signal) => signal.name === undefined).map(pinGroupOf)];
-  const shown = signals.slice(0, 3).map((signal, position, all) => (position < all.length - 1 ? `${signal},` : signal));
-  return signals.length > 3 ? [...shown, `+${signals.length - 3}`] : shown;
+  const { signals, foldedCount } = signalLabelOf(link);
+  const shown = signals.map(({ name }, position) => (position < signals.length - 1 ? `${name},` : name));
+  return foldedCount > 0 ? [...shown, `+${foldedCount}`] : shown;
 }
 
 const signalNames = (link: Carried): string => signalNameParts(link).join(' ');
@@ -681,7 +706,7 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, b
     (edge, position): PlacedLink => {
       const [fromName, toName] = level.links[position]!.blocks;
       const { points, lines, label, labelBox } = routeOf(routes, [fromName, toName], signalNameParts(level.links[position]!), kindLineOf('signal', level.links[position]!), boxOf(fromName), boxOf(toName), edge.pos.split(' ').map((point) => flip(pair(point))));
-      return { ...strokeOf(level.links[position]!, 'signal'), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), lines, kindLine: kindLineOf('signal', level.links[position]!), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
+      return { ...strokeOf(level.links[position]!, 'signal'), blocks: level.links[position]!.blocks, arrowheads: level.links[position]!.arrowheads, text: linkLabel(level.links[position]!), signalLabel: signalLabelOf(level.links[position]!), lines, kindLine: kindLineOf('signal', level.links[position]!), points, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
     },
   );
   const pointEdges = edges.slice(level.links.length);
@@ -757,7 +782,9 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, b
     const arrowheads = lines.filter((line) => !line.isSource).map((line) => line.block);
     return { kind: 'power', stroke: STROKES.power, branches: [], arrowheads, net: supply.net, text: supplyLabel(supply, showsOrigin), sources: supply.sources, receivers: supply.receivers, x, y, lines, hasPoint };
   });
-  const exchanges = exchangesOf(level);
+  const exchanged = exchangesOf(level);
+  const exchanges = exchanged.map(({ row }) => row);
+  const exchangeSubjects = exchanged.map(({ subject }) => subject);
   const placedOutside = outsides.map(({ box, name, lines }, position): PlacedOutside => {
     const { x, y, width: boxWidth, height: boxHeight } = geometryOf(`o${position}`);
     return { name, lines, details: [], originLine: outsideOriginLine(box), shape: PLAIN_SHAPE, x, y, width: boxWidth, height: boxHeight, reference: box.reference, direction: box.direction };
@@ -766,12 +793,12 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, b
     const kind: Kind = board !== undefined && isPowerEntry(board, box) ? 'power' : 'signal';
     const { points, lines, label, labelBox } = routeOf(routes, [name, box.holder!], signalNameParts(box), kindLineOf(kind, box), placedOutside[position]!, boxOf(box.holder!), pointEdges.shift()!.pos.split(' ').map((point) => flip(pair(point))));
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
-    return { ...strokeOf(box, kind), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind), lines, kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
+    return { ...strokeOf(box, kind), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind), signalLabel: signalLabelOf(box), lines, kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
   });
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
   const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, fullWidth, height) : undefined;
-  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, exchangesCaption: `Exchanges (${exchanges.length})`, legend: [...(frame ? ['board'] : []), ...legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies)], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, exchangeSubjects, exchangesCaption: `Exchanges (${exchanges.length})`, legend: [...(frame ? ['board'] : []), ...legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies)], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 function frameOf(title: string, blocks: readonly PlacedBlock[], supplies: readonly PlacedSupply[], side: number, above: number, below: number, width: number, height: number): PlacedFrame {
@@ -922,7 +949,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, sh
     const label = middleOf(points);
     const toward = box.direction === 'both' ? [title, name] : box.direction === 'in' ? [title] : [name];
     const kind = kindOf(box);
-    return { ...strokeOf(box, kind), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}) };
+    return { ...strokeOf(box, kind), blocks: box.direction === 'out' ? [title, name] : [name, title], arrowheads: toward, points, text: linkLabel(box, kind), signalLabel: signalLabelOf(box), lines: wrapLabel(signalNameParts(box), lengthOf(points)), kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}) };
   });
   return {
     title: BOARD_LEVEL_TITLE,
@@ -937,6 +964,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, sh
     sharedSignals: [],
     supplies: [],
     exchanges: [],
+    exchangeSubjects: [],
     legend: ['board', ...legendOf([], outsides, links, [])],
     exchangesCaption: 'Exchanges (0)',
   };

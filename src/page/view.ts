@@ -1,5 +1,5 @@
-import type { BlockLine, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside } from '../command/layout.ts';
-import type { Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import type { BlockLine, ExchangeSubject, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
+import type { Block, Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 import { type Bit, type SignalState, signalKey, simulate } from './simulation.ts';
 
 interface View {
@@ -87,6 +87,8 @@ function asButton(target: Element, label: string, action: () => void): void {
 const linkKey = (link: Link) => link.blocks.join('\u0000');
 const sharedSignalKey = ({ signal }: SharedSignal) => ['shared signal', ...signal.pins].join('\u0000');
 
+const blockKeyOf = (block: Block) => ['block', block.name].join('\u0000');
+
 const pathOf = (points: readonly (readonly [number, number])[]) =>
   points.map(([x, y], index) => `${index === 0 ? 'M' : (index - 1) % 3 === 0 ? 'C' : ''}${x},${y}`).join(' ');
 
@@ -155,7 +157,11 @@ function simulateSwitch(): HTMLElement {
 
 const stateText = (state: SignalState | undefined) => (state === undefined ? 'unknown' : `${state.value} (${state.origin})`);
 
-const stateOfSignal = (signal: Signal) => signalStates[view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''))];
+const stateOfSignal = (signal: Pick<Signal, 'pins'>) => signalStates[view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''))];
+
+const withState = (name: string, signal: Pick<Signal, 'pins'>) => `${name} · ${stateText(stateOfSignal(signal))}`;
+
+const statedSignals = ({ signals, foldedCount }: SignalLabel) => ({ names: signals.map((signal) => withState(signal.name, signal)), folded: foldedCount > 0 ? [`+${foldedCount}`] : [] });
 
 function stateOfRail(net: string): string {
   const texts = new Set(view.board.signals.flatMap((signal, index) => (signal.names.includes(net) ? [stateText(signalStates[index])] : [])));
@@ -180,12 +186,12 @@ function stateButtons(signal: Signal, name: string): HTMLButtonElement[] {
   });
 }
 
-function signalRow(signal: Signal): HTMLTableRowElement {
+function signalRow(signal: Signal, shownPins: readonly string[] = signal.pins): HTMLTableRowElement {
   const row = element('tr');
   const name = signal.name ? [signal.feedbackName ?? signal.name, ...signal.otherNames].join(' = ') : 'Unnamed signal';
   const cell = element('td');
   cell.append(element('span', name, 'signal-name'));
-  row.append(cell, element('td', signal.pins.join(', ')));
+  row.append(cell, element('td', shownPins.join(', ')));
   if (!isSimulating) return row;
   const isHeld = view.board.signals.some((candidate) => candidate.held !== undefined && candidate.pins.includes(signal.pins[0] ?? ''));
   if (signal.name && !isHeld) {
@@ -267,10 +273,22 @@ const LABEL_LINE_HEIGHT = 13;
 
 const LABEL_CHARACTER_WIDTH = 6.6;
 
+const labelWidth = (rows: readonly string[]) => Math.max(...rows.map((row) => row.length)) * LABEL_CHARACTER_WIDTH + 8;
+
+const overlaps = (first: PlacedArea, second: PlacedArea) => Math.abs(first.x - second.x) < (first.width + second.width) / 2 && Math.abs(first.y - second.y) < (first.height + second.height) / 2;
+
+function clearSpot([x, y]: readonly [number, number], rows: readonly string[], taken: PlacedArea[]): readonly [number, number] {
+  const area = { x, y: y + 4, width: labelWidth(rows), height: rows.length * LABEL_LINE_HEIGHT + 4 };
+  const beside = taken.filter((other) => overlaps(area, other)).flatMap((other) => [-1, 1].map((side) => other.x + (side * (other.width + area.width)) / 2 + side));
+  const spot = [x, ...beside.sort((first, second) => Math.abs(first - x) - Math.abs(second - x))].find((candidate) => !taken.some((other) => overlaps({ ...area, x: candidate }, other))) ?? x;
+  taken.push({ ...area, x: spot });
+  return [spot, y];
+}
+
 function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string, area?: PlacedArea): SVGGElement {
   const rows = [...lines.map((text) => ({ text, kind: 'names' })), { text: kindLine, kind: 'kind' }];
   const top = middle[1] + 4 - ((rows.length - 1) * LABEL_LINE_HEIGHT) / 2;
-  const width = Math.max(...rows.map((row) => row.text.length)) * LABEL_CHARACTER_WIDTH + 8;
+  const width = labelWidth(rows.map((row) => row.text));
   const group = svg('g', {});
   const background = area ?? { x: middle[0], y: top - LABEL_LINE_HEIGHT + 1 + (rows.length * LABEL_LINE_HEIGHT + 4) / 2, width, height: rows.length * LABEL_LINE_HEIGHT + 4 };
   group.append(svg('rect', { x: background.x - background.width / 2, y: background.y - background.height / 2, width: background.width, height: background.height, rx: 3, class: 'label-background' }));
@@ -284,7 +302,16 @@ function linkLabel(middle: readonly [number, number], lines: readonly string[], 
   return group;
 }
 
-function outsideLink(link: PlacedLink): SVGGElement {
+function labelledLink(link: PlacedLink, between: string, taken: PlacedArea[]): { readonly label: string; readonly drawn?: SVGGElement } {
+  const stated = isSimulating ? statedSignals(link.signalLabel) : undefined;
+  const lines = stated ? [...stated.names, ...stated.folded] : link.lines;
+  const text = stated ? [...lines, link.kindLine].join(', ') : link.text;
+  const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
+  const drawn = middle && (stated ? linkLabel(clearSpot(middle, [...lines, link.kindLine], taken), lines, link.kindLine) : linkLabel(middle, lines, link.kindLine, link.labelBox));
+  return { label: `Link ${between}: ${text}`, ...(drawn ? { drawn } : {}) };
+}
+
+function outsideLink(link: PlacedLink, taken: PlacedArea[]): SVGGElement {
   const key = outsideKey(link.outside ?? '');
   const d = pathOf(link.points);
   const group = svg('g', { class: `link${selected === key ? ' is-selected' : ''}` });
@@ -293,11 +320,9 @@ function outsideLink(link: PlacedLink): SVGGElement {
     ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
   };
   group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}${link.isDashed ? ' is-dashed' : ''}`, ...ends }));
-  const middle = link.label ?? link.points[Math.floor(link.points.length / 2)];
-  if (middle) {
-    group.append(linkLabel(middle, link.lines, link.kindLine, link.labelBox));
-  }
-  asButton(group, `Link ${link.blocks.join(' – ')}: ${link.text}`, () => {
+  const { label, drawn } = labelledLink(link, link.blocks.join(' – '), taken);
+  if (drawn) group.append(drawn);
+  asButton(group, label, () => {
     selected = selected === key ? undefined : key;
     render();
   });
@@ -322,6 +347,18 @@ function boardFrame(frame: PlacedFrame): SVGGElement {
   icon.append(svg('use', { href: '#i-board' }));
   group.append(icon, title);
   return group;
+}
+
+function asBlockToggle(group: SVGGElement, block: Block): void {
+  const key = blockKeyOf(block);
+  const id = `block-details-${block.name}`;
+  group.setAttribute('id', id);
+  group.setAttribute('aria-expanded', String(selected === key));
+  asButton(group, `Details of ${block.name}`, () => {
+    selected = selected === key ? undefined : key;
+    render();
+    document.getElementById(id)?.focus();
+  });
 }
 
 function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
@@ -353,9 +390,10 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     drawing.append(group);
   }
 
+  const taken: PlacedArea[] = [];
   for (const placedLink of placed.links) {
     if (placedLink.outside !== undefined) {
-      drawing.append(outsideLink(placedLink));
+      drawing.append(outsideLink(placedLink, taken));
       continue;
     }
     const link = level.links.find((candidate) => linkKey(candidate) === placedLink.blocks.join('\u0000'));
@@ -368,11 +406,9 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
     };
     group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}${placedLink.isDashed ? ' is-dashed' : ''}`, ...ends }));
-    const middle = placedLink.label ?? points[Math.floor(points.length / 2)];
-    if (middle) {
-      group.append(linkLabel(middle, placedLink.lines, placedLink.kindLine, placedLink.labelBox));
-    }
-    asButton(group, `Link ${link.blocks.join(' – ')}: ${placedLink.text}`, () => {
+    const { label, drawn } = labelledLink(placedLink, link.blocks.join(' – '), taken);
+    if (drawn) group.append(drawn);
+    asButton(group, label, () => {
       selected = selected === linkKey(link) ? undefined : linkKey(link);
       render();
     });
@@ -390,9 +426,10 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     }
     group.append(svg('circle', { cx: point.x, cy: point.y, r: 6, class: 'shared-point' }));
     const label = svg('text', { x: point.x, y: point.y - 11, class: 'link-label is-shared', 'text-anchor': 'middle' });
-    label.textContent = point.text;
+    const text = isSimulating ? withState(point.text, shared.signal) : point.text;
+    label.textContent = text;
     group.append(label);
-    asButton(group, `Signal ${point.text} shared by ${shared.blocks.join(', ')}`, () => {
+    asButton(group, `Signal ${text} shared by ${shared.blocks.join(', ')}`, () => {
       selected = selected === key ? undefined : key;
       render();
     });
@@ -405,7 +442,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const x = placedBlock.x - placedBlock.width / 2;
     const y = placedBlock.y - placedBlock.height / 2;
     const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
-    const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.changedIn ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show'];
+    const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.changedIn ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', isSimulating && selected === blockKeyOf(block) ? 'is-selected' : ''];
     const group = svg('g', { class: classes.filter(Boolean).join(' ') });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: placedBlock.shape.corners === 'rounded' ? 14 : 0, class: 'box' }));
     if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));
@@ -415,12 +452,13 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     if (holdsConnector && categoryPictogram !== 'plug') group.append(watermark('plug', x + placedBlock.width, categoryPictogram === undefined ? y + placedBlock.height : y + WATERMARK_SIZE + 14));
     boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
     if (canOpen) asButton(group, `Open ${block.name}`, () => go([...level.path, block.name]));
+    else if (isSimulating) asBlockToggle(group, block);
     else {
       group.setAttribute('tabindex', '0');
       group.setAttribute('aria-label', block.name);
     }
     group.setAttribute('aria-describedby', POPOVER_ID);
-    const show = () => showBlockPopover(group, `${block.name} · ${block.components.length} components`, placedBlock.details, canOpen ? 'Click to open its blocks' : undefined);
+    const show = () => showBlockPopover(group, `${block.name} · ${block.components.length} components`, isSimulating ? statedDetails(block, placedBlock.details) : placedBlock.details, canOpen ? 'Click to open its blocks' : undefined);
     group.addEventListener('mouseenter', show);
     group.addEventListener('focus', show);
     group.addEventListener('mouseleave', hidePopoverSoon);
@@ -438,7 +476,8 @@ function drawBoardLevel(shown: PlacedLevel): SVGSVGElement {
   const drawing = svg('svg', { viewBox: `${-MARGIN} ${-MARGIN} ${width} ${height}`, width, height, class: 'drawing' });
   drawing.setAttribute('aria-label', placed.title);
   drawing.append(arrowHead());
-  for (const link of placed.links) drawing.append(outsideLink(link));
+  const taken: PlacedArea[] = [];
+  for (const link of placed.links) drawing.append(outsideLink(link, taken));
   for (const box of placed.outside) drawing.append(outsideBox(box));
   for (const box of placed.blocks) {
     const group = svg('g', { class: 'block can-open' });
@@ -542,10 +581,23 @@ function selectionPanel(level: Level, placed: PlacedLevel | undefined): HTMLElem
   const link = level.links.find((candidate) => linkKey(candidate) === selected);
   if (link) return signalsPanel(link.blocks, link.selection);
   const shared = level.sharedSignals.find((candidate) => sharedSignalKey(candidate) === selected);
-  return shared && signalsPanel(shared.blocks, [shared.signal]);
+  if (shared) return signalsPanel(shared.blocks, [shared.signal]);
+  const block = isSimulating ? level.blocks.find((candidate) => blockKeyOf(candidate) === selected) : undefined;
+  return block && blockPanel(block);
 }
 
-function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HTMLElement {
+const powerNetsOfBlock = (block: Block) => [...new Set([...block.powerNets, ...block.groundNets])];
+
+function blockPanel(block: Block): HTMLElement {
+  const own = new Set(block.components.map(({ reference }) => reference));
+  const isOwn = (pin: string) => own.has(pin.slice(0, pin.lastIndexOf('.')));
+  const supplies = powerNetsOfBlock(block).flatMap((net) =>
+    view.board.signals.filter(({ names, pins }) => names.includes(net) && pins.some(isOwn)).map(({ pins }): Signal => ({ name: net, otherNames: [], pins })),
+  );
+  return signalsPanel([block.name], [...block.innerSelection, ...supplies], (signal) => signal.pins.filter(isOwn));
+}
+
+function signalsPanel(blocks: readonly string[], signals: readonly Signal[], pinsOf = (signal: Signal) => signal.pins): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', blocks.join(' – ')));
   const table = element('table');
@@ -553,7 +605,7 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[]): HT
   head.append(element('th', 'Signal'), element('th', 'Pins'));
   if (isSimulating) head.append(element('th', 'State'));
   table.append(head);
-  for (const signal of signals) table.append(signalRow(signal));
+  for (const signal of signals) table.append(signalRow(signal, pinsOf(signal)));
   panel.append(table);
   return panel;
 }
@@ -592,6 +644,13 @@ function detailItem(line: PlacedBlock['details'][number]): HTMLLIElement {
   const item = element('li', undefined, className);
   item.append(...segmentNodes(line.segments), origin);
   return item;
+}
+
+function statedDetails(block: Block, lines: PlacedBlock['details']): PlacedBlock['details'] {
+  const nets = powerNetsOfBlock(block).map((net) => `${net} · ${stateOfRail(net)}`);
+  const inner = new Set(block.innerSelection.map((signal) => withState(signal.feedbackName ?? signal.name ?? '', signal)));
+  const texts: Partial<Record<PlacedBlock['details'][number]['kind'], string>> = { power: `Power nets: ${nets.join(', ')}`, 'inner-signals': `Inner signals: ${[...inner].join(', ')}` };
+  return lines.map((line) => ({ ...line, text: texts[line.kind] ?? line.text }));
 }
 
 function showBlockPopover(anchor: Element, title: string, lines: PlacedBlock['details'], hint: string | undefined): void {
@@ -688,6 +747,12 @@ function checks(level: Level): HTMLElement {
   return panel;
 }
 
+function statedExchange(exchanged: string, subject: ExchangeSubject): string {
+  if ('net' in subject) return `${exchanged} · ${stateOfRail(subject.net)}`;
+  const { names, folded } = statedSignals(subject);
+  return [names.join(', '), ...folded].join(' ');
+}
+
 function exchangesTable(placed: PlacedLevel): HTMLElement {
   const folded = element('details', undefined, 'exchanges-fold');
   folded.append(element('summary', placed.exchangesCaption));
@@ -696,9 +761,9 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
   head.append(element('th', 'Between'), element('th', 'Exchanged'), element('th', 'Kind'));
   if (showsOrigin) head.append(element('th', 'Origin'));
   table.append(head);
-  for (const row of placed.exchanges) {
+  for (const [index, row] of placed.exchanges.entries()) {
     const line = element('tr');
-    line.append(element('td', row.between), element('td', row.exchanged), element('td', row.kind));
+    line.append(element('td', row.between), element('td', isSimulating ? statedExchange(row.exchanged, placed.exchangeSubjects[index]!) : row.exchanged), element('td', row.kind));
     if (showsOrigin) line.append(element('td', row.origin));
     table.append(line);
   }

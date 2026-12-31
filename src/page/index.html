@@ -95,6 +95,7 @@ details + details { margin-top: 0.25rem; }
 .is-outside.can-show { cursor: default; }
 .block.is-changed rect { stroke-width: 3; }
 .block.can-open, .block.can-show { cursor: pointer; }
+.block.is-selected rect.box { stroke: var(--selected); stroke-width: 4; stroke-dasharray: 10 3; }
 .block.can-show:hover rect, .block.can-show:focus rect { stroke: var(--accent); }
 .block-popover { position: fixed; inset: auto; margin: 0; max-width: 22rem; max-height: 70vh; overflow: auto; padding: 0.75rem 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); font-size: 0.85rem; }
 .block-popover h2 { margin: 0 0 0.4rem; font-size: 0.95rem; }
