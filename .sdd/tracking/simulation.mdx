@@ -1,16 +1,11 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: review — the demo of T4 is shown, the PM has not replied yet
-Current slice: T4
+Phase: tests — the list of T5 is shown, the PM has not replied yet
+Current slice: T5
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
-
-## Auto-accepted, not reviewed
-
-- T4: parts are recognised by the letters of their reference. `R`, `C`, `D`, `LED`, `J`, `P`, `CN` and the listed chips do not stop the simulation; everything else does, including switches, test points, fuses, crystals, ferrite beads and connectors with another prefix. A potentiometer named `R5` or a jumper named `J3` is not caught.
-- T4: a set state goes on through resistors past a signal that touches a transistor, as [REQ-SIM-pq1x] says; a pull toward a supply or the ground does not. No test covers it yet.
 
 ## Intention
 
@@ -39,20 +34,14 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 - T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
-- T3 · A gate that may be cut off — no code: tests green on 2026-12-31, done by T2; its row joins the demo review of T4
-- T4 · The stop at the transistor
-  - Tests, all passing, in `test/acceptance/v4-t4-stop-at-the-transistor.test.ts`. Observed on: user: the displayed page, "Simulate" clicked.
-    - should read "unknown" on VPP/MCLR when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-nwnc]
-    - should read "unknown" on the signal between R9 and D8, one resistor after Q2, when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-nwnc]
-    - should read "unknown" on the signal between R15 and the potentiometer RV1 when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-nwnc]
-    - should read 1 with the word "deduced" on the signal between R8 and Q1 when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-nwnc]
-    - should read 1 with the word "set" on VPP/MCLR when it is set to 1 in pic_programmer · [REQ-SIM-nwnc]
-    - should read 1 with the word "supply" on VCC, although it touches Q3, when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-nwnc]
-  - The demo needs a blocks text that puts `U2` and `Q1` in two blocks: without one, no link shows the signal that reaches `Q1`.
+- T3 · A gate that may be cut off — Demo reviewed: 2026-12-31, ok (no code, done by T2)
+- T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere
   - Propose first, for T4: should read 1 with the word "deduced" on the signal between R9 and D8 when VPP/MCLR is set to 1 in pic_programmer · [REQ-SIM-pq1x]
-  - Already there since T1: the buttons 0 and 1 in the details of a link, half of [REQ-SIM-xet7], and the states on links, shared signals and supply rails.
-  - For its test list: the examples of the spec that set `TDI-DIN-D0` on `sonde xilinx`, the word "ground" on `GND`, and no button on `VCC`, `GND` or an unnamed signal. The details of a block are a tooltip today, which cannot hold buttons.
+  - Already there since T1: the buttons 0 and 1 and the states in the details of a link or of a shared signal, and the states on rails. Missing: the states on the drawing, in the exchanges table and in the details of a block, and the buttons there.
+  - Asked, not answered: no rule says how the engineer opens the details of a block to click in them; today they are a tooltip. Proposed rule, M V4: during a simulation, a click on a block, or Enter, shows its signals and its supplies in the side panel; a block that opens onto other blocks still opens.
+  - Proposed: 12 tests, one of them owed to T4: should read 1 with the word "deduced" on the signal between R9 and D8 when VPP/MCLR is set to 1 in pic_programmer · [REQ-SIM-pq1x]
+  - Measured on the default blocks of `sonde xilinx`: with `TDI-DIN-D0` at 1, `R7.1 – U1.5` is 1; with `CTRL-D3` at 0 too, `TDI-DIN` is 1. The block J1 holds `TDI-DIN-D0` and `CTRL-D3` as inner signals.
 - T6 · Not driven
 - T7 · Why a signal is unknown
 - T8 · Conflict
@@ -72,7 +61,7 @@ None.
 
 ## PM's move
 
-À toi : `ok`, ou ce qui te surprend, dans tes mots.
+À toi : `Q1 ok, ok pour tout`, ou seulement les exceptions, par exemple `Q1 : <autre geste>` · `A2 retirer` · `A5 : <correction>`.
 
 ## Slice brief
 
