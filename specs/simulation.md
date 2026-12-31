@@ -80,6 +80,17 @@ to 1 herself.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. | |
+| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper, or a chip that is not in the list) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. | |
 | REQ-SIM-q6tz An unnamed signal that touches no simulated chip shows no state. | |
 | REQ-SIM-z6qy The details of an unknown signal name the part that stops the simulation, if there is one. | |
+
+## Case: follow a signal up to a chip whose program is unknown
+
+On `pic_programmer`, an electronics engineer sets `PC-DATA-OUT` to 1: the PC sends a bit to the PIC
+`U5`. The 1 goes through `U2` and `R12` to `DATA-RB7`, then through another gate of `U2` back to the
+PC on `PC-DATA-IN`. What the PIC answers depends on its program, which is not in the schematic: it
+counts as silent, and she sets `DATA-RB7` herself to play its answer.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-2by4 The details of a block list the chips it holds that are not simulated. | |
