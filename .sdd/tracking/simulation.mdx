@@ -1,22 +1,11 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: review — the demo of T1 is shown, the PM has not replied yet
-Current slice: T1
+Phase: tests — the test list of T2 is proposed
+Current slice: T2
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
-
-## Auto-accepted, not reviewed
-
-Choices made while T1 was coded, that no rule or test settles:
-
-- On a board opened from a netlist, a supply reads "unknown" unless a `power` line names it: a netlist does not tell a power symbol apart ([REQ-SIM-sd7q]).
-- A supply whose name holds GND, VSS or VEE, or starts with "-" (`AGND`, `-12V`), reads "unknown", not 1, even with a power symbol.
-- A set signal that a chip output drives the other way reads "unknown" until T8 says "conflict".
-- A resistor is a part whose reference starts with R, with exactly 2 pins; "do not populate" is not read.
-- A resistor never carries a state into or through a supply rail.
-- The supply and ground pins of a chip are not checked: a chip with no supply is simulated all the same.
 
 ## Intention
 
@@ -43,28 +32,12 @@ Plan: `docs/plan-simulation-V4.md`.
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
-- T1 · A 1 goes through a chip
-  - Coded and merged on 2026-12-31, demo played on both boards.
-  - Tests, all passing, in `test/acceptance/v4-t1-through-a-chip.test.ts`. Observed on: user: the displayed page, "Simulate" clicked.
-    - should read "unknown" on the rail VCC_PIC when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-sd7q]
-    - should read 1 with the word "supply" on the rail VCC when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-sd7q]
-    - should read "unknown" on TDI-DIN when "Simulate" is on in sonde xilinx and nothing is set · [REQ-SIM-ffkk]
-    - should read 0 on PC-DATA-IN when DATA-RB7 is set to 0 in pic_programmer · [REQ-SIM-ffkk]
-    - should keep DATA-RB7 at "unknown" when PC-DATA-OUT is set to 1 in a copy of pic_programmer where U2 has the value 74HC125N · [REQ-SIM-z592]
-    - should read on DATA-RB7 the state set on PC-DATA-OUT when U2 has the value 74hc125, in lower case, in a copy of pic_programmer · [REQ-SIM-z592]
-    - should read on DATA-RB7 the state set on PC-DATA-OUT when U2 has the value 74LS125 in a copy of pic_programmer · [REQ-SIM-26zs]
-    - should show no state when pic_programmer opens, then the states once "Simulate" is turned on · [REQ-SIM-6amv]
-    - should read 1 on PC-DATA-OUT when the engineer sets it to 1 in pic_programmer · [REQ-SIM-cnpn]
-    - should say "set" on PC-DATA-OUT and "deduced" on DATA-RB7 when PC-DATA-OUT is set to 1 in pic_programmer · [REQ-SIM-3ms0]
-    - should read 0 on DATA-RB7, through R3 and R12, when PC-DATA-OUT is set to 0 in pic_programmer · [REQ-SIM-pq1x]
-    - should bring DATA-RB7 to 0 with no other action when PC-DATA-OUT goes from 1 to 0 in pic_programmer · [REQ-SIM-vrtb]
-    - should read "unknown", never 0, on R7.1 – U1.5 when "Simulate" is on in sonde xilinx and nothing is set · [REQ-SIM-5s26]
-    - should read 1 on DATA-RB7 although D4 and D5 touch the path when PC-DATA-OUT is set to 1 in pic_programmer · [REQ-SIM-96cb]
-  - T1 builds the link half of [REQ-SIM-xet7] (buttons 0 and 1 in the details of a link) and shows states on links, shared signals and supply rails; T5 completes both.
+- T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor
 - T3 · A gate that may be cut off
 - T4 · The stop at the transistor
 - T5 · Set and read everywhere
+  - Already there since T1: the buttons 0 and 1 in the details of a link, half of [REQ-SIM-xet7], and the states on links, shared signals and supply rails.
   - For its test list: the examples of the spec that set `TDI-DIN-D0` on `sonde xilinx`, the word "ground" on `GND`, and no button on `VCC`, `GND` or an unnamed signal. The details of a block are a tooltip today, which cannot hold buttons.
 - T6 · Not driven
 - T7 · Why a signal is unknown
@@ -85,7 +58,7 @@ None.
 
 ## PM's move
 
-À toi : ouvre la page, mets `PC-DATA-OUT` à 1, puis réponds `ok` ou dis ce qui te surprend, dans tes mots.
+À toi : `ok pour tout`, `ok` (sans A1, ma proposition), ou les exceptions seulement, par exemple `A1 retirer` · `A3 : <correction>`.
 
 ## Slice brief
 
