@@ -6,7 +6,8 @@
     "file": "specs/README.md"
   },
   "domains": {
-    "VUE": "Visualisation de l'architecture d'un projet existant"
+    "VUE": "Visualisation de l'architecture d'un projet existant",
+    "SIM": "Simulation d'une carte dans la vue"
   },
   "targets": {
     "current": "V4",
