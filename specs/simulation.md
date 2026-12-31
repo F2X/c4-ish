@@ -31,3 +31,16 @@ description and its datasheet are empty.
 | REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | |
 
 To verify: a gate of a `74LS125` or a `74HC125` copies `D` to `O` when `E` is 0, and is cut off when `E` is 1 — the manufacturers' datasheets of both chips
+
+## Case: open a board before any input is set
+
+An electronics engineer opens `pic_programmer`. She first wants to see its blocks, then to start a
+simulation. She has set no input yet. The four enable pins of `U2` are wired to ground, so its gates
+are on before she does anything.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | |
+| REQ-SIM-sd7q A supply counts as 1 and the ground as 0, without being set. | |
+| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default. | |
+| REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | |

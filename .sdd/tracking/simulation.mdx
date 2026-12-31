@@ -1,7 +1,7 @@
 # Tracking: Simulation
 
 Mode: step-by-step
-Phase: exploration — case S3 shown, its rules wait for the PM
+Phase: exploration — case S4 shown, its rules wait for the PM
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -14,20 +14,19 @@ Branch: `spec/v4-simulation`
 
 ## Test set
 
-Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` is not, it has to be copied there before the first test (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
+Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` comes with the fix below (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
 
-Today c4-ish refuses to open `sonde xilinx` from its schematic: "Library symbol sonde_xilinx:74LS125_2 missing". The reader looks a symbol up by its `lib_id` and ignores its `lib_name` (`src/language/nets.ts:249`). Opened from the netlist KiCad exports, the board shows. To fix before the first slice, in a pull request of its own.
+c4-ish cannot open `sonde xilinx` before the fix on the local branch `fix/library-symbol-lib-name` (`769f56d`), which also adds the board to `test/fixtures/sonde_xilinx`. It must reach `main` before the first slice.
 
 ## Candidate cases
 
-2 cases done.
+3 cases done.
 
 | # | Case | State |
 |---|---|---|
-| S3 | Open a board before any input is set | current |
-| S4 | Set `CTRL-D3` to 1: nothing drives `TDI-DIN` any more | proposed |
+| S4 | Set `CTRL-D3` to 1: nothing drives `TDI-DIN` any more | current |
 | S5 | Set `TD0-PROG-D4` to 1: gate A of `U1` is off, `R2` still pulls `TD0-DONE` to `VCC` | proposed |
-| S6 | On `pic_programmer`, set `VPP_ON`: the signal reaches transistor `Q1` | proposed |
+| S6 | On `pic_programmer`, set `VPP_ON`: the signal reaches transistor `Q1`; also decide whether purely analog signals, such as those around `U4`, show "unknown" or nothing | proposed |
 | S7 | On `pic_programmer`, `DATA-RB7` reaches the PIC `U5`, whose program is not in the schematic | proposed |
 | S8 | On `pic_programmer`, `U2` drives `DATA-RB7` to 1 while the engineer sets it to 0 | proposed |
 | S9 | Close the board with inputs set, then open it again | proposed |
@@ -38,8 +37,8 @@ None.
 
 ## Counts
 
-7 rules, without priority; 0 open questions, 1 fact to verify.
+11 rules, without priority; 0 open questions, 1 fact to verify.
 
 ## PM's move
 
-À toi : `ok` pour les quatre règles de S3, ou les exceptions, par exemple `R8 non · R10 ?`.
+À toi : `ok` pour les trois règles de S4, ou les exceptions, par exemple `R12 non · R14 ?`.
