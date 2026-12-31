@@ -42,7 +42,7 @@ are on before she does anything.
 |---|---|
 | REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | |
 | REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1; a name that starts with `VCC` or `VDD` is not enough. | |
-| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz]. | |
+| REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz] and those that are not driven ([REQ-SIM-528f]). | |
 | REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | |
 
 ## Case: cut off the gates that drive a signal
@@ -80,7 +80,7 @@ to 1 herself.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper, or a chip that is not in the list) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. | |
+| REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper, or a chip that is not in the list) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. The ground and the supplies of [REQ-SIM-sd7q] keep their state. | |
 | REQ-SIM-q6tz An unnamed signal that touches no simulated chip shows no state. | |
 | REQ-SIM-z6qy The details of an unknown signal name the part that stops the simulation, if there is one. | |
 
@@ -181,3 +181,17 @@ draws it as a rail because of its name, but nothing says it is on. An electronic
 | [REQ-SIM-cnpn] | |
 | [REQ-SIM-ypq5] | |
 | [REQ-VUE-qned] | |
+
+## Case: read a board where nothing is set
+
+An electronics engineer opens each board and turns "Simulate" on, without setting anything. On
+`pic_programmer`, `VCC` is at 1 although it touches the transistor `Q3`; once she sets `PC-DATA-OUT`
+to 1, `DATA-RB7` goes to 1 although the diodes `D4` and `D5` touch the path. On `sonde xilinx`,
+`TD0-DONE` is unknown: `R2` pulls it to `VCC`, but nobody knows yet whether gate A of `U1` is cut off.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-96cb A diode, an LED, a capacitor or a connector does not stop the simulation and passes no state. | |
+| REQ-SIM-pket As long as the tool cannot tell whether an output is cut off, the signal it reaches is unknown, even pulled by a resistor, unless a state was set on it. | |
+| [REQ-SIM-nwnc] | |
+| [REQ-SIM-5s26] | |
