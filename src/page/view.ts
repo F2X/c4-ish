@@ -39,6 +39,9 @@ let paper: Paper = 'A4';
 let boardFile: HTMLElement | undefined;
 let isPrinting = false;
 let markerScope = '';
+let firstFileQuestion: FirstFile | undefined;
+let firstFileMessage: { readonly text: string; readonly isFailure?: boolean } | undefined;
+let firstFileArea: HTMLElement | undefined;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -1235,6 +1238,12 @@ function sheetLines(): readonly string[] {
   });
 }
 
+function changeLines(): readonly string[] {
+  const { firstFile, titleBlock } = view.board;
+  if (!firstFile?.isChanged) return [];
+  return [`Changed since the file of ${firstFile.date}, ${titleBlock.revision === '' ? 'still with no revision' : `revision still ${titleBlock.revision}`}`];
+}
+
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
   const { purpose, componentCount } = view.board;
@@ -1242,9 +1251,10 @@ function cover(pageList: readonly string[]): FilePage {
     ...(title === '' && !view.board.isNetlist ? [notSet('Title')] : []),
     ...fieldLines('Revision', revision),
     ...sheetLines(),
+    ...changeLines(),
     ...fieldLines('Date', date),
     ...(company === '' ? [] : [`Company ${company}`]),
-    `Exported on ${new Date().toLocaleDateString('en-CA')}`,
+    `Exported on ${today()}`,
   ].map((line) => element('p', line));
   const list = element('ul', undefined, 'page-list');
   list.append(...pageList.map((line) => element('li', line)));
@@ -1314,12 +1324,74 @@ function dropBoardFile(): void {
   boardFile = undefined;
 }
 
+interface FirstFile {
+  readonly revision: string;
+  readonly date: string;
+  readonly content: string;
+}
+
+const today = () => new Date().toLocaleDateString('en-CA');
+const revisionName = (revision: string) => (revision === '' ? 'no revision' : `revision ${revision}`);
+
+const FIRST_FILE_MESSAGE_ID = 'first-file-message';
+
+function firstFileButton(text: string, action: () => void): HTMLButtonElement {
+  const button = element('button', text, 'playback-button');
+  button.type = 'button';
+  button.id = `first-file-${text.toLowerCase()}`;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function fillFirstFileArea(): void {
+  if (firstFileQuestion && view.board.firstFile && view.board.titleBlock.revision === firstFileQuestion.revision) firstFileQuestion = undefined;
+  const question = firstFileQuestion;
+  const message = element('p', firstFileMessage?.text ?? (question ? 'Was the PDF saved?' : ''), 'first-file-message');
+  message.id = FIRST_FILE_MESSAGE_ID;
+  message.setAttribute('tabindex', '-1');
+  if (firstFileMessage?.isFailure) message.setAttribute('role', 'alert');
+  const answers = question
+    ? [
+        firstFileButton('Yes', () => void keepFirstFile(question)),
+        firstFileButton('No', () => {
+          firstFileQuestion = undefined;
+          showFirstFileMessage({ text: 'Not kept as a first file.' });
+        }),
+      ]
+    : [];
+  firstFileArea?.replaceChildren(...(message.textContent ? [message, ...answers] : []));
+}
+
+function showFirstFileMessage(message: typeof firstFileMessage): void {
+  firstFileMessage = message;
+  fillFirstFileArea();
+  document.getElementById(FIRST_FILE_MESSAGE_ID)?.focus();
+}
+
+async function keepFirstFile(first: FirstFile): Promise<void> {
+  try {
+    const response = await fetch('/api/first-file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(first) });
+    if (!response.ok) throw new Error(await response.text());
+    await load();
+  } catch (error) {
+    return showFirstFileMessage({ text: `Not kept as the first file: ${(error as Error).message}. Was the PDF saved?`, isFailure: true });
+  }
+  firstFileQuestion = undefined;
+  firstFileMessage = { text: `Kept as the first file of ${revisionName(first.revision)}.` };
+  renderKeepingFocus();
+  document.getElementById(FIRST_FILE_MESSAGE_ID)?.focus();
+}
+
 function makePdf(): void {
   endPlayback();
   dropBoardFile();
   boardFile = asPrinted(buildBoardFile);
   document.body.append(boardFile);
+  const { titleBlock, content, firstFile } = view.board;
+  const printed = { revision: titleBlock.revision, date: today(), content };
   window.print();
+  firstFileQuestion = views || firstFile ? undefined : printed;
+  showFirstFileMessage(undefined);
 }
 
 const BOARD_FILE_ID = 'board-file-panel';
@@ -1362,7 +1434,9 @@ function boardFileControls(): HTMLElement[] {
   const showTextSize = () => {
     textSize.textContent = textSizeSentence();
   };
-  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, partsCsvLink(), textSize);
+  firstFileArea = element('div', undefined, 'first-file');
+  fillFirstFileArea();
+  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, partsCsvLink(), textSize, firstFileArea);
   return [toggle, panel];
 }
 

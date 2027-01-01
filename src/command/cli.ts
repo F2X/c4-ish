@@ -2,7 +2,7 @@
 import { stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { NetlistRefused } from '../language/netlist.ts';
-import { isNetlistFile, listProjects, openProject, openedNetlist, startProject } from './project-folder.ts';
+import { isNetlistFile, listProjects, openedNetlist, openedProject } from './project-folder.ts';
 import { type Opened, serveOpened } from './server.ts';
 import { refusalPage, staticPage, viewOf } from './static-page.ts';
 
@@ -36,7 +36,7 @@ async function main(argv: readonly string[]): Promise<void> {
     fail(`${folder} holds ${projects.length} projects: ${projects.join(', ')}. Name one, for example: c4-ish ${positional[0] ?? '.'} ${projects[0]}`);
   }
   const project = requested ?? projects[0]!;
-  return show(argv, port, { folder, name: project, open: () => openProject(folder, project), start: () => startProject(folder, project), watches: (fileName) => fileName.endsWith('.kicad_sch') });
+  return show(argv, port, openedProject(folder, project));
 }
 
 async function show(argv: readonly string[], port: number, opened: Opened): Promise<void> {
