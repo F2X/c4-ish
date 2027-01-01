@@ -68,7 +68,7 @@ Delivers: [REQ-SIM-xhdb]
 
 Demo: On `sonde xilinx`, the states that were set are still there after a change to the blocks text, and the engineer can remove one of them.
 Depends on: T5
-Delivers: [REQ-SIM-5t8h], [REQ-SIM-4gky], [REQ-SIM-80yr], [REQ-SIM-h9kb]
+Delivers: [REQ-SIM-5t8h], [REQ-SIM-4gky], [REQ-SIM-80yr], [REQ-SIM-h9kb], [REQ-SIM-gz4h]
 
 ## T10 · The page sent to a colleague
 
