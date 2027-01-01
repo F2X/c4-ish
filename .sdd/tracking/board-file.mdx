@@ -2,8 +2,8 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: closed
-Current slice: none
+Phase: build
+Current slice: T16
 
 Spec: `specs/board-file.md`
 Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
@@ -22,7 +22,7 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Candidate cases
 
-14 cases done.
+15 cases done.
 
 14. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
@@ -33,8 +33,6 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 16. The text of a drawing comes out doubled when it is extracted from the PDF ("PPCC--CCLLOOCCKK"), so a search for a signal name may fail in a drawing; the list of the links comes out right. Seen at the demo of T2, in PDFs made by Chrome.
 
 18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
-
-19. An area of a sheet marked "Do not populate" or excluded from the BOM: KiCad applies it to the components inside (measured with kicad-cli 10.0.9), c4-ish does not, so those parts stay to order. The rule exists, [REQ-VUE-61ha], W until now; the exclusion from the BOM has none. Played on 2027-01-01, short addition T16 proposed, not answered. Measured with kicad-cli 10.0.9: a component is inside as soon as the area touches the rectangle around its body, pins and visible texts; the area is its real polygon; an area in a sheet used twice acts on both uses; an area around a sheet symbol does nothing to the components of that sheet; a component of several units leaves the BOM only when all its units are inside.
 
 20. Seen at the demo of T15: the drawing does not say that the sheet of a block is "Do not populate"; only the lists say it. No rule asks for it: [REQ-VUE-z0dk], the note on a marked component, is W.
 
@@ -47,9 +45,9 @@ Depends on ForgED, in its own repo: mark the sub-circuits in the netlist ([REQ-D
 
 ## Counts
 
-Read with `sdd count` on 2027-01-01: 40 rules, 16 M, 13 S, 10 C and 1 W for V5, 0 open question, 0 fact to verify.
+Read with `sdd count` on 2027-01-01: 43 rules, 18 M, 14 S, 10 C and 1 W for V5, 0 open question, 0 fact to verify.
 
-`sdd check plan` takes one spec page: on the V5 plan it reports 13 unknown anchors, the 13 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
+`sdd check plan` takes one spec page: on the V5 plan it reports 14 unknown anchors, the 14 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
 
 ## Slices
 
@@ -63,6 +61,7 @@ Plan closed: 2027-01-01, left for later: candidate cases 14 to 18, and the sub-c
 
 Plan reopened: 2027-01-01, short addition: the parts of an excluded sheet are not ordered (former candidate case 17)
 Plan closed: 2027-01-01, left for later: candidate cases 14, 15, 16, 18, 19 and 20 — checks not run: the real print window, Firefox, the CSV in a French spreadsheet
+Plan reopened: 2027-01-01, short addition: the parts located in an excluded area are not ordered (former candidate case 19)
 
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
 - T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
@@ -79,6 +78,9 @@ Plan closed: 2027-01-01, left for later: candidate cases 14, 15, 16, 18, 19 and 
 - T13 · The change marks — Demo reviewed: 2027-01-01, ok
 - T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
 - T15 · A sheet left out of the order — Demo reviewed: 2027-01-01, ok; surprises kept as candidate cases 19 and 20
+- T16 · An area left out of the order — in build; tests in `test/acceptance/v5-t16-excluded-area.test.ts`, pending
+
+Observed on, for the six tests of T16: user, the parts to order and the lists by block of the PDF.
 
 ## Slice brief
 
@@ -99,4 +101,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : `ok` (les 4 règles et les 6 tests des zones « Do not populate », tranche T16, codée jusqu'à sa démo), ou seulement les exceptions (`R3 : avec les textes` · `R4 non`).
+À toi : rien pour l'instant ; la tranche T16 est en cours de code, sa démo vient ensuite.

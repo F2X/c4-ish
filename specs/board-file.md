@@ -78,6 +78,27 @@ When one half of `U201` is drawn in the excluded sheet and the other half in the
 
 Source: measured with kicad-cli 10.0.9 on copies of `complex_hierarchy`, 2027-01-01: the mark holds for one use of the sheet, a sheet inside inherits it, and the BOM leaves out a component of several units only when all its units are excluded.
 
+## Case: order the parts of a board where an area is excluded
+
+A technician orders the parts of `complex_hierarchy`, which uses the same amplifier sheet twice. In that sheet
+the author drew an area marked "Do not populate" around one diode: `D201` in the first use, `D301` in the second. She
+reads 66 parts instead of 68, and "Not to order: D201, D301 (Do not populate)" under the list; both diodes keep their line
+in the list of their block. An area that cuts the edge of `D201` excludes it too; an area that only touches its value
+text, "1N4148", does not. In the root sheet, an area around `C104`, `D101` and the frame of a sub-sheet excludes `C104` and
+`D101`, not the parts of the sub-sheet. With one of the two halves of `U201` in an area, `U201` is still to order; with both
+halves in areas, `U201` and `U301` are not.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-ge7m A component located in an area excluded from the BOM in KiCad is not to order, as if it were excluded itself. | M V5 |
+| REQ-DOC-rjvj A component is located in an area as soon as the area touches its drawing or its pins; its texts do not count. | M V5 |
+| REQ-DOC-h8sg A component drawn in several parts is not to order because of areas only when all its parts are located in such areas. | S V5 |
+| [REQ-VUE-61ha] | |
+| [REQ-DOC-5g1v] | |
+| [REQ-DOC-3281] | |
+
+Source: measured with kicad-cli 10.0.9 on copies of `complex_hierarchy`, 2027-01-01. One difference is wanted: KiCad also counts the visible texts of a component, so an area that only touches a text excludes the component there and not here.
+
 ## Case: assemble one block of a board
 
 A technician received the parts of `pic_programmer`. She assembles the board block by block and starts

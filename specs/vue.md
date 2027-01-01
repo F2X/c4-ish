@@ -601,7 +601,7 @@ really contains.
 |---|---|
 | REQ-VUE-z0dk A component marked "Do not populate" in KiCad is counted and listed, with the note "Do not populate". | W V1 · W V2 · W V3 |
 | REQ-VUE-ypht A component placed in a sub-sheet marked "Do not populate" is treated as if it were marked itself. | W V1 · W V2 · W V3 · M V5 |
-| REQ-VUE-61ha A component located in an area that the author marked "Do not populate" is treated as if it were marked itself. | W V1 · W V2 · W V3 |
+| REQ-VUE-61ha A component located in an area that the author marked "Do not populate" is treated as if it were marked itself. | W V1 · W V2 · W V3 · M V5 |
 | [REQ-VUE-0dc6] | |
 
 ## Case: see a board where some components are not yet annotated

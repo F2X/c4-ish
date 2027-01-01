@@ -93,3 +93,9 @@ Delivers: [REQ-DOC-fss3], [REQ-DOC-9mh1], [REQ-VUE-0kdr], [REQ-VUE-rd74]
 Demo: In the PDF of `complex_hierarchy` with one sheet marked "Do not populate", the parts to order count 39 parts and name the 29 others.
 Depends on: T5
 Delivers: [REQ-VUE-ypht], [REQ-DOC-djpk], [REQ-DOC-0142]
+
+## T16 · An area left out of the order
+
+Demo: In the PDF of `complex_hierarchy` with an area marked "Do not populate" around `D201`, the parts to order count 66 parts and name `D201` and `D301`.
+Depends on: T15
+Delivers: [REQ-VUE-61ha], [REQ-DOC-ge7m], [REQ-DOC-rjvj], [REQ-DOC-h8sg]
