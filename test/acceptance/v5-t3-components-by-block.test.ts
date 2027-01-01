@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { openNetlist, openProject } from '../../src/command/project-folder.ts';
 import { BOARD_LEVEL, linesOf, makePdf, openedComplexHierarchy, openedPicProgrammer, pagesOf, ROOT_LEVEL, titlesOf } from '../support/board-file.ts';
 import { copyFixture } from '../support/kicad-edit.ts';
+import { writeProject } from '../support/kicad-schematic.ts';
 import { editedBoard } from '../support/placed-boxes.ts';
 import { type ShownNode, shownPage } from '../support/shown-page.ts';
 import { classOf } from '../support/simulated-page.ts';
@@ -21,7 +22,7 @@ const listsOf = (file: ShownNode) =>
     role: textsOf(list, 'p'),
     rows: list.findAll((node) => node.tag === 'tr').map((row) => textsOf(row, 'td')).filter((cells) => cells.length > 0),
   }));
-const namesOf = (file: ShownNode) => listsOf(file).map((list) => list.name);
+const namesOf = (file: ShownNode) => listsOf(file).map((list) => list.name).filter((name, index, names) => name !== names[index - 1]);
 const referencesOf = (file: ShownNode) => listsOf(file).flatMap((list) => list.rows.map(([reference]) => reference!));
 
 function listNamed(file: ShownNode, name: string) {
@@ -154,5 +155,19 @@ describe('V5 T3 · components by block', () => {
     assert.ok(listPages.length > 1, 'the 7 lists, 57 lines, are on one page');
     assert.deepEqual(namesOf(file), PIC_LISTS);
     assert.deepEqual(listsOf(file).map((list) => list.rows.length), [7, 12, 7, 4, 7, 10, 10]);
+  });
+
+  it('should list U1 in one list only when its two units are in the sub-sheets Left and Right · REQ-DOC-khpb', async () => {
+    const halves = await writeProject('halves', {
+      sheets: [
+        { name: 'Left', content: { components: [{ reference: 'U1', at: [50, 50], unit: 1 }, { reference: 'R1', at: [80, 50] }] } },
+        { name: 'Right', content: { components: [{ reference: 'U1', at: [50, 50], unit: 2 }, { reference: 'R2', at: [80, 50] }] } },
+      ],
+    });
+    const page = await shownPage(await openProject(halves), []);
+
+    const file = makePdf(page);
+
+    assert.deepEqual(referencesOf(file).sort(), ['R1', 'R2', 'U1']);
   });
 });
