@@ -1,7 +1,7 @@
 import type { Design } from './board.ts';
 import { type Circuit, type Net, type PinState, type SymbolState, markPower } from './nets.ts';
 import { DO_NOT_POPULATE, childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
-import type { PlacedSymbol, Schematic } from './schematic.ts';
+import type { PlacedSymbol, Schematic, Terminal } from './schematic.ts';
 import { headOf, parseSexpr } from './sexpr.ts';
 import type { SexprList, SexprNode } from './sexpr.ts';
 
@@ -10,6 +10,13 @@ const ROOT_UUID = 'netlist';
 const ROOT_PATH = `/${ROOT_UUID}`;
 const NAMES_MADE_UP_BY_KICAD = ['Net-(', 'unconnected-('];
 const SCHEMATIC_PATH = /^([A-Za-z]:|\.{0,2})[/\\]|\.(kicad_sch|sch|tex)$/;
+
+const TERMINAL_VALUES: Readonly<Record<string, Terminal | undefined>> = { Input: 'input', Output: 'output' };
+
+const isMadeByForged = (root: SexprList) => {
+  const design = childNamed(root, 'design');
+  return ((design && valueOf(childNamed(design, 'tool'))) ?? '').startsWith('ForgED ');
+};
 
 const topSheetOf = (names: string) => names.split('/').find((part) => part !== '') ?? ROOT_SHEET;
 const isNamedByAuthor = (name: string) => name !== '' && !NAMES_MADE_UP_BY_KICAD.some((prefix) => name.startsWith(prefix));
@@ -47,6 +54,7 @@ export function netlistDesign(fileName: string, source: string): Design {
   const root = exportOf(fileName, source);
   const components = childNamed(root, 'components');
   const symbolsOfSheet = new Map<string, PlacedSymbol[]>([[ROOT_SHEET, []]]);
+  const isForged = isMadeByForged(root);
   let hasIdentifiers = false;
   for (const comp of components ? childrenNamed(components, 'comp') : []) {
     const reference = required(valueOf(childNamed(comp, 'ref')), 'component reference');
@@ -57,7 +65,9 @@ export function netlistDesign(fileName: string, source: string): Design {
     if (ownIdentifier !== undefined) hasIdentifiers = true;
     const properties = childrenNamed(comp, 'property').map((property) => valueOf(childNamed(property, 'name')));
     const notToOrder = properties.includes('exclude_from_bom') ? 'excluded from the BOM' : properties.includes('dnp') ? DO_NOT_POPULATE : undefined;
-    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, ...(notToOrder === undefined ? {} : { notToOrder }), instances: [{ path, reference }] };
+    const value = valueOf(childNamed(comp, 'value')) ?? '';
+    const terminal = isForged ? TERMINAL_VALUES[value] : undefined;
+    const symbol = { uuid: ownIdentifier ?? reference, value, ...(terminal === undefined ? {} : { terminal }), footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, ...(notToOrder === undefined ? {} : { notToOrder }), instances: [{ path, reference }] };
     symbolsOfSheet.set(sheet, [...(symbolsOfSheet.get(sheet) ?? []), symbol]);
   }
   const symbols = [...symbolsOfSheet.values()].flat();

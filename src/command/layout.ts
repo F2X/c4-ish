@@ -941,8 +941,7 @@ function columnsOf(board: Board): PlacedColumn[] {
 
 function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean, hasAssumptionInside: boolean): PlacedLevel {
   const title = board.root.title;
-  const count = board.componentCount;
-  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
+  const boardLines: BlockLine[] = [{ text: board.componentSummary, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin) }));
   const size = sizeOf;
   const kindOf = (box: OutsideBox): Kind => (isPowerEntry(board, box) ? 'power' : 'signal');

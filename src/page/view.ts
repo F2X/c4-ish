@@ -1030,9 +1030,13 @@ function blockLists(level: Level, above: readonly string[]): BlockList[] {
 
 const footprintText = (footprint: string | undefined) => footprint ?? 'No footprint';
 
+const terminalKinds = () => new Map(Object.entries(view.board.terminals).flatMap(([kind, references]) => references.map((reference) => [reference, kind] as const)));
+
 const notToOrderReasons = () => new Map(view.board.notToOrder.map(({ reference, reason }) => [reference, reason]));
 
 function componentCells({ reference, value, footprint }: Component): readonly string[] {
+  const terminal = terminalKinds().get(reference);
+  if (terminal !== undefined) return [reference, value, `Not a part: ${terminal}`];
   const reason = notToOrderReasons().get(reference);
   return [reference, value, reason === undefined ? footprintText(footprint) : `${footprintText(footprint)} · not to order: ${reason}`];
 }
@@ -1171,7 +1175,7 @@ function referenceRanges(references: readonly string[]): string {
 }
 
 function partRows(components: readonly Component[]): readonly (readonly string[])[] {
-  const reasons = notToOrderReasons();
+  const reasons = new Map<string, string>([...notToOrderReasons(), ...terminalKinds()]);
   const lines = new Map<string, Component[]>();
   for (const component of [...components].sort((first, second) => inNaturalOrder(first.reference, second.reference))) {
     if (reasons.has(component.reference)) continue;
@@ -1225,11 +1229,18 @@ function notToOrderLines(): readonly string[] {
   return reasons.map((reason) => `Not to order: ${referenceRanges(view.board.notToOrder.filter((part) => part.reason === reason).map(({ reference }) => reference))} (${reason})`);
 }
 
+function notPartsLines(): readonly string[] {
+  const { input, output } = view.board.terminals;
+  const groups = [[input, 'inputs'], [output, 'outputs']] as const;
+  const named = groups.filter(([references]) => references.length > 0).map(([references, kind]) => `${referenceRanges(references)} (${references.length === 1 ? kind.slice(0, -1) : kind})`);
+  return named.length === 0 ? [] : [`Not parts: ${named.join(', ')}`];
+}
+
 const noteHeight = (text: string) => lineCount(text, contentWidth(), LIST_CHARACTER_MM) * LIST_LINE_MM;
 
 function partPages(components: readonly Component[]): readonly FilePage[] {
   const rows = partRows(components);
-  const notes = notToOrderLines();
+  const notes = [...notToOrderLines(), ...notPartsLines()];
   const tableOrNone = (chunk: readonly (readonly string[])[]) => (rows.length === 0 ? element('p', 'No part to order') : tableOf(PART_COLUMNS, chunk, 'file-list parts'));
   const chunks = [...inPages(rows, (chunk) => tableHeight(PART_COLUMNS, chunk))];
   const lastHeight = rows.length === 0 ? NOTE_MM : tableHeight(PART_COLUMNS, chunks.at(-1)!);
@@ -1262,7 +1273,7 @@ function changeLines(): readonly string[] {
 
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
-  const { purpose, componentCount } = view.board;
+  const { purpose, componentSummary } = view.board;
   const fields = [
     ...(title === '' && !view.board.isNetlist ? [notSet('Title')] : []),
     ...fieldLines('Revision', revision),
@@ -1280,7 +1291,7 @@ function cover(pageList: readonly string[]): FilePage {
     content: () => [
       ...fields,
       purpose === undefined ? element('p', 'Purpose not written') : purposeParagraph(placedPurpose),
-      element('p', `${componentCount} component${componentCount === 1 ? '' : 's'}`),
+      element('p', componentSummary),
       element('h2', 'Pages'),
       list,
     ],
@@ -1491,7 +1502,7 @@ function breadcrumb(level: Level): HTMLElement {
     if (index > 0) nav.append(element('span', ' › ', 'separator'));
     if (index === level.path.length - 1) {
       nav.append(element('strong', name));
-      if (index === 0) nav.append(` · ${view.board.componentCount} component${view.board.componentCount === 1 ? '' : 's'}`);
+      if (index === 0) nav.append(` · ${view.board.componentSummary}`);
       return;
     }
     const button = element('button', name, 'crumb');

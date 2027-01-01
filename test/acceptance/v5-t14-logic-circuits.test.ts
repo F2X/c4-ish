@@ -28,7 +28,7 @@ describe('V5 T14 · logic circuits', () => {
     const file = makePdf(page);
 
     assert.deepEqual(partRowsOf(file).map(([quantity, references, value]) => [quantity, references, value]), [['2', 'U1, U2', 'XOR'], ['2', 'U3, U4', 'AND'], ['1', 'U5', 'OR']]);
-    assert.equal(partLines(file).at(-1), 'Not parts: A, B, Cin (inputs), S, Cout (outputs)');
+    assert.equal(partLines(file).at(-3), 'Not parts: A, B, Cin (inputs), S, Cout (outputs)');
     const csv = csvRows(savedCsv(await openedFullAdder()).text).slice(1);
     assert.deepEqual(csv.map((row) => row[2]), ['XOR', 'AND', 'OR']);
   });
