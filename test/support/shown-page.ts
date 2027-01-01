@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -14,6 +15,7 @@ export class ShownNode {
   textContent: string | undefined;
   className = '';
   id = '';
+  disabled = false;
   #isPopoverOpen = false;
 
   constructor(tag: string, textContent?: string) {
@@ -76,21 +78,77 @@ function legendOfTheTemplate(page: string): ShownNode {
   return Object.assign(legend, { querySelector: () => list.children[0] ?? null, querySelectorAll: () => [...list.children] });
 }
 
-export async function shownPage(board: Board, levelPath: readonly string[]): Promise<ShownNode> {
-  const data = JSON.stringify({ [board.name]: await viewOf(board) });
+interface Timer {
+  readonly at: number;
+  readonly action: () => void;
+}
+
+interface Driver {
+  isTimeHeld: boolean;
+  now: number;
+  lastTimer: number;
+  readonly timers: Map<number, Timer>;
+  view: unknown;
+  changed?: () => void;
+}
+
+const drivers = new WeakMap<ShownNode, Driver>();
+
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+export function holdTime(page: ShownNode): void {
+  drivers.get(page)!.isTimeHeld = true;
+}
+
+export function passTime(page: ShownNode, milliseconds: number): void {
+  const driver = drivers.get(page)!;
+  const until = driver.now + milliseconds;
+  for (;;) {
+    const [due] = [...driver.timers].filter(([, { at }]) => at <= until).sort(([, first], [, second]) => first.at - second.at);
+    if (!due) break;
+    const [id, { at, action }] = due;
+    driver.timers.delete(id);
+    driver.now = at;
+    action();
+  }
+  driver.now = until;
+}
+
+export async function updateView(page: ShownNode, board: Board): Promise<void> {
+  const driver = drivers.get(page)!;
+  assert.ok(driver.changed, 'the page does not listen to updates of the view');
+  driver.view = await viewOf(board);
+  driver.changed();
+  await settled();
+}
+
+export async function shownPage(board: Board, levelPath: readonly string[], { isServed = false } = {}): Promise<ShownNode> {
+  const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view: await viewOf(board) };
+  const data = JSON.stringify({ [board.name]: driver.view });
   const body = new ShownNode('body');
   const page = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
   const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(page) : new ShownNode('shapes')) }) } };
   const document = {
     body,
-    getElementById: (id: string) => (id === 'c4-ish-views' ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
+    getElementById: (id: string) => (id === 'c4-ish-views' && !isServed ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
     createElement: (tag: string) => new ShownNode(tag),
     createElementNS: (_: string, tag: string) => new ShownNode(tag),
     querySelector: () => null,
     addEventListener: () => {},
   };
   const location = { search: '', pathname: '/', hash: `#${levelPath.map(encodeURIComponent).join('/')}` };
-  runInNewContext(await pageScript(), { document, location, URLSearchParams, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout: (action: () => void) => action(), clearTimeout: () => {}, innerWidth: 0, innerHeight: 0 });
-  await new Promise((resolve) => setImmediate(resolve));
+  const setTimeout = (action: () => void, delay: number) => {
+    if (!driver.isTimeHeld) return void action();
+    driver.timers.set((driver.lastTimer += 1), { at: driver.now + delay, action });
+    return driver.lastTimer;
+  };
+  const clearTimeout = (id: number) => void driver.timers.delete(id);
+  const EventSource = class {
+    addEventListener(_: string, listener: () => void) { driver.changed = listener; }
+  };
+  const fetch = async () => ({ json: async () => structuredClone(driver.view) });
+  drivers.set(body, driver);
+  runInNewContext(await pageScript(), { document, location, URLSearchParams, EventSource, fetch, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
+  await settled();
   return body;
 }
