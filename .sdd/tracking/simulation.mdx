@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: tests — wave 1, T15, T8 and T10, shown to the PM
+Phase: build — wave 1, T15, T8 and T10 at the same time
 Current slice: T15
 
 Spec: `specs/simulation.md`
@@ -25,7 +25,7 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 19 cases done.
 
-- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, then a seventh after the demo of T14, [REQ-SIM-p5sh] (the priority S and the slice T15 are proposals the PM has not confirmed).
+- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, then a seventh after the demo of T14, [REQ-SIM-p5sh].
 
 The four themes of the gap evaluation of 2026-12-31 are played.
 
@@ -42,13 +42,11 @@ After T14, slices that change different functions are coded at the same time, ea
 - Wave 2: T9 (set states and their buttons) · T11 (blocks text, and which chip is simulated)
 - Wave 3: T7 then T12 (both change the deduction and the signal row) · T13 (one button in the header)
 
-Their test lists are prepared, not shown to the PM yet. What they must settle first:
+The test lists of waves 2 and 3 are prepared, not shown to the PM yet. What they must settle first:
 
-- T15: what "Backward" does at step 1, "Forward" at the last step, and both outside a playback.
 - T9: the gesture that removes one state; what becomes of the state of a signal that disappears, or becomes a supply, then comes back. Known defect: a set state is stored under the pins of the signal, so removing `R7` from the schematic loses the state set on `TDI-DIN-D0`, against [REQ-SIM-80yr].
 - T13: the name and the place of the action, and what "Play" replays after a removal.
 - T7: the demo cannot be played as written: no signal shown by `pic_programmer` touches `Q1`, and the two that do are unnamed (measured on 2027-01-01). Either the details also name the parts reached through resistors, or the demo names `Q2` on `VPP`. Also: does [REQ-SIM-q6tz] hide a deduced 0 or 1? Two to four tests of T4 would be rewritten.
-- T8: does turning into a conflict count as a step of the playback.
 - T12: which resistor is named when two are in series.
 - T11: the line the engineer types, the words of the details and of the warnings, and what counts as a chip that is not simulated.
 
@@ -59,11 +57,33 @@ Their test lists are prepared, not shown to the PM yet. What they must settle fi
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
 - T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
 - T14 · Replay a path — Demo reviewed: 2027-01-01, ok; gap: the drawing did not follow the step, now [REQ-SIM-p5sh], in T15
-- T15 · Step forward and backward
+- T15 · Step forward and backward — tests in `test/acceptance/v4-t15-step-by-step.test.ts`, pending
+  - should ask the browser to bring the link between J1 and U1 into view when the playback reaches step 2 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-p5sh] — intermediate: the call the page makes to the browser on the marked element, which the browser turns into the scroll of the drawing; the real scroll is looked at in the demo
+  - should stay one second on step 2, then show step 3, when "Play" is clicked while the playback is paused at step 2 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-magk] — text of the step, drawing
+  - should show "Backward" disabled at step 1 and "Forward" disabled at step 5, which stays shown, when the playback is paused at each end of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-magk] — the two buttons, text of the step
+  - should go back to step 2 and still show it five seconds later, with the four signals after it unknown, when "Backward" is clicked at step 3 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-magk] — drawing (marked link J1–U1), text of the step, details of the block J1
+  - should go to step 4 and still show it five seconds later, with only DONE-SELECT* unknown, when "Forward" is clicked at step 3 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-magk] — drawing (marked link J1–U2 and shared signal TD0-DONE), text of the step, details of the block J1
+  - should show "Forward" and "Backward" disabled when no playback runs, after TD0-PROG-D4 is set to 0 in sonde xilinx and after VPP_ON is set to 1 in pic_programmer · [REQ-SIM-magk] — the two buttons, visible and disabled
+  - should show the six signals at 0 and no step marked or written when "Stop" is clicked while the playback is paused at step 2 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-h5yx] — drawing, text of the step
+  - should end the playback and show the six signals at 1 when TD0-PROG-D4 is set to 1 while the playback is paused at step 2 of its path in sonde xilinx · [REQ-SIM-ej4k] — drawing, text of the step
+  - Decided by the PM on 2027-01-01: "Backward" is disabled at step 1, "Forward" at the last step, which stays shown until "Play" or "Stop"; both are disabled when no playback runs.
+  - "Play" clicked while the playback runs still restarts at step 1, as since T14; clicked while paused, it resumes from the step shown.
 - T7 · Why a signal is unknown
-- T8 · Conflict
+- T8 · Conflict — tests in `test/acceptance/v4-t8-conflict.test.ts`, pending
+  - should show "conflict" on PC-DATA-IN and keep PC-DATA-OUT at 1 when PC-DATA-OUT is set to 1 and PC-DATA-IN to 0 in pic_programmer · [REQ-SIM-xhdb] — details of the link between U2 and J1 (PC-DATA-IN is folded under "+1" on the drawing)
+  - should end on "Step 3 of 3: PC-DATA-IN · conflict" when PC-DATA-IN is set to 0, then PC-DATA-OUT to 1, and the path is played in pic_programmer · [REQ-SIM-xhdb] — text of the step
+  - should show "conflict" on PC-DATA-IN when it is the only signal set, to 1, against the 0 that U2 outputs in pic_programmer · [REQ-SIM-xhdb] — details of the link between U2 and J1
+  - should keep DATA-RB7 at 0 with the word "set", without a conflict, when PC-DATA-OUT is set to 1 and DATA-RB7 to 0 on the other side of R12 in pic_programmer · [REQ-SIM-xhdb] — drawing, and details of the link
+  - should show 1 with the word "set" on PC-DATA-IN, without a conflict, when PC-DATA-OUT and PC-DATA-IN are both set to 1 in pic_programmer · [REQ-SIM-xhdb] — details of the link between U2 and J1
+  - should show "conflict" on a signal when two outputs of U1 wired together output 1 and 0 on a test schematic · [REQ-SIM-xhdb] — displayed page of a schematic made for the test
+  - should show "unknown", not "conflict", on a signal behind a resistor when the signal on the other side of the resistor is in conflict on a test schematic · [REQ-SIM-xhdb] — displayed page of the same schematic
+  - Decided by the PM on 2027-01-01: turning into a conflict is a step of the playback; a chip output that opposes a supply or the ground is not a conflict, the supply keeps its state.
 - T9 · Keep or remove the set states
-- T10 · The page sent to a colleague
+- T10 · The page sent to a colleague — tests in `test/acceptance/v4-t10-written-page.test.ts`, pending
+  - should show step 1, then step 2 one second later, then no step when PC-DATA-OUT is set to 1, "Play" is clicked, then "Stop", in the page of pic_programmer written with --static · [REQ-SIM-vdh7] — the file written by the command, its own script run in the fake page
+  - should bring DATA-RB7 from 0 to 1 when PC-DATA-OUT is set to 1 in the page of pic_programmer written with --static · [REQ-SIM-vdh7] — the file written by the command, its own script run in the fake page
+  - should show no state before "Simulate" is on, then nothing set and "Play" disabled once it is on, when the page of pic_programmer written with --static is opened · [REQ-SIM-vdh7] — the file written by the command, its own script run in the fake page
+  - The written page already simulates, played in Chromium through a local server on 2027-01-01: tests only. Opening the file itself (`file://`) is still to look at in the demo.
 - T11 · The line that says how a chip behaves
 - T12 · Where a state comes from
 - T13 · Remove everything
@@ -78,7 +98,7 @@ None.
 
 ## PM's move
 
-À toi : `ok pour tout` (propositions et réponses conseillées comprises) · `Q1 : <réponse>` · `A3 retirer` · `A5 : <correction>`
+Rien à faire : la vague 1 (T15, T8, T10) est en cours de code, sa démo vient ensuite.
 
 ## Slice brief
 
