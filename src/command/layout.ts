@@ -292,6 +292,7 @@ function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
   if (block.changedIn) statuses.push(`✏️ Changed in the ${block.changedIn}`);
+  if (block.renumberedIn) statuses.push(`Renumbered in the ${block.renumberedIn}`);
   const newCount = block.components.filter((component) => component.isNew).length;
   if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
   const information = block.flags.filter((flag) => flag.isInformation).length;

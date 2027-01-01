@@ -1016,12 +1016,14 @@ interface BlockList {
 }
 
 const ROLE_NOT_WRITTEN: RolePart = { text: 'Role not written', isAssumed: false };
+const ROLE_TO_REREAD: RolePart = { text: '· To re-read', isAssumed: false };
 
 function blockLists(level: Level, above: readonly string[]): BlockList[] {
   return [...level.blocks].sort(inListOrder).flatMap((block) => {
     const names = [...above, block.name];
     if (block.inside && block.inside.blocks.length > 0) return blockLists(block.inside, names);
-    const role = block.roleParts ?? (block.name === TO_PLACE_BLOCK ? [] : [ROLE_NOT_WRITTEN]);
+    const written = block.roleParts ?? (block.name === TO_PLACE_BLOCK ? [] : [ROLE_NOT_WRITTEN]);
+    const role = block.isRoleToReread ? [...written, ROLE_TO_REREAD] : written;
     return [{ name: names.join(' › '), role, components: [...block.components].sort((first, second) => inNaturalOrder(first.reference, second.reference)) }];
   });
 }
@@ -1115,9 +1117,23 @@ function warningRow(text: string): CheckRow {
   return { level: 'Warning', point: text, blocks: everyBlock(view.board.root).filter(({ block }) => quoted.has(block.name)).map(({ path }) => path) };
 }
 
+function changeMarkRows(): readonly CheckRow[] {
+  return everyBlock(view.board.root).flatMap(({ path, block }) => {
+    const name = `"${nameOfPath(path)}"`;
+    const added = block.components.filter(({ isNew }) => isNew).map(({ reference }) => reference).sort(inNaturalOrder);
+    const points = [
+      ...(added.length === 0 ? [] : [`New: ${referenceRanges(added)}, on ${name}`]),
+      ...(block.changedIn ? [`Changed in the ${block.changedIn}: ${name}`] : []),
+      ...(block.isRoleToReread ? [`To re-read: the role of ${name}`] : []),
+    ];
+    return points.map((point): CheckRow => ({ level: 'Warning', point, blocks: [path] }));
+  });
+}
+
 function checkRows(): readonly CheckRow[] {
   return [
     ...view.board.summary.map((line): CheckRow => ({ level: checkLevel(line), point: line.text, blocks: line.blockPaths ?? (line.blockPath ? [line.blockPath] : []) })),
+    ...changeMarkRows(),
     ...missingRoleRows(),
     ...unknownSourceRows(),
     ...view.board.textWarnings.map(warningRow),

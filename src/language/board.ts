@@ -40,6 +40,7 @@ export interface Block {
   readonly isRoleToReread?: boolean;
   readonly isProposed?: boolean;
   readonly changedIn?: Source;
+  readonly renumberedIn?: Source;
   readonly powerOnly: readonly Component[];
   readonly innerSignals: readonly string[];
   readonly innerSelection: readonly Signal[];
@@ -223,6 +224,7 @@ interface Group {
   readonly isProposed: boolean;
   readonly members: readonly Component[];
   readonly named?: readonly string[];
+  readonly isRenumbered?: boolean;
   readonly supplies?: readonly SupplyLine[];
   readonly roleParts?: readonly RolePart[];
   readonly category?: CategoryLine;
@@ -409,7 +411,8 @@ function groupsOfText(components: readonly Component[], text: readonly Designate
       if (reference !== written) warnings.push(`Renumbered in the ${source}: ${written} is now ${reference}, on "${block.name}"`);
       return [component];
     });
-    return { name: block.name, isProposed: block.isProposed, members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.roleParts === undefined ? {} : { roleParts: block.roleParts }), ...categoryOf(block.category) };
+    const isRenumbered = block.references.some(({ written, current }) => current !== undefined && current !== written && placed.get(current) === block.name);
+    return { name: block.name, isProposed: block.isProposed, ...(isRenumbered ? { isRenumbered } : {}), members, named: block.references.map(({ written }) => written), supplies: block.supplies, ...(block.roleParts === undefined ? {} : { roleParts: block.roleParts }), ...categoryOf(block.category) };
   });
   const leftovers = components.filter((component) => !placed.has(component.reference));
   const ungrouped = groups.find((group) => group.name === TO_PLACE);
@@ -951,6 +954,7 @@ class SheetReader {
           isProposed: group.isProposed,
           smallLine: namesIt ? `${namesIt.reference} · ${namesIt.value}` : referencesLine(group.members),
           ...(isChanged ? { changedIn: this.source } : {}),
+          ...(group.isRenumbered ? { renumberedIn: this.source } : {}),
           ...roleOf(group.roleParts, isStale),
           ...categoryOf(group.category),
           ...this.#shownCategoryOf(group.members, group.category),
