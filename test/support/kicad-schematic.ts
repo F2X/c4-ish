@@ -9,7 +9,7 @@ export interface SheetDraft {
   readonly revision?: string;
   readonly date?: string;
   readonly notes?: readonly { readonly text: string; readonly at: Position }[];
-  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q' | 'POWERED' | 'GROUNDED'; readonly value?: string; readonly unit?: number }[];
+  readonly components?: readonly { readonly reference: string; readonly at: Position; readonly symbol?: 'R' | 'IC' | 'Q' | 'POWERED' | 'GROUNDED' | 'BUFFERS'; readonly value?: string; readonly unit?: number }[];
   readonly powers?: readonly { readonly name: string; readonly at: Position }[];
   readonly noConnects?: readonly Position[];
   readonly wires?: readonly (readonly [number, number, number, number])[];
@@ -47,6 +47,14 @@ const LIBRARY = `(symbol "test:R"
       (symbol "GROUNDED_1_1"
         (pin passive line (at 0 3.81 270) (length 1.27) (name "OUT") (number "1"))
         (pin power_in line (at 0 -3.81 90) (length 1.27) (name "VSS") (number "2"))))
+    (symbol "test:BUFFERS"
+      (symbol "BUFFERS_1_1"
+        (pin passive line (at 0 -2.54 0) (length 1.27) (name "1OE") (number "1"))
+        (pin passive line (at 0 -5.08 0) (length 1.27) (name "1A") (number "2"))
+        (pin passive line (at 0 -7.62 0) (length 1.27) (name "1Y") (number "3"))
+        (pin passive line (at 0 -10.16 0) (length 1.27) (name "2OE") (number "4"))
+        (pin passive line (at 0 -12.7 0) (length 1.27) (name "2A") (number "5"))
+        (pin passive line (at 0 -15.24 0) (length 1.27) (name "2Y") (number "6"))))
     (symbol "test:PWR" (power)
       (symbol "PWR_0_1"
         (pin power_in line (at 0 0 90) (length 0) (hide yes) (name "~") (number "1"))))`;
