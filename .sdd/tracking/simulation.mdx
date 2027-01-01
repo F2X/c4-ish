@@ -3,17 +3,11 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: review — the demo of T6 is shown, the PM has not replied yet
-Current slice: T6
+Phase: exploration — the playback case is shown, the PM has not replied yet
+Current slice: T7
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
-
-## Auto-accepted, not reviewed
-
-- T6: when several outputs reach a signal, the details name each one, separated by a comma.
-- T6: when no named signal gives the state that cuts an output off, the details show the pins of that signal.
-- T6: a cut-off signal that a part not simulated also touches stays unknown (told to the PM with the test list, not commented).
 
 ## Intention
 
@@ -31,7 +25,7 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 18 cases done.
 
-- Next: play, stop, step backward and step forward controls, as in the walkthrough of a LikeC4 dynamic view (asked by the PM on 2026-12-31). Not played yet; the PM first says what is played: the path of one state across the board (recommended), or a list of inputs the engineer wrote. Measured: `PC-DATA-OUT` at 1 on `pic_programmer` reaches `PC-DATA-IN` in 5 steps; [REQ-SIM-vrtb], the states update at once, must keep holding outside the playback.
+- Current: play, stop, step backward and step forward (asked by the PM on 2026-12-31). The PM chose on 2027-01-01 to replay the path of one state across the board, not a list of inputs. Measured on the first level: `PC-DATA-OUT` at 1 on `pic_programmer` changes 5 signals, and the view gives 3 of them (`PC-DATA-OUT`, `DATA-RB7`, `PC-DATA-IN`), the two others being unnamed inside the block of `U2`. [REQ-SIM-vrtb], the states update at once, must keep holding outside the playback.
 
 The four themes of the gap evaluation of 2026-12-31 are played.
 
@@ -47,16 +41,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T3 · A gate that may be cut off — Demo reviewed: 2026-12-31, ok (no code, done by T2)
 - T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
-- T6 · Not driven — tests in `test/acceptance/v4-t6-not-driven.test.ts`, all green; `Observed on:` the displayed page
-  - should read "not driven: U1.6 cut off by CTRL-D3" on TDI-DIN, and name U1.8 on TCK-CCLK and U1.11 on TMS-PROG, when CTRL-D3 is set to 1 in sonde xilinx · [REQ-SIM-xbwb] — column "State" of the details of the signal
-  - should read "not driven" on TDI-DIN, TCK-CCLK and TMS-PROG when TDI-DIN-D0 and CTRL-D3 are set to 1 in sonde xilinx · [REQ-SIM-528f] — drawing
-  - should read "not driven" on the signal between U1.6 and R11.2 when CTRL-D3 is set to 1 in sonde xilinx, with R11, R12 and R13 in a block of their own · [REQ-SIM-528f] — drawing, link between the two blocks
-  - should read 1 with the word "set" on TDI-DIN and "not driven" on TCK-CCLK when CTRL-D3 and TDI-DIN are set to 1 in sonde xilinx · [REQ-SIM-528f] — drawing
-  - The reason shows in the details only; the drawing, the exchanges table and the tooltip read "not driven" alone.
-  - The enable pins of the three gates are on an unnamed signal; its state comes from `CTRL-D3` through `R8`, and that name is the one shown.
-  - A cut-off signal that also touches a part the tool does not simulate stays unknown ([REQ-SIM-nwnc]); neither board has that case.
-  - Measured blocks text for the third test: `block "Probe"` with `U1 U2 R2 R14 C2 C3 C4 C5`, `block "Output resistors"` with `R11 R12 R13`, `block "Target"` with `J2 P1 D2`.
-  - Gap found at the demo, no rule covers it: the labels of `TCK-CCLK` and `TMS-PROG` touch on the drawing. Proposed to the PM: a label that would touch its neighbour goes up one line.
+- T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
 - T7 · Why a signal is unknown
 - T8 · Conflict
 - T9 · Keep or remove the set states
@@ -75,7 +60,7 @@ None.
 
 ## PM's move
 
-À toi : `ok, puis trajet` · `ok, puis scénario` · `ok, puis T7`, ou ce qui te surprend dans la démo, dans tes mots.
+À toi : `ok pour tout` · `R2 non` · `R3 : <ta correction>` · `R4 ?` si tu ne sais pas encore.
 
 ## Slice brief
 
