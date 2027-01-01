@@ -1,6 +1,6 @@
 import type { BlockLine, ExchangeSubject, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
 import type { Block, Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
-import { type Bit, type SignalState, signalKey, simulate } from './simulation.ts';
+import { type Bit, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
 interface View {
   readonly board: Board;
@@ -26,6 +26,12 @@ let showsDetails = false;
 let isSimulating = false;
 let signalStates: readonly (SignalState | undefined)[] = [];
 const setStates = new Map<string, Bit>();
+let lastChange: { readonly key: string; readonly before: Bit | undefined } | undefined;
+let playback: { step: number; timer?: ReturnType<typeof setTimeout> } | undefined;
+let stepCount = 0;
+let canReplay = false;
+let currentStepKeys: ReadonlySet<string> = new Set();
+let stepWords = '';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -64,6 +70,7 @@ function levelInAddress(): readonly string[] {
 const addressOf = (target: readonly string[]) => (target.length === 0 ? location.pathname + location.search : `#${target.map(encodeURIComponent).join('/')}`);
 
 function go(target: readonly string[]): void {
+  endPlayback();
   path = target;
   selected = undefined;
   history.pushState(null, '', addressOf(target));
@@ -148,6 +155,7 @@ function simulateSwitch(): HTMLElement {
   box.checked = isSimulating;
   box.addEventListener('change', () => {
     isSimulating = box.checked;
+    endPlayback();
     render();
     document.getElementById(SIMULATE_ID)?.focus();
   });
@@ -163,7 +171,9 @@ const stateText = (state: SignalState | undefined) => {
 const detailedStateText = (state: SignalState | undefined) =>
   state?.origin === 'not driven' ? `${stateText(state)}: ${state.cutOffs.map(({ output, by }) => `${output} cut off by ${by}`).join(', ')}` : stateText(state);
 
-const stateOfSignal = (signal: Pick<Signal, 'pins'>) => signalStates[view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''))];
+const indexOfSignal = (signal: Pick<Signal, 'pins'>) => view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''));
+
+const stateOfSignal = (signal: Pick<Signal, 'pins'>) => signalStates[indexOfSignal(signal)];
 
 const withState = (name: string, signal: Pick<Signal, 'pins'>) => `${name} · ${stateText(stateOfSignal(signal))}`;
 
@@ -184,7 +194,11 @@ function stateButtons(signal: Signal, name: string): HTMLButtonElement[] {
     button.setAttribute('aria-label', `Set ${name} to ${value}`);
     button.setAttribute('aria-pressed', String(setStates.get(key) === value));
     button.addEventListener('click', () => {
-      setStates.set(key, value);
+      if (setStates.get(key) !== value) {
+        endPlayback();
+        lastChange = { key, before: setStates.get(key) };
+        setStates.set(key, value);
+      }
       render();
       document.getElementById(button.id)?.focus();
     });
@@ -211,6 +225,113 @@ function signalRow(signal: Signal, shownPins: readonly string[] = signal.pins): 
   row.append(stateCell);
   return row;
 }
+
+interface GivenSignal {
+  readonly key: string;
+  readonly signal: Signal;
+  readonly index: number;
+}
+
+const givenAt = (key: string, signals: readonly Signal[]): GivenSignal[] => signals.map((signal) => ({ key, signal, index: indexOfSignal(signal) }));
+
+const givenOutside = (placed: PlacedLevel | undefined) =>
+  (placed?.links ?? []).flatMap((link) => {
+    const box = view.board.outsideBoxes.find((candidate) => candidate.reference === link.outside);
+    return box ? givenAt(outsideKey(box.reference), box.selection) : [];
+  });
+
+const givenInside = (level: Level) => [
+  ...level.links.flatMap((link) => givenAt(linkKey(link), link.selection)),
+  ...level.sharedSignals.flatMap((shared) => givenAt(sharedSignalKey(shared), [shared.signal])),
+  ...level.blocks.flatMap((block) => givenAt(blockKeyOf(block), block.innerSelection)),
+];
+
+const nameInStep = ({ name, feedbackName, pins }: Signal) => feedbackName ?? name ?? [...pins].sort((first, second) => first.localeCompare(second, 'en', { numeric: true })).join(' – ');
+
+function replayLastChange(given: readonly GivenSignal[]): void {
+  canReplay = false;
+  currentStepKeys = new Set();
+  stepWords = '';
+  if (!isSimulating || lastChange === undefined) return;
+  const { key, before } = lastChange;
+  const inputsBefore = new Map(setStates);
+  if (before === undefined) inputsBefore.delete(key);
+  else inputsBefore.set(key, before);
+  const statesBefore = simulate(view.board, inputsBefore);
+  const start = view.board.signals.findIndex((signal) => signalKey(signal.pins) === key);
+  const travel = travelOf(view.board, statesBefore, signalStates, start);
+  const steps = travel
+    .map((indexes, distance) => ({ distance, signals: indexes.flatMap((index) => given.filter((signal) => signal.index === index)) }))
+    .filter(({ signals }) => signals.length > 0);
+  stepCount = steps.length;
+  canReplay = steps.some(({ signals }) => signals.some(({ index }) => index !== start));
+  const current = playback && steps[playback.step];
+  if (!current) return;
+  const notReached = new Set(travel.slice(current.distance + 1).flat());
+  signalStates = signalStates.map((state, index) => (notReached.has(index) ? statesBefore[index] : state));
+  currentStepKeys = new Set(current.signals.map((signal) => signal.key));
+  const words = new Map(current.signals.map(({ index, signal }) => [index, withState(nameInStep(signal), signal)]));
+  stepWords = `Step ${playback!.step + 1} of ${steps.length}: ${[...words.values()].join(', ')}`;
+}
+
+const PLAY_ID = 'play';
+const STOP_ID = 'stop';
+const STEP_DURATION_MS = 1000;
+
+function endPlayback(): void {
+  clearTimeout(playback?.timer);
+  playback = undefined;
+}
+
+function awaitNextStep(): void {
+  playback!.timer = setTimeout(() => {
+    if (playback!.step + 1 < stepCount) {
+      playback!.step += 1;
+      awaitNextStep();
+    } else endPlayback();
+    renderKeepingFocus();
+  }, STEP_DURATION_MS);
+}
+
+function renderKeepingFocus(): void {
+  const focused = document.activeElement;
+  render();
+  if (!focused || focused === document.body) return;
+  const again = document.getElementById(focused.id) as HTMLButtonElement | null;
+  (again && !again.disabled ? again : document.getElementById(playback ? STOP_ID : PLAY_ID))?.focus();
+}
+
+function playbackButton(id: string, text: string, isDisabled: boolean, action: () => void): HTMLButtonElement {
+  const button = element('button', text, 'playback-button');
+  button.type = 'button';
+  button.id = id;
+  button.disabled = isDisabled;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function playbackButtons(): HTMLButtonElement[] {
+  if (!isSimulating) return [];
+  const play = playbackButton(PLAY_ID, 'Play', !canReplay, () => {
+    endPlayback();
+    playback = { step: 0 };
+    awaitNextStep();
+    render();
+    document.getElementById(PLAY_ID)?.focus();
+  });
+  const stop = playbackButton(STOP_ID, 'Stop', !playback, () => {
+    endPlayback();
+    render();
+    document.getElementById(PLAY_ID)?.focus();
+  });
+  return [play, stop];
+}
+
+const stepClass = (key: string) => (currentStepKeys.has(key) ? ' is-current-step' : '');
+
+const linkClass = (key: string) => `link${selected === key ? ' is-selected' : ''}${stepClass(key)}`;
+
+const stepCasing = (key: string, d: string) => (currentStepKeys.has(key) ? [svg('path', { d, class: 'step-casing' }), svg('path', { d, class: 'step-gap' })] : []);
 
 const DETAILS_ID = 'details-panel';
 
@@ -330,12 +451,12 @@ function labelledLink(link: PlacedLink, between: string, taken: PlacedArea[]): {
 function outsideLink(link: PlacedLink, taken: PlacedArea[]): SVGGElement {
   const key = outsideKey(link.outside ?? '');
   const d = pathOf(link.points);
-  const group = svg('g', { class: `link${selected === key ? ' is-selected' : ''}` });
+  const group = svg('g', { class: linkClass(key) });
   const ends = {
     ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#link-arrow-${link.kind})` } : {}),
     ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
   };
-  group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}${link.isDashed ? ' is-dashed' : ''}`, ...ends }));
+  group.append(svg('path', { d, class: 'link-hit' }), ...stepCasing(key, d), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}${link.isDashed ? ' is-dashed' : ''}`, ...ends }));
   const { label, drawn } = labelledLink(link, link.blocks.join(' – '), taken);
   if (drawn) group.append(drawn);
   asButton(group, label, () => {
@@ -418,12 +539,12 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     if (!link) continue;
     const points = placedLink.points;
     const d = pathOf(points);
-    const group = svg('g', { class: `link${selected === linkKey(link) ? ' is-selected' : ''}` });
+    const group = svg('g', { class: linkClass(linkKey(link)) });
     const ends = {
       ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#link-arrow-${placedLink.kind})` } : {}),
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
     };
-    group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}${placedLink.isDashed ? ' is-dashed' : ''}`, ...ends }));
+    group.append(svg('path', { d, class: 'link-hit' }), ...stepCasing(linkKey(link), d), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}${placedLink.isDashed ? ' is-dashed' : ''}`, ...ends }));
     const { label, drawn } = labelledLink(placedLink, link.blocks.join(' – '), taken);
     if (drawn) group.append(drawn);
     asButton(group, label, () => {
@@ -437,12 +558,14 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const shared = level.sharedSignals[index];
     if (!shared) return;
     const key = sharedSignalKey(shared);
-    const group = svg('g', { class: `link${selected === key ? ' is-selected' : ''}` });
+    const group = svg('g', { class: linkClass(key) });
+    for (const line of point.lines) group.append(...stepCasing(key, pathOf(line.points)));
     for (const line of point.lines) {
       const d = pathOf(line.points);
       group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line' }));
     }
     group.append(svg('circle', { cx: point.x, cy: point.y, r: 6, class: 'shared-point' }));
+    if (currentStepKeys.has(key)) group.append(svg('circle', { cx: point.x, cy: point.y, r: 11, class: 'step-ring' }));
     const text = isSimulating ? withState(point.text, shared.signal) : point.text;
     const y = isSimulating ? clearHeight(point.x, point.y - 11, text, taken) : point.y - 11;
     const label = svg('text', { x: point.x, y, class: 'link-label is-shared', 'text-anchor': 'middle' });
@@ -462,9 +585,10 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const y = placedBlock.y - placedBlock.height / 2;
     const canOpen = block.inside !== undefined && block.inside.blocks.length > 0;
     const classes = ['block', placedBlock.category === undefined ? '' : `category-${placedBlock.category.name}`, placedBlock.shape.border === 'very-thick' ? 'shape-very-thick' : '', block.isProposed ? 'is-proposed' : '', block.changedIn ? 'is-changed' : '', canOpen ? 'can-open' : 'can-show', isSimulating && selected === blockKeyOf(block) ? 'is-selected' : ''];
-    const group = svg('g', { class: classes.filter(Boolean).join(' ') });
+    const group = svg('g', { class: `${classes.filter(Boolean).join(' ')}${stepClass(blockKeyOf(block))}` });
     group.append(svg('rect', { x, y, width: placedBlock.width, height: placedBlock.height, rx: placedBlock.shape.corners === 'rounded' ? 14 : 0, class: 'box' }));
     if (placedBlock.shape.hasBar) group.append(svg('rect', { x, y, width: 8, height: placedBlock.height, class: 'category-bar' }));
+    if (currentStepKeys.has(blockKeyOf(block))) group.append(svg('rect', { x: x - 6, y: y - 6, width: placedBlock.width + 12, height: placedBlock.height + 12, rx: placedBlock.shape.corners === 'rounded' ? 18 : 0, class: 'step-ring' }));
     const categoryPictogram = placedBlock.lines.find((line) => line.kind === 'category')?.pictogram;
     if (categoryPictogram !== undefined) group.append(watermark(categoryPictogram, x + placedBlock.width, y + placedBlock.height));
     const holdsConnector = placedBlock.lines.some((line) => line.kind === 'port');
@@ -562,7 +686,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), simulateSwitch(), toggle);
+  header.append(originSwitch(), simulateSwitch(), ...playbackButtons(), toggle);
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
@@ -575,7 +699,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
   main.append(side);
   foldDetails(main, side, toggle);
-  document.body.replaceChildren(main, sprite);
+  showPage(main, sprite);
   document.title = `${title} · c4-ish`;
 }
 
@@ -649,7 +773,7 @@ function blockPopover(): HTMLElement {
   popover.setAttribute('role', 'tooltip');
   popover.addEventListener('mouseenter', () => clearTimeout(hidesPopover));
   popover.addEventListener('mouseleave', hidePopoverSoon);
-  document.body.append(popover);
+  screen.append(popover);
   return popover;
 }
 
@@ -798,19 +922,34 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
 }
 
 
+const screen = element('div');
+const stepLine = element('p', '', 'step-line');
+stepLine.setAttribute('role', 'status');
+
+function showPage(...content: Node[]): void {
+  screen.replaceChildren(...content);
+  if (!screen.isConnected) document.body.replaceChildren(screen, stepLine);
+  if (stepLine.textContent !== stepWords) stepLine.textContent = stepWords;
+}
+
 function render(): void {
   signalStates = isSimulating ? simulate(view.board, setStates) : [];
-  if (path.length === 0) return renderBoardLevel(view.levels.find((candidate) => candidate.path.length === 0));
+  if (path.length === 0) {
+    const board = view.levels.find((candidate) => candidate.path.length === 0);
+    replayLastChange(givenOutside(board));
+    return renderBoardLevel(board);
+  }
   const level = levelAt(path) ?? view.board.root;
   path = level.path;
   const placed = view.levels.find((candidate) => keyOf(candidate.path) === keyOf(level.path));
+  replayLastChange([...givenInside(level), ...givenOutside(placed)]);
   const main = element('main');
   const header = element('header');
   header.append(element('h1', level.title), breadcrumb(level));
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), simulateSwitch(), toggle);
+  header.append(originSwitch(), simulateSwitch(), ...playbackButtons(), toggle);
   if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));
@@ -832,7 +971,7 @@ function render(): void {
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   main.append(side);
   foldDetails(main, side, toggle);
-  document.body.replaceChildren(main, sprite);
+  showPage(main, sprite);
   document.title = `${level.title} · c4-ish`;
 }
 
@@ -855,8 +994,14 @@ async function load(): Promise<void> {
   view = views && shownProject !== undefined ? views[shownProject]! : ((await (await fetch('/api/view')).json()) as View);
 }
 
-if (!views) new EventSource('/api/events').addEventListener('changed', () => void load().then(render));
+if (!views) {
+  new EventSource('/api/events').addEventListener('changed', () => void load().then(() => {
+    endPlayback();
+    renderKeepingFocus();
+  }));
+}
 addEventListener('popstate', () => {
+  endPlayback();
   path = levelInAddress();
   selected = undefined;
   render();

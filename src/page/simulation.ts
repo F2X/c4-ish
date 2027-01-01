@@ -50,6 +50,8 @@ function gatesOf(board: Pick<Board, 'inventory'>, signalOfPin: ReadonlyMap<strin
   );
 }
 
+const signalOfEveryPin = (signals: readonly BoardSignal[]): ReadonlyMap<string, number> => new Map(signals.flatMap(({ pins }, index) => pins.map((pin) => [pin, index] as const)));
+
 function resistorNeighbours(signals: readonly BoardSignal[]): number[][] {
   const ends = new Map<string, number[]>();
   signals.forEach(({ pins }, index) => {
@@ -72,9 +74,27 @@ function stoppedSignals({ signals, inventory }: Pick<Board, 'signals' | 'invento
   return signals.map(({ pins }) => pins.map(referenceOf).some((reference) => !DOES_NOT_STOP.test(reference) && !simulated.has(reference)));
 }
 
+export function travelOf(board: Pick<Board, 'signals' | 'inventory'>, before: readonly (SignalState | undefined)[], after: readonly (SignalState | undefined)[], start: number): number[][] {
+  const gates = gatesOf(board, signalOfEveryPin(board.signals));
+  const neighbours = resistorNeighbours(board.signals);
+  const hasChanged = (index: number) => JSON.stringify(before[index]) !== JSON.stringify(after[index]);
+  const following = (index: number) => [...gates.filter(({ input, enable }) => input === index || enable === index).map(({ output }) => output), ...neighbours[index]!];
+
+  const reached = new Set<number>();
+  const byDistance: number[][] = [];
+  let candidates = [start];
+  for (;;) {
+    const found = [...new Set(candidates)].filter((index) => !reached.has(index) && hasChanged(index));
+    if (found.length === 0) return byDistance;
+    for (const index of found) reached.add(index);
+    byDistance.push(found);
+    candidates = found.flatMap(following);
+  }
+}
+
 export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: ReadonlyMap<string, Bit>): (SignalState | undefined)[] {
   const { signals } = board;
-  const gates = gatesOf(board, new Map(signals.flatMap(({ pins }, index) => pins.map((pin) => [pin, index] as const))));
+  const gates = gatesOf(board, signalOfEveryPin(signals));
   const neighbours = resistorNeighbours(signals);
   const isStopped = stoppedSignals(board);
   const setStates = signals.map((signal) => (signal.held === undefined ? inputs.get(signalKey(signal.pins)) : undefined));
