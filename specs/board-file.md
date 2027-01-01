@@ -59,6 +59,25 @@ he reads "Not to order: JP1, P101 to P106 (excluded from the BOM in KiCad)".
 | REQ-DOC-zbb7 The same list can be saved as a CSV file, with the same lines and the same columns; a value that holds a comma stays in one column. | C V5 |
 | [REQ-VUE-ra4a] | |
 
+## Case: order the parts of a board where a sheet is excluded
+
+A technician orders the parts of `complex_hierarchy`, a board that uses the same amplifier sheet twice. The
+author marked the copy `ampli_ht_vertical` "Do not populate": its 29 parts must not be ordered. She reads 39
+parts instead of 68, with one `LM358N`, `U301`, instead of two. Under the list she reads "Not to order:", the 29
+references, `U201` among them, then "(Do not populate)". The cover still gives 68 components, and `U201` keeps its
+line in the list of its block. When the excluded sheet holds another sheet, the parts of that one are not ordered either.
+When one half of `U201` is drawn in the excluded sheet and the other half in the root sheet, `U201` is still to order.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-djpk A component placed in a sub-sheet excluded from the BOM in KiCad is not to order, as if it were excluded itself. | M V5 |
+| REQ-DOC-0142 A component drawn in several sheets is not to order because of them only when all its sheets are excluded or marked "Do not populate". | S V5 |
+| [REQ-VUE-ypht] | |
+| [REQ-DOC-5g1v] | |
+| [REQ-DOC-3281] | |
+
+Source: measured with kicad-cli 10.0.9 on copies of `complex_hierarchy`, 2027-01-01: the mark holds for one use of the sheet, a sheet inside inherits it, and the BOM leaves out a component of several units only when all its units are excluded.
+
 ## Case: assemble one block of a board
 
 A technician received the parts of `pic_programmer`. She assembles the board block by block and starts

@@ -2,8 +2,8 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: closed
-Current slice: none
+Phase: build
+Current slice: T15
 
 Spec: `specs/board-file.md`
 Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
@@ -22,7 +22,7 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Candidate cases
 
-13 cases done.
+14 cases done.
 
 14. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
@@ -32,9 +32,9 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 
 16. The text of a drawing comes out doubled when it is extracted from the PDF ("PPCC--CCLLOOCCKK"), so a search for a signal name may fail in a drawing; the list of the links comes out right. Seen at the demo of T2, in PDFs made by Chrome.
 
-17. A sheet marked "Do not populate" or excluded as a whole in KiCad: its parts stay in the parts to order, so the order would be wrong. Recommended first at the next exploration. Seen at the closing, read in the code.
-
 18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
+
+19. An area of a sheet marked "Do not populate" or excluded from the BOM: KiCad applies it to the components inside (measured with kicad-cli 10.0.9), c4-ish does not, so those parts stay to order. The rule exists, [REQ-VUE-61ha], W until now; the exclusion from the BOM has none.
 
 ## Gap evaluation, 2027-01-01
 
@@ -45,9 +45,9 @@ Depends on ForgED, in its own repo: mark the sub-circuits in the netlist ([REQ-D
 
 ## Counts
 
-Read with `sdd count` on 2027-01-01: 38 rules, 15 M, 12 S, 10 C and 1 W for V5, 0 open question, 0 fact to verify.
+Read with `sdd count` on 2027-01-01: 40 rules, 16 M, 13 S, 10 C and 1 W for V5, 0 open question, 0 fact to verify.
 
-`sdd check plan` takes one spec page: on the V5 plan it reports 12 unknown anchors, the 12 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
+`sdd check plan` takes one spec page: on the V5 plan it reports 13 unknown anchors, the 13 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
 
 ## Slices
 
@@ -58,6 +58,8 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
 Plan closed: 2027-01-01, left for later: candidate cases 14 to 18, and the sub-circuits that ForgED does not mark yet ([REQ-DOC-y6fr]) — checks not run: the real print window with its question "Was the PDF saved?", Firefox, the CSV in a spreadsheet set to French
+
+Plan reopened: 2027-01-01, short addition: the parts of an excluded sheet are not ordered (former candidate case 17)
 
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
 - T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
@@ -73,6 +75,9 @@ Plan closed: 2027-01-01, left for later: candidate cases 14 to 18, and the sub-c
 - T12 · Changed since — Demo reviewed: 2027-01-01, ok
 - T13 · The change marks — Demo reviewed: 2027-01-01, ok
 - T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
+- T15 · A sheet left out of the order — in build; tests in `test/acceptance/v5-t15-excluded-sheet.test.ts`, pending
+
+Observed on, for the five tests of T15: user, the parts to order and the lists by block of the PDF.
 
 ## Slice brief
 
@@ -93,4 +98,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : le plan est clos. Tu peux encore demander `essai d'impression` (un contrôle pas fait), `cas 17` (la feuille « Do not populate », puis les autres cas laissés pour plus tard) ou un petit ajout.
+À toi : rien pour l'instant ; la tranche T15 est en cours de code, sa démo vient ensuite.

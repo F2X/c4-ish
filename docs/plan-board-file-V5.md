@@ -87,3 +87,9 @@ Delivers: [REQ-DOC-cceb]
 Demo: "Full adder" reads 5 components, 3 inputs and 2 outputs, on screen as on its cover.
 Depends on: T6
 Delivers: [REQ-DOC-fss3], [REQ-DOC-9mh1], [REQ-VUE-0kdr], [REQ-VUE-rd74]
+
+## T15 · A sheet left out of the order
+
+Demo: In the PDF of `complex_hierarchy` with one sheet marked "Do not populate", the parts to order count 39 parts and name the 29 others.
+Depends on: T5
+Delivers: [REQ-VUE-ypht], [REQ-DOC-djpk], [REQ-DOC-0142]
