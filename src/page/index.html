@@ -166,7 +166,8 @@ details + details { margin-top: 0.25rem; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .board-file-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.6rem; }
 .board-file-toggle[aria-expanded="true"] { background: var(--surface); font-weight: 600; }
-.board-file-panel { order: 2; flex-basis: 100%; display: flex; gap: 1rem; align-items: center; justify-content: flex-end; margin: 0; padding: 0; border: 0; }
+.text-size { flex-basis: 100%; margin: 0; text-align: right; }
+.board-file-panel { order: 2; flex-basis: 100%; flex-wrap: wrap; display: flex; gap: 1rem; align-items: center; justify-content: flex-end; margin: 0; padding: 0; border: 0; }
 .board-file-panel legend { float: left; padding: 0; }
 .board-file { --bg: #ffffff; background: var(--bg); color: var(--text); }
 .file-page { display: flex; flex-direction: column; gap: 3mm; padding: 10mm; overflow: hidden; break-after: page; }
@@ -186,8 +187,9 @@ details + details { margin-top: 0.25rem; }
 .file-list th:last-child { width: 12%; }
 .file-list.components th:first-child { width: 14%; }
 .file-list.components th:last-child { width: 60%; }
-.file-list.checks th:first-child { width: 14%; }
-.file-list.checks th:last-child { width: 86%; }
+.file-list.checks th:first-child { width: 12%; }
+.file-list.checks th:nth-child(2) { width: 80%; }
+.file-list.checks th:last-child { width: 8%; }
 .file-list.parts th:nth-child(1) { width: 10%; }
 .file-list.parts th:nth-child(2), .file-list.parts th:nth-child(3) { width: 20%; }
 .file-list.parts th:nth-child(4) { width: 50%; }
@@ -196,7 +198,7 @@ details + details { margin-top: 0.25rem; }
 .block-list h2 { margin: 0; font-size: 3.5mm; line-height: 5mm; overflow-wrap: anywhere; }
 .block-list p { font-size: 2.8mm; line-height: 4mm; }
 .file-page .block rect.box { filter: none; }
-.file-page .page-number { margin-top: auto; text-align: right; }
+.file-page footer { display: flex; justify-content: space-between; margin-top: auto; }
 @media screen {
   .board-file { display: none; }
 }

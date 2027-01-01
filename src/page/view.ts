@@ -47,7 +47,18 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, c
   return created;
 }
 
+const DRAWING_FONT_PX: Readonly<Record<string, number | undefined>> = {
+  'block-name': 13, 'block-line': 11, 'is-category': 9.5, 'is-role': 12, 'is-port': 10.5, 'is-technology': 10.5, 'is-small': 10, 'is-origin': 10, 'is-assumption': 10,
+  'frame-title': 10.5, 'link-label': 11, 'link-names': 11, 'link-kind': 10, 'supply-label': 11, 'supply-name': 12,
+};
+
+let drawnFontSizes: number[] | undefined;
+
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number>): SVGElementTagNameMap[K] {
+  if (drawnFontSizes && (tag === 'text' || tag === 'tspan')) {
+    const size = String(attributes['class']).split(' ').map((name) => DRAWING_FONT_PX[name]).findLast((px) => px !== undefined);
+    if (size !== undefined) drawnFontSizes.push(size);
+  }
   const created = document.createElementNS(SVG, tag);
   for (const [name, value] of Object.entries(attributes)) created.setAttribute(name, String(value));
   return created;
@@ -801,7 +812,7 @@ const LIST_CELL_PADDING_MM = 4;
 const LIST_CHARACTER_MM = 1.75;
 const LIST_COLUMNS = [['Between', 0.5], ['Exchanged', 0.38], ['Kind', 0.12]] as const;
 const COMPONENT_COLUMNS = [['Reference', 0.14], ['Value', 0.26], ['Footprint', 0.6]] as const;
-const CHECK_COLUMNS = [['Level', 0.14], ['Point', 0.86]] as const;
+const CHECK_COLUMNS = [['Level', 0.12], ['Point', 0.8], ['Page', 0.08]] as const;
 const PART_COLUMNS = [['Quantity', 0.1], ['References', 0.2], ['Value', 0.2], ['Footprint', 0.5]] as const;
 const HEADING_CHARACTER_MM = 2.5;
 const HEADING_LINE_MM = 5;
@@ -877,13 +888,64 @@ function printedLegend(placed: PlacedLevel): { readonly nodes: readonly Element[
   return { nodes: [legend], heights: [LEGEND_FRAME_MM + rowCount * LEGEND_ROW_MM] };
 }
 
-function drawingPages(title: string, placed: PlacedLevel, draw: () => SVGSVGElement, notice?: string): readonly FilePage[] {
+interface DrawnLevel {
+  readonly title: string;
+  readonly placed: PlacedLevel;
+  readonly draw: () => SVGSVGElement;
+  readonly notice?: string;
+}
+
+function drawnLevelOf(placed: PlacedLevel): DrawnLevel | { readonly missing: string } {
+  const title = levelTitle(placed.path);
+  if (placed.path.length === 0) {
+    if (view.board.outsideBoxes.length === 0) return { missing: `${title}: nothing outside the board, no page` };
+    return { title, placed, draw: () => drawBoardLevel(placed) };
+  }
+  const level = levelAt(placed.path)!;
+  if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
+  return { title, placed, draw: () => drawLevel(level, placed), ...(level.notice === undefined ? {} : { notice: level.notice }) };
+}
+
+const PRINTED_LINE_MM = 5.52;
+const PRINTED_LEGEND_ROW_MM = 7.92;
+const PRINTED_LEGEND_TITLE_MM = 16;
+const PRINTED_LEGEND_GAP_MM = 5;
+const PRINTED_LEGEND_ENTRY_MM: Readonly<Record<string, number | undefined>> = {
+  power: 43, signal: 50, drive: 41, interface: 35, board: 25, port: 50, outside: 45, 'stroke-power': 24, 'stroke-signal': 23, feedback: 29, assumption: 46,
+};
+
+function printedLegendHeight(entries: readonly string[]): readonly number[] {
+  if (entries.length === 0) return [];
+  const room = contentWidth() - PRINTED_LEGEND_TITLE_MM;
+  let rows = 1;
+  let used = 0;
+  for (const entry of entries) {
+    const width = PRINTED_LEGEND_ENTRY_MM[entry] ?? LEGEND_ENTRY_MM;
+    if (used > 0 && used + PRINTED_LEGEND_GAP_MM + width <= room) used += PRINTED_LEGEND_GAP_MM + width;
+    else {
+      if (used > 0) rows += 1;
+      used = width;
+    }
+  }
+  return [rows * PRINTED_LEGEND_ROW_MM - 1];
+}
+
+function drawingLayout({ placed, notice }: DrawnLevel) {
   const viewBoxWidth = placed.width + MARGIN * 2;
   const viewBoxHeight = placed.height + MARGIN * 2;
   const legend = printedLegend(placed);
   const noticeHeights = notice === undefined ? [] : [NOTE_MM];
   const isListUnder = fitsOnPage([TITLE_MM, (contentWidth() * viewBoxHeight) / viewBoxWidth, ...noticeHeights, ...legend.heights, listHeight(placed.fileList), PAGE_NUMBER_MM]);
   const isListApart = !isListUnder && placed.fileList.length > 0;
+  const listBeside = isListApart ? [] : [placed.fileList.length === 0 ? PRINTED_LINE_MM : listHeight(placed.fileList)];
+  const besideDrawing = [TITLE_MM, ...(notice === undefined ? [] : [PRINTED_LINE_MM]), ...printedLegendHeight(placed.legend), ...listBeside, PRINTED_LINE_MM];
+  const drawingHeight = pageHeight() - 2 * FILE_MARGIN_MM - stacked(besideDrawing) - FILE_GAP_MM;
+  return { isListUnder, isListApart, millimetresPerPixel: Math.min(contentWidth() / viewBoxWidth, drawingHeight / viewBoxHeight) };
+}
+
+function drawingPages(level: DrawnLevel): readonly FilePage[] {
+  const { title, placed, draw, notice } = level;
+  const { isListUnder, isListApart } = drawingLayout(level);
   const drawingPage: FilePage = {
     title,
     content: () => {
@@ -898,14 +960,44 @@ function drawingPages(title: string, placed: PlacedLevel, draw: () => SVGSVGElem
 }
 
 function levelPages(placed: PlacedLevel): readonly FilePage[] | { readonly missing: string } {
-  const title = levelTitle(placed.path);
-  if (placed.path.length === 0) {
-    if (view.board.outsideBoxes.length === 0) return { missing: `${title}: nothing outside the board, no page` };
-    return drawingPages(title, placed, () => drawBoardLevel(placed));
-  }
-  const level = levelAt(placed.path)!;
-  if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
-  return drawingPages(title, placed, () => drawLevel(level, placed), level.notice);
+  const level = drawnLevelOf(placed);
+  return 'missing' in level ? level : drawingPages(level);
+}
+
+const POINTS_PER_MM = 72 / 25.4;
+const SMALL_TEXT_POINTS = 6;
+
+interface TextSize {
+  readonly points: number;
+  readonly title: string;
+}
+
+function smallestTextOn(choice: Paper): TextSize | undefined {
+  const chosen = paper;
+  paper = choice;
+  const sizes = asPrinted(() =>
+    view.levels.map(drawnLevelOf).flatMap((level) => {
+      if ('missing' in level) return [];
+      drawnFontSizes = [];
+      level.draw();
+      const pixels = Math.min(...drawnFontSizes);
+      drawnFontSizes = undefined;
+      return [{ points: Number((pixels * drawingLayout(level).millimetresPerPixel * POINTS_PER_MM).toFixed(1)), title: level.title }];
+    }),
+  );
+  paper = chosen;
+  return sizes.sort((first, second) => first.points - second.points)[0];
+}
+
+function textSizeSentence(): string {
+  const smallest = smallestTextOn(paper);
+  if (!smallest) return '';
+  const first = `Smallest text: ${smallest.points.toFixed(1)} points on ${paper}, on "${smallest.title}".`;
+  if (smallest.points >= SMALL_TEXT_POINTS) return first;
+  const advice = 'Advice: group the components into larger blocks.';
+  if (paper === 'A3') return `${first} The text is small. ${advice}`;
+  const larger = smallestTextOn('A3')!;
+  return `${first} The text is small. It would be ${larger.points.toFixed(1)} points on A3.${larger.points < SMALL_TEXT_POINTS ? ` ${advice}` : ''}`;
 }
 
 const TO_PLACE_BLOCK = 'To place';
@@ -982,14 +1074,63 @@ function componentPages(lists: readonly BlockList[]): readonly FilePage[] {
 
 const CHECK_LEVELS = ['Warning', 'Information', ''] as const;
 
-const checkLevel = (line: SummaryLine) => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
+const checkLevel = (line: SummaryLine): (typeof CHECK_LEVELS)[number] => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
 
-function checkPages(): readonly FilePage[] {
-  const rows = [
-    ...view.board.summary.map((line) => [checkLevel(line), line.text] as const),
-    ...view.board.textWarnings.map((text) => ['Warning', text] as const),
-  ].sort(([first], [second]) => CHECK_LEVELS.indexOf(first) - CHECK_LEVELS.indexOf(second));
-  return inPages(rows, (chunk) => tableHeight(CHECK_COLUMNS, chunk)).map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk, 'file-list checks')] }));
+type BlockPath = readonly string[];
+
+interface CheckRow {
+  readonly level: (typeof CHECK_LEVELS)[number];
+  readonly point: string;
+  readonly blocks: readonly BlockPath[];
+}
+
+const everyBlock = (level: Level): { readonly path: BlockPath; readonly block: Block }[] =>
+  level.blocks.flatMap((block) => [{ path: [...level.path, block.name], block }, ...(block.inside ? everyBlock(block.inside) : [])]);
+
+const nameOfPath = (path: BlockPath) => path.slice(1).join(' › ');
+
+const blockCount = (count: number) => `${count} block${count === 1 ? '' : 's'}`;
+
+function missingRoleRows(): readonly CheckRow[] {
+  const blocks = everyBlock(view.board.root)
+    .filter(({ block }) => block.name !== TO_PLACE_BLOCK && block.roleParts === undefined)
+    .map(({ path }) => path)
+    .sort((first, second) => inNaturalOrder(nameOfPath(first), nameOfPath(second)));
+  return blocks.length === 0 ? [] : [{ level: 'Information', point: `Role not written: ${blockCount(blocks.length)} (${blocks.map(nameOfPath).join(', ')})`, blocks }];
+}
+
+function unknownSourceRows(): readonly CheckRow[] {
+  return view.board.unknownSources.map(({ net, title, holders, usedBy }) => {
+    const names = [...(usedBy ?? holders.map(({ block }) => block))].sort((first, second) => Number(first === TO_PLACE_BLOCK) - Number(second === TO_PLACE_BLOCK) || inNaturalOrder(first, second));
+    const supply = net ?? title.replace(/^Unnamed power net: (.*)$/, 'the unnamed power net ($1)');
+    return { level: 'Information', point: `Unknown source: nothing tells where ${supply} comes from, used by ${blockCount(names.length)} (${names.join(', ')})`, blocks: names.map((name) => [...view.board.root.path, name]) };
+  });
+}
+
+function warningRow(text: string): CheckRow {
+  const quoted = new Set([...text.matchAll(/"([^"]*)"/g)].map(([, name]) => name));
+  return { level: 'Warning', point: text, blocks: everyBlock(view.board.root).filter(({ block }) => quoted.has(block.name)).map(({ path }) => path) };
+}
+
+function checkRows(): readonly CheckRow[] {
+  return [
+    ...view.board.summary.map((line): CheckRow => ({ level: checkLevel(line), point: line.text, blocks: line.blockPaths ?? (line.blockPath ? [line.blockPath] : []) })),
+    ...missingRoleRows(),
+    ...unknownSourceRows(),
+    ...view.board.textWarnings.map(warningRow),
+  ].sort((first, second) => CHECK_LEVELS.indexOf(first.level) - CHECK_LEVELS.indexOf(second.level));
+}
+
+const checkCells = ({ level, point }: CheckRow, pages: string) => [level, point, pages];
+
+function checkChunks(): readonly (readonly CheckRow[])[] {
+  return inPages(checkRows(), (chunk) => tableHeight(CHECK_COLUMNS, chunk.map((row) => checkCells(row, ''))));
+}
+
+function checkPages(chunks: readonly (readonly CheckRow[])[], drawingPageOf: ReadonlyMap<string, number>): readonly FilePage[] {
+  const pagesDrawing = (blocks: readonly BlockPath[]) =>
+    [...new Set(blocks.flatMap((path) => drawingPageOf.get(JSON.stringify(path.slice(0, -1))) ?? []))].sort((first, second) => first - second).join(', ');
+  return chunks.map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk.map((row) => checkCells(row, pagesDrawing(row.blocks))), 'file-list checks')] }));
 }
 
 const NUMBERED_REFERENCE = /^(.*?)(\d+)$/;
@@ -1021,6 +1162,45 @@ function partRows(components: readonly Component[]): readonly (readonly string[]
   return [...lines.values()].map((parts) => [String(parts.length), referenceRanges(parts.map(({ reference }) => reference)), parts[0]!.value, footprintText(parts[0]!.footprint)]);
 }
 
+function inAnyOrder(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => JSON.stringify(inAnyOrder(item))).sort();
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.entries(value).map(([key, item]) => [key, inAnyOrder(item)] as const).sort(([first], [second]) => first.localeCompare(second, 'en'));
+}
+
+function contentCode(): string {
+  const { titleBlock, sheetTitleBlocks, purpose, isPurposeAssumed, componentCount, notToOrder, root, outsideBoxes, summary, textWarnings, unknownSources, signals } = view.board;
+  const content = JSON.stringify(inAnyOrder({ titleBlock, sheetTitleBlocks, purpose, isPurposeAssumed, componentCount, notToOrder, root, outsideBoxes, summary, textWarnings, unknownSources, signals }));
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < content.length; index += 1) hash = Math.imul(hash ^ content.charCodeAt(index), 0x01000193);
+  return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+
+const UNSAFE_IN_A_FILE_NAME = /[^\p{Letter}\p{Number}._-]+/gu;
+
+function csvFileName(): string {
+  const { name, titleBlock } = view.board;
+  return `${[name, titleBlock.revision, contentCode()].filter((part) => part !== '').join('-').replace(UNSAFE_IN_A_FILE_NAME, '-')}.csv`;
+}
+
+const PLAIN_NUMBER = /^[+-]?\d+([.,]\d+)?$/;
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+const csvCell = (cell: string) => `"${(FORMULA_START.test(cell) && !PLAIN_NUMBER.test(cell) ? `'${cell}` : cell).replaceAll('"', '""')}"`;
+
+function partsCsv(): string {
+  const components = listedOnce(blockLists(view.board.root, [])).flatMap((list) => list.components);
+  const rows = [PART_COLUMNS.map(([title]) => title), ...partRows(components)];
+  return `\uFEFF${rows.map((cells) => cells.map(csvCell).join(',')).join('\r\n')}\r\n`;
+}
+
+function partsCsvLink(): HTMLAnchorElement {
+  const link = element('a', 'Save the parts as CSV', 'playback-button');
+  link.setAttribute('href', `data:text/csv;charset=utf-8,${encodeURIComponent(partsCsv())}`);
+  link.setAttribute('download', csvFileName());
+  return link;
+}
+
 function notToOrderLines(): readonly string[] {
   const reasons = [...new Set(view.board.notToOrder.map(({ reason }) => reason))];
   return reasons.map((reason) => `Not to order: ${referenceRanges(view.board.notToOrder.filter((part) => part.reason === reason).map(({ reference }) => reference))} (${reason})`);
@@ -1041,18 +1221,31 @@ function partPages(components: readonly Component[]): readonly FilePage[] {
   }));
 }
 
+const notSet = (field: string) => `${field} not set in ${view.board.isNetlist ? 'the netlist' : 'KiCad'}`;
+
+function fieldLines(field: string, value: string): readonly string[] {
+  if (value !== '') return [`${field} ${value}`];
+  return [notSet(field)];
+}
+
+function sheetLines(): readonly string[] {
+  return view.board.sheetTitleBlocks.map(({ sheet, revision, date, blockPaths }) => {
+    const blocks = blockPaths.length > 1 ? ` (${blockPaths.map((blockPath) => blockPath.slice(1).join(' › ')).join(', ')})` : '';
+    return `Sheet ${sheet}${blocks}: ${revision === '' ? 'no revision' : `revision ${revision}`}, ${date === '' ? 'no date' : `date ${date}`}`;
+  });
+}
+
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
   const { purpose, componentCount } = view.board;
   const fields = [
-    ['Revision', revision],
-    ['Date', date],
-    ['Company', company],
-    ['Exported on', new Date().toLocaleDateString('en-CA')],
-  ].flatMap(([field, value]) => {
-    if (value !== '') return [element('p', `${field} ${value}`)];
-    return view.board.isNetlist && field !== 'Company' ? [element('p', `${field} not set in the netlist`)] : [];
-  });
+    ...(title === '' && !view.board.isNetlist ? [notSet('Title')] : []),
+    ...fieldLines('Revision', revision),
+    ...sheetLines(),
+    ...fieldLines('Date', date),
+    ...(company === '' ? [] : [`Company ${company}`]),
+    `Exported on ${new Date().toLocaleDateString('en-CA')}`,
+  ].map((line) => element('p', line));
   const list = element('ul', undefined, 'page-list');
   list.append(...pageList.map((line) => element('li', line)));
   const placedPurpose = view.levels[0]!.purpose;
@@ -1060,7 +1253,7 @@ function cover(pageList: readonly string[]): FilePage {
     title,
     content: () => [
       ...fields,
-      ...(purpose === undefined ? [] : [purposeParagraph(placedPurpose)]),
+      purpose === undefined ? element('p', 'Purpose not written') : purposeParagraph(placedPurpose),
       element('p', `${componentCount} component${componentCount === 1 ? '' : 's'}`),
       element('h2', 'Pages'),
       list,
@@ -1070,7 +1263,16 @@ function cover(pageList: readonly string[]): FilePage {
 
 function filePages(): readonly FilePage[] {
   const lists = listedOnce(blockLists(view.board.root, []));
-  const levels = [checkPages(), ...view.levels.map(levelPages), componentPages(lists), partPages(lists.flatMap(({ components }) => components))];
+  const checked = checkChunks();
+  const drawn = view.levels.map((placed) => ({ placed, pages: levelPages(placed) }));
+  const drawingPageOf = new Map<string, number>();
+  let drawingPage = 2 + checked.length;
+  for (const { placed, pages } of drawn) {
+    if ('missing' in pages) continue;
+    drawingPageOf.set(JSON.stringify(placed.path), drawingPage);
+    drawingPage += pages.length;
+  }
+  const levels = [checkPages(checked, drawingPageOf), ...drawn.map(({ pages }) => pages), componentPages(lists), partPages(lists.flatMap(({ components }) => components))];
   let number = 1;
   const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
   return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];
@@ -1094,11 +1296,14 @@ function buildBoardFile(): HTMLElement {
   file.setAttribute('data-theme', 'light');
   file.append(element('style', `@page { size: ${paper} landscape; margin: 0; } .file-page { width: ${width}mm; height: ${height - ROUNDING_ROOM_MM}mm; }`));
   const pages = filePages();
+  const code = contentCode();
   pages.forEach(({ title, content }, index) => {
     const page = element('section', undefined, 'file-page');
     markerScope = `page-${index + 1}-`;
     if (title !== '') page.append(element('h1', title));
-    page.append(...content(), element('p', `${index + 1} / ${pages.length}`, 'page-number'));
+    const footer = element('footer');
+    footer.append(element('p', `Content code ${code}`, 'content-code'), element('p', `${index + 1} / ${pages.length}`, 'page-number'));
+    page.append(...content(), footer);
     file.append(page);
   });
   return file;
@@ -1120,7 +1325,7 @@ function makePdf(): void {
 const BOARD_FILE_ID = 'board-file-panel';
 const BOARD_FILE_TOGGLE_ID = 'board-file-toggle';
 
-function paperChoice(choice: Paper): HTMLElement {
+function paperChoice(choice: Paper, onChosen: () => void): HTMLElement {
   const label = element('label');
   const radio = element('input');
   radio.type = 'radio';
@@ -1129,6 +1334,7 @@ function paperChoice(choice: Paper): HTMLElement {
   radio.checked = paper === choice;
   radio.addEventListener('change', () => {
     paper = choice;
+    onChosen();
   });
   label.append(radio, ` ${choice}`);
   return label;
@@ -1151,7 +1357,12 @@ function boardFileControls(): HTMLElement[] {
   const make = element('button', 'Make the PDF', 'playback-button');
   make.type = 'button';
   make.addEventListener('click', makePdf);
-  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map(paperChoice), make);
+  const textSize = element('p', textSizeSentence(), 'text-size');
+  textSize.setAttribute('role', 'status');
+  const showTextSize = () => {
+    textSize.textContent = textSizeSentence();
+  };
+  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, partsCsvLink(), textSize);
   return [toggle, panel];
 }
 

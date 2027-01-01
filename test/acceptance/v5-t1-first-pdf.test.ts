@@ -93,9 +93,7 @@ describe('V5 T1 · the first PDF of a board', () => {
 
     const file = makePdf(page);
 
-    const lines = pagesOf(file).flatMap(linesOf);
-    assert.ok(lines.includes('Revision 2'));
-    assert.deepEqual(lines.filter((line) => /Revision 3|22 Mar 2015/.test(line)), []);
+    assert.deepEqual(linesOf(pagesOf(file)[0]!).filter((line) => /^(Revision|Date) /.test(line)), ['Revision 2', 'Date 05 jan 2014']);
   });
 
   it('should give the company "KiCad", the purpose, 57 components and the list of pages on the cover when the file of pic_programmer is made with its blocks text · REQ-DOC-385g', async () => {
@@ -123,7 +121,7 @@ describe('V5 T1 · the first PDF of a board', () => {
 
     const cover = linesOf(pagesOf(file)[0]!);
     assert.ok(cover.includes('68 components'));
-    assert.deepEqual(cover.filter((line) => /company|not set|⚠/i.test(line)), []);
+    assert.deepEqual(cover.filter((line) => /company/i.test(line)), []);
   });
 
   it('should number each page with its rank and the number of pages, from "1 / n" to "n / n", when the file of pic_programmer is made · REQ-DOC-cmff', async () => {

@@ -49,3 +49,27 @@ export const linesOf = (page: ShownNode) => page.findAll((node) => node.tag === 
 
 export const pagesTitled = (file: ShownNode, title: string) => pagesOf(file).filter((page) => page.findAll((node) => node.tag === 'h1').map((node) => node.text).join('') === title);
 export const rowsOf = (node: ShownNode) => node.findAll((child) => child.tag === 'tr').map((row) => row.findAll((cell) => cell.tag === 'td').map((cell) => cell.text)).filter((cells) => cells.length > 0);
+
+export interface SavedCsv {
+  readonly name: string;
+  readonly text: string;
+}
+
+export function savedCsv(page: ShownNode): SavedCsv {
+  buttonNamed(page, 'Board file').click();
+  const [link] = page.findAll((node) => node.tag === 'a' && node.text === 'Save the parts as CSV');
+  assert.ok(link, 'no "Save the parts as CSV" is shown');
+  const href = link.attributes.get('href')!;
+  assert.match(href, /^data:text\/csv;charset=utf-8,/);
+  return { name: link.attributes.get('download')!, text: decodeURIComponent(href.slice(href.indexOf(',') + 1)) };
+}
+
+export function csvRows(text: string): string[][] {
+  const rows: string[][] = [[]];
+  for (const [, quoted, plain, end] of text.replace(/^\uFEFF/, '').matchAll(/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|$)/g)) {
+    rows.at(-1)!.push(quoted === undefined ? plain! : quoted.replaceAll('""', '"'));
+    if (end === '\r\n') rows.push([]);
+    else if (end === '') break;
+  }
+  return rows.filter((row) => row.length > 1 || row[0] !== '');
+}

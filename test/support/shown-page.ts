@@ -129,10 +129,15 @@ export async function updateView(page: ShownNode, board: Board): Promise<void> {
   await settled();
 }
 
-export async function shownPage(board: Board, levelPath: readonly string[], { isServed = false } = {}): Promise<ShownNode> {
+interface ShownOptions {
+  readonly isServed?: boolean;
+  readonly today?: string;
+}
+
+export async function shownPage(board: Board, levelPath: readonly string[], { isServed = false, today }: ShownOptions = {}): Promise<ShownNode> {
   const view = await viewOf(board);
   const markup = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
-  return runPage({ view, data: JSON.stringify({ [board.name]: view }), markup, script: await pageScript(), levelPath, isServed });
+  return runPage({ view, data: JSON.stringify({ [board.name]: view }), markup, script: await pageScript(), levelPath, isServed, today });
 }
 
 export function writtenPage(html: string): Promise<ShownNode> {
@@ -148,9 +153,17 @@ interface Run {
   readonly script: string;
   readonly levelPath: readonly string[];
   readonly isServed: boolean;
+  readonly today?: string | undefined;
 }
 
-async function runPage({ view, data, markup, script, levelPath, isServed }: Run): Promise<ShownNode> {
+const clockOn = (today: string) =>
+  class extends Date {
+    constructor() {
+      super(today);
+    }
+  };
+
+async function runPage({ view, data, markup, script, levelPath, isServed, today }: Run): Promise<ShownNode> {
   const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view, prints: 0 };
   const body = new ShownNode('body');
   const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(markup) : new ShownNode('shapes')) }) } };
@@ -177,7 +190,8 @@ async function runPage({ view, data, markup, script, levelPath, isServed }: Run)
   drivers.set(body, driver);
   const server = isServed ? { EventSource, fetch } : {};
   const window = { print: () => void (driver.prints += 1) };
-  runInNewContext(script, { window, document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
+  const clock = today === undefined ? {} : { Date: clockOn(today) };
+  runInNewContext(script, { ...clock, window, document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
   await settled();
   return body;
 }

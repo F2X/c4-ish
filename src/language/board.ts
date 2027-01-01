@@ -121,6 +121,7 @@ export interface SummaryLine {
   readonly text: string;
   readonly isInformation?: boolean;
   readonly blockPath?: readonly string[];
+  readonly blockPaths?: readonly (readonly string[])[];
 }
 
 export interface SupplyHolder {
@@ -132,6 +133,7 @@ export interface UnknownSource {
   readonly net?: string;
   readonly title: string;
   readonly holders: readonly SupplyHolder[];
+  readonly usedBy?: readonly string[];
   readonly declaration?: string;
 }
 
@@ -149,6 +151,14 @@ export interface BoardChip extends ChipFunction {
 
 export type TitleBlock = Pick<Schematic, 'title' | 'revision' | 'date' | 'company'>;
 
+export interface SheetTitleBlock {
+  readonly sheet: string;
+  readonly revision: string;
+  readonly date: string;
+  readonly blockPaths: readonly (readonly string[])[];
+  readonly gaps: readonly string[];
+}
+
 export interface NotToOrder {
   readonly reference: string;
   readonly reason: string;
@@ -162,6 +172,7 @@ export interface Board {
   readonly format?: number;
   readonly isNetlist?: boolean;
   readonly titleBlock: TitleBlock;
+  readonly sheetTitleBlocks: readonly SheetTitleBlock[];
   readonly componentCount: number;
   readonly notToOrder: readonly NotToOrder[];
   readonly marks: readonly string[];
@@ -583,17 +594,24 @@ class SheetReader {
     const missing = [['Title', root.title], ['Revision', root.revision], ['Date', root.date]].flatMap(([field, value]): SummaryLine[] =>
       value === '' ? [{ check: 'Missing title block', text: `${field} not set in ${source === 'netlist' ? 'the netlist' : 'KiCad'}` }] : [],
     );
-    const different = [...this.#usesOfFile].flatMap(([fileName, uses]): SummaryLine[] => {
-      const sheet = this.schematic(fileName);
-      const gaps = (['revision', 'date'] as const)
-        .filter((field) => sheet[field] !== '' && sheet[field] !== root[field])
-        .map((field) => `${field} ${sheet[field]} (root sheet: ${root[field] || 'not set'})`);
-      if (gaps.length === 0) return [];
-      const blocks = uses.map((use) => use.names.join(' › ')).join(', ');
-      const text = `Different title block: ${blocks} ${uses.length > 1 ? 'have' : 'has'} ${gaps.join(' and ')}`;
-      return [{ check: 'Different title block', text, ...(uses.length === 1 ? { blockPath: [rootName, ...uses[0]!.names] } : {}) }];
+    const different = this.sheetTitleBlocks(root, rootName).map(({ blockPaths, gaps }): SummaryLine => {
+      const blocks = blockPaths.map((blockPath) => blockPath.slice(1).join(' › ')).join(', ');
+      const text = `Different title block: ${blocks} ${blockPaths.length > 1 ? 'have' : 'has'} ${gaps.join(' and ')}`;
+      return { check: 'Different title block', text, blockPaths, ...(blockPaths.length === 1 ? { blockPath: blockPaths[0]! } : {}) };
     });
     return [...missing, ...different];
+  }
+
+  sheetTitleBlocks(root: TitleBlock, rootName: string): SheetTitleBlock[] {
+    return [...this.#usesOfFile].flatMap(([fileName, uses]): SheetTitleBlock[] => {
+      const { revision, date } = this.schematic(fileName);
+      const own = { revision, date };
+      const gaps = (['revision', 'date'] as const)
+        .filter((field) => own[field] !== '' && own[field] !== root[field])
+        .map((field) => `${field} ${own[field]} (root sheet: ${root[field] || 'not set'})`);
+      if (gaps.length === 0) return [];
+      return [{ sheet: fileName.replace(/\.kicad_sch$/, ''), revision, date, gaps, blockPaths: uses.map((use) => [rootName, ...use.names]) }];
+    });
   }
 
   block(name: string, components: readonly Component[], inside?: Level): Block {
@@ -809,17 +827,18 @@ class SheetReader {
   unknownSources(blocks: readonly Block[]): UnknownSource[] {
     const flagged = new Set(this.#circuit.powerFlagNets.flatMap((net) => powerName(net) ?? []));
     const named = [...flagged].filter((name) => !isGround(name) && !this.#isDriven(name) && !this.#declared.some((declared) => declared.net === name)).sort(inReferenceOrder);
-    const holdersOf = (name: string): SupplyHolder[] => {
-      const onNet = new Set(this.#nets.filter((net) => powerName(net) === name).flatMap((net) => net.pins.map(referenceOfPin)));
+    const holdersOn = (pins: readonly string[]): SupplyHolder[] => {
+      const onNet = new Set(pins.map(referenceOfPin));
       return blocks.flatMap((block) => {
         const references = block.components.map((component) => component.reference).filter((reference) => onNet.has(reference)).sort(inReferenceOrder);
         return references.length > 0 ? [{ block: block.name, references }] : [];
       });
     };
+    const holdersOf = (name: string) => holdersOn(this.#nets.filter((net) => powerName(net) === name).flatMap((net) => net.pins));
     const pinLabel = (pin: string) => `${referenceOfPin(pin)} pin ${pin.slice(pin.lastIndexOf('.') + 1)}`;
     return [
       ...named.map((net): UnknownSource => ({ net, title: net, holders: holdersOf(net), declaration: `supplies ${net}` })),
-      ...this.#unnamedPowerFlagNets.map((net): UnknownSource => ({ title: `Unnamed power net: ${[...net.pins].sort(inReferenceOrder).map(pinLabel).join(', ')}`, holders: [] })),
+      ...this.#unnamedPowerFlagNets.map((net): UnknownSource => ({ title: `Unnamed power net: ${[...net.pins].sort(inReferenceOrder).map(pinLabel).join(', ')}`, holders: [], usedBy: holdersOn(net.pins).map(({ block }) => block) })),
     ];
   }
 
@@ -1043,7 +1062,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
   const { title, revision, date, company } = design.titleBlock ?? schematic;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), ...(design.source === 'netlist' ? { isNetlist: true } : {}), titleBlock: { title, revision, date, company }, componentCount, notToOrder: reader.notToOrder, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines({ title, revision, date, company }, name, design.source)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), ...(design.source === 'netlist' ? { isNetlist: true } : {}), titleBlock: { title, revision, date, company }, sheetTitleBlocks: reader.sheetTitleBlocks({ title, revision, date, company }, name), componentCount, notToOrder: reader.notToOrder, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines({ title, revision, date, company }, name, design.source)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
