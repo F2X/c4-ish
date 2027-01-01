@@ -3,7 +3,7 @@ import { type CategoryLine, type ChipLine, type Connector, type Explanations, ty
 import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
-import { type Schematic, type SheetSymbol, readSchematic, type PlacedSymbol, type Terminal } from './schematic.ts';
+import { type Schematic, type SheetSymbol, readSchematic, strongestReason, type PlacedSymbol, type Terminal } from './schematic.ts';
 
 export interface Component {
   readonly reference: string;
@@ -501,6 +501,8 @@ class SheetReader {
   rootProposal: Level | undefined;
   readonly #nonComponents = new Set<string>();
   readonly #notToOrder = new Map<string, string>();
+  readonly #markOfSheetPath = new Map<string, string>();
+  readonly #sheetMarksOfUnits = new Map<string, Map<string, string | undefined>>();
   readonly #terminals = new Map<string, Terminal>();
   readonly parts = new Map<string, Pick<PlacedSymbol, 'value' | 'footprint'>>();
   readonly #identities = new Map<string, string[]>();
@@ -522,7 +524,14 @@ class SheetReader {
   }
 
   get notToOrder(): NotToOrder[] {
-    return [...this.#notToOrder].map(([reference, reason]) => ({ reference, reason })).sort((first, second) => inReferenceOrder(first.reference, second.reference));
+    return [...this.#sheetMarksOfUnits]
+      .flatMap(([reference, units]) => {
+        const marks = [...units.values()];
+        const fromSheets = marks.every((mark) => mark !== undefined) ? strongestReason(marks) : undefined;
+        const reason = strongestReason([this.#notToOrder.get(reference), fromSheets]);
+        return reason === undefined ? [] : [{ reference, reason }];
+      })
+      .sort((first, second) => inReferenceOrder(first.reference, second.reference));
   }
 
   isNotAComponent(reference: string): boolean {
@@ -591,7 +600,11 @@ class SheetReader {
       if (!instance) continue;
       const identity = `${instancePath}/${symbol.uuid}`;
       const reference = this.#circuit.unannotatedReferences.get(identity) ?? instance.reference;
-      if (!reference.startsWith('#')) this.parts.set(reference, { value: symbol.value, footprint: symbol.footprint });
+      if (!reference.startsWith('#')) {
+        this.parts.set(reference, { value: symbol.value, footprint: symbol.footprint });
+        const units = this.#sheetMarksOfUnits.get(reference) ?? new Map<string, string | undefined>();
+        this.#sheetMarksOfUnits.set(reference, units.set(identity, this.#markOfSheetPath.get(instancePath)));
+      }
       if (symbol.terminal !== undefined) this.#terminals.set(reference, symbol.terminal);
       if (symbol.notToOrder !== undefined && !reference.startsWith('#')) this.#notToOrder.set(reference, symbol.notToOrder);
       if (this.#isComponent(reference, symbol.isInBom)) {
@@ -619,6 +632,8 @@ class SheetReader {
       const sheetPath = `${instancePath}/${sheet.uuid}`;
       const sheetNames = [...names, sheet.name];
       this.#usesOfFile.set(sheet.fileName, [...(this.#usesOfFile.get(sheet.fileName) ?? []), { sheetPath, names: sheetNames }]);
+      const mark = strongestReason([this.#markOfSheetPath.get(instancePath), sheet.notToOrder]);
+      if (mark !== undefined) this.#markOfSheetPath.set(sheetPath, mark);
       this.locateSheets(this.schematic(sheet.fileName), sheetPath, sheetNames);
     }
   }
@@ -1040,10 +1055,10 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
     return name !== undefined && lines.length > 0 && lines.every((line) => line.isAssumed) ? [name] : [];
   }));
   const schematic = reader.schematic(rootFileName);
+  reader.locateSheets(schematic, `/${schematic.uuid}`);
   const allComponents = reader.allComponents(schematic, `/${schematic.uuid}`);
   const { terminals } = reader;
   const componentCount = allComponents.length - terminals.input.length - terminals.output.length;
-  reader.locateSheets(schematic, `/${schematic.uuid}`);
   if (!saved?.isUntouchedDraft) reader.compareWith(saved?.components);
   const connectorReferences = read && designate(read.blocks.map((block) => ({ ...block, references: [...block.connectors, ...block.outsides].map(({ reference }) => reference) })), reader.inventory, saved);
   const heldBySheet = reader.sheetReferences(schematic, `/${schematic.uuid}`);

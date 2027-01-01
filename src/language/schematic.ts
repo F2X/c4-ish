@@ -4,6 +4,7 @@ export interface SheetSymbol {
   readonly uuid: string;
   readonly name: string;
   readonly fileName: string;
+  readonly notToOrder?: string;
 }
 
 export interface SymbolInstance {
@@ -62,7 +63,9 @@ export function required<T>(value: T | undefined, what: string): T {
 }
 
 function readSheet(sheet: SexprList): SheetSymbol {
+  const notToOrder = markedNotToOrder(sheet);
   return {
+    ...(notToOrder === undefined ? {} : { notToOrder }),
     uuid: required(valueOf(childNamed(sheet, 'uuid')), 'sheet uuid'),
     name: required(property(sheet, 'Sheetname'), 'sheet name'),
     fileName: required(property(sheet, 'Sheetfile'), 'sheet file'),
@@ -84,9 +87,21 @@ export type Terminal = 'input' | 'output';
 
 export const DO_NOT_POPULATE = 'Do not populate';
 
+const EXCLUDED_FROM_BOM = 'excluded from the BOM in KiCad';
+
+const isExcludedFromBom = (element: SexprList) => valueOf(childNamed(element, 'in_bom')) === 'no';
+
+function markedNotToOrder(element: SexprList): string | undefined {
+  if (isExcludedFromBom(element)) return EXCLUDED_FROM_BOM;
+  return valueOf(childNamed(element, 'dnp')) === 'yes' ? DO_NOT_POPULATE : undefined;
+}
+
+export const strongestReason = (reasons: readonly (string | undefined)[]) =>
+  reasons.includes(EXCLUDED_FROM_BOM) ? EXCLUDED_FROM_BOM : reasons.find((reason) => reason !== undefined);
+
 function readSymbol(symbol: SexprList): PlacedSymbol {
-  const isInBom = valueOf(childNamed(symbol, 'in_bom')) !== 'no';
-  const notToOrder = !isInBom ? 'excluded from the BOM in KiCad' : valueOf(childNamed(symbol, 'dnp')) === 'yes' ? DO_NOT_POPULATE : undefined;
+  const isInBom = !isExcludedFromBom(symbol);
+  const notToOrder = markedNotToOrder(symbol);
   return { uuid: valueOf(childNamed(symbol, 'uuid')) ?? '', value: property(symbol, 'Value') ?? '', footprint: property(symbol, 'Footprint') ?? '', isInBom, ...(notToOrder === undefined ? {} : { notToOrder }), instances: readInstances(symbol) };
 }
 
