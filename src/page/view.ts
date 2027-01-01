@@ -1,6 +1,6 @@
 import type { BlockLine, ExchangeSubject, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
 import type { Block, Board, BoardSignal, Level, Link, SharedSignal, Signal } from '../language/board.ts';
-import { type Bit, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
+import { type Bit, type Reason, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
 interface View {
   readonly board: Board;
@@ -25,6 +25,7 @@ let showsOrigin = false;
 let showsDetails = false;
 let isSimulating = false;
 let signalStates: readonly (SignalState | undefined)[] = [];
+let signalReasons: readonly (Reason | undefined)[] = [];
 const setStates = new Map<string, Bit>();
 let lastChange: { readonly key: string; readonly before: Bit | undefined } | undefined;
 let playback: { step: number; timer?: ReturnType<typeof setTimeout> } | undefined;
@@ -163,24 +164,32 @@ function simulateSwitch(): HTMLElement {
   return label;
 }
 
-const stateText = (state: SignalState | undefined) => {
-  if (state === undefined) return 'unknown';
+const showsNoUnknown = ({ names, pins }: BoardSignal) => names.length === 0 && !view.board.chips.some(({ reference }) => pins.some((pin) => pin.startsWith(`${reference}.`)));
+
+const stateText = (index: number) => {
+  const state = signalStates[index];
+  if (state === undefined) return showsNoUnknown(view.board.signals[index]!) ? '' : 'unknown';
   return 'value' in state ? `${state.value} (${state.origin})` : state.origin;
 };
 
-const detailedStateText = (state: SignalState | undefined) =>
-  state?.origin === 'not driven' ? `${stateText(state)}: ${state.cutOffs.map(({ output, by }) => `${output} cut off by ${by}`).join(', ')}` : stateText(state);
+const detailedStateText = (index: number) => {
+  const state = signalStates[index];
+  return state?.origin === 'not driven' ? `${stateText(index)}: ${state.cutOffs.map(({ output, by }) => `${output} cut off by ${by}`).join(', ')}` : stateText(index);
+};
+
+const reasonText = (reason: Reason | undefined) => (reason === undefined ? '' : `stopped by ${reason.parts.join(', ')}`);
 
 const indexOfSignal = (signal: Pick<Signal, 'pins'>) => view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''));
 
-const stateOfSignal = (signal: Pick<Signal, 'pins'>) => signalStates[indexOfSignal(signal)];
-
-const withState = (name: string, signal: Pick<Signal, 'pins'>) => `${name} · ${stateText(stateOfSignal(signal))}`;
+const withState = (name: string, signal: Pick<Signal, 'pins'>) => {
+  const text = stateText(indexOfSignal(signal));
+  return text === '' ? name : `${name} · ${text}`;
+};
 
 const statedSignals = ({ signals, foldedCount }: SignalLabel) => ({ names: signals.map((signal) => withState(signal.name, signal)), folded: foldedCount > 0 ? [`+${foldedCount}`] : [] });
 
 function stateOfRail(net: string): string {
-  const texts = new Set(view.board.signals.flatMap((signal, index) => (signal.names.includes(net) ? [stateText(signalStates[index])] : [])));
+  const texts = new Set(view.board.signals.flatMap((signal, index) => (signal.names.includes(net) ? [stateText(index)] : [])));
   const [text = 'unknown'] = texts;
   return texts.size > 1 ? 'unknown' : text;
 }
@@ -257,10 +266,10 @@ function signalRow(signal: Signal, shownPins: readonly string[] = signal.pins): 
     buttons.append(...stateButtons(signal, name));
     cell.append(buttons);
   }
-  const state = stateOfSignal(signal);
-  const stateCell = element('td', detailedStateText(state), 'signal-state');
-  if (state?.origin === 'not driven') stateCell.setAttribute('data-wraps', '');
-  row.append(stateCell);
+  const index = indexOfSignal(signal);
+  const stateCell = element('td', detailedStateText(index), 'signal-state');
+  if (signalStates[index]?.origin === 'not driven') stateCell.setAttribute('data-wraps', '');
+  row.append(stateCell, element('td', reasonText(signalReasons[index]), 'signal-reason'));
   return row;
 }
 
@@ -295,7 +304,7 @@ function replayLastChange(given: readonly GivenSignal[]): void {
   const inputsBefore = new Map(setStates);
   if (before === undefined) inputsBefore.delete(key);
   else inputsBefore.set(key, before);
-  const statesBefore = simulate(view.board, inputsBefore);
+  const { states: statesBefore, reasons: reasonsBefore } = simulate(view.board, inputsBefore);
   const start = view.board.signals.findIndex((signal) => signalKey(signal.pins) === key);
   const travel = travelOf(view.board, statesBefore, signalStates, start);
   const steps = travel
@@ -307,6 +316,7 @@ function replayLastChange(given: readonly GivenSignal[]): void {
   if (!current) return;
   const notReached = new Set(travel.slice(current.distance + 1).flat());
   signalStates = signalStates.map((state, index) => (notReached.has(index) ? statesBefore[index] : state));
+  signalReasons = signalReasons.map((reason, index) => (notReached.has(index) ? reasonsBefore[index] : reason));
   currentStepKeys = new Set(current.signals.map((signal) => signal.key));
   const words = new Map(current.signals.map(({ index, signal }) => [index, withState(nameInStep(signal), signal)]));
   stepWords = `Step ${playback!.step + 1} of ${steps.length}: ${[...words.values()].join(', ')}`;
@@ -825,7 +835,7 @@ function signalsPanel(blocks: readonly string[], signals: readonly Signal[], pin
   const table = element('table');
   const head = element('tr');
   head.append(element('th', 'Signal'), element('th', 'Pins'));
-  if (isSimulating) head.append(element('th', 'State'));
+  if (isSimulating) head.append(element('th', 'State'), element('th', 'Why'));
   table.append(head);
   for (const signal of signals) table.append(signalRow(signal, pinsOf(signal)));
   panel.append(table);
@@ -1011,7 +1021,7 @@ function showPage(canvas: HTMLElement, ...content: Node[]): void {
 }
 
 function render(): void {
-  signalStates = isSimulating ? simulate(view.board, setStates) : [];
+  ({ states: signalStates, reasons: signalReasons } = isSimulating ? simulate(view.board, setStates) : { states: [], reasons: [] });
   if (path.length === 0) {
     const board = view.levels.find((candidate) => candidate.path.length === 0);
     replayLastChange(givenOutside(board));

@@ -12,6 +12,16 @@ export type SignalState =
   | { readonly origin: 'not driven'; readonly cutOffs: readonly CutOff[] }
   | { readonly origin: 'conflict' };
 
+export interface Reason {
+  readonly kind: 'stopped';
+  readonly parts: readonly string[];
+}
+
+export interface Simulation {
+  readonly states: readonly (SignalState | undefined)[];
+  readonly reasons: readonly (Reason | undefined)[];
+}
+
 type Reading = Bit | undefined;
 
 interface Gate {
@@ -61,9 +71,11 @@ function resistorNeighbours(signals: readonly BoardSignal[]): number[][] {
   return neighbours;
 }
 
-function stoppedSignals({ signals, chips }: Pick<Board, 'signals' | 'chips'>): boolean[] {
+const byReference = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
+
+function stoppingParts({ signals, chips }: Pick<Board, 'signals' | 'chips'>): string[][] {
   const simulated = new Set(chips.map(({ reference }) => reference));
-  return signals.map(({ pins }) => pins.map(referenceOf).some((reference) => !DOES_NOT_STOP.test(reference) && !simulated.has(reference)));
+  return signals.map(({ pins }) => pins.map(referenceOf).filter((reference) => !DOES_NOT_STOP.test(reference) && !simulated.has(reference)));
 }
 
 export function travelOf(board: Pick<Board, 'signals' | 'chips'>, before: readonly (SignalState | undefined)[], after: readonly (SignalState | undefined)[], start: number): number[][] {
@@ -84,11 +96,11 @@ export function travelOf(board: Pick<Board, 'signals' | 'chips'>, before: readon
   }
 }
 
-export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: ReadonlyMap<string, Bit>): (SignalState | undefined)[] {
+export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: ReadonlyMap<string, Bit>): Simulation {
   const { signals } = board;
   const gates = gatesOf(board, signalOfEveryPin(signals));
   const neighbours = resistorNeighbours(signals);
-  const isStopped = stoppedSignals(board);
+  const stoppers = stoppingParts(board);
   const setStates = signals.map((signal) => (signal.held === undefined ? inputs.get(signalKey(signal.pins)) : undefined));
 
   const settle = (conflicts: ReadonlySet<number>) => {
@@ -109,7 +121,7 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
         const drivers: number[] = [];
         const pullers: number[] = [];
         const cutOffs: (typeof cut)[number] = [];
-        let meetsStopped = isStopped[start]!;
+        const stopping = new Set(stoppers[start]);
         let meetsRail = false;
         for (const current of visited) {
           cutOffs.push(...cut[current]!);
@@ -122,15 +134,16 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
               driving.push(...drives[next]!);
               drivers.push(next);
             } else {
-              meetsStopped ||= isStopped[next]!;
+              for (const part of stoppers[next]!) stopping.add(part);
               if (signals[next]!.isRail) meetsRail = true;
               else visited.add(next);
             }
           }
         }
         const isDriven = driving.length > 0;
+        const meetsStopped = stopping.size > 0;
         const isNotDriven = !isDriven && !meetsStopped && !meetsRail && pulling.length === 0 && cutOffs.length > 0;
-        return { value: agreed(isDriven ? driving : meetsStopped ? [] : pulling), sources: isDriven ? drivers : pullers, cutOffs: isNotDriven ? cutOffs : [] };
+        return { value: agreed(isDriven ? driving : meetsStopped ? [] : pulling), sources: isDriven ? drivers : pullers, cutOffs: isNotDriven ? cutOffs : [], stopping: isDriven ? [] : [...stopping].sort(byReference) };
       };
       const next = signals.map((signal, index) => {
         if (signal.held !== undefined) return heldAt(signal);
@@ -144,10 +157,9 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
           const named = drives[index]!.length > 0 ? [] : throughResistors(index).sources.flatMap((source) => signals[source]!.names.slice(0, 1));
           return named.length > 0 ? named.join(', ') : pins.join(', ');
         };
-        const cutOffs = signals.map((signal, index) =>
-          signal.held !== undefined || signal.isRail || drives[index]!.length > 0 ? [] : throughResistors(index).cutOffs.map(({ output, enable }): CutOff => ({ output, by: sourceOf(enable) })),
-        );
-        return { values, outputs, cutOffs };
+        const walks = signals.map((signal, index) => (signal.held !== undefined || drives[index]!.length > 0 ? undefined : throughResistors(index)));
+        const cutOffs = signals.map((signal, index) => (signal.isRail ? [] : (walks[index]?.cutOffs ?? []).map(({ output, enable }): CutOff => ({ output, by: sourceOf(enable) }))));
+        return { values, outputs, cutOffs, walks };
       }
       values = next;
     }
@@ -155,14 +167,19 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
 
   const conflicts = new Set<number>();
   for (;;) {
-    const { values, outputs, cutOffs } = settle(conflicts);
+    const { values, outputs, cutOffs, walks } = settle(conflicts);
     const found = setStates.flatMap((state, index) => (state !== undefined && !conflicts.has(index) && outputs[index]!.some((output) => output !== undefined && output !== state) ? [index] : []));
     if (found.length === 0) {
-      return values.map((value, index): SignalState | undefined => {
+      const states = values.map((value, index): SignalState | undefined => {
         if (value !== undefined) return { value, origin: signals[index]!.held ?? (setStates[index] === undefined ? 'deduced' : 'set') };
         if (conflicts.has(index) || ([0, 1] as const).every((bit) => outputs[index]!.includes(bit))) return { origin: 'conflict' };
         return cutOffs[index]!.length > 0 ? { origin: 'not driven', cutOffs: cutOffs[index]! } : undefined;
       });
+      const reasons = states.map((state, index): Reason | undefined => {
+        const parts = walks[index]?.stopping ?? [];
+        return state === undefined && parts.length > 0 ? { kind: 'stopped', parts } : undefined;
+      });
+      return { states, reasons };
     }
     for (const index of found) conflicts.add(index);
   }
