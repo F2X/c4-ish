@@ -23,13 +23,17 @@ export async function sondeXilinx(blocksText?: string): Promise<ShownNode> {
 export const classOf = (node: ShownNode) => node.attributes.get('class') ?? node.className;
 export const labelOf = (node: ShownNode) => node.attributes.get('aria-label') ?? '';
 
-export function turnSimulateOn(page: ShownNode): void {
+function switchSimulate(page: ShownNode, checked: boolean): void {
   const [label] = page.findAll((node) => node.tag === 'label' && node.text.trim() === 'Simulate');
   assert.ok(label, 'no "Simulate" switch is shown');
   const [box] = label.findAll((node) => node.tag === 'input');
-  Object.assign(box!, { checked: true });
+  Object.assign(box!, { checked });
   box!.fire('change');
 }
+
+export const turnSimulateOn = (page: ShownNode) => switchSimulate(page, true);
+
+export const turnSimulateOff = (page: ShownNode) => switchSimulate(page, false);
 
 export async function simulating(page: Promise<ShownNode>): Promise<ShownNode> {
   const shown = await page;
