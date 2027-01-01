@@ -26,6 +26,7 @@ export interface SymbolState {
   readonly reference: string;
   readonly isInBom: boolean;
   readonly pins: readonly PinState[];
+  readonly packagePins: readonly string[];
 }
 
 export interface PlacedPart {
@@ -184,7 +185,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   const powerFlagNodes = new Set<string>();
   const partsOfSheet = new Map<string, PlacedPart[]>();
   const unannotated = new UnannotatedReferences();
-  const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean }[] = [];
+  const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean; readonly packagePins: readonly string[] }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
   const nameAt = (node: string, kind: NetNameKind, name: string, instancePath: string) => names.push({ node, name: { kind, name, instancePath } });
   const parsed = new Map<string, SexprList>();
@@ -280,11 +281,12 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
         if (POWER_FLAG.test(libraryName)) powerFlagNodes.add(pointNode(point));
         if (referenceName.startsWith('#')) continue;
         const pinNode = `pin|${referenceName}.${pin.number}`;
+        const packagePins = definition.pins.filter((candidate) => !candidate.isPowerInput && candidate.bodyStyle <= 1).map((candidate) => candidate.number);
         pinNodes.add(pinNode);
         union.union(pinNode, pointNode(point));
         if (pin.isPowerInput) powerInputPins.add(`${referenceName}.${pin.number}`);
         if (pin.isPowerOutput) powerOutputPins.add(`${referenceName}.${pin.number}`);
-        placedPins.push({ reference: referenceName, pin: `${referenceName}.${pin.number}`, pointNode: pointNode(point), isNoConnect: pin.isNoConnect, isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no' });
+        placedPins.push({ reference: referenceName, pin: `${referenceName}.${pin.number}`, pointNode: pointNode(point), isNoConnect: pin.isNoConnect, isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no', packagePins });
       }
     }
 
@@ -313,11 +315,11 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   for (const pinNode of pinNodes) groupOf(pinNode).pins.push(pinNode.slice('pin|'.length));
   for (const { node, name } of names) groupOf(node).names.push(name);
   const isPowerName = (name: NetName) => name.kind === 'power' || name.kind === 'hidden-power';
-  const symbols = new Map<string, { reference: string; isInBom: boolean; pins: Map<string, PinState> }>();
+  const symbols = new Map<string, { reference: string; isInBom: boolean; pins: Map<string, PinState>; packagePins: readonly string[] }>();
   for (const placed of placedPins) {
     const group = groupOf(`pin|${placed.pin}`);
     let symbol = symbols.get(placed.reference);
-    if (!symbol) symbols.set(placed.reference, (symbol = { reference: placed.reference, isInBom: placed.isInBom, pins: new Map() }));
+    if (!symbol) symbols.set(placed.reference, (symbol = { reference: placed.reference, isInBom: placed.isInBom, pins: new Map(), packagePins: placed.packagePins }));
     const previous = symbol.pins.get(placed.pin);
     symbol.pins.set(placed.pin, {
       pin: placed.pin,
@@ -333,6 +335,6 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
     partsOfSheet,
     unannotatedReferences: unannotated.ofSymbol,
     nets: [...netOfGroup.values()],
-    symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()] }])),
+    symbols: new Map([...symbols].map(([reference, symbol]) => [reference, { reference, isInBom: symbol.isInBom, pins: [...symbol.pins.values()], packagePins: symbol.packagePins }])),
   };
 }

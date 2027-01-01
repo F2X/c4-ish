@@ -1,4 +1,5 @@
-import { type CategoryLine, type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, ASSUMPTION, TO_PLACE } from './blocks-text.ts';
+import { type ChipFunction, type KnownChip, KNOWN_CHIP_NAMES, hasPinsOf, knownChip } from './chips.ts';
+import { type CategoryLine, type ChipLine, type Connector, type Explanations, type OutsideName, type RolePart, type SupplyLine, readBlocksText, ASSUMPTION, TO_PLACE } from './blocks-text.ts';
 import { type Circuit, type Net, type SymbolState, markFeedback, markPower, readCircuit } from './nets.ts';
 import { type PlacedNotes, placeNotes } from './notes.ts';
 import { type DesignatedBlock, type SavedComponent, type SavedText, designate } from './saved-text.ts';
@@ -140,6 +141,11 @@ export interface BoardSignal {
   readonly isRail?: boolean;
 }
 
+export interface BoardChip extends ChipFunction {
+  readonly reference: string;
+  readonly isWritten?: boolean;
+}
+
 export interface Board {
   readonly name: string;
   readonly purpose?: string;
@@ -156,6 +162,7 @@ export interface Board {
   readonly unknownSources: readonly UnknownSource[];
   readonly inventory: readonly SavedComponent[];
   readonly signals: readonly BoardSignal[];
+  readonly chips: readonly BoardChip[];
 }
 
 const CHECKS: readonly Check[] = ['Unconnected', 'Unconnected pin', 'No power'];
@@ -456,6 +463,31 @@ class SheetReader {
 
   isNotAComponent(reference: string): boolean {
     return this.#nonComponents.has(reference);
+  }
+
+  chips(lines: readonly ChipLine[], saved: SavedText | undefined): BoardChip[] {
+    const inventory = this.inventory;
+    const designations = designate([{ references: lines.map(({ reference }) => reference) }], inventory, saved)[0]!.references;
+    const claimed = new Set<string>();
+    const written = new Map<string, KnownChip>();
+    for (const { reference, chip: name, line } of lines) {
+      const present = designations.flatMap((designation) => (designation.written === reference && designation.current !== undefined ? [designation.current] : []));
+      const targets = present.length > 0 ? present : [reference];
+      if (targets.some((target) => claimed.has(target))) {
+        this.textWarnings.push(`Second chip line on line ${line} for ${reference}, ignored`);
+        continue;
+      }
+      targets.forEach((target) => claimed.add(target));
+      const chip = knownChip(name);
+      if (present.length === 0) this.textWarnings.push(`${this.isNotAComponent(reference) ? 'Not a component' : this.notFound}: ${reference}`);
+      else if (!chip) this.textWarnings.push(`Unknown chip "${name}" on line ${line} for ${reference}, ignored (allowed: ${KNOWN_CHIP_NAMES.join(', ')})`);
+      else if (!present.every((current) => hasPinsOf(chip, this.#circuit.symbols.get(current)?.packagePins ?? []))) this.textWarnings.push(`Pins do not match: ${reference} and ${chip.name}`);
+      else present.forEach((current) => written.set(current, chip));
+    }
+    return inventory.flatMap(({ reference, value }): BoardChip[] => {
+      const chip = written.get(reference) ?? knownChip(value ?? '');
+      return chip ? [{ reference, name: chip.name, gates: chip.gates, ...(written.has(reference) ? { isWritten: true } : {}) }] : [];
+    });
   }
 
   #changes(): Changes | undefined {
@@ -981,6 +1013,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   });
   const text = designated?.filter((block) => !isSplit(block));
   reader.textWarnings.push(...(read?.warnings ?? []));
+  const chips = reader.chips(read?.chipLines ?? [], saved);
   reader.connectors = new Map((designated ?? []).flatMap((block) => block.connectors.map((connector) => [connector.reference, connector] as const)));
   const sheets = withRailSources(reader.level(schematic, `/${schematic.uuid}`, [name], text));
   const root = sheets.blocks.length > 0 ? sheets : withRailSources(reader.proposal(schematic, `/${schematic.uuid}`, sheets.path, text));
@@ -991,7 +1024,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))) };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
 }
 
 export function openBlock(level: Level, blockName: string): Level {
