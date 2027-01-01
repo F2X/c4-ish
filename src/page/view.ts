@@ -984,9 +984,21 @@ const CHECK_LEVELS = ['Warning', 'Information', ''] as const;
 
 const checkLevel = (line: SummaryLine) => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
 
+const everyBlock = (level: Level, above: readonly string[]): { readonly name: string; readonly block: Block }[] =>
+  level.blocks.flatMap((block) => [{ name: [...above, block.name].join(' › '), block }, ...(block.inside ? everyBlock(block.inside, [...above, block.name]) : [])]);
+
+function missingRoleRows(): readonly (readonly ['Information', string])[] {
+  const names = everyBlock(view.board.root, [])
+    .filter(({ block }) => block.name !== TO_PLACE_BLOCK && block.roleParts === undefined)
+    .map(({ name }) => name)
+    .sort(inNaturalOrder);
+  return names.length === 0 ? [] : [['Information', `Role not written: ${names.length} block${names.length === 1 ? '' : 's'} (${names.join(', ')})`]];
+}
+
 function checkPages(): readonly FilePage[] {
   const rows = [
     ...view.board.summary.map((line) => [checkLevel(line), line.text] as const),
+    ...missingRoleRows(),
     ...view.board.textWarnings.map((text) => ['Warning', text] as const),
   ].sort(([first], [second]) => CHECK_LEVELS.indexOf(first) - CHECK_LEVELS.indexOf(second));
   return inPages(rows, (chunk) => tableHeight(CHECK_COLUMNS, chunk)).map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk, 'file-list checks')] }));
@@ -1041,18 +1053,31 @@ function partPages(components: readonly Component[]): readonly FilePage[] {
   }));
 }
 
+const notSet = (field: string) => `${field} not set in ${view.board.isNetlist ? 'the netlist' : 'KiCad'}`;
+
+function fieldLines(field: string, value: string): readonly string[] {
+  if (value !== '') return [`${field} ${value}`];
+  return [notSet(field)];
+}
+
+function sheetLines(): readonly string[] {
+  return view.board.sheetTitleBlocks.map(({ sheet, revision, date, blockPaths }) => {
+    const blocks = blockPaths.length > 1 ? ` (${blockPaths.map((blockPath) => blockPath.slice(1).join(' › ')).join(', ')})` : '';
+    return `Sheet ${sheet}${blocks}: ${revision === '' ? 'no revision' : `revision ${revision}`}, ${date === '' ? 'no date' : `date ${date}`}`;
+  });
+}
+
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
   const { purpose, componentCount } = view.board;
   const fields = [
-    ['Revision', revision],
-    ['Date', date],
-    ['Company', company],
-    ['Exported on', new Date().toLocaleDateString('en-CA')],
-  ].flatMap(([field, value]) => {
-    if (value !== '') return [element('p', `${field} ${value}`)];
-    return view.board.isNetlist && field !== 'Company' ? [element('p', `${field} not set in the netlist`)] : [];
-  });
+    ...(title === '' && !view.board.isNetlist ? [notSet('Title')] : []),
+    ...fieldLines('Revision', revision),
+    ...sheetLines(),
+    ...fieldLines('Date', date),
+    ...(company === '' ? [] : [`Company ${company}`]),
+    `Exported on ${new Date().toLocaleDateString('en-CA')}`,
+  ].map((line) => element('p', line));
   const list = element('ul', undefined, 'page-list');
   list.append(...pageList.map((line) => element('li', line)));
   const placedPurpose = view.levels[0]!.purpose;
@@ -1060,7 +1085,7 @@ function cover(pageList: readonly string[]): FilePage {
     title,
     content: () => [
       ...fields,
-      ...(purpose === undefined ? [] : [purposeParagraph(placedPurpose)]),
+      purpose === undefined ? element('p', 'Purpose not written') : purposeParagraph(placedPurpose),
       element('p', `${componentCount} component${componentCount === 1 ? '' : 's'}`),
       element('h2', 'Pages'),
       list,
