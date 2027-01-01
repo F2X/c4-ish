@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { drawnSignals, set, setIn, signalsOnLink, simulating, sondeXilinx, stateOf } from '../support/simulated-page.ts';
+import { drawnSignals, set, setIn, signalsOnLink, simulating, sondeXilinx, stateOf, touchingSharedLabels } from '../support/simulated-page.ts';
 
 const J1 = 'J1 · DB25MALE';
 
@@ -51,5 +51,13 @@ describe('a signal that nothing drives any more', () => {
     set(page, 'TDI-DIN', 1);
 
     assert.deepEqual(drawnOf(drawnSignals(page), ['TDI-DIN', 'TCK-CCLK']), ['TDI-DIN · 1 (set)', 'TCK-CCLK · not driven']);
+  });
+
+  it('should keep the labels of TCK-CCLK and TMS-PROG apart on the drawing when CTRL-D3 is set to 1 in sonde xilinx · REQ-SIM-ypq5', async () => {
+    const page = await simulatedSonde();
+
+    setIn(page, J1, 'CTRL-D3', 1);
+
+    assert.deepEqual(touchingSharedLabels(page), []);
   });
 });

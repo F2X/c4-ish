@@ -128,6 +128,21 @@ export function setIn(page: ShownNode, block: string, name: string, value: 0 | 1
 
 export const drawnSignals = (page: ShownNode) => page.findAll((node) => /(^| )(link-names|is-shared)( |$)/.test(classOf(node))).map((node) => node.text);
 
+const WIDEST_CHARACTER = 6;
+const LINE_HEIGHT = 13;
+
+export function touchingSharedLabels(page: ShownNode): string[] {
+  const labels = page
+    .findAll((node) => classOf(node).includes('is-shared'))
+    .map((node) => ({ text: node.text, x: Number(node.attributes.get('x')), y: Number(node.attributes.get('y')) }));
+  return labels.flatMap((first, index) =>
+    labels
+      .slice(index + 1)
+      .filter((second) => Math.abs(first.y - second.y) < LINE_HEIGHT && Math.abs(first.x - second.x) < ((first.text.length + second.text.length) * WIDEST_CHARACTER) / 2)
+      .map((second) => `${first.text} | ${second.text}`),
+  );
+}
+
 export function signalsOnLink(page: ShownNode, first: string, second: string): string[] {
   const link = page.findAll((node) => labelOf(node).startsWith(`Link ${first} – ${second}:`) || labelOf(node).startsWith(`Link ${second} – ${first}:`))[0];
   assert.ok(link, `no link between ${first} and ${second} is drawn`);
