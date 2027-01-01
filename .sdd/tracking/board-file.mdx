@@ -1,0 +1,37 @@
+# Tracking: Board file
+
+Mode: step-by-step
+Phase: exploration
+
+Spec: `specs/board-file.md`
+Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
+
+## Intention
+
+- Intent: the complete file of a board, readable without the drawing tool.
+- MVP intent (V5): a PDF with a cover, one page per level, the components by block and the checks.
+- Projection: the drawn schematic, then the PCB, then comments and questions to an AI.
+
+## Test set
+
+- `pic_programmer`, in `test/fixtures`. Read on 2027-01-01: its root sheet is at revision 2, dated 05 jan 2014; its sub-sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015. `C4` has the value `0`. `JP1` is excluded from the BOM but wired; the mounting holes `P101` to `P106` are excluded too.
+- The ForgED example "Regulated 5 V supply": `B1` 9 V, `U1` 7805, `C1` 330 nF, `C2` 100 nF. Its netlist is not in the repo yet. Read in the code of ForgED on 2027-01-01: it holds references and values only, no footprint, no signal name and no title block.
+
+## Candidate cases
+
+None played.
+
+1. Print the board level of `pic_programmer` for a design review
+2. Send one PDF with a cover and every level of `pic_programmer`
+3. Order the parts of `pic_programmer` from the list of components
+4. Assemble one block, "5 V supply", from its page
+5. Read the checks in a black and white print
+6. Make the file of the 5 V supply exported from ForgED
+7. Make the file of a board with missing roles, or whose sheets disagree on the revision
+8. Make the file again after the schematic changed
+
+Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
+
+## PM's move
+
+`ok` pour jouer les cas dans cet ordre, ou ton ordre, un cas à ajouter, un cas à retirer.
