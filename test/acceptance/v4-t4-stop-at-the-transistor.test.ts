@@ -34,7 +34,7 @@ describe('a simulation that a part the tool does not simulate stops', () => {
     assert.equal(stateOf(page, VPP_MCLR), 'unknown');
   });
 
-  it('should read "unknown" on the signal between R9 and D8, one resistor after Q2, when VPP_ON is set to 1 in pic_programmer · REQ-SIM-nwnc', async () => {
+  it('should show no state on the signal between R9 and D8, one resistor after Q2, when VPP_ON is set to 1 in pic_programmer · REQ-SIM-q6tz', async () => {
     const page = await simulatedPicProgrammer();
 
     set(page, 'VPP_ON', 1);
@@ -42,7 +42,7 @@ describe('a simulation that a part the tool does not simulate stops', () => {
     assert.equal(stateOf(page, { pins: 'D8.2, R9.2' }), 'unknown');
   });
 
-  it('should read "unknown" on the signal between R15 and the potentiometer RV1 when "Simulate" is on in pic_programmer and nothing is set · REQ-SIM-nwnc', async () => {
+  it('should show no state on the signal between R15 and the potentiometer RV1 when "Simulate" is on in pic_programmer and nothing is set · REQ-SIM-q6tz', async () => {
     const page = await simulatedPicProgrammer();
 
     const state = stateOf(page, { pins: 'R15.1, RV1.1' });

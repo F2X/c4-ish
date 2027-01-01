@@ -81,8 +81,8 @@ to 1 herself.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-nwnc A part the tool does not simulate (transistor, regulator, inductor, potentiometer, jumper, or a chip that is not in the list) stops the simulation: the signal it touches is unknown, even pulled by a resistor, unless a state that was set or that comes out of a chip reaches it. The ground and the supplies of [REQ-SIM-sd7q] keep their state. | M V4 |
-| REQ-SIM-q6tz An unnamed signal that touches no simulated chip shows no state. | S V4 |
-| REQ-SIM-z6qy The details of an unknown signal name the part that stops the simulation, if there is one. | S V4 |
+| REQ-SIM-q6tz An unnamed signal that touches no simulated chip never shows "unknown": as long as its state is not known, it shows none. | S V4 |
+| REQ-SIM-z6qy The details of an unknown signal name every part that stops the simulation, on the signal itself or reached through resistors, if there is one. | S V4 |
 
 ## Case: follow a signal up to a chip whose program is unknown
 
@@ -230,7 +230,7 @@ that signal is at 1, as a supply. She then removes all her inputs at once to try
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-6j6s One action removes all the states that were set, and leaves the switch "Simulate" as it is. | C V4 |
+| REQ-SIM-6j6s A button "Remove all" in the header, shown during a simulation and disabled while nothing is set, removes all the states that were set, at every level, and leaves the switch "Simulate" as it is. | C V4 |
 | [REQ-SIM-h9kb] | |
 | [REQ-SIM-80yr] | |
 
