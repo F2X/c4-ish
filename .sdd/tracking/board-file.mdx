@@ -20,16 +20,18 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Candidate cases
 
-9 cases done, the last one planned for V5. Next: gap evaluation, then the priorities.
+9 cases done. Current: case 10, rules proposed, not answered.
 
-10. Left for later, outside the MVP intent: list what changed between two revisions of a board
+10. Compare two files of one board. The PM's answers: only the whole PDF, once saved, is a first file (not one level, a CSV or a cancelled export); a change is a part added or removed, its value, its footprint, its exclusion from the order, or the connections, not the position on the drawing; the same file on A4 and A3 has the same code
+11. Order the parts of a board with sub-circuits. The PM's answers: a sub-circuit drawn in ForgED is no part, it is named under the list, once ForgED marks it in the netlist; the CSV gives the board, the revision and the content code in its file name, its columns unchanged
+12. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
 
-## Gap evaluation, 2027-01-01, not answered
+## Gap evaluation, 2027-01-01
 
-- T1, the versions of a file: what counts as a change (footprint, value, "Do not populate"); which action makes the first file (whole PDF, one level, CSV, cancelled export); the first file cannot be kept, or two exist; same code for A4 and A3.
-- T2, what is ordered: `FA0` to `FA3`, "Full adder", are sub-circuits; the CSV names neither board nor version; the CSV in a spreadsheet set to French.
+- T1, left: two first files made at the same time by two people.
+- T2, left: the CSV in a spreadsheet set to French.
 - T3, the pages: the place of the parts list, the block lists and the checks page; one paper for all pages or not; text too small even on A3.
 - T4, repeated or nested blocks and blanks: two lists of the same name; a sheet used twice; a sub-sheet with a revision under a root without one; no company.
 
@@ -47,8 +49,10 @@ To settle with the priorities: [REQ-VUE-f0mg] asks for an image too, which V5 do
 
 To settle before the code of the CSV: the column separator, tried in a spreadsheet (`R10` of `pic_programmer` has the value `5,1K`, with a comma).
 
+To check before the code: can the tool tell a saved PDF from a cancelled one when the browser prints it? If not, the tool has to write the PDF itself.
+
 To check before the code: the trial PDF was made with Chromium only, Firefox was not tried.
 
 ## PM's move
 
-T1 et T2 choisis, 5 oublis montrés (O1 first file, O2 what counts as a change, O3 same code whatever the paper, O4 sub-circuits, O5 CSV version). `ok` pour les 5 réponses proposées, ou les exceptions (`O2 : <réponse> · O4 écarter, <raison>`).
+`ok` pour les 3 règles du cas 10, ou les exceptions (`R1 ok · R2 non · R3 ?`).
