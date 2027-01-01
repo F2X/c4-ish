@@ -252,4 +252,5 @@ nothing to replay, since its whole path stays inside that block.
 | REQ-SIM-h5yx "Stop" ends the playback and shows all the states again. | S V4 |
 | REQ-SIM-bbpg The current step of the playback is marked on the drawing, on the block when the signal is an inner one, and written in words with its number, the number of steps and the name of the signal. | S V4 |
 | REQ-SIM-ej4k A change of an input, a change of level, an update of the view or turning "Simulate" off ends the playback, and the states then show all at once. | S V4 |
+| REQ-SIM-p5sh At each step of the playback, the drawing brings the current step into view, without the engineer scrolling. | S V4 |
 | [REQ-SIM-vrtb] | |

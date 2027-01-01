@@ -3,8 +3,8 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: review — the demo of T14 is shown, the PM has not replied yet
-Current slice: T14
+Phase: tests — wave 1, T15, T8 and T10, shown to the PM
+Current slice: T15
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -25,7 +25,7 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 19 cases done.
 
-- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, their priorities and slices on the same day.
+- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, then a seventh after the demo of T14, [REQ-SIM-p5sh] (the priority S and the slice T15 are proposals the PM has not confirmed).
 
 The four themes of the gap evaluation of 2026-12-31 are played.
 
@@ -58,26 +58,7 @@ Their test lists are prepared, not shown to the PM yet. What they must settle fi
 - T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
 - T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
-- T14 · Replay a path — before T7, decided by the PM on 2027-01-01; tests in `test/acceptance/v4-t14-replay-a-path.test.ts`, 14 tests green on 2027-01-01; `Observed on:` the displayed page
-  - should show step 1 at once, with TD0-PROG-D4 at 0 and the five other signals of its path back to unknown, when "Play" is clicked after TD0-PROG-D4 is set to 0 in sonde xilinx · [REQ-SIM-qx4m] — drawing, and details of the block J1
-  - should end by itself, with no step marked or written and the six signals at 0, when one second has passed after step 5 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-qx4m] — drawing, and text of the step
-  - should mark the link between U2 and J1 and read "Step 3 of 3: PC-DATA-IN · 1 (deduced)" when the playback of PC-DATA-OUT set to 1 reaches step 3 in pic_programmer · [REQ-SIM-bbpg] — drawing (marked link), and text of the step
-  - should mark both signals and read "Step 4 of 5: R4.1 – U2.3 · 0 (deduced), TD0-DONE · 0 (deduced)" when the playback of TD0-PROG-D4 set to 0 reaches step 4 in sonde xilinx · [REQ-SIM-bbpg] — drawing (marked link and shared signal), and text of the step
-  - should show "Play" and "Stop" disabled when "Simulate" has just been turned on, and when VPP_ON is then set to 1, in pic_programmer · [REQ-SIM-qx4m] — the two buttons, visible and disabled
-  - should bring the signals to 0 one step per second, TD0-PROG-D4, R6.1 – U1.1, the output of U1, TD0-DONE with R4.1 – U2.3, then DONE-SELECT*, when the path of TD0-PROG-D4 set to 0 is played in sonde xilinx · [REQ-SIM-qx4m] — drawing, and details of the block J1
-  - should start from the states at 0 and move the 1 forward when TD0-PROG-D4 is set to 0, then to 1, then "Play" is clicked in sonde xilinx · [REQ-SIM-qx4m] — drawing
-  - should take three steps, PC-DATA-OUT, DATA-RB7 and PC-DATA-IN, when the path of PC-DATA-OUT set to 1 is played in pic_programmer · [REQ-SIM-gaje] — text of the step
-  - should show the six signals at 0 and no step marked or written when "Stop" is clicked at step 2 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-h5yx] — drawing, and text of the step
-  - should mark the block J1 at step 1, then the link between J1 and U1 at step 2, when the path of TD0-PROG-D4 is played in sonde xilinx · [REQ-SIM-bbpg] — drawing
-  - should end the playback and show the six signals at 1 when TD0-PROG-D4 is set to 1 at step 2 of its path in sonde xilinx · [REQ-SIM-ej4k] — drawing, and text of the step
-  - should end the playback and show DATA-RB7 at 1 when pic_sockets, split into two blocks, is opened at step 1 of the path of PC-DATA-OUT in pic_programmer · [REQ-SIM-ej4k] — drawing of the level opened, and text of the step
-  - should end the playback and show the six signals at 0 when a line is added to the blocks text at step 2 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-ej4k] — drawing, and text of the step
-  - should end the playback and show the six signals at 0 when "Simulate" is turned off at step 2 of the path of TD0-PROG-D4, then on again, in sonde xilinx · [REQ-SIM-ej4k] — drawing, and text of the step
-  - The path and its steps: `R6.1 – U1.1` is on the link between J1 and U1; the output of U1 is `C3.1 – R2.2 – R14.2 – U1.3 – U2.2`, between U1 and U2; `R4.1 – U2.3` is between J1 and U2; `TD0-DONE` is a shared signal; `TD0-PROG-D4` and `DONE-SELECT*` are inner signals of J1.
-  - On the drawing of `pic_programmer`, `PC-DATA-IN` is folded under "+1" on the link between U2 and J1: the text of the step gives its name and its state.
-  - "Forward" and "Backward" come with T15: not built here.
-  - Gap seen in the demo, no rule covers it: the drawing of `sonde xilinx` is 2233 px wide; in a 1500 px window the marks of steps 2 and 3 and the link of step 4 are outside the visible part, and each step puts the scroll of the drawing back to the left. Recommended to the PM: a rule that the drawing brings the current step into view, before T15.
-  - Choices made in the PM's place: the text of the step is in a box at the bottom left · the mark is a double line on a link, a ring on a shared signal, a frame around a block · "Stop" is disabled outside a playback, "Play" stays enabled during one and restarts at step 1 · after a change of level, an update of the view or "Simulate" turned off, "Play" can replay the same change · setting by hand the state a signal already had by deduction counts as the last change, with nothing to replay.
+- T14 · Replay a path — Demo reviewed: 2027-01-01, ok; gap: the drawing did not follow the step, now [REQ-SIM-p5sh], in T15
 - T15 · Step forward and backward
 - T7 · Why a signal is unknown
 - T8 · Conflict
@@ -93,11 +74,11 @@ None.
 
 ## Counts
 
-46 rules for V4: 19 M, 15 S, 12 C, 0 W; 0 open questions, 0 facts to verify.
+47 rules for V4: 19 M, 16 S, 12 C, 0 W; 0 open questions, 0 facts to verify.
 
 ## PM's move
 
-À toi : `ok` (propositions comprises : le dessin suit l'étape) · `sans suivi` · ou ce qui te surprend, avec tes mots.
+À toi : `ok pour tout` (propositions et réponses conseillées comprises) · `Q1 : <réponse>` · `A3 retirer` · `A5 : <correction>`
 
 ## Slice brief
 

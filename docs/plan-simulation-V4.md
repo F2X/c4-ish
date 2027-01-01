@@ -50,7 +50,7 @@ Delivers: [REQ-SIM-qx4m], [REQ-SIM-gaje], [REQ-SIM-h5yx], [REQ-SIM-bbpg], [REQ-S
 
 Demo: At step 3 of the path of `TD0-PROG-D4`, "Backward" goes back to step 2 and the playback stays paused.
 Depends on: T14
-Delivers: [REQ-SIM-magk]
+Delivers: [REQ-SIM-magk], [REQ-SIM-p5sh]
 
 ## T7 · Why a signal is unknown
 
