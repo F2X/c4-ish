@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { linesOf, makePdf, openedComplexHierarchy, openedPicProgrammer, pagesOf, pagesTitled, rowsOf, titlesOf } from '../support/board-file.ts';
 import type { ShownNode } from '../support/shown-page.ts';
 
-const checkLinesOf = (file: ShownNode) => pagesTitled(file, 'Checks').flatMap(rowsOf);
+const checkLinesOf = (file: ShownNode) => pagesTitled(file, 'Checks').flatMap(rowsOf).map(([level, point]) => [level, point]);
 
 describe('V5 T4 · the checks page', () => {
   it('should hold a page "Checks" right after the cover, named in the pages of the cover, when the file of pic_programmer is made · REQ-DOC-amkn', async () => {
