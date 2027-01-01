@@ -82,3 +82,6 @@ export const revalueComponent = (folder: string, file: string, reference: string
 
 export const renumberComponent = (folder: string, file: string, reference: string, newReference: string) =>
   editEveryUnitOf(folder, file, reference, (symbol) => symbol.replaceAll(`"${reference}"`, `"${newReference}"`));
+
+export const markDoNotPopulate = (folder: string, file: string, reference: string) =>
+  editEveryUnitOf(folder, file, reference, (symbol) => symbol.replace('(dnp no)', '(dnp yes)'));
