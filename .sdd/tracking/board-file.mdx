@@ -2,8 +2,8 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: build
-Current slice: T12
+Phase: review — closing shown, waits for the PM
+Current slice: none
 
 Spec: `specs/board-file.md`
 Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
@@ -70,27 +70,9 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T9 · A check read in black and white — done, demo waits for the closing
 - T10 · The parts as CSV — done, demo waits for the closing
 - T11 · The content code — done, demo waits for the closing
-- T12 · Changed since; tests in `test/acceptance/v5-t12-changed-since.test.ts`
-  - should read "Changed since the file of" with the date of the first file, then "revision still 0.1", when only the footprint of C2 changed in ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should say so when only pins 1 and 2 of P4 are swapped in ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should say so when only the value of P5 went from MOUNTING_HOLE to CONN_1 in ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should say so when a component was removed from ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should say nothing when R1 only moved on the drawing of ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should say nothing on the first file made at a revision, and on the first one after the revision changed ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should compare complex_hierarchy, which has no revision, with the first file made without one ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should keep the Tuesday file as the reference when only the CSV was saved on Monday ([REQ-DOC-k0b0]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should keep no reference when the user answers that the PDF was not saved ([REQ-DOC-k0b0]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-- T13 · The change marks; tests in `test/acceptance/v5-t13-change-marks.test.ts`
-  - should print "New" and "Changed in the schematic" on the drawing, and list them as "Warning" on the checks page, when R22 was added to pic_programmer since the text was saved ([REQ-DOC-cceb]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print "To re-read" on the block and list it as "Warning" when R16 went from 62K to 68K since the text was saved ([REQ-DOC-cceb]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print "Renumbered in the schematic" on the block and list it as "Warning" when one of its components was renumbered since the text was saved ([REQ-DOC-cceb]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print and list no change mark when nothing changed in pic_programmer since the text was saved ([REQ-DOC-cceb]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-- T14 · Logic circuits; tests in `test/acceptance/v5-t14-logic-circuits.test.ts`
-  - should order the 5 gates only, then read "Not parts: A, B, Cin (inputs), S, Cout (outputs)", when the file of "Full adder" is made ([REQ-DOC-fss3]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should keep a component of value Input as a part when the netlist was not made by ForgED ([REQ-DOC-fss3]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should read "5 components, 3 inputs, 2 outputs" on the cover when the file of "Full adder" is made ([REQ-DOC-9mh1]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should read "5 components, 3 inputs, 2 outputs" in the board box of the first level when "Full adder" is opened ([REQ-VUE-0kdr]); pending; Observed on: user: the displayed page
-  - should give "5 components, 3 inputs, 2 outputs" next to the name of the board on its blocks level when "Full adder" is opened ([REQ-VUE-rd74]); pending; Observed on: user: the displayed page
+- T12 · Changed since — done, demo waits for the closing
+- T13 · The change marks — done, demo waits for the closing
+- T14 · Logic circuits — done, demo waits for the closing
 
 ## Auto-accepted, not reviewed
 
@@ -114,6 +96,11 @@ Pace set to fast by the PM on 2027-01-01: stop only for a problem or a critical 
 - T9: the page of a check is the one that draws the block, in a third column "Page"; the helper of the T4 tests now reads the first two columns, titles unchanged.
 - T10: comma separator, every cell quoted; a cell that starts with "=", "+", "-" or "@" and is no plain number gets a leading "'", which LibreOffice shows. A spreadsheet set to French was not tried.
 - T11: the content code covers the user's own texts too (roles, purpose, grouping), since they are in the file; a component only moved in the drawing keeps the code.
+- T12: one first file is kept per revision, in `.c4-ish` beside the project, and the first one wins; going back to an earlier revision compares with the first file made at it. A static page shows the line known when it was made and never asks the question.
+- T12: a renumbered component, another reason not to order, and the value or footprint of a mounting hole count as changes; with no revision the cover reads "Changed since the file of <date>, still with no revision".
+- T13: "Renumbered in the schematic" is now on the block on screen too, not only in the checks; "To re-read" is also printed under the block's name in the components by block.
+- T14: a netlist is read as ForgED's when its `tool` line starts with "ForgED"; its inputs and outputs stay in the components by block, where the footprint column reads "Not a part: input". Shortest names come first, so "4-bit adder" reads "Cin, A[0] …".
+- T14: the card of a block still counts its inputs and outputs as components ("10 components" in "Full adder"), read in the code; no rule says otherwise.
 
 ## Slice brief
 
@@ -134,4 +121,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-Rien à faire : les tranches T3 à T14 s'enchaînent sans arrêt ; le bilan et les démos viennent à la fin.
+À toi : ouvre le PDF de `pic_programmer`, puis réponds `ok` (le plan est clos avec mes recommandations), ou seulement les exceptions, par numéro de ligne.
