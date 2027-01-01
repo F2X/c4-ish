@@ -251,5 +251,5 @@ nothing to replay, since its whole path stays inside that block.
 | REQ-SIM-magk "Forward" and "Backward" move the playback by one step and pause it; "Play" resumes it. | C V4 |
 | REQ-SIM-h5yx "Stop" ends the playback and shows all the states again. | S V4 |
 | REQ-SIM-bbpg The current step of the playback is marked on the drawing, on the block when the signal is an inner one, and written in words with its number, the number of steps and the name of the signal. | S V4 |
-| REQ-SIM-ej4k A change of an input, a change of level or an update of the view ends the playback, and all the states show at once. | S V4 |
+| REQ-SIM-ej4k A change of an input, a change of level, an update of the view or turning "Simulate" off ends the playback, and the states then show all at once. | S V4 |
 | [REQ-SIM-vrtb] | |

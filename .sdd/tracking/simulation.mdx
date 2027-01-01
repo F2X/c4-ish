@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: tests — the test list of T14 is shown, the PM has not replied yet
+Phase: build
 Current slice: T14
 
 Spec: `specs/simulation.md`
@@ -42,7 +42,25 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
 - T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
-- T14 · Replay a path (before T7, decided by the PM on 2027-01-01)
+- T14 · Replay a path — before T7, decided by the PM on 2027-01-01; tests in `test/acceptance/v4-t14-replay-a-path.test.ts`, all pending; `Observed on:` the displayed page
+  - should show step 1 at once, with TD0-PROG-D4 at 0 and the five other signals of its path back to unknown, when "Play" is clicked after TD0-PROG-D4 is set to 0 in sonde xilinx · [REQ-SIM-qx4m] — drawing, and details of the block J1
+  - should end by itself, with no step marked or written and the six signals at 0, when one second has passed after step 5 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-qx4m] — drawing, and text of the step
+  - should mark the link between U2 and J1 and read "Step 3 of 3: PC-DATA-IN · 1 (deduced)" when the playback of PC-DATA-OUT set to 1 reaches step 3 in pic_programmer · [REQ-SIM-bbpg] — drawing (marked link), and text of the step
+  - should mark both signals and read "Step 4 of 5: R4.1 – U2.3 · 0 (deduced), TD0-DONE · 0 (deduced)" when the playback of TD0-PROG-D4 set to 0 reaches step 4 in sonde xilinx · [REQ-SIM-bbpg] — drawing (marked link and shared signal), and text of the step
+  - should show "Play" and "Stop" disabled when "Simulate" has just been turned on, and when VPP_ON is then set to 1, in pic_programmer · [REQ-SIM-qx4m] — the two buttons, visible and disabled
+  - should bring the signals to 0 one step per second, TD0-PROG-D4, R6.1 – U1.1, the output of U1, TD0-DONE with R4.1 – U2.3, then DONE-SELECT*, when the path of TD0-PROG-D4 set to 0 is played in sonde xilinx · [REQ-SIM-qx4m] — drawing, and details of the block J1
+  - should start from the states at 0 and move the 1 forward when TD0-PROG-D4 is set to 0, then to 1, then "Play" is clicked in sonde xilinx · [REQ-SIM-qx4m] — drawing
+  - should take three steps, PC-DATA-OUT, DATA-RB7 and PC-DATA-IN, when the path of PC-DATA-OUT set to 1 is played in pic_programmer · [REQ-SIM-gaje] — text of the step
+  - should show the six signals at 0 and no step marked or written when "Stop" is clicked at step 2 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-h5yx] — drawing, and text of the step
+  - should mark the block J1 at step 1, then the link between J1 and U1 at step 2, when the path of TD0-PROG-D4 is played in sonde xilinx · [REQ-SIM-bbpg] — drawing
+  - should end the playback and show the six signals at 1 when TD0-PROG-D4 is set to 1 at step 2 of its path in sonde xilinx · [REQ-SIM-ej4k] — drawing, and text of the step
+  - should end the playback and show DATA-RB7 at 1 when pic_sockets, split into two blocks, is opened at step 1 of the path of PC-DATA-OUT in pic_programmer · [REQ-SIM-ej4k] — drawing of the level opened, and text of the step
+  - should end the playback and show the six signals at 0 when a line is added to the blocks text at step 2 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-ej4k] — drawing, and text of the step
+  - The path and its steps: `R6.1 – U1.1` is on the link between J1 and U1; the output of U1 is `C3.1 – R2.2 – R14.2 – U1.3 – U2.2`, between U1 and U2; `R4.1 – U2.3` is between J1 and U2; `TD0-DONE` is a shared signal; `TD0-PROG-D4` and `DONE-SELECT*` are inner signals of J1.
+  - On the drawing of `pic_programmer`, `PC-DATA-IN` is folded under "+1" on the link between U2 and J1: the text of the step gives its name and its state.
+  - Turning "Simulate" off ends the playback too (PM, 2027-01-01); no test of the list covers it, so the demo must look at it.
+  - "Forward" and "Backward" come with T15: not built here.
+  - The fake page of the tests runs each timer at once, and never receives an update of the view: both need a way to be driven by the test.
 - T15 · Step forward and backward
 - T7 · Why a signal is unknown
 - T8 · Conflict
@@ -62,7 +80,7 @@ None.
 
 ## PM's move
 
-À toi : `Q1 ok, ok pour tout` (propositions comprises) · `ok` (sans elles) · `A3 retirer` · `A5 : <ta correction>` · `Q1 : <ta réponse>`.
+À toi : rien pour le moment, T14 est en cours de code ; sa démo suit.
 
 ## Slice brief
 
