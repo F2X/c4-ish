@@ -20,9 +20,11 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Candidate cases
 
-11 cases done. Next: the gaps of T3 and T4, then the conflicts, then the priorities.
+11 cases done. Current: case 12, rules proposed, not answered.
 
-12. Left for later, outside the MVP intent: list what changed between two revisions of a board
+12. Make the whole PDF. The PM's answers: the order is cover, checks, levels, lists by block, then parts to order; one paper for the whole PDF, the tool gives the smallest text of all the levels and names its level; when it is too small even on A3, the tool says so and says that the level would gain from larger blocks, and the PDF can still be made. It also settles the first two conflicts below
+13. Make the file of a board with a sheet used twice and split. The PM's answers: the title of a list gives the path, "ampli_ht_vertical › Low-pass filter"; a split block has no list of its own; no company, no line and no warning. Also: a sheet used twice is named once on the cover, with its blocks, as [REQ-VUE-1e2d]; and the last conflict below, the number of components
+14. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
 
@@ -30,8 +32,7 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 
 - T1, left: two first files made at the same time by two people.
 - T2, left: the CSV in a spreadsheet set to French.
-- T3, the pages: the place of the parts list, the block lists and the checks page; one paper for all pages or not; text too small even on A3.
-- T4, repeated or nested blocks and blanks: two lists of the same name; a sheet used twice; a sub-sheet with a revision under a root without one; no company.
+- T3 and T4: answered, cases 12 and 13.
 
 Conflicts to settle with the PM after the themes:
 
@@ -55,4 +56,4 @@ To check before the code: the trial PDF was made with Chromium only, Firefox was
 
 ## PM's move
 
-T3 et T4, 5 oublis montrés (O1 order of the pages, O2 one paper, O3 too small on A3, O4 names of nested lists, O5 no company). `ok` pour les 5 réponses proposées, ou les exceptions (`O2 : <réponse> · O4 écarter, <raison>`).
+`ok` pour les 4 règles du cas 12, ou les exceptions (`R1 ok · R2 ok · R3 non · R4 ?`).
