@@ -1,8 +1,8 @@
 # Tracking: Board file
 
 Mode: step-by-step
-Phase: review
-Current slice: T2
+Phase: tests
+Current slice: T3
 
 Spec: `specs/board-file.md`
 Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
@@ -28,6 +28,8 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
 
 15. A link line crosses the label of another link. Seen at the demo of T1, no rule found (searched in `specs/vue.md`: label, cross, cover, overlap): on screen and in the PDF, a link line crosses the label of another link ("signal · both" of `P2` at the first level of `pic_programmer`, "R8.1 – U2.3" at the board level). [REQ-VUE-4mqp] only speaks of blocks that cover a label.
+
+16. The text of a drawing comes out doubled when it is extracted from the PDF ("PPCC--CCLLOOCCKK"), so a search for a signal name may fail in a drawing; the list of the links comes out right. Seen at the demo of T2, in PDFs made by Chrome.
 
 ## Gap evaluation, 2027-01-01
 
@@ -57,43 +59,7 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
-- T2 · Links and supplies, tests in `test/acceptance/v5-t2-links-and-supplies.test.ts`. The drawing keeps the largest size its page allows with its legend; the list never shrinks it.
-  - should list the 4 links of the first level under its drawing, on the same page, when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the room left under a drawing is the one the page script computes
-  - should title page 4 "The board and its outside › pic_programmer · Links and supplies", and name it so in the pages of the cover, when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should list the links between blocks, then the links to the outside, then the supplies, under "Between", "Exchanged" and "Kind", when the file of pic_programmer is made ([REQ-DOC-g7kg]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should read "No exchange at this level" in place of the list when the file of ecc83-pp is made ([REQ-DOC-g7kg]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give the 9 links of the board level with all their signals, without "+1", when the file of pic_programmer is made ([REQ-DOC-g7kg]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give the 3 supplies of the board level after its links, each with its source and the blocks it reaches, when the file of pic_programmer is made ([REQ-DOC-g7kg]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should list no link and the 2 supplies VCC and -VAA when the file of complex_hierarchy is made ([REQ-DOC-g7kg]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should draw the board level on page 3 and give its whole list on page 4 when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the room left under a drawing is the one the page script computes
-  - should keep the legend of the board level on page 3, with its drawing, when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the room left under a drawing is the one the page script computes
-  - should print the 6 entries of the legend of the board level under its drawing when the file of pic_programmer is made ([REQ-DOC-m4pq]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - older test rewritten, in `test/acceptance/v5-t1-first-pdf.test.ts`, title changed: the pages are numbered "1 / 4" to "4 / 4" (it was "1 / 3" to "3 / 3") ([REQ-DOC-cmff])
-  - older test rewritten, same file, title kept: 4 pages, still one drawing per page at most (it was 3 pages) ([REQ-VUE-vf46])
-- T3 · Components by block
-- T4 · The checks page
-- T5 · The parts to order
-- T6 · The file of a ForgED circuit
-- T7 · An incomplete file
-- T8 · Text too small
-- T9 · A check read in black and white
-- T10 · The parts as CSV
-- T11 · The content code
-- T12 · Changed since
-- T13 · The change marks
-- T14 · Logic circuits
-- T15 · Nested lists
-
-## Auto-accepted, not reviewed
-
-Choices made while coding T2, shown to the PM at its demo:
-
-- a list longer than one page goes on over the next pages, the column headers repeated, each page with the same title and named on the cover; tried with made-up rows, no test covers it
-- a signal shared by 3 blocks or more is one row, "A — B — C", after the links between two blocks; no test and no board of the test set shows it
-- "Kind" reads as on the drawing for a link ("signal · both"), and the supplies read as in the table of the screen ("VCC_PIC · power · Declared")
-- "No exchange at this level" stays on the page of the drawing, which is a little smaller for it (`ecc83-pp`)
-- the list is in smaller text than the rest of the page, 2.8 mm
-- two more tests of T1, of [REQ-VUE-q33v], expect the fourth page; their titles are unchanged
+- T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
 
 ## Slice brief
 
