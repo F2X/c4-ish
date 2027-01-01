@@ -3,8 +3,8 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: review — demos of T7, T12 and T13 shown on 2027-01-01, waiting for the PM
-Current slice: T7
+Phase: review — every slice seen, closing of the plan shown to the PM
+Current slice: none
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -38,7 +38,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 After T14, slices that change different functions are coded at the same time, each in its own worktree (asked by the PM on 2027-01-01). Nearly all of them change `src/page/view.ts`, so the groups go by function, and each wave starts from the merge of the one before:
 
-- Wave 1: T15 (playback) · T8 (conflict, in the deduction) · T10 (tests only: the written page already simulates, run in the fake page of the tests, not seen in a browser)
+- Wave 1: T15 (playback) · T8 (conflict, in the deduction) · T10 (tests only: the written page already simulates, seen in a browser on 2027-01-01)
 - Wave 2: T9 (set states and their buttons) · T11 (blocks text, and which chip is simulated)
 - Wave 3: T7 then T12 (both change the deduction and the signal row) · T13 (one button in the header)
 
@@ -50,44 +50,13 @@ After T14, slices that change different functions are coded at the same time, ea
 - T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
 - T14 · Replay a path — Demo reviewed: 2027-01-01, ok; gap: the drawing did not follow the step, now [REQ-SIM-p5sh], in T15
 - T15 · Step forward and backward — Demo reviewed: 2027-01-01, ok; gap: a click puts the scroll of the drawing back to the left, now [REQ-SIM-gz4h], in T9
-- T7 · Why a signal is unknown — tests in `test/acceptance/v4-t7-why-unknown.test.ts`, done, demo shown, waiting for the PM
-  - should name Q1, Q2 and RV1 in the details of VPP, which reads "unknown", when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-z6qy] — row `VPP` in the details of the block that gives it (`U4 · LT1373` with the default blocks)
-  - should name Q2, U5 and U6 in the details of VPP/MCLR, which reads "unknown", when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-z6qy] — details of the link that carries it
-  - should name JP1, Q3, U1, U5 and U6 in the details of VCC_PIC, which reads "unknown", when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-z6qy] — row `VCC_PIC` in the details of `pic_sockets`
-  - should name no part in the details of TD0-DONE, which reads "unknown", when "Simulate" is on in sonde xilinx and nothing is set · [REQ-SIM-z6qy] — details of the link that carries it; green before the code
-  - Rewritten, in `test/acceptance/v4-t4-stop-at-the-transistor.test.ts` : should show no state on the signal between R9 and D8, one resistor after Q2, when VPP_ON is set to 1 in pic_programmer · [REQ-SIM-q6tz] — was "unknown", now no state; details of the link
-  - Rewritten, same file: should show no state on the signal between R15 and the potentiometer RV1 when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-q6tz] — was "unknown", now no state; details of the link
-  - Decided by the PM on 2027-01-01: the details name every stopping part, in reference order, those reached through resistors included; an unnamed signal without a simulated chip hides "unknown" only, a deduced or set state stays, and so do its buttons. The reason sits in an element of its own beside the state, not in the state cell.
+- T7 · Why a signal is unknown — Demo reviewed: 2027-01-01, ok
 - T8 · Conflict — Demo reviewed: 2027-01-01, ok; decided: a chip output that opposes a supply or the ground is not a conflict
 - T9 · Keep or remove the set states — Demo reviewed: 2027-01-01, ok
 - T10 · The page sent to a colleague — Demo reviewed: 2027-01-01, ok (no code, done by T1, T5 and T14)
 - T11 · The line that says how a chip behaves — Demo reviewed: 2027-01-01, ok
-- T12 · Where a state comes from — tests in `test/acceptance/v4-t12-where-a-state-comes-from.test.ts`, done, demo shown, waiting for the PM
-  - should name R2 and VCC, and not R14, in the details of TD0-DONE, at 1 with the word "deduced", when TD0-PROG-D4 is set to 1 in sonde xilinx · [REQ-SIM-j3wy] — details of the link that carries it
-  - should name the state set to 0 and the 1 of U2.11 in the details of PC-DATA-IN, in conflict, when PC-DATA-OUT is set to 1 and PC-DATA-IN to 0 in pic_programmer · [REQ-SIM-73hp] — details of the link that carries it
-  - should name R4 and GND in the details of PC-DATA-OUT, at 0 with the word "deduced", when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-j3wy] — details of the link that carries it
-  - should name no resistor in the details of TD0-DONE, at 0 with the word "deduced", when TD0-PROG-D4 is set to 0 in sonde xilinx · [REQ-SIM-j3wy] — details of the link that carries it; green before the code
-  - should name no resistor in the details of DATA-RB7, at 1 with the word "deduced", when PC-DATA-OUT is set to 1 in pic_programmer · [REQ-SIM-j3wy] — details of the link that carries it; green before the code
-  - should show "unknown" on a signal that one resistor links to VCC and another to GND when nothing drives it on a test schematic · [REQ-SIM-ntwn] — details of the block; green before the code
-  - Decided by the PM on 2027-01-01: with two resistors in series, the one that touches the supply or the ground is named. The origin sits in the same element as the reason of T7, not in the state cell.
-- T13 · Remove everything — tests in `test/acceptance/v4-t13-remove-everything.test.ts`, done, demo shown, waiting for the PM
-  - should bring PC-DATA-OUT and DATA-RB7 back to 0 with the word "deduced" when "Remove all" is clicked inside pic_sockets after PC-DATA-OUT is set to 1 on the board and DATA-RB7 to 0 inside pic_sockets in pic_programmer · [REQ-SIM-6j6s] — details at the board level, after "Up"
-  - should show "unknown" on CTRL-D3, TDI-DIN-D0, TD0-PROG-D4 and CLK-D1, keep PWR_3,3-5V at 1 with the word "supply" and keep "Simulate" on when "Remove all" is clicked after the five are set and a power line for PWR_3,3-5V is added to the blocks text in sonde xilinx · [REQ-SIM-6j6s] — details of J1 and of the block that gives `PWR_3,3-5V`, and the switch
-  - should end the playback and show no step when "Remove all" is clicked at step 2 of the path of TD0-PROG-D4 in sonde xilinx · [REQ-SIM-6j6s] — text of the step, and the drawing once 5 more seconds have passed
-  - should disable "Play" when "Remove all" is clicked after PC-DATA-OUT is set to 1 in pic_programmer · [REQ-SIM-6j6s] — the button
-  - should disable "Remove all" when "Simulate" is on in pic_programmer and nothing is set · [REQ-SIM-6j6s] — the button
-  - Decided by the PM on 2027-01-01: the button is "Remove all", in the header, shown while "Simulate" is on. "Play" has nothing to replay after it.
-
-## Auto-accepted, not reviewed
-
-Choices made in the PM's place in wave 3, shown with its demos:
-
-- T7: the reason has a column of its own, "Why", and the words `stopped by Q1, Q2, RV1`.
-- T7: a signal that a chip output reaches names no part, even when it reads "unknown" and touches a transistor.
-- T7: an unnamed signal without a simulated chip shows no "unknown", but its details still say `stopped by …`.
-- T12: the words `pulled by R2 toward VCC` and `set to 0, U2.11 at 1`; only the outputs that oppose the set state are named.
-- T12: the details panel goes from 22rem to 28rem while "Why" shows, so the drawing gets narrower.
-- T13: "Remove all" looks like "Play", and the focus goes to "Simulate" after the click.
+- T12 · Where a state comes from — Demo reviewed: 2027-01-01, ok
+- T13 · Remove everything — Demo reviewed: 2027-01-01, ok
 
 ## Refused rules
 
@@ -99,7 +68,7 @@ None.
 
 ## PM's move
 
-`ok`, ou ce qui te surprend dans les démos de T7, T12 et T13.
+`ok` pour clore le plan avec mes recommandations, ou les exceptions par ligne (documentation, retour au niveau carte après rechargement, focus clavier perdu).
 
 ## Slice brief
 
