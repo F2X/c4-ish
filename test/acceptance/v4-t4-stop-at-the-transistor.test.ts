@@ -39,7 +39,7 @@ describe('a simulation that a part the tool does not simulate stops', () => {
 
     set(page, 'VPP_ON', 1);
 
-    assert.equal(stateOf(page, { pins: 'D8.2, R9.2' }), 'unknown');
+    assert.equal(stateOf(page, { pins: 'D8.2, R9.2' }), '');
   });
 
   it('should show no state on the signal between R15 and the potentiometer RV1 when "Simulate" is on in pic_programmer and nothing is set · REQ-SIM-q6tz', async () => {
@@ -47,7 +47,7 @@ describe('a simulation that a part the tool does not simulate stops', () => {
 
     const state = stateOf(page, { pins: 'R15.1, RV1.1' });
 
-    assert.equal(state, 'unknown');
+    assert.equal(state, '');
   });
 
   it('should read 1 with the word "deduced" on the signal between R8 and Q1 when VPP_ON is set to 1 in pic_programmer · REQ-SIM-nwnc', async () => {

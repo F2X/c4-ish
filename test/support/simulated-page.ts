@@ -64,6 +64,10 @@ export function detailsOf(page: ShownNode, wanted: Wanted): ShownNode {
 export const stateOf = (page: ShownNode, wanted: Wanted) =>
   detailsOf(page, wanted).findAll((node) => classOf(node) === 'signal-state').map((cell) => cell.text).join('');
 
+const textsOf = (row: ShownNode, className: string) => row.findAll((node) => classOf(node) === className).map((node) => node.text).join('');
+
+export const stateAndReason = (row: ShownNode) => [textsOf(row, 'signal-state'), textsOf(row, 'signal-reason')];
+
 export function set(page: ShownNode, name: string, value: 0 | 1): void {
   const [button] = detailsOf(page, name).findAll((node) => node.tag === 'button' && labelOf(node) === `Set ${name} to ${value}`);
   assert.ok(button, `no button sets ${name} to ${value}`);
@@ -113,7 +117,7 @@ export function blockPanel(page: ShownNode, name: string): ShownNode {
 
 export const namesIn = (panel: ShownNode) => panel.findAll((node) => classOf(node) === 'signal-name').map((node) => node.text);
 
-function rowIn(panel: ShownNode, name: string): ShownNode {
+export function rowIn(panel: ShownNode, name: string): ShownNode {
   const row = panel.findAll((node) => node.tag === 'tr').find((candidate) => namesIn(candidate).includes(name));
   assert.ok(row, `the panel does not give ${name}`);
   return row;
