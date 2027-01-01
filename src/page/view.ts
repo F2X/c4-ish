@@ -402,6 +402,18 @@ function playbackButtons(): HTMLButtonElement[] {
   return [play, stepBy(BACKWARD_ID, 'Backward', -1), stepBy(FORWARD_ID, 'Forward', 1), stop];
 }
 
+function removeAllButton(): HTMLButtonElement[] {
+  if (!isSimulating) return [];
+  const button = playbackButton('remove-all', 'Remove all', setStates.size === 0, () => {
+    setStates.clear();
+    lastChange = undefined;
+    endPlayback();
+    render();
+    document.getElementById(SIMULATE_ID)?.focus({ preventScroll: true });
+  });
+  return [button];
+}
+
 const stepClass = (key: string) => (currentStepKeys.has(key) ? ' is-current-step' : '');
 
 const linkClass = (key: string) => `link${selected === key ? ' is-selected' : ''}${stepClass(key)}`;
@@ -761,7 +773,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), simulateSwitch(), ...playbackButtons(), toggle);
+  header.append(originSwitch(), simulateSwitch(), ...removeAllButton(), ...playbackButtons(), toggle);
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
@@ -1042,7 +1054,7 @@ function render(): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), simulateSwitch(), ...playbackButtons(), toggle);
+  header.append(originSwitch(), simulateSwitch(), ...removeAllButton(), ...playbackButtons(), toggle);
   if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));
