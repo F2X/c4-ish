@@ -127,3 +127,23 @@ under the revision, so that the reviewer does not take the whole board for revis
 | [REQ-VUE-297k] | |
 | [REQ-VUE-radn] | |
 | [REQ-VUE-0kwf] | |
+
+## Case: make the file again after the schematic changed
+
+The author makes the file of `ecc83-pp` and sends it to the workshop. He changes the schematic into
+`ecc83-pp_v2`, still at revision 0.1 dated Sat 21 Mar 2015, and makes the file again. `C2`, 680 nF, was a
+disc capacitor and is now an axial one; `U1` has another footprint. The two covers show the same
+revision: the content code of each page tells the two files apart, and the second cover reads "Changed
+since the file of 2027-01-01, revision still 0.1". The first file made at a revision is the reference, for
+everyone who works in the project; it is replaced when the revision changes in KiCad. That first file says
+nothing. A board with no revision is compared with the first file made without one.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-n00z Each page carries a short code computed from the content of the file without its creation date: the same content gives the same code. | |
+| REQ-DOC-jx94 When the components or the connections have changed since the first file made at the same revision, the cover says so, with the date of that first file and the revision. | |
+| REQ-DOC-cceb The change marks "New", "Changed in the schematic", "Renumbered in the schematic" and "To re-read" are printed on the blocks, and listed as "Warning" on the checks page. | |
+| [REQ-VUE-99vm] | |
+| [REQ-VUE-a40w] | |
+| [REQ-VUE-1vgf] | |
+| [REQ-VUE-9020] | |
