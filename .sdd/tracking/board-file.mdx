@@ -14,6 +14,7 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Test set
 
+- `ecc83-pp` and `ecc83-pp_v2`, in `test/fixtures/ecc83`: same title, revision 0.1 and date, same 15 references; read on 2027-01-01, 7 components have another footprint (`C1`, `C2`, `P1` to `P4`, `U1`) and `P5` to `P8` another value.
 - `pic_programmer`, in `test/fixtures`. Read on 2027-01-01: its root sheet is at revision 2, dated 05 jan 2014; its sub-sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015. `C4` has the value `0`. `JP1` is excluded from the BOM but wired; the mounting holes `P101` to `P106` are excluded too.
 - The ForgED example "Regulated 5 V supply": `B1` 9 V, `U1` 7805, `C1` 330 nF, `C2` 100 nF. Its netlist, exported on 2027-01-01 from `F2X/forged` at `bc6596f`, is `test/fixtures/netlists/forged/regulated-5v-supply.net`: the name of the schematic in `source`, references and values, no signal name, no title block, and no footprint. ForgED writes a footprint once the user chooses a package; no example does.
 
@@ -22,6 +23,7 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 7 cases done. Current: case 8, rules proposed, not answered.
 
 9. Outside the three ForgED examples of V5: the inputs and outputs of the full adder are components in its netlist, so the list of parts would order them
+10. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
 
@@ -37,4 +39,4 @@ To check before the code: the trial PDF was made with Chromium only, Firefox was
 
 ## PM's move
 
-`ok` pour les 4 règles du cas 8, ou les exceptions (`R1 ok · R2 ok · R3 non · R4 ?`).
+`ok` pour les 3 règles du cas 8, ou les exceptions (`R1 ok · R2 non · R3 ?`).
