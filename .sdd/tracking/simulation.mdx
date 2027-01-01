@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: review — every slice seen, closing of the plan shown to the PM
+Phase: closed
 Current slice: none
 
 Spec: `specs/simulation.md`
@@ -25,7 +25,9 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 19 cases done.
 
-- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, then a seventh after the demo of T14, [REQ-SIM-p5sh], and an eighth after the demo of T15, [REQ-SIM-gz4h].
+- Left for later, outside the simulation: reloading the page inside the blocks of a board goes back to the board level.
+- Left for later: the keyboard focus may be lost when the pins of a signal change in KiCad while the page is open.
+- The playback case is done: 6 rules accepted by the PM on 2027-01-01, then a seventh after the demo of T14, [REQ-SIM-p5sh], and an eighth after the demo of T15, [REQ-SIM-gz4h].
 
 The four themes of the gap evaluation of 2026-12-31 are played.
 
@@ -41,6 +43,8 @@ After T14, slices that change different functions are coded at the same time, ea
 - Wave 1: T15 (playback) · T8 (conflict, in the deduction) · T10 (tests only: the written page already simulates, seen in a browser on 2027-01-01)
 - Wave 2: T9 (set states and their buttons) · T11 (blocks text, and which chip is simulated)
 - Wave 3: T7 then T12 (both change the deduction and the signal row) · T13 (one button in the header)
+
+Plan closed: 2027-01-01, left for later: the two candidate cases above; the docs pages on the simulation are written after the closing
 
 - T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
@@ -68,7 +72,7 @@ None.
 
 ## PM's move
 
-`ok` pour clore le plan avec mes recommandations, ou les exceptions par ligne (documentation, retour au niveau carte après rechargement, focus clavier perdu).
+Rien à faire pour ce plan. Tu peux demander la PR en brouillon, un des deux cas laissés pour plus tard, ou la suite : l'analogique.
 
 ## Slice brief
 
