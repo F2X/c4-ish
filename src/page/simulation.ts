@@ -9,7 +9,8 @@ export interface CutOff {
 
 export type SignalState =
   | { readonly value: Bit; readonly origin: 'set' | 'deduced' | 'supply' | 'ground' }
-  | { readonly origin: 'not driven'; readonly cutOffs: readonly CutOff[] };
+  | { readonly origin: 'not driven'; readonly cutOffs: readonly CutOff[] }
+  | { readonly origin: 'conflict' };
 
 type Reading = Bit | undefined;
 
@@ -168,6 +169,7 @@ export function simulate(board: Pick<Board, 'signals' | 'inventory'>, inputs: Re
     if (found.length === 0) {
       return values.map((value, index): SignalState | undefined => {
         if (value !== undefined) return { value, origin: signals[index]!.held ?? (setStates[index] === undefined ? 'deduced' : 'set') };
+        if (conflicts.has(index) || ([0, 1] as const).every((bit) => outputs[index]!.includes(bit))) return { origin: 'conflict' };
         return cutOffs[index]!.length > 0 ? { origin: 'not driven', cutOffs: cutOffs[index]! } : undefined;
       });
     }

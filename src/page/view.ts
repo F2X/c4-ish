@@ -165,7 +165,7 @@ function simulateSwitch(): HTMLElement {
 
 const stateText = (state: SignalState | undefined) => {
   if (state === undefined) return 'unknown';
-  return state.origin === 'not driven' ? state.origin : `${state.value} (${state.origin})`;
+  return 'value' in state ? `${state.value} (${state.origin})` : state.origin;
 };
 
 const detailedStateText = (state: SignalState | undefined) =>
