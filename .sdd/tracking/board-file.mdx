@@ -3,7 +3,7 @@
 Mode: step-by-step
 Pace: fast
 Phase: build
-Current slice: T7
+Current slice: T12
 
 Spec: `specs/board-file.md`
 Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
@@ -65,39 +65,11 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T4 · The checks page — done, demo waits for the closing
 - T5 · The parts to order — done, demo waits for the closing
 - T6 · The file of a ForgED circuit — done, demo waits for the closing
-- T7 · An incomplete file; tests in `test/acceptance/v5-t7-incomplete-file.test.ts`
-  - should read "Purpose not written" in the place of the purpose on the cover when the file of complex_hierarchy is made ([REQ-DOC-6szh]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give one line "Information" that reads "Role not written: 6 blocks" then their names, without "To place", when the file of sonde xilinx is made ([REQ-DOC-7pvv]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give no line about roles on the checks page when each block of pic_programmer has its role ([REQ-DOC-7pvv]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should name pic_sockets under the revision, with revision 3 and date Sun 22 Mar 2015, when the file of pic_programmer is made ([REQ-DOC-34b0]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should name ampli_ht once under the revision, at revision 1, with ampli_ht_vertical and ampli_ht_horizontal, when the file of complex_hierarchy is made ([REQ-DOC-34b0]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should carry the warning "Revision not set in KiCad" on the cover, with no revision invented, when the file of complex_hierarchy is made ([REQ-VUE-gckg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should carry the warning "Date not set in KiCad" on the cover when the date is removed from the title block of ecc83-pp ([REQ-VUE-j9qf]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should carry the warning "Title not set in KiCad" on the cover when the title is removed from the title block of ecc83-pp ([REQ-VUE-kzsf]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-- T8 · Text too small; tests in `test/acceptance/v5-t8-text-too-small.test.ts`
-  - should give, before the file is made, the size in points of the smallest text on A4, say it is small, and give its size on A3, when pic_programmer is opened ([REQ-DOC-1bt8]); pending; Observed on: user: the text the page shows beside the paper choice, before "Make the PDF"
-  - should advise larger blocks when the smallest text is under 6 points on A3 too ([REQ-DOC-1bt8]); pending; Observed on: user: the text the page shows beside the paper choice, before "Make the PDF"
-  - should still make the file on A4 when the text is small and the user keeps A4 ([REQ-DOC-1bt8]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give no advice when the smallest text of the board is 6 points or more on the chosen paper ([REQ-DOC-1bt8]); pending; Observed on: user: the text the page shows beside the paper choice, before "Make the PDF"
-  - should name pic_programmer as the level that holds the smallest text of the whole file, before it is made, when pic_programmer is opened ([REQ-DOC-0z87]); pending; Observed on: user: the text the page shows beside the paper choice, before "Make the PDF"
-  - should give the size again for A3 when the paper of the whole file goes from A4 to A3 ([REQ-DOC-0z87]); pending; Observed on: user: the text the page shows beside the paper choice, before "Make the PDF"
-- T9 · A check read in black and white; tests in `test/acceptance/v5-t9-black-and-white.test.ts`
-  - should give the number of the page that draws pic_sockets on its line "Different title block", and of the one that draws "Serial port" on its line "No power", when the file of pic_programmer is made ([REQ-DOC-ty4n]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give no page number on "2 checks found nothing", which is about no block, when the file of pic_programmer is made ([REQ-DOC-ty4n]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should say that nothing tells where VCC comes from, and name the 5 blocks that use it, when the file of sonde xilinx is made ([REQ-DOC-cvn4]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give a line for +12V and a line for HT, each with its blocks, when the file of complex_hierarchy is made ([REQ-DOC-cvn4]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print the flag of "Serial port" on its drawing with its word, not by colour alone, when the file of pic_programmer is made ([REQ-VUE-fmfg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-- T10 · The parts as CSV; tests in `test/acceptance/v5-t10-parts-csv.test.ts`
-  - should save 36 lines under the headers Quantity, References, Value and Footprint, as the page does, when the parts of pic_programmer are saved as CSV ([REQ-DOC-zbb7]); pending; Observed on: user: the CSV file the page saves
-  - should keep "5,1K" in one column when the parts of pic_programmer are saved as CSV ([REQ-DOC-zbb7]); pending; Observed on: user: the CSV file the page saves
-  - should save a value that starts with "=" as text, never as a formula, when the parts are saved as CSV ([REQ-DOC-zbb7]); pending; Observed on: user: the CSV file the page saves
-- T11 · The content code; tests in `test/acceptance/v5-t11-content-code.test.ts`
-  - should print the same code on each page on A4 and on A3 when the file of pic_programmer is made twice ([REQ-DOC-n00z]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print another code when the file of ecc83-pp_v2 is made after the one of ecc83-pp ([REQ-DOC-n00z]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should keep the code when the file is made on another day ([REQ-DOC-n00z]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give two identical files, apart from the creation date, when the file of pic_programmer is made twice ([REQ-VUE-99vm]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should name the CSV file with ecc83-pp, 0.1 and the content code when the parts of ecc83-pp are saved ([REQ-DOC-nnkc]); pending; Observed on: user: the CSV file the page saves
-  - should name the CSV file with the board and the content code only when the parts of complex_hierarchy, which has no revision, are saved ([REQ-DOC-nnkc]); pending; Observed on: user: the CSV file the page saves
+- T7 · An incomplete file — done, demo waits for the closing
+- T8 · Text too small — done, demo waits for the closing
+- T9 · A check read in black and white — done, demo waits for the closing
+- T10 · The parts as CSV — done, demo waits for the closing
+- T11 · The content code — done, demo waits for the closing
 - T12 · Changed since; tests in `test/acceptance/v5-t12-changed-since.test.ts`
   - should read "Changed since the file of" with the date of the first file, then "revision still 0.1", when only the footprint of C2 changed in ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
   - should say so when only pins 1 and 2 of P4 are swapped in ecc83-pp ([REQ-DOC-jx94]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
@@ -137,6 +109,11 @@ Pace set to fast by the PM on 2027-01-01: stop only for a problem or a critical 
 - T5: a sheet marked "Do not populate" or excluded as a whole in KiCad is not read: its parts stay in the parts to order.
 - T6: no line "Title not set" for a netlist; the title block of a netlist made by KiCad is now read, on screen too; the marks "exclude_from_bom" and "dnp" of a netlist are followed. No test covers the last two.
 - T7: two checks of older tests, in `test/acceptance/v5-t1-first-pdf.test.ts`, were wider than their titles and refused the lines T7 adds: narrowed to what each title says, rules and titles unchanged.
+- T7: on the cover, a sheet with another revision or date reads "Sheet ampli_ht (ampli_ht_vertical, ampli_ht_horizontal): revision 1, date 2017-01-15".
+- T8: the size is computed from the print layout, not read in the PDF: on A4 and A3 `pic_programmer` gives 4.5 and 7.0 points, measured 4.51 and 6.96 in the real PDF. The plan said 4.7 and 7.2, measured before the code.
+- T9: the page of a check is the one that draws the block, in a third column "Page"; the helper of the T4 tests now reads the first two columns, titles unchanged.
+- T10: comma separator, every cell quoted; a cell that starts with "=", "+", "-" or "@" and is no plain number gets a leading "'", which LibreOffice shows. A spreadsheet set to French was not tried.
+- T11: the content code covers the user's own texts too (roles, purpose, grouping), since they are in the file; a component only moved in the drawing keeps the code.
 
 ## Slice brief
 
