@@ -14,7 +14,7 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Test set
 
-- `ecc83-pp` and `ecc83-pp_v2`, in `test/fixtures/ecc83`: same title, revision 0.1 and date, same 15 references; read on 2027-01-01, 7 components have another footprint (`C1`, `C2`, `P1` to `P4`, `U1`) and `P5` to `P8` another value.
+- `ecc83-pp` and `ecc83-pp_v2`, in `test/fixtures/ecc83`: same title, revision 0.1 and date, same 15 references; read on 2027-01-01, 7 components have another footprint (`C1`, `C2`, `P1` to `P4`, `U1`) and `P5` to `P8` another value. Pins 1 and 2 of `P4` are swapped (netlists exported with `kicad-cli`).
 - `pic_programmer`, in `test/fixtures`. Read on 2027-01-01: its root sheet is at revision 2, dated 05 jan 2014; its sub-sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015. `C4` has the value `0`. `JP1` is excluded from the BOM but wired; the mounting holes `P101` to `P106` are excluded too.
 - The ForgED example "Regulated 5 V supply": `B1` 9 V, `U1` 7805, `C1` 330 nF, `C2` 100 nF. Its netlist, exported on 2027-01-01 from `F2X/forged` at `bc6596f`, is `test/fixtures/netlists/forged/regulated-5v-supply.net`: the name of the schematic in `source`, references and values, no signal name, no title block, and no footprint. ForgED writes a footprint once the user chooses a package; no example does.
 
