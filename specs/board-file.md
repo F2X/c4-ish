@@ -140,8 +140,8 @@ nothing. A board with no revision is compared with the first file made without o
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-n00z Each page carries a short code computed from the content of the file without its creation date: the same content gives the same code. | |
-| REQ-DOC-jx94 When the components or the connections have changed since the first file made at the same revision, the cover says so, with the date of that first file and the revision. | |
+| REQ-DOC-n00z Each page carries a short code computed from the content of the file, without its creation date and whatever the paper: the same content gives the same code on A4 and on A3. | |
+| REQ-DOC-jx94 When a component was added or removed, or when the value, the footprint or the exclusion from the order of a component, or a connection, has changed since the first file made at the same revision, the cover says so, with the date of that first file and the revision. | |
 | REQ-DOC-cceb The change marks "New", "Changed in the schematic", "Renumbered in the schematic" and "To re-read" are printed on the blocks, and listed as "Warning" on the checks page. | |
 | [REQ-VUE-99vm] | |
 | [REQ-VUE-a40w] | |
@@ -161,3 +161,19 @@ parts: A, B, Cin (inputs), S, Cout (outputs)". The cover reads "5 components, 3 
 | REQ-DOC-9mh1 The cover counts the inputs and the outputs of a ForgED netlist apart from its components. | |
 | [REQ-DOC-3281] | |
 | [REQ-DOC-7bs9] | |
+
+## Case: compare two files of one board
+
+The author saves the whole PDF of `ecc83-pp`, revision 0.1, and sends it to the workshop, then keeps
+the same revision. He moves `R1` on the drawing without touching its connections: the next cover says
+nothing. In `ecc83-pp_v2`, `C2` has another footprint, `P5` went from `MOUNTING_HOLE` to `CONN_1`, and
+pins 1 and 2 of `P4` are swapped: each of these alone makes the cover say "Changed since the file of
+2027-01-01, revision still 0.1". A list of parts saved as CSV on Monday is not the first file when the
+whole PDF is saved on Tuesday: the reference is the one of Tuesday.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-k0b0 Only the PDF of the whole board, once saved, becomes the first file of a revision. | |
+| [REQ-DOC-jx94] | |
+| [REQ-DOC-n00z] | |
+| [REQ-VUE-99vm] | |
