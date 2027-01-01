@@ -149,6 +149,11 @@ export interface BoardChip extends ChipFunction {
 
 export type TitleBlock = Pick<Schematic, 'title' | 'revision' | 'date' | 'company'>;
 
+export interface NotToOrder {
+  readonly reference: string;
+  readonly reason: string;
+}
+
 export interface Board {
   readonly name: string;
   readonly purpose?: string;
@@ -157,6 +162,7 @@ export interface Board {
   readonly format?: number;
   readonly titleBlock: TitleBlock;
   readonly componentCount: number;
+  readonly notToOrder: readonly NotToOrder[];
   readonly marks: readonly string[];
   readonly root: Level;
   readonly proposal?: Level;
@@ -452,6 +458,7 @@ class SheetReader {
   assumedPowerNets: ReadonlySet<string> = new Set();
   rootProposal: Level | undefined;
   readonly #nonComponents = new Set<string>();
+  readonly #notToOrder = new Map<string, string>();
   readonly #identities = new Map<string, string[]>();
   readonly #values = new Map<string, string>();
   readonly #usesOfFile = new Map<string, { readonly sheetPath: string; readonly names: readonly string[] }[]>();
@@ -463,6 +470,10 @@ class SheetReader {
 
   get inventory(): SavedComponent[] {
     return [...this.#identities].map(([reference, identities]) => ({ reference, value: this.#values.get(reference) ?? '', identities }));
+  }
+
+  get notToOrder(): NotToOrder[] {
+    return [...this.#notToOrder].map(([reference, reason]) => ({ reference, reason })).sort((first, second) => inReferenceOrder(first.reference, second.reference));
   }
 
   isNotAComponent(reference: string): boolean {
@@ -531,6 +542,7 @@ class SheetReader {
       if (!instance) continue;
       const identity = `${instancePath}/${symbol.uuid}`;
       const reference = this.#circuit.unannotatedReferences.get(identity) ?? instance.reference;
+      if (symbol.notToOrder !== undefined && !reference.startsWith('#')) this.#notToOrder.set(reference, symbol.notToOrder);
       if (this.#isComponent(reference, symbol.isInBom)) {
         byReference.set(reference, { reference, value: symbol.value, ...(symbol.footprint === '' ? {} : { footprint: symbol.footprint }) });
         this.#values.set(reference, symbol.value);
@@ -1029,7 +1041,7 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
   const { title, revision, date, company } = schematic;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), titleBlock: { title, revision, date, company }, componentCount, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), titleBlock: { title, revision, date, company }, componentCount, notToOrder: reader.notToOrder, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

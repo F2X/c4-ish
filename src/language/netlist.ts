@@ -1,6 +1,6 @@
 import type { Design } from './board.ts';
 import { type Circuit, type Net, type PinState, type SymbolState, markPower } from './nets.ts';
-import { childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
+import { DO_NOT_POPULATE, childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
 import type { PlacedSymbol, Schematic } from './schematic.ts';
 import { headOf, parseSexpr } from './sexpr.ts';
 import type { SexprList, SexprNode } from './sexpr.ts';
@@ -44,7 +44,9 @@ export function netlistDesign(fileName: string, source: string): Design {
     const path = sheet === ROOT_SHEET ? ROOT_PATH : `${ROOT_PATH}/${sheet}`;
     const ownIdentifier = valueOf(childNamed(comp, 'tstamps'));
     if (ownIdentifier !== undefined) hasIdentifiers = true;
-    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, instances: [{ path, reference }] };
+    const properties = childrenNamed(comp, 'property').map((property) => valueOf(childNamed(property, 'name')));
+    const notToOrder = properties.includes('exclude_from_bom') ? 'excluded from the BOM' : properties.includes('dnp') ? DO_NOT_POPULATE : undefined;
+    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, ...(notToOrder === undefined ? {} : { notToOrder }), instances: [{ path, reference }] };
     symbolsOfSheet.set(sheet, [...(symbolsOfSheet.get(sheet) ?? []), symbol]);
   }
   const symbols = [...symbolsOfSheet.values()].flat();

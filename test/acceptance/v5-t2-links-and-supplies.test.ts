@@ -119,7 +119,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 0, 1, 1, 0, 0, 0, 0]);
+    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
     assert.deepEqual(rowsOf(pagesOf(file)[3]!), []);
     assert.equal(rowsOf(pagesOf(file)[4]!).length, 12);
   });
@@ -129,7 +129,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(pagesOf(file).map((sheet) => legendsOf(sheet).length), [0, 0, 1, 1, 0, 0, 0, 0]);
+    assert.deepEqual(pagesOf(file).map((sheet) => legendsOf(sheet).length), [0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
     assert.equal(drawingsOf(pagesOf(file)[3]!).length, 1);
   });
 

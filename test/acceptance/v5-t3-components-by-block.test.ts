@@ -43,7 +43,7 @@ describe('V5 T3 · components by block', () => {
     const file = makePdf(page);
 
     const titles = titlesOf(file);
-    const listTitles = titles.slice(5);
+    const listTitles = titles.slice(5, titles.indexOf('Parts to order'));
     assert.deepEqual(titles.slice(2, 5), [BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`]);
     assert.ok(listTitles.length > 0, 'no page follows the levels');
     assert.deepEqual(listTitles.filter((title) => title !== LISTS_TITLE), []);
