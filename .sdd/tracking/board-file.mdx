@@ -1,7 +1,7 @@
 # Tracking: Board file
 
 Mode: step-by-step
-Phase: tests
+Phase: build
 Current slice: T1
 
 Spec: `specs/board-file.md`
@@ -54,7 +54,20 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
-- T1 · The first PDF
+- T1 · The first PDF, tests in `test/acceptance/v5-t1-first-pdf.test.ts`. "Board file" opens a small panel: A4 already chosen, A3 beside it, and "Make the PDF", which opens the print window. Pages in landscape.
+  - should list "The board and its outside: nothing outside the board, no page" in the pages of the cover when the file of complex_hierarchy is made ([REQ-DOC-r1w2]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should title the page of the board level "The board and its outside › pic_programmer" when the file of pic_programmer is made ([REQ-VUE-56e0]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should lay each drawing whole on one landscape A4 page when the file of pic_programmer is made without touching the paper ([REQ-VUE-q33v]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF, with their print size in the style of the page
+  - should lay the same pages on A3 when A3 is chosen before the file of pic_programmer is made ([REQ-VUE-q33v]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF, with their print size in the style of the page
+  - should list "pic_sockets: no blocks inside, no page" in the pages of the cover when the file of pic_programmer is made ([REQ-DOC-r1w2]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should hold the cover, "The board and its outside" and pic_programmer, one drawing per page, when the file of pic_programmer is made ([REQ-VUE-vf46]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the title, the revision 2, the date "05 jan 2014" and the export date on the cover when the file of pic_programmer is made ([REQ-VUE-ksk5]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the revision 2 of the root sheet, never the revision 3 of pic_sockets, when the file of pic_programmer is made ([REQ-VUE-1kz3]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the company "KiCad", the purpose, 57 components and the list of pages on the cover when the file of pic_programmer is made with its blocks text ([REQ-DOC-385g]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should have neither a company line nor a warning about it on the cover when the file of complex_hierarchy is made ([REQ-DOC-385g]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should number the pages "1 / 3", "2 / 3" and "3 / 3" when the file of pic_programmer is made ([REQ-DOC-cmff]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should print no button, no panel, no selection and no 0 or 1 when "Serial port" is selected and PC-DATA-OUT is set to 1 ([REQ-DOC-scnx]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should print on a light background when the screen is in the dark theme ([REQ-DOC-ee89]); pending; Observed on: intermediate: the theme set on the pages to print and the colours that theme gives in the style of the page
 - T2 · Links and supplies
 - T3 · Components by block
 - T4 · The checks page
@@ -70,6 +83,23 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T14 · Logic circuits
 - T15 · Nested lists
 
+## Slice brief
+
+You code one or more slices of a plan of c4-ish (the handoff names the plan file), in your own git worktree, starting from the commit you are given (check it out on a new branch `build/<slice>`).
+
+- Read first: `/Users/fgentilhomme/perso/CLAUDE.md` (personal repo: never push, never publish, git identity F2X, check `git config user.email` before the first commit), `package.json`, the plan file (your slice's `Demo:` and `Delivers:` lines), the rules it delivers, in `specs/board-file.md` ([REQ-DOC-…]) and in `specs/vue.md` ([REQ-VUE-…]), with the cases that define or cite them, and the slice's section in `.sdd/tracking/board-file.mdx` (its test list and its `Observed on:`).
+- Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply. The session that launched you shows it: you end with your report.
+- Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+- Commits, one each: first the pending tests of the slice turned into real failing tests (`it.todo` → `it` with a body; Arrange, Act and Assert separated by blank lines; titles unchanged), run and seen red; then the production code that turns them green. A test already green before the code is kept, and named in the report; a slice whose tests are all green that way gets its test commit only, and `no code` in its `Commits` cell. Messages: `test: board file <slice> … (red)` then `feat(board-file): <slice> …`, each ending with the `Co-Authored-By:` line the handoff gives. No comments in code by default. No in-place `sed -i` or `perl -pi`.
+- Code: the simplest thing that holds. The pages of the file are built from the same views as the screen, apart from its panels; the drawing code is reused, never copied. The PDF is made by the print window of the browser: no new dependency, and it works on the served page and on the static page. Do not build what a later slice delivers, but do not show a state that a later rule would call wrong without saying so in the report. States are words, never a colour alone; every control works with the keyboard and has an accessible name.
+- Checks before the report: `npm test` (nothing fails; the other slices may stay pending), `npm run typecheck`, and `node ~/.claude/local-plugins/sdd/bin/sdd.mts check contract --plan <plan file> --slice <slice>` (exit 0).
+- Demo: serve with `node src/command/cli.ts <folder> --port <free port>` run on a scratch copy of the fixtures (never on `test/fixtures`), open `http://127.0.0.1:<port>/` in a browser (the session's browser tool, or a headless browser), play the slice's `Demo:` line, make the real PDF with a headless Chrome (`--print-to-pdf`, or `Page.printToPDF` with `preferCSSPageSize`) and look at each of its pages as an image; stop the server you started. What you could not look at starts with "Not seen" and the reason.
+- Never touch `.sdd/tracking/`, `.sdd/contract.json`, `specs/`, a test title, a rule, an anchor or a priority. Never push.
+- End with this table and nothing else, one row per slice:
+
+| Slice | Commits | Tests (pass, pending) | Anchors its tests cite | What the demo showed | Gap to the prototype | Choices made in the PM's place |
+|---|---|---|---|---|---|---|
+
 ## PM's move
 
-`Q1 : <réponse>` pour le choix du papier, et `ok pour tout` pour les 13 tests de T1 (mes propositions comprises), `ok` sans elles, ou les exceptions (`A3 retirer · A5 : <correction>`).
+Rien à faire : le premier PDF est en cours de code, sa démo suit.

@@ -6,7 +6,7 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 ## T1 · The first PDF
 
-Demo: On `pic_programmer`, a click on "Board file" gives a PDF of 3 pages: the cover, then its 2 levels.
+Demo: On `pic_programmer`, a click on "Board file", then on "Make the PDF" with A4 or A3, gives a PDF of 3 pages: the cover, then its 2 levels.
 Depends on: none
 Delivers: [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-ksk5], [REQ-VUE-1kz3], [REQ-VUE-56e0], [REQ-DOC-385g], [REQ-DOC-cmff], [REQ-DOC-scnx], [REQ-DOC-ee89], [REQ-DOC-r1w2]
 
