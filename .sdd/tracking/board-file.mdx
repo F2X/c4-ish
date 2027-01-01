@@ -2,7 +2,7 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: build
+Phase: review
 Current slice: T15
 
 Spec: `specs/board-file.md`
@@ -35,6 +35,8 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
 
 19. An area of a sheet marked "Do not populate" or excluded from the BOM: KiCad applies it to the components inside (measured with kicad-cli 10.0.9), c4-ish does not, so those parts stay to order. The rule exists, [REQ-VUE-61ha], W until now; the exclusion from the BOM has none.
+
+20. Seen at the demo of T15: the drawing does not say that the sheet of a block is "Do not populate"; only the lists say it. No rule asks for it: [REQ-VUE-z0dk], the note on a marked component, is W.
 
 ## Gap evaluation, 2027-01-01
 
@@ -75,9 +77,13 @@ Plan reopened: 2027-01-01, short addition: the parts of an excluded sheet are no
 - T12 · Changed since — Demo reviewed: 2027-01-01, ok
 - T13 · The change marks — Demo reviewed: 2027-01-01, ok
 - T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
-- T15 · A sheet left out of the order — in build; tests in `test/acceptance/v5-t15-excluded-sheet.test.ts`, pending
+- T15 · A sheet left out of the order — coded, demo shown and not answered yet; tests in `test/acceptance/v5-t15-excluded-sheet.test.ts`, green
 
 Observed on, for the five tests of T15: user, the parts to order and the lists by block of the PDF.
+
+## Auto-accepted, not reviewed
+
+- T15: when a sheet is "Do not populate" and the sheet inside, or the component, is excluded from the BOM, the reason given is the exclusion from the BOM.
 
 ## Slice brief
 
@@ -98,4 +104,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : rien pour l'instant ; la tranche T15 est en cours de code, sa démo vient ensuite.
+À toi : ouvre la page 8 du PDF de `complex_hierarchy`, puis réponds `ok` (T15 est vue et le plan est clos de nouveau), ou ce qui te surprend.
