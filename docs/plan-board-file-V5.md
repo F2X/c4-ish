@@ -20,7 +20,7 @@ Delivers: [REQ-DOC-g7kg], [REQ-DOC-tf1p], [REQ-DOC-m4pq]
 
 Demo: In the PDF of `pic_programmer`, each of the 57 components is in the list of one block.
 Depends on: T1
-Delivers: [REQ-DOC-vtjt], [REQ-DOC-khpb]
+Delivers: [REQ-DOC-vtjt], [REQ-DOC-khpb], [REQ-DOC-3qp2], [REQ-DOC-3frp]
 
 ## T4 · The checks page
 
@@ -87,9 +87,3 @@ Delivers: [REQ-DOC-cceb]
 Demo: "Full adder" reads 5 components, 3 inputs and 2 outputs, on screen as on its cover.
 Depends on: T6
 Delivers: [REQ-DOC-fss3], [REQ-DOC-9mh1], [REQ-VUE-0kdr], [REQ-VUE-rd74]
-
-## T15 · Nested lists
-
-Demo: With `ampli_ht` split, a list of the PDF has the title "ampli_ht_vertical › Low-pass filter" and is not cut between two pages.
-Depends on: T3
-Delivers: [REQ-DOC-3qp2], [REQ-DOC-3frp]
