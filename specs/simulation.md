@@ -233,3 +233,23 @@ that signal is at 1, as a supply. She then removes all her inputs at once to try
 | REQ-SIM-6j6s One action removes all the states that were set, and leaves the switch "Simulate" as it is. | C V4 |
 | [REQ-SIM-h9kb] | |
 | [REQ-SIM-80yr] | |
+
+## Case: replay the path of a state
+
+On `sonde xilinx`, an electronics engineer sets `TD0-PROG-D4` to 0. Five steps of the board change at
+once, and she cannot see in which order. She clicks "Play": the view goes back to the states it had
+before, then the 0 moves on, from `TD0-PROG-D4` to the input of `U1`, to its output, to `TD0-DONE`
+and the input of `U2` together, then to `DONE-SELECT*`. On `pic_programmer`, `PC-DATA-OUT` set to 1
+takes three steps, `PC-DATA-OUT`, `DATA-RB7` and `PC-DATA-IN`: the two other signals it changes have
+no name and sit inside the block of `U2`, where the view does not give them. `VPP_ON` set to 1 has
+nothing to replay, since its whole path stays inside that block.
+
+| Rule | Priority |
+|---|---|
+| REQ-SIM-qx4m "Play" replays the last change of an input, from the states before it, one step per second, in the order in which the state travels; signals reached at the same time make one step, and the playback buttons are disabled when no other signal of the level shown changes. | |
+| REQ-SIM-gaje A step of the playback is a signal that the level shown gives, on the drawing or among the inner signals of a block; a signal it does not give is skipped. | |
+| REQ-SIM-magk "Forward" and "Backward" move the playback by one step and pause it; "Play" resumes it. | |
+| REQ-SIM-h5yx "Stop" ends the playback and shows all the states again. | |
+| REQ-SIM-bbpg The current step of the playback is marked on the drawing, on the block when the signal is an inner one, and written in words with its number, the number of steps and the name of the signal. | |
+| REQ-SIM-ej4k A change of an input, a change of level or an update of the view ends the playback, and all the states show at once. | |
+| [REQ-SIM-vrtb] | |

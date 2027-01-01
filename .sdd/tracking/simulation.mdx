@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: exploration — the playback case is shown, the PM has not replied yet
+Phase: MVP — the priorities and the slices of the playback are shown, the PM has not replied yet
 Current slice: T7
 
 Spec: `specs/simulation.md`
@@ -23,9 +23,9 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 ## Candidate cases
 
-18 cases done.
+19 cases done.
 
-- Current: play, stop, step backward and step forward (asked by the PM on 2026-12-31). The PM chose on 2027-01-01 to replay the path of one state across the board, not a list of inputs. Measured on the first level: `PC-DATA-OUT` at 1 on `pic_programmer` changes 5 signals, and the view gives 3 of them (`PC-DATA-OUT`, `DATA-RB7`, `PC-DATA-IN`), the two others being unnamed inside the block of `U2`. [REQ-SIM-vrtb], the states update at once, must keep holding outside the playback.
+- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, without a priority yet.
 
 The four themes of the gap evaluation of 2026-12-31 are played.
 
@@ -56,11 +56,11 @@ None.
 
 ## Counts
 
-40 rules for V4: 19 M, 10 S, 11 C, 0 W; 0 open questions, 0 facts to verify.
+46 rules for V4: 19 M, 10 S, 11 C, 0 W, 6 without a priority; 0 open questions, 0 facts to verify.
 
 ## PM's move
 
-À toi : `ok pour tout` · `R2 non` · `R3 : <ta correction>` · `R4 ?` si tu ne sais pas encore.
+À toi : `ok`, ou seulement les exceptions : `R3 C` · `T14+T15 fusionner` · `T7 avant T14`.
 
 ## Slice brief
 
