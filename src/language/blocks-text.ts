@@ -59,6 +59,12 @@ export interface FeedbackLine {
   readonly isAssumed: boolean;
 }
 
+export interface ChipLine {
+  readonly reference: string;
+  readonly chip: string;
+  readonly line: number;
+}
+
 export interface Purpose {
   readonly sentence: string;
   readonly isAssumed: boolean;
@@ -67,6 +73,7 @@ export interface Purpose {
 export interface BlocksText {
   readonly powerLines: readonly PowerLine[];
   readonly feedbackLines: readonly FeedbackLine[];
+  readonly chipLines: readonly ChipLine[];
   readonly purpose?: Purpose;
   readonly explanations?: Explanations;
   readonly blocks: readonly TextBlock[];
@@ -90,6 +97,7 @@ const CONNECTOR_LINE = /^connector\s+(\S+)\s+(in|out|both)$/;
 const ANY_CONNECTOR_LINE = /^connector\s+(\S+)\s+(\S+)$/;
 const DIRECTION_WORDS = ['in', 'out', 'both'];
 const OUTSIDE_LINE = /^outside\s+(\S+)\s+"([^"]*)"$/;
+const CHIP_LINE = /^chip\s+(\S+)\s+(\S+)$/;
 const REFERENCE = /^[^\s"]*[\d?]$/;
 const ASSUMPTION_MARK = /^\?\s+/;
 const LINES_TAKING_THE_MARK = [ROLE_LINE, SUPPLIES_LINE, PURPOSE_LINE, ANY_CONNECTOR_LINE, OUTSIDE_LINE, FEEDBACK_LINE, CATEGORY_LINE, POWER_LINE, EXPLAIN_LINE];
@@ -101,6 +109,7 @@ export function readBlocksText(text: string): BlocksText {
   const warnings: string[] = [];
   const powerLines: PowerLine[] = [];
   const feedbackLines: FeedbackLine[] = [];
+  const chipLines: ChipLine[] = [];
   let current: (typeof blocks)[number] | undefined;
   let purpose: Purpose | undefined;
   const explanations: Partial<Record<ExplainedColumn, Explanation>> = {};
@@ -123,6 +132,7 @@ export function readBlocksText(text: string): BlocksText {
     const outside = OUTSIDE_LINE.exec(line);
     const powered = POWER_LINE.exec(line)?.[1];
     const feedback = FEEDBACK_LINE.exec(line)?.[1];
+    const chip = CHIP_LINE.exec(line);
     const wrongDirection = connector ? undefined : ANY_CONNECTOR_LINE.exec(line);
     if (purposeLine === '') warnings.push(`Empty purpose on line ${index + 1}, ignored`);
     else if (purposeLine !== undefined && purpose !== undefined) warnings.push(`Second purpose on line ${index + 1}, ignored`);
@@ -132,6 +142,7 @@ export function readBlocksText(text: string): BlocksText {
     else if (explain) explanations[explain[1] as ExplainedColumn] = { text: explain[2]!.trim(), isAssumed };
     else if (powered !== undefined) powerLines.push({ net: powered, isAssumed, line: index + 1 });
     else if (feedback !== undefined) feedbackLines.push({ net: feedback, isAssumed });
+    else if (chip) chipLines.push({ reference: chip[1]!, chip: chip[2]!, line: index + 1 });
     else if (match) {
       const mark = match[2]!;
       const isProposed = mark.toLowerCase() === 'proposed';
@@ -154,7 +165,7 @@ export function readBlocksText(text: string): BlocksText {
       current.outsides.push({ reference: outside[1]!, name: outside[2]!, isAssumed, line: index + 1 });
     }
     else if (current && supplied !== undefined) current.supplies.push(...supplied.split(/\s+/).map((net) => ({ net, isAssumed })));
-    else if (current && !/^(block|connector|category|outside)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
+    else if (current && !/^(block|connector|category|outside|chip)\b/i.test(line) && words.some((word) => REFERENCE.test(word))) current.references.push(...words);
     else {
       unreadable(`${written}, ignored`);
       if (looksLikeBlockLine(raw, line)) current = undefined;
@@ -162,7 +173,7 @@ export function readBlocksText(text: string): BlocksText {
     }
     if (isAssumed && !LINES_TAKING_THE_MARK.some((pattern) => pattern.test(line))) warnings.push(`Assumption mark ignored on line ${index + 1}`);
   });
-  return { blocks, warnings, powerLines, feedbackLines, ...(purpose === undefined ? {} : { purpose }), ...(Object.keys(explanations).length === 0 ? {} : { explanations }) };
+  return { blocks, warnings, powerLines, feedbackLines, chipLines, ...(purpose === undefined ? {} : { purpose }), ...(Object.keys(explanations).length === 0 ? {} : { explanations }) };
 }
 
 export function draftBlocksText(board: Board): string {

@@ -803,7 +803,20 @@ function blockPanel(block: Block): HTMLElement {
   const supplies = powerNetsOfBlock(block).flatMap((net) =>
     view.board.signals.filter(({ names, pins }) => names.includes(net) && pins.some(isOwn)).map(({ pins }): Signal => ({ name: net, otherNames: [], pins })),
   );
-  return signalsPanel([block.name], [...block.innerSelection, ...supplies], (signal) => signal.pins.filter(isOwn));
+  const panel = signalsPanel([block.name], [...block.innerSelection, ...supplies], (signal) => signal.pins.filter(isOwn));
+  panel.append(...chipLines(block).map((line) => element('p', line)));
+  return panel;
+}
+
+function chipLines(block: Block): string[] {
+  const chips = new Map(view.board.chips.map((chip) => [chip.reference, chip]));
+  const references = block.components.map(({ reference }) => reference).sort((first, second) => first.localeCompare(second, 'en', { numeric: true }));
+  const simulated = references.flatMap((reference) => {
+    const chip = chips.get(reference);
+    return chip ? [`${reference} · behaves like ${chip.name} (${chip.isWritten ? 'written in the blocks text' : 'known by the tool'})`] : [];
+  });
+  const others = references.filter((reference) => reference.startsWith('U') && !chips.has(reference));
+  return others.length === 0 ? simulated : [...simulated, `Not simulated: ${others.join(', ')}`];
 }
 
 function signalsPanel(blocks: readonly string[], signals: readonly Signal[], pinsOf = (signal: Signal) => signal.pins): HTMLElement {

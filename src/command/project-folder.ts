@@ -122,7 +122,9 @@ async function startOpened(folder: string, name: string, open: Opener, stateSuff
     return 'isRedrafted' in stored && stored.isRedrafted ? withNotFound(board, name) : board;
   }
   const { inventory } = await open(name, text);
-  const state: SavedState = { textHash: hashOf(text), ...savedTextOf(readBlocksText(text).blocks, inventory, saved) };
+  const { blocks, chipLines } = readBlocksText(text);
+  const referring = [...blocks, { references: chipLines.map(({ reference }) => reference) }];
+  const state: SavedState = { textHash: hashOf(text), ...savedTextOf(referring, inventory, saved) };
   await writeState(folder, stateName, state);
   return open(name, text, state);
 }
