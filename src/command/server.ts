@@ -1,11 +1,11 @@
 import { watch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { type ServerResponse, createServer } from 'node:http';
+import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Board } from '../language/board.ts';
 import { NetlistRefused } from '../language/netlist.ts';
-import { openProject, startProject } from './project-folder.ts';
+import { type FirstFile, openedProject } from './project-folder.ts';
 import { PAGE_FOLDER, type View, pageScript, refusalPage, viewOf } from './static-page.ts';
 
 export interface ServedProject {
@@ -22,6 +22,37 @@ export interface Opened {
   readonly open: () => Promise<Board>;
   readonly start: () => Promise<Board>;
   readonly watches: (fileName: string) => boolean;
+  readonly keep: (first: FirstFile) => Promise<void>;
+}
+
+const FIRST_FILE_ROUTE = '/api/first-file';
+const LARGEST_BODY = 1_000_000;
+
+async function bodyOf(request: IncomingMessage): Promise<string | undefined> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += (chunk as Buffer).length;
+    if (size <= LARGEST_BODY) chunks.push(chunk as Buffer);
+  }
+  return size > LARGEST_BODY ? undefined : Buffer.concat(chunks).toString('utf8');
+}
+
+function firstFileOf(body: string): FirstFile | undefined {
+  let sent: Partial<Record<keyof FirstFile, unknown>> | null;
+  try {
+    sent = JSON.parse(body);
+  } catch {
+    return undefined;
+  }
+  const { revision, date, content } = sent ?? {};
+  const isFirstFile = typeof revision === 'string' && typeof content === 'string' && typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  return isFirstFile ? { revision, date, content } : undefined;
+}
+
+function isFromItsOwnPage({ headers, socket }: IncomingMessage): boolean {
+  const hosts = ['127.0.0.1', 'localhost'].map((name) => `${name}:${socket.localPort}`);
+  return headers.host !== undefined && hosts.includes(headers.host) && headers.origin === `http://${headers.host}`;
 }
 
 function send(response: ServerResponse, status: number, type: string, body: string): void {
@@ -30,7 +61,7 @@ function send(response: ServerResponse, status: number, type: string, body: stri
 }
 
 export const serveProject = (folder: string, projectName: string, port: number): Promise<ServedProject> =>
-  serveOpened({ folder, name: projectName, open: () => openProject(folder, projectName), start: () => startProject(folder, projectName), watches: (fileName) => fileName.endsWith('.kicad_sch') }, port);
+  serveOpened(openedProject(folder, projectName), port);
 
 export async function serveOpened(opened: Opened, port: number): Promise<ServedProject> {
   const { folder, name: projectName } = opened;
@@ -45,9 +76,22 @@ export async function serveOpened(opened: Opened, port: number): Promise<ServedP
   let view = await servedView();
   const listeners = new Set<ServerResponse>();
 
+  const keepPosted = async (request: IncomingMessage, response: ServerResponse) => {
+    if (request.method !== 'POST') return send(response, 405, 'text/plain', 'Only POST is accepted here');
+    if (!isFromItsOwnPage(request)) return send(response, 403, 'text/plain', 'Only the served page may post here');
+    const body = await bodyOf(request);
+    if (body === undefined) return send(response, 413, 'text/plain', 'The request is too large');
+    const first = firstFileOf(body);
+    if (first === undefined) return send(response, 400, 'text/plain', 'The request is not a first file');
+    await opened.keep(first);
+    await changed();
+    send(response, 200, 'text/plain', 'Kept');
+  };
+
   const server = createServer(async (request, response) => {
     const route = new URL(request.url ?? '/', 'http://localhost').pathname;
     try {
+      if (route === FIRST_FILE_ROUTE) return await keepPosted(request, response);
       if (view instanceof NetlistRefused) return send(response, 200, 'text/html', await refusalPage(view.message));
       if (route === '/') return send(response, 200, 'text/html', await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8'));
       if (route === '/view.js') {

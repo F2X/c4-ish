@@ -17,6 +17,7 @@ export interface PlacedSymbol {
   readonly footprint: string;
   readonly isInBom: boolean;
   readonly notToOrder?: string;
+  readonly terminal?: Terminal;
   readonly instances: readonly SymbolInstance[];
 }
 
@@ -78,6 +79,8 @@ function readInstances(symbol: SexprList): SymbolInstance[] {
     })),
   );
 }
+
+export type Terminal = 'input' | 'output';
 
 export const DO_NOT_POPULATE = 'Do not populate';
 

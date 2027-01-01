@@ -21,8 +21,8 @@ function symbolSpan(source: string, reference: string): [number, number] {
 }
 
 let uuidCounter = 0;
-const freshUuids = (text: string) =>
-  text.replace(/\(uuid "[^"]*"\)/g, () => `(uuid "11111111-0000-4000-8000-${String((uuidCounter += 1)).padStart(12, '0')}")`);
+const freshUuid = () => `11111111-0000-4000-8000-${String((uuidCounter += 1)).padStart(12, '0')}`;
+const freshUuids = (text: string) => text.replace(/\(uuid "[^"]*"\)/g, () => `(uuid "${freshUuid()}")`);
 
 async function editSheet(folder: string, file: string, edit: (source: string) => string): Promise<void> {
   const path = join(folder, file);
@@ -85,3 +85,24 @@ export const renumberComponent = (folder: string, file: string, reference: strin
 
 export const markDoNotPopulate = (folder: string, file: string, reference: string) =>
   editEveryUnitOf(folder, file, reference, (symbol) => symbol.replace('(dnp no)', '(dnp yes)'));
+
+const editSymbol = (folder: string, file: string, reference: string, edit: (symbol: string) => string) =>
+  editSheet(folder, file, (source) => {
+    const [start, end] = symbolSpan(source, reference);
+    return `${source.slice(0, start)}${edit(source.slice(start, end))}${source.slice(end)}`;
+  });
+
+export const changeFootprint = (folder: string, file: string, reference: string, footprint: string) =>
+  editSymbol(folder, file, reference, (symbol) => symbol.replace(/\(property "Footprint" "[^"]*"/, `(property "Footprint" "${footprint}"`));
+
+export const mirror = (folder: string, file: string, reference: string) =>
+  editSymbol(folder, file, reference, (symbol) => symbol.replace(/\(at [^)]*\)/, (at) => `${at}\n\t\t(mirror x)`));
+
+export async function moveSideways(folder: string, file: string, reference: string, by: number, pins: readonly (readonly [number, number])[]): Promise<void> {
+  await editSymbol(folder, file, reference, (symbol) => symbol.replace(/\(at ([\d.]+) /, (_, x: string) => `(at ${(Number(x) + by).toFixed(2)} `));
+  const wires = pins.map(([x, y]) => `\t(wire\n\t\t(pts\n\t\t\t(xy ${x} ${y}) (xy ${(x + by).toFixed(2)} ${y})\n\t\t)\n\t\t(uuid "${freshUuid()}")\n\t)\n`).join('');
+  await editSheet(folder, file, (source) => source.replace('\t(symbol\n', () => `${wires}\t(symbol\n`));
+}
+
+export const setRevision = (folder: string, file: string, revision: string) =>
+  editSheet(folder, file, (source) => source.replace(/\(rev "[^"]*"\)/, `(rev "${revision}")`));

@@ -39,6 +39,9 @@ let paper: Paper = 'A4';
 let boardFile: HTMLElement | undefined;
 let isPrinting = false;
 let markerScope = '';
+let firstFileQuestion: FirstFile | undefined;
+let firstFileMessage: { readonly text: string; readonly isFailure?: boolean } | undefined;
+let firstFileArea: HTMLElement | undefined;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -1013,21 +1016,27 @@ interface BlockList {
 }
 
 const ROLE_NOT_WRITTEN: RolePart = { text: 'Role not written', isAssumed: false };
+const ROLE_TO_REREAD: RolePart = { text: '· To re-read', isAssumed: false };
 
 function blockLists(level: Level, above: readonly string[]): BlockList[] {
   return [...level.blocks].sort(inListOrder).flatMap((block) => {
     const names = [...above, block.name];
     if (block.inside && block.inside.blocks.length > 0) return blockLists(block.inside, names);
-    const role = block.roleParts ?? (block.name === TO_PLACE_BLOCK ? [] : [ROLE_NOT_WRITTEN]);
+    const written = block.roleParts ?? (block.name === TO_PLACE_BLOCK ? [] : [ROLE_NOT_WRITTEN]);
+    const role = block.isRoleToReread ? [...written, ROLE_TO_REREAD] : written;
     return [{ name: names.join(' › '), role, components: [...block.components].sort((first, second) => inNaturalOrder(first.reference, second.reference)) }];
   });
 }
 
 const footprintText = (footprint: string | undefined) => footprint ?? 'No footprint';
 
+const terminalKinds = () => new Map(Object.entries(view.board.terminals).flatMap(([kind, references]) => references.map((reference) => [reference, kind] as const)));
+
 const notToOrderReasons = () => new Map(view.board.notToOrder.map(({ reference, reason }) => [reference, reason]));
 
 function componentCells({ reference, value, footprint }: Component): readonly string[] {
+  const terminal = terminalKinds().get(reference);
+  if (terminal !== undefined) return [reference, value, `Not a part: ${terminal}`];
   const reason = notToOrderReasons().get(reference);
   return [reference, value, reason === undefined ? footprintText(footprint) : `${footprintText(footprint)} · not to order: ${reason}`];
 }
@@ -1112,9 +1121,23 @@ function warningRow(text: string): CheckRow {
   return { level: 'Warning', point: text, blocks: everyBlock(view.board.root).filter(({ block }) => quoted.has(block.name)).map(({ path }) => path) };
 }
 
+function changeMarkRows(): readonly CheckRow[] {
+  return everyBlock(view.board.root).flatMap(({ path, block }) => {
+    const name = `"${nameOfPath(path)}"`;
+    const added = block.components.filter(({ isNew }) => isNew).map(({ reference }) => reference).sort(inNaturalOrder);
+    const points = [
+      ...(added.length === 0 ? [] : [`New: ${referenceRanges(added)}, on ${name}`]),
+      ...(block.changedIn ? [`Changed in the ${block.changedIn}: ${name}`] : []),
+      ...(block.isRoleToReread ? [`To re-read: the role of ${name}`] : []),
+    ];
+    return points.map((point): CheckRow => ({ level: 'Warning', point, blocks: [path] }));
+  });
+}
+
 function checkRows(): readonly CheckRow[] {
   return [
     ...view.board.summary.map((line): CheckRow => ({ level: checkLevel(line), point: line.text, blocks: line.blockPaths ?? (line.blockPath ? [line.blockPath] : []) })),
+    ...changeMarkRows(),
     ...missingRoleRows(),
     ...unknownSourceRows(),
     ...view.board.textWarnings.map(warningRow),
@@ -1152,7 +1175,7 @@ function referenceRanges(references: readonly string[]): string {
 }
 
 function partRows(components: readonly Component[]): readonly (readonly string[])[] {
-  const reasons = notToOrderReasons();
+  const reasons = new Map<string, string>([...notToOrderReasons(), ...terminalKinds()]);
   const lines = new Map<string, Component[]>();
   for (const component of [...components].sort((first, second) => inNaturalOrder(first.reference, second.reference))) {
     if (reasons.has(component.reference)) continue;
@@ -1206,11 +1229,18 @@ function notToOrderLines(): readonly string[] {
   return reasons.map((reason) => `Not to order: ${referenceRanges(view.board.notToOrder.filter((part) => part.reason === reason).map(({ reference }) => reference))} (${reason})`);
 }
 
+function notPartsLines(): readonly string[] {
+  const { input, output } = view.board.terminals;
+  const groups = [[input, 'inputs'], [output, 'outputs']] as const;
+  const named = groups.filter(([references]) => references.length > 0).map(([references, kind]) => `${referenceRanges(references)} (${references.length === 1 ? kind.slice(0, -1) : kind})`);
+  return named.length === 0 ? [] : [`Not parts: ${named.join(', ')}`];
+}
+
 const noteHeight = (text: string) => lineCount(text, contentWidth(), LIST_CHARACTER_MM) * LIST_LINE_MM;
 
 function partPages(components: readonly Component[]): readonly FilePage[] {
   const rows = partRows(components);
-  const notes = notToOrderLines();
+  const notes = [...notToOrderLines(), ...notPartsLines()];
   const tableOrNone = (chunk: readonly (readonly string[])[]) => (rows.length === 0 ? element('p', 'No part to order') : tableOf(PART_COLUMNS, chunk, 'file-list parts'));
   const chunks = [...inPages(rows, (chunk) => tableHeight(PART_COLUMNS, chunk))];
   const lastHeight = rows.length === 0 ? NOTE_MM : tableHeight(PART_COLUMNS, chunks.at(-1)!);
@@ -1235,16 +1265,23 @@ function sheetLines(): readonly string[] {
   });
 }
 
+function changeLines(): readonly string[] {
+  const { firstFile, titleBlock } = view.board;
+  if (!firstFile?.isChanged) return [];
+  return [`Changed since the file of ${firstFile.date}, ${titleBlock.revision === '' ? 'still with no revision' : `revision still ${titleBlock.revision}`}`];
+}
+
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
-  const { purpose, componentCount } = view.board;
+  const { purpose, componentSummary } = view.board;
   const fields = [
     ...(title === '' && !view.board.isNetlist ? [notSet('Title')] : []),
     ...fieldLines('Revision', revision),
     ...sheetLines(),
+    ...changeLines(),
     ...fieldLines('Date', date),
     ...(company === '' ? [] : [`Company ${company}`]),
-    `Exported on ${new Date().toLocaleDateString('en-CA')}`,
+    `Exported on ${today()}`,
   ].map((line) => element('p', line));
   const list = element('ul', undefined, 'page-list');
   list.append(...pageList.map((line) => element('li', line)));
@@ -1254,7 +1291,7 @@ function cover(pageList: readonly string[]): FilePage {
     content: () => [
       ...fields,
       purpose === undefined ? element('p', 'Purpose not written') : purposeParagraph(placedPurpose),
-      element('p', `${componentCount} component${componentCount === 1 ? '' : 's'}`),
+      element('p', componentSummary),
       element('h2', 'Pages'),
       list,
     ],
@@ -1314,12 +1351,74 @@ function dropBoardFile(): void {
   boardFile = undefined;
 }
 
+interface FirstFile {
+  readonly revision: string;
+  readonly date: string;
+  readonly content: string;
+}
+
+const today = () => new Date().toLocaleDateString('en-CA');
+const revisionName = (revision: string) => (revision === '' ? 'no revision' : `revision ${revision}`);
+
+const FIRST_FILE_MESSAGE_ID = 'first-file-message';
+
+function firstFileButton(text: string, action: () => void): HTMLButtonElement {
+  const button = element('button', text, 'playback-button');
+  button.type = 'button';
+  button.id = `first-file-${text.toLowerCase()}`;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function fillFirstFileArea(): void {
+  if (firstFileQuestion && view.board.firstFile && view.board.titleBlock.revision === firstFileQuestion.revision) firstFileQuestion = undefined;
+  const question = firstFileQuestion;
+  const message = element('p', firstFileMessage?.text ?? (question ? 'Was the PDF saved?' : ''), 'first-file-message');
+  message.id = FIRST_FILE_MESSAGE_ID;
+  message.setAttribute('tabindex', '-1');
+  if (firstFileMessage?.isFailure) message.setAttribute('role', 'alert');
+  const answers = question
+    ? [
+        firstFileButton('Yes', () => void keepFirstFile(question)),
+        firstFileButton('No', () => {
+          firstFileQuestion = undefined;
+          showFirstFileMessage({ text: 'Not kept as a first file.' });
+        }),
+      ]
+    : [];
+  firstFileArea?.replaceChildren(...(message.textContent ? [message, ...answers] : []));
+}
+
+function showFirstFileMessage(message: typeof firstFileMessage): void {
+  firstFileMessage = message;
+  fillFirstFileArea();
+  document.getElementById(FIRST_FILE_MESSAGE_ID)?.focus();
+}
+
+async function keepFirstFile(first: FirstFile): Promise<void> {
+  try {
+    const response = await fetch('/api/first-file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(first) });
+    if (!response.ok) throw new Error(await response.text());
+    await load();
+  } catch (error) {
+    return showFirstFileMessage({ text: `Not kept as the first file: ${(error as Error).message}. Was the PDF saved?`, isFailure: true });
+  }
+  firstFileQuestion = undefined;
+  firstFileMessage = { text: `Kept as the first file of ${revisionName(first.revision)}.` };
+  renderKeepingFocus();
+  document.getElementById(FIRST_FILE_MESSAGE_ID)?.focus();
+}
+
 function makePdf(): void {
   endPlayback();
   dropBoardFile();
   boardFile = asPrinted(buildBoardFile);
   document.body.append(boardFile);
+  const { titleBlock, content, firstFile } = view.board;
+  const printed = { revision: titleBlock.revision, date: today(), content };
   window.print();
+  firstFileQuestion = views || firstFile ? undefined : printed;
+  showFirstFileMessage(undefined);
 }
 
 const BOARD_FILE_ID = 'board-file-panel';
@@ -1362,7 +1461,9 @@ function boardFileControls(): HTMLElement[] {
   const showTextSize = () => {
     textSize.textContent = textSizeSentence();
   };
-  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, partsCsvLink(), textSize);
+  firstFileArea = element('div', undefined, 'first-file');
+  fillFirstFileArea();
+  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, partsCsvLink(), textSize, firstFileArea);
   return [toggle, panel];
 }
 
@@ -1401,7 +1502,7 @@ function breadcrumb(level: Level): HTMLElement {
     if (index > 0) nav.append(element('span', ' › ', 'separator'));
     if (index === level.path.length - 1) {
       nav.append(element('strong', name));
-      if (index === 0) nav.append(` · ${view.board.componentCount} component${view.board.componentCount === 1 ? '' : 's'}`);
+      if (index === 0) nav.append(` · ${view.board.componentSummary}`);
       return;
     }
     const button = element('button', name, 'crumb');

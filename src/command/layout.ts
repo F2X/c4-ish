@@ -292,6 +292,7 @@ function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
   if (block.changedIn) statuses.push(`✏️ Changed in the ${block.changedIn}`);
+  if (block.renumberedIn) statuses.push(`Renumbered in the ${block.renumberedIn}`);
   const newCount = block.components.filter((component) => component.isNew).length;
   if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
   const information = block.flags.filter((flag) => flag.isInformation).length;
@@ -940,8 +941,7 @@ function columnsOf(board: Board): PlacedColumn[] {
 
 function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean, hasAssumptionInside: boolean): PlacedLevel {
   const title = board.root.title;
-  const count = board.componentCount;
-  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
+  const boardLines: BlockLine[] = [{ text: board.componentSummary, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin) }));
   const size = sizeOf;
   const kindOf = (box: OutsideBox): Kind => (isPowerEntry(board, box) ? 'power' : 'signal');
