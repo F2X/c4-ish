@@ -44,7 +44,7 @@ export function netlistDesign(fileName: string, source: string): Design {
     const path = sheet === ROOT_SHEET ? ROOT_PATH : `${ROOT_PATH}/${sheet}`;
     const ownIdentifier = valueOf(childNamed(comp, 'tstamps'));
     if (ownIdentifier !== undefined) hasIdentifiers = true;
-    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', isInBom: true, instances: [{ path, reference }] };
+    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, instances: [{ path, reference }] };
     symbolsOfSheet.set(sheet, [...(symbolsOfSheet.get(sheet) ?? []), symbol]);
   }
   const symbols = [...symbolsOfSheet.values()].flat();

@@ -107,7 +107,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.equal(pagesOf(file).length, 2);
+    assert.equal(titlesOf(file)[2], 'Components by block');
     assert.deepEqual(rowsOf(pagesOf(file)[1]!), [
       ['U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal', '-VAA · power', 'power'],
       ['U101 · 78L05 → U102 · ICL7660', 'VCC · power', 'power'],
@@ -119,7 +119,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0]);
+    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0, 0, 0, 0]);
     assert.deepEqual(rowsOf(pagesOf(file)[2]!), []);
     assert.equal(rowsOf(pagesOf(file)[3]!).length, 12);
   });
@@ -129,7 +129,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(pagesOf(file).map((sheet) => legendsOf(sheet).length), [0, 1, 1, 0]);
+    assert.deepEqual(pagesOf(file).map((sheet) => legendsOf(sheet).length), [0, 1, 1, 0, 0, 0, 0]);
     assert.equal(drawingsOf(pagesOf(file)[2]!).length, 1);
   });
 

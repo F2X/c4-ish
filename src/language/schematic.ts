@@ -14,6 +14,7 @@ export interface SymbolInstance {
 export interface PlacedSymbol {
   readonly uuid: string;
   readonly value: string;
+  readonly footprint: string;
   readonly isInBom: boolean;
   readonly instances: readonly SymbolInstance[];
 }
@@ -78,7 +79,7 @@ function readInstances(symbol: SexprList): SymbolInstance[] {
 }
 
 function readSymbol(symbol: SexprList): PlacedSymbol {
-  return { uuid: valueOf(childNamed(symbol, 'uuid')) ?? '', value: property(symbol, 'Value') ?? '', isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no', instances: readInstances(symbol) };
+  return { uuid: valueOf(childNamed(symbol, 'uuid')) ?? '', value: property(symbol, 'Value') ?? '', footprint: property(symbol, 'Footprint') ?? '', isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no', instances: readInstances(symbol) };
 }
 
 export function numbers(list: SexprList | undefined): number[] {

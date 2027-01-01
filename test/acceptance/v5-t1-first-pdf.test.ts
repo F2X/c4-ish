@@ -7,6 +7,8 @@ import { BOARD_LEVEL, drawingsOf, linesOf, makePdf, openedComplexHierarchy, open
 import type { ShownNode } from '../support/shown-page.ts';
 import { blockPanel, classOf, set, turnSimulateOn } from '../support/simulated-page.ts';
 
+const LISTS_TITLE = 'Components by block';
+
 const printStyleOf = (file: ShownNode) => file.findAll((node) => node.tag === 'style').map((node) => node.text).join('');
 const pageStyle = () => readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
 const textsIn = (page: ShownNode) => page.findAll((node) => node.tag !== 'style').flatMap((node) => [node.textContent ?? '', ...node.children.filter((child) => typeof child === 'string')]);
@@ -37,7 +39,7 @@ describe('V5 T1 · the first PDF of a board', () => {
     assert.match(printStyleOf(file), /@page \{ size: A4 landscape; margin: 0; \}/);
     assert.match(printStyleOf(file), /\.file-page \{ width: 297mm; height: 209mm; \}/);
     assert.match(await pageStyle(), /\.file-page \.drawing \{ flex: 1 1 0; min-height: 0; width: 100%; height: 100%; \}/);
-    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0]);
+    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0, 0, 0, 0]);
     assert.ok(pagesOf(file).flatMap(drawingsOf).every((drawing) => drawing.attributes.has('viewBox')));
   });
 
@@ -48,8 +50,8 @@ describe('V5 T1 · the first PDF of a board', () => {
 
     assert.match(printStyleOf(file), /@page \{ size: A3 landscape; margin: 0; \}/);
     assert.match(printStyleOf(file), /\.file-page \{ width: 420mm; height: 296mm; \}/);
-    assert.deepEqual(titlesOf(file).slice(1), [BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`]);
-    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0]);
+    assert.deepEqual(titlesOf(file).slice(1), [BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`, LISTS_TITLE, LISTS_TITLE]);
+    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0, 0, 0]);
   });
 
   it('should list "pic_sockets: no blocks inside, no page" in the pages of the cover when the file of pic_programmer is made · REQ-DOC-r1w2', async () => {
@@ -65,8 +67,8 @@ describe('V5 T1 · the first PDF of a board', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(titlesOf(file), ['JDM - COM84 PIC Programmer with 13V DC/DC converter', BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`]);
-    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0]);
+    assert.deepEqual(titlesOf(file), ['JDM - COM84 PIC Programmer with 13V DC/DC converter', BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`, LISTS_TITLE, LISTS_TITLE, LISTS_TITLE]);
+    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0, 0, 0, 0]);
     assert.deepEqual(
       pagesOf(file).slice(1, 3).map((sheet) => drawingsOf(sheet)[0]!.attributes.get('aria-label')),
       [BOARD_LEVEL, 'Blocks of pic_programmer'],
@@ -130,7 +132,7 @@ describe('V5 T1 · the first PDF of a board', () => {
 
     assert.deepEqual(
       pagesOf(file).map((sheet) => sheet.findAll((node) => classOf(node) === 'page-number').map((node) => node.text).join('')),
-      ['1 / 4', '2 / 4', '3 / 4', '4 / 4'],
+      ['1 / 7', '2 / 7', '3 / 7', '4 / 7', '5 / 7', '6 / 7', '7 / 7'],
     );
   });
 
