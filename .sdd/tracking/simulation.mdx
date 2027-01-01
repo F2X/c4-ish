@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: build — wave 2, T9 and T11 at the same time
+Phase: review — wave 2, the demos of T9 and T11 are shown
 Current slice: T9
 
 Spec: `specs/simulation.md`
@@ -58,7 +58,7 @@ The test lists of wave 3 are prepared, not shown to the PM yet. What they must s
 - T15 · Step forward and backward — Demo reviewed: 2027-01-01, ok; gap: a click puts the scroll of the drawing back to the left, now [REQ-SIM-gz4h], in T9
 - T7 · Why a signal is unknown
 - T8 · Conflict — Demo reviewed: 2027-01-01, ok; decided: a chip output that opposes a supply or the ground is not a conflict
-- T9 · Keep or remove the set states — tests in `test/acceptance/v4-t9-keep-or-remove.test.ts`, pending
+- T9 · Keep or remove the set states — tests in `test/acceptance/v4-t9-keep-or-remove.test.ts`, coded, demo shown on 2027-01-01
   - should keep TDI-DIN-D0 at 1 with the word "set" when R7 is removed from the schematic after TDI-DIN-D0 is set to 1 in sonde xilinx · [REQ-SIM-80yr] — details of J1
   - should show PWR_3,3-5V at 1 with the word "supply" and no button, then "unknown", when a power line for it is added to the blocks text, then removed, after it is set to 0 in sonde xilinx · [REQ-SIM-80yr] — details of J2, then details of the link that carries it
   - should show "unknown" on PROG, then on TD0-PROG-D4, when TD0-PROG-D4, set to 0, is renamed PROG in the schematic, then back, in sonde xilinx · [REQ-SIM-80yr] — details of J1
@@ -73,8 +73,9 @@ The test lists of wave 3 are prepared, not shown to the PM yet. What they must s
   - should keep "Simulate" on when pic_sockets is opened, then left with "Up", in pic_programmer · [REQ-SIM-h9kb] — the switch; green before the code
   - should keep "Simulate" on when the blocks text of sonde xilinx changes · [REQ-SIM-h9kb] — the switch; green before the code
   - Decided by the PM on 2027-01-01: the state of a signal that vanishes, or becomes a supply or the ground, is dropped for good; a removal is a change that "Play" replays. The state follows the name of the signal, no longer its pins.
+  - Chosen in the PM's place: a signal with several names keeps its state while one of them remains; when the same name exists in several sheets, the state stays with the signal that shares a pin, and is dropped when none does; after "Remove", the focus goes to the button of the removed value.
 - T10 · The page sent to a colleague — Demo reviewed: 2027-01-01, ok (no code, done by T1, T5 and T14)
-- T11 · The line that says how a chip behaves — tests in `test/acceptance/v4-t11-chip-line.test.ts`, pending
+- T11 · The line that says how a chip behaves — tests in `test/acceptance/v4-t11-chip-line.test.ts`, coded, demo shown on 2027-01-01
   - should say "U1 · behaves like 74LS125 (written in the blocks text)" and "U2 · behaves like 74LS125 (known by the tool)" in the details of their blocks when the blocks text holds "chip U1 74LS125" in sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-72f1] — details of the two blocks
   - should say "Not simulated: U1" in the details of its block when no line says how U1 behaves in sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-2by4] — details of the block of U1
   - should warn "Unknown chip "74LS999" on line 2 for U2, ignored (allowed: 74LS125, 74HC125)" when line 2 of the blocks text is "chip U2 74LS999" in pic_programmer · [REQ-SIM-fyp3] — "Checks" of the page
@@ -86,6 +87,7 @@ The test lists of wave 3 are prepared, not shown to the PM yet. What they must s
   - should still simulate the chip and not warn that it is missing when U1, named by "chip U1 74LS125", is renumbered U7 in the schematic of sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-nhnq] — the drawing and "Checks", after the folder is opened again
   - Decided by the PM on 2027-01-01: the line is `chip U1 74LS125`, accepted inside or outside a block and read before the references; the chip name is read in upper or lower case. Both detail lines go in the side panel, during a simulation only, never in the tooltip.
   - A renumbered component already has its warning when the block text names it: no second one for the chip line.
+  - Chosen in the PM's place: a renumbered component named only by a chip line is followed without a warning; a badly written chip line inside a block is "Unreadable line"; the supply pins left out of the comparison are 7, 14 and every power input pin.
 - T12 · Where a state comes from
 - T13 · Remove everything
 
@@ -99,7 +101,7 @@ None.
 
 ## PM's move
 
-Rien à faire : T9 et T11 sont en train d'être codées, leurs démos arrivent ensemble.
+Démos de T9 et T11 : `ok`, ou ce qui te surprend.
 
 ## Slice brief
 
