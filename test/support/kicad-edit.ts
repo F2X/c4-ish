@@ -106,3 +106,74 @@ export async function moveSideways(folder: string, file: string, reference: stri
 
 export const setRevision = (folder: string, file: string, revision: string) =>
   editSheet(folder, file, (source) => source.replace(/\(rev "[^"]*"\)/, `(rev "${revision}")`));
+
+function topElements(source: string, head: string): string[] {
+  return source.match(new RegExp(`\\n\\t\\(${head}\\n[\\s\\S]*?\\n\\t\\)(?=\\n)`, 'g')) ?? [];
+}
+
+function theOnly<T>(found: readonly T[], what: string): T {
+  if (found.length !== 1) throw new Error(`${found.length} found for ${what}`);
+  return found[0]!;
+}
+
+const sheetNamed = (source: string, name: string) => theOnly(topElements(source, 'sheet').filter((sheet) => sheet.includes(`(property "Sheetname" "${name}"`)), `sheet ${name}`);
+const uuidOf = (element: string) => /\(uuid "([^"]*)"\)/.exec(element)![1]!;
+const rootPathOf = (source: string) => `/${uuidOf(source)}`;
+
+const editSheetSymbol = (folder: string, file: string, name: string, edit: (sheet: string) => string) =>
+  editSheet(folder, file, (source) => {
+    const sheet = sheetNamed(source, name);
+    return source.replace(sheet, () => edit(sheet));
+  });
+
+export const markSheetDoNotPopulate = (folder: string, file: string, name: string) =>
+  editSheetSymbol(folder, file, name, (sheet) => sheet.replace('(dnp no)', '(dnp yes)'));
+
+export const excludeSheetFromBom = (folder: string, file: string, name: string) =>
+  editSheetSymbol(folder, file, name, (sheet) => sheet.replace('(in_bom yes)', '(in_bom no)'));
+
+export async function nestSheet(folder: string, rootFile: string, name: string): Promise<void> {
+  const source = await readFile(join(folder, rootFile), 'utf8');
+  const sheet = sheetNamed(source, name);
+  const innerFile = /\(property "Sheetfile" "([^"]*)"/.exec(sheet)![1]!;
+  const outerPath = `${rootPathOf(source)}/${uuidOf(sheet)}`;
+  const innerUuid = freshUuid();
+  const inner = sheet.replace(uuidOf(sheet), innerUuid).replace(`"${name}"`, '"inner"').replace(`(path "${rootPathOf(source)}"`, `(path "${outerPath}"`);
+  const version = /\(version \d+\)/.exec(source)![0];
+  await writeFile(join(folder, 'middle.kicad_sch'), `(kicad_sch\n\t${version}\n\t(uuid "${freshUuid()}")\n\t(lib_symbols)${inner}\n)\n`);
+  await editSheet(folder, rootFile, (root) => root.replace(sheet, () => sheet.replace(`"${innerFile}"`, '"middle.kicad_sch"')));
+  await editSheet(folder, innerFile, (child) => child.replaceAll(`(path "${outerPath}"`, `(path "${outerPath}/${innerUuid}"`));
+}
+
+const unitOf = (source: string, reference: string, unit: number) =>
+  theOnly(topElements(source, 'symbol').filter((symbol) => symbol.includes(`(reference "${reference}")`) && symbol.includes(`\n\t\t(unit ${unit})`)), `unit ${unit} of ${reference}`);
+
+const instanceAt = (symbol: string, path: string) => theOnly([...symbol.matchAll(/\n\t{4}\(path "([^"]*)"[\s\S]*?\n\t{4}\)/g)].filter((found) => found[1] === path), `instance ${path}`)[0];
+
+export async function giveUnitToOtherUse(folder: string, rootFile: string, file: string, reference: string, unit: number, from: string, to: string): Promise<void> {
+  const root = await readFile(join(folder, rootFile), 'utf8');
+  const [fromPath, toPath] = [from, to].map((name) => `${rootPathOf(root)}/${uuidOf(sheetNamed(root, name))}`) as [string, string];
+  await editSheet(folder, file, (source) => {
+    const symbol = unitOf(source, reference, unit);
+    const [fromInstance, toInstance] = [instanceAt(symbol, fromPath), instanceAt(symbol, toPath)];
+    const edited = symbol
+      .replace(fromInstance, () => fromInstance.replace(`"${reference}"`, '"U901"'))
+      .replace(toInstance, () => toInstance.replace(/\(reference "[^"]*"\)/, `(reference "${reference}")`));
+    return source.replace(symbol, () => edited);
+  });
+}
+
+export async function moveUnitToRoot(folder: string, rootFile: string, file: string, reference: string, unit: number, from: string): Promise<void> {
+  const root = await readFile(join(folder, rootFile), 'utf8');
+  const source = await readFile(join(folder, file), 'utf8');
+  const symbol = unitOf(source, reference, unit);
+  const instance = instanceAt(symbol, `${rootPathOf(root)}/${uuidOf(sheetNamed(root, from))}`);
+  const library = /\(lib_id "([^"]*)"\)/.exec(symbol)![1]!;
+  const definition = new RegExp(`\\n\\t\\t\\(symbol "${library}"[\\s\\S]*?\\n\\t\\t\\)(?=\\n)`).exec(source)![0];
+  const moved = freshUuids(symbol).replace(/\(instances[\s\S]*\n\t\t\)/, () => `(instances\n\t\t\t(project "${rootFile.replace('.kicad_sch', '')}"\n\t\t\t\t(path "${rootPathOf(root)}"\n\t\t\t\t\t(reference "${reference}")\n\t\t\t\t\t(unit ${unit})\n\t\t\t\t)\n\t\t\t)\n\t\t)`);
+  const firstSheet = topElements(root, 'sheet')[0]!;
+  await editSheet(folder, file, (child) => child.replace(symbol, () => symbol.replace(instance, '')));
+  await editSheet(folder, rootFile, (parent) =>
+    parent.replace('(lib_symbols', () => `(lib_symbols${parent.includes(`(symbol "${library}"`) ? '' : definition}`).replace(firstSheet, () => `${moved}${firstSheet}`),
+  );
+}
