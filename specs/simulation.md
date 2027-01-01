@@ -236,7 +236,7 @@ that signal is at 1, as a supply. She then removes all her inputs at once to try
 
 ## Case: replay the path of a state
 
-On `sonde xilinx`, an electronics engineer sets `TD0-PROG-D4` to 0. Five steps of the board change at
+On `sonde xilinx`, an electronics engineer sets `TD0-PROG-D4` to 0. Six signals change at
 once, and she cannot see in which order. She clicks "Play": the view goes back to the states it had
 before, then the 0 moves on, from `TD0-PROG-D4` to the input of `U1`, to its output, to `TD0-DONE`
 and the input of `U2` together, then to `DONE-SELECT*`. On `pic_programmer`, `PC-DATA-OUT` set to 1
