@@ -134,6 +134,21 @@ interface ShownOptions {
   readonly today?: string;
 }
 
+export async function until(holds: () => boolean, what: string): Promise<void> {
+  for (let turn = 0; turn < 500; turn += 1) {
+    if (holds()) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.fail(what);
+}
+
+export async function servedPage(url: string, { today }: Pick<ShownOptions, 'today'> = {}): Promise<ShownNode> {
+  const markup = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
+  const page = await runPage({ view: undefined, data: '', markup, script: await pageScript(), levelPath: [], isServed: true, today, server: url });
+  await until(() => page.children.length > 0, 'the served page is not shown');
+  return page;
+}
+
 export async function shownPage(board: Board, levelPath: readonly string[], { isServed = false, today }: ShownOptions = {}): Promise<ShownNode> {
   const view = await viewOf(board);
   const markup = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
@@ -154,7 +169,11 @@ interface Run {
   readonly levelPath: readonly string[];
   readonly isServed: boolean;
   readonly today?: string | undefined;
+  readonly server?: string;
 }
+
+const browserFetch = (server: string) => (route: string, init: RequestInit = {}) =>
+  fetch(new URL(route, server), { ...init, headers: { ...(init.headers as Record<string, string> | undefined), origin: new URL(server).origin } });
 
 const clockOn = (today: string) =>
   class extends Date {
@@ -163,7 +182,7 @@ const clockOn = (today: string) =>
     }
   };
 
-async function runPage({ view, data, markup, script, levelPath, isServed, today }: Run): Promise<ShownNode> {
+async function runPage({ view, data, markup, script, levelPath, isServed, today, server: url }: Run): Promise<ShownNode> {
   const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view, prints: 0 };
   const body = new ShownNode('body');
   const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(markup) : new ShownNode('shapes')) }) } };
@@ -186,9 +205,9 @@ async function runPage({ view, data, markup, script, levelPath, isServed, today 
   const EventSource = class {
     addEventListener(_: string, listener: () => void) { driver.changed = listener; }
   };
-  const fetch = async () => ({ json: async () => structuredClone(driver.view) });
+  const request = url === undefined ? async () => ({ json: async () => structuredClone(driver.view) }) : browserFetch(url);
   drivers.set(body, driver);
-  const server = isServed ? { EventSource, fetch } : {};
+  const server = isServed ? { EventSource, fetch: request } : {};
   const window = { print: () => void (driver.prints += 1) };
   const clock = today === undefined ? {} : { Date: clockOn(today) };
   runInNewContext(script, { ...clock, window, document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
