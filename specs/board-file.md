@@ -93,3 +93,19 @@ tells where `VCC` comes from, and names the 5 blocks that use it.
 | [REQ-VUE-ed3b] | |
 | [REQ-VUE-radn] | |
 | [REQ-VUE-x6z3] | |
+
+## Case: make the file of a board drawn in ForgED
+
+The author draws "Regulated 5 V supply" in ForgED, exports its netlist, then makes its file. The
+netlist holds the name of the schematic and 4 components, `B1` 9 V, `C1` 330 nF, `C2` 100 nF and `U1`
+7805; it holds no title, no revision, no date and no footprint. The cover reads "Regulated 5 V supply",
+then "Revision not set in the netlist" and "Date not set in the netlist". In the list of parts, the
+line of `C1` reads "330 nF", then "No footprint": nobody can tell yet which capacitor to order.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-s8zn When a netlist opened on its own has no title, the PDF takes as its title the name of the schematic the netlist holds; when that name is a file path, only the file name without its extension. | |
+| REQ-DOC-863t For a netlist opened on its own, the PDF says a missing revision or date with "Revision not set in the netlist" and "Date not set in the netlist", and never names KiCad. | |
+| REQ-DOC-7bs9 In the list of parts, a line whose components have no footprint reads "No footprint". | |
+| [REQ-DOC-385g] | |
+| [REQ-DOC-chdn] | |

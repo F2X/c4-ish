@@ -258,7 +258,7 @@ invent these values, and she wants the report to show that they are missing.
 |---|---|
 | REQ-VUE-gckg When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | W V1 · W V2 · W V3 |
 | REQ-VUE-j9qf When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | W V1 · W V2 · W V3 |
-| REQ-VUE-kzsf When the title block has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | W V1 · W V2 · W V3 |
+| REQ-VUE-kzsf When the title block of a KiCad project has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | W V1 · W V2 · W V3 |
 | REQ-VUE-5fq4 Each missing piece of title block information also appears in the view's flag summary. | C V1 · W V2 · W V3 |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-f0mg] | |
