@@ -3,8 +3,8 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: MVP — the priorities and the slices of the playback are shown, the PM has not replied yet
-Current slice: T7
+Phase: tests — the test list of T14 is shown, the PM has not replied yet
+Current slice: T14
 
 Spec: `specs/simulation.md`
 Branch: `spec/v4-simulation`
@@ -25,7 +25,7 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 19 cases done.
 
-- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, without a priority yet.
+- None left. The playback case is done: 6 rules accepted by the PM on 2027-01-01, their priorities and slices on the same day.
 
 The four themes of the gap evaluation of 2026-12-31 are played.
 
@@ -42,6 +42,8 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 - T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
 - T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
+- T14 · Replay a path (before T7, decided by the PM on 2027-01-01)
+- T15 · Step forward and backward
 - T7 · Why a signal is unknown
 - T8 · Conflict
 - T9 · Keep or remove the set states
@@ -56,11 +58,11 @@ None.
 
 ## Counts
 
-46 rules for V4: 19 M, 10 S, 11 C, 0 W, 6 without a priority; 0 open questions, 0 facts to verify.
+46 rules for V4: 19 M, 15 S, 12 C, 0 W; 0 open questions, 0 facts to verify.
 
 ## PM's move
 
-À toi : `ok`, ou seulement les exceptions : `R3 C` · `T14+T15 fusionner` · `T7 avant T14`.
+À toi : `Q1 ok, ok pour tout` (propositions comprises) · `ok` (sans elles) · `A3 retirer` · `A5 : <ta correction>` · `Q1 : <ta réponse>`.
 
 ## Slice brief
 

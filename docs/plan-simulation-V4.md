@@ -40,6 +40,18 @@ Demo: On `sonde xilinx`, with `CTRL-D3` set to 1, `TDI-DIN` reads "not driven" a
 Depends on: T3
 Delivers: [REQ-SIM-528f], [REQ-SIM-xbwb]
 
+## T14 · Replay a path
+
+Demo: On `sonde xilinx`, with `TD0-PROG-D4` set to 0, "Play" moves the 0 forward in 5 steps up to `DONE-SELECT*`.
+Depends on: T5
+Delivers: [REQ-SIM-qx4m], [REQ-SIM-gaje], [REQ-SIM-h5yx], [REQ-SIM-bbpg], [REQ-SIM-ej4k]
+
+## T15 · Step forward and backward
+
+Demo: At step 3 of the path of `TD0-PROG-D4`, "Backward" goes back to step 2 and the playback stays paused.
+Depends on: T14
+Delivers: [REQ-SIM-magk]
+
 ## T7 · Why a signal is unknown
 
 Demo: On `pic_programmer`, the details of a signal that is unknown because of `Q1` name `Q1`.

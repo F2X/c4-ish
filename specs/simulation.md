@@ -246,10 +246,10 @@ nothing to replay, since its whole path stays inside that block.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-qx4m "Play" replays the last change of an input, from the states before it, one step per second, in the order in which the state travels; signals reached at the same time make one step, and the playback buttons are disabled when no other signal of the level shown changes. | |
-| REQ-SIM-gaje A step of the playback is a signal that the level shown gives, on the drawing or among the inner signals of a block; a signal it does not give is skipped. | |
-| REQ-SIM-magk "Forward" and "Backward" move the playback by one step and pause it; "Play" resumes it. | |
-| REQ-SIM-h5yx "Stop" ends the playback and shows all the states again. | |
-| REQ-SIM-bbpg The current step of the playback is marked on the drawing, on the block when the signal is an inner one, and written in words with its number, the number of steps and the name of the signal. | |
-| REQ-SIM-ej4k A change of an input, a change of level or an update of the view ends the playback, and all the states show at once. | |
+| REQ-SIM-qx4m "Play" replays the last change of an input, from the states before it, one step per second, in the order in which the state travels; signals reached at the same time make one step, and the playback buttons are disabled when no other signal of the level shown changes. | S V4 |
+| REQ-SIM-gaje A step of the playback is a signal that the level shown gives, on the drawing or among the inner signals of a block; a signal it does not give is skipped. | S V4 |
+| REQ-SIM-magk "Forward" and "Backward" move the playback by one step and pause it; "Play" resumes it. | C V4 |
+| REQ-SIM-h5yx "Stop" ends the playback and shows all the states again. | S V4 |
+| REQ-SIM-bbpg The current step of the playback is marked on the drawing, on the block when the signal is an inner one, and written in words with its number, the number of steps and the name of the signal. | S V4 |
+| REQ-SIM-ej4k A change of an input, a change of level or an update of the view ends the playback, and all the states show at once. | S V4 |
 | [REQ-SIM-vrtb] | |
