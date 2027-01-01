@@ -40,7 +40,9 @@ Read with `sdd count` on 2027-01-01: 38 rules, 15 M, 12 S, 10 C and 1 W for V5, 
 
 To settle before the code of the CSV: the column separator, tried in a spreadsheet (`R10` of `pic_programmer` has the value `5,1K`, with a comma).
 
-To check before the code: can the tool tell a saved PDF from a cancelled one when the browser prints it? If not, the tool has to write the PDF itself.
+Checked on 2027-01-01, in the MDN page of the `afterprint` event: the browser sends it when the printing starts and when the preview is closed, so the page cannot tell a saved PDF from a cancelled one. The PDF is made through the print window of the browser up to T11; how the tool knows the file was saved ([REQ-DOC-k0b0]) is a question for the PM before T12.
+
+`sdd check plan` takes one spec page: on the V5 plan it reports 12 unknown anchors, the 12 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
 
 To check before the code: the trial PDF was made with Chromium only, Firefox was not tried.
 
@@ -70,4 +72,4 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 ## PM's move
 
-`ok pour tout` pour les tests de T1 (mes propositions comprises), `ok` sans elles, ou les exceptions (`A3 retirer · A5 : <correction>`).
+`Q1 : <réponse>` pour le choix du papier, et `ok pour tout` pour les 13 tests de T1 (mes propositions comprises), `ok` sans elles, ou les exceptions (`A3 retirer · A5 : <correction>`).
