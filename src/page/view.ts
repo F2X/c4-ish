@@ -1162,6 +1162,24 @@ function partRows(components: readonly Component[]): readonly (readonly string[]
   return [...lines.values()].map((parts) => [String(parts.length), referenceRanges(parts.map(({ reference }) => reference)), parts[0]!.value, footprintText(parts[0]!.footprint)]);
 }
 
+const PLAIN_NUMBER = /^[+-]?\d+([.,]\d+)?$/;
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+const csvCell = (cell: string) => `"${(FORMULA_START.test(cell) && !PLAIN_NUMBER.test(cell) ? `'${cell}` : cell).replaceAll('"', '""')}"`;
+
+function partsCsv(): string {
+  const components = listedOnce(blockLists(view.board.root, [])).flatMap((list) => list.components);
+  const rows = [PART_COLUMNS.map(([title]) => title), ...partRows(components)];
+  return `\uFEFF${rows.map((cells) => cells.map(csvCell).join(',')).join('\r\n')}\r\n`;
+}
+
+function partsCsvLink(): HTMLAnchorElement {
+  const link = element('a', 'Save the parts as CSV', 'playback-button');
+  link.setAttribute('href', `data:text/csv;charset=utf-8,${encodeURIComponent(partsCsv())}`);
+  link.setAttribute('download', `${view.board.name}.csv`);
+  return link;
+}
+
 function notToOrderLines(): readonly string[] {
   const reasons = [...new Set(view.board.notToOrder.map(({ reason }) => reason))];
   return reasons.map((reason) => `Not to order: ${referenceRanges(view.board.notToOrder.filter((part) => part.reason === reason).map(({ reference }) => reference))} (${reason})`);
@@ -1320,7 +1338,7 @@ function boardFileControls(): HTMLElement[] {
   const showTextSize = () => {
     textSize.textContent = textSizeSentence();
   };
-  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, textSize);
+  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, partsCsvLink(), textSize);
   return [toggle, panel];
 }
 
