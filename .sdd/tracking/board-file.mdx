@@ -2,7 +2,7 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: review — closing shown, waits for the PM
+Phase: closed
 Current slice: none
 
 Spec: `specs/board-file.md`
@@ -32,6 +32,10 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 
 16. The text of a drawing comes out doubled when it is extracted from the PDF ("PPCC--CCLLOOCCKK"), so a search for a signal name may fail in a drawing; the list of the links comes out right. Seen at the demo of T2, in PDFs made by Chrome.
 
+17. A sheet marked "Do not populate" or excluded as a whole in KiCad: its parts stay in the parts to order, so the order would be wrong. Recommended first at the next exploration. Seen at the closing, read in the code.
+
+18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
+
 ## Gap evaluation, 2027-01-01
 
 - T1, left: two first files made at the same time by two people.
@@ -43,13 +47,7 @@ Depends on ForgED, in its own repo: mark the sub-circuits in the netlist ([REQ-D
 
 Read with `sdd count` on 2027-01-01: 38 rules, 15 M, 12 S, 10 C and 1 W for V5, 0 open question, 0 fact to verify.
 
-To settle before the code of the CSV: the column separator, tried in a spreadsheet (`R10` of `pic_programmer` has the value `5,1K`, with a comma).
-
-Checked on 2027-01-01, in the MDN page of the `afterprint` event: the browser sends it when the printing starts and when the preview is closed, so the page cannot tell a saved PDF from a cancelled one. The PDF is made through the print window of the browser up to T11; how the tool knows the file was saved ([REQ-DOC-k0b0]) is a question for the PM before T12.
-
 `sdd check plan` takes one spec page: on the V5 plan it reports 12 unknown anchors, the 12 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
-
-To check before the code: the trial PDF was made with Chromium only, Firefox was not tried.
 
 ## Slices
 
@@ -59,48 +57,22 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
+Plan closed: 2027-01-01, left for later: candidate cases 14 to 18, and the sub-circuits that ForgED does not mark yet ([REQ-DOC-y6fr]) — checks not run: the real print window with its question "Was the PDF saved?", Firefox, the CSV in a spreadsheet set to French
+
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
 - T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
-- T3 · Components by block, with the former T15, nested lists — done, demo waits for the closing
-- T4 · The checks page — done, demo waits for the closing
-- T5 · The parts to order — done, demo waits for the closing
-- T6 · The file of a ForgED circuit — done, demo waits for the closing
-- T7 · An incomplete file — done, demo waits for the closing
-- T8 · Text too small — done, demo waits for the closing
-- T9 · A check read in black and white — done, demo waits for the closing
-- T10 · The parts as CSV — done, demo waits for the closing
-- T11 · The content code — done, demo waits for the closing
-- T12 · Changed since — done, demo waits for the closing
-- T13 · The change marks — done, demo waits for the closing
-- T14 · Logic circuits — done, demo waits for the closing
-
-## Auto-accepted, not reviewed
-
-Pace set to fast by the PM on 2027-01-01: stop only for a problem or a critical decision.
-
-- tests of T4 to T14, not read by the PM: 64 tests, one file per slice.
-- T3: a component whose units are in two blocks is in the first list only, in the order of the lists; the other block shows the components left, or "No component" (12th test, added by the coding agent for [REQ-DOC-khpb]).
-- T3: a long list repeats its name and its column headers on the next page, not its role.
-- T5: "Do not populate" has no example in the test set; the test marks R1 that way.
-- T9: a check about no block gives no page.
-- T10: a CSV value that starts with "=" is saved as text, so that a spreadsheet does not run it.
-- T12: the browser cannot tell a saved PDF from a cancelled one, so once the print window closes the page asks "Was the PDF saved?"; only "Yes" makes it the first file of the revision ([REQ-DOC-k0b0]).
-- T14: the sub-circuits of [REQ-DOC-9mh1] have no test: ForgED does not mark them in its netlist yet, so "4-bit adder" counts `FA0` to `FA3` as components.
-- T4: the checks page is a table "Level, Point"; "2 checks found nothing" has no level; the warnings about a text are "Warning"; the mark "Development version" is not on that page.
-- T5: the page is titled "Parts to order"; three references in a row or more read "R1 to R7"; a part both excluded and "Do not populate" gives the first reason only.
-- T5: a sheet marked "Do not populate" or excluded as a whole in KiCad is not read: its parts stay in the parts to order.
-- T6: no line "Title not set" for a netlist; the title block of a netlist made by KiCad is now read, on screen too; the marks "exclude_from_bom" and "dnp" of a netlist are followed. No test covers the last two.
-- T7: two checks of older tests, in `test/acceptance/v5-t1-first-pdf.test.ts`, were wider than their titles and refused the lines T7 adds: narrowed to what each title says, rules and titles unchanged.
-- T7: on the cover, a sheet with another revision or date reads "Sheet ampli_ht (ampli_ht_vertical, ampli_ht_horizontal): revision 1, date 2017-01-15".
-- T8: the size is computed from the print layout, not read in the PDF: on A4 and A3 `pic_programmer` gives 4.5 and 7.0 points, measured 4.51 and 6.96 in the real PDF. The plan said 4.7 and 7.2, measured before the code.
-- T9: the page of a check is the one that draws the block, in a third column "Page"; the helper of the T4 tests now reads the first two columns, titles unchanged.
-- T10: comma separator, every cell quoted; a cell that starts with "=", "+", "-" or "@" and is no plain number gets a leading "'", which LibreOffice shows. A spreadsheet set to French was not tried.
-- T11: the content code covers the user's own texts too (roles, purpose, grouping), since they are in the file; a component only moved in the drawing keeps the code.
-- T12: one first file is kept per revision, in `.c4-ish` beside the project, and the first one wins; going back to an earlier revision compares with the first file made at it. A static page shows the line known when it was made and never asks the question.
-- T12: a renumbered component, another reason not to order, and the value or footprint of a mounting hole count as changes; with no revision the cover reads "Changed since the file of <date>, still with no revision".
-- T13: "Renumbered in the schematic" is now on the block on screen too, not only in the checks; "To re-read" is also printed under the block's name in the components by block.
-- T14: a netlist is read as ForgED's when its `tool` line starts with "ForgED"; its inputs and outputs stay in the components by block, where the footprint column reads "Not a part: input". Shortest names come first, so "4-bit adder" reads "Cin, A[0] …".
-- T14: the card of a block still counts its inputs and outputs as components ("10 components" in "Full adder"), read in the code; no rule says otherwise.
+- T3 · Components by block, with the former T15, nested lists — Demo reviewed: 2027-01-01, ok
+- T4 · The checks page — Demo reviewed: 2027-01-01, ok
+- T5 · The parts to order — Demo reviewed: 2027-01-01, ok
+- T6 · The file of a ForgED circuit — Demo reviewed: 2027-01-01, ok
+- T7 · An incomplete file — Demo reviewed: 2027-01-01, ok
+- T8 · Text too small — Demo reviewed: 2027-01-01, ok
+- T9 · A check read in black and white — Demo reviewed: 2027-01-01, ok
+- T10 · The parts as CSV — Demo reviewed: 2027-01-01, ok
+- T11 · The content code — Demo reviewed: 2027-01-01, ok
+- T12 · Changed since — Demo reviewed: 2027-01-01, ok
+- T13 · The change marks — Demo reviewed: 2027-01-01, ok
+- T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
 
 ## Slice brief
 
@@ -121,4 +93,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : ouvre le PDF de `pic_programmer`, puis réponds `ok` (le plan est clos avec mes recommandations), ou seulement les exceptions, par numéro de ligne.
+À toi : le plan est clos. Tu peux encore demander `essai d'impression` (un contrôle pas fait), `cas 17` (la feuille « Do not populate », puis les autres cas laissés pour plus tard) ou un petit ajout.
