@@ -93,12 +93,15 @@ interface Driver {
   lastTimer: number;
   readonly timers: Map<number, Timer>;
   view: unknown;
+  prints: number;
   changed?: () => void;
 }
 
 const drivers = new WeakMap<ShownNode, Driver>();
 
 const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+export const printCount = (page: ShownNode) => drivers.get(page)!.prints;
 
 export function holdTime(page: ShownNode): void {
   drivers.get(page)!.isTimeHeld = true;
@@ -148,7 +151,7 @@ interface Run {
 }
 
 async function runPage({ view, data, markup, script, levelPath, isServed }: Run): Promise<ShownNode> {
-  const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view };
+  const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view, prints: 0 };
   const body = new ShownNode('body');
   const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(markup) : new ShownNode('shapes')) }) } };
   const document = {
@@ -173,7 +176,8 @@ async function runPage({ view, data, markup, script, levelPath, isServed }: Run)
   const fetch = async () => ({ json: async () => structuredClone(driver.view) });
   drivers.set(body, driver);
   const server = isServed ? { EventSource, fetch } : {};
-  runInNewContext(script, { document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
+  const window = { print: () => void (driver.prints += 1) };
+  runInNewContext(script, { window, document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
   await settled();
   return body;
 }
