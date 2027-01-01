@@ -20,10 +20,9 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Candidate cases
 
-11 cases done. Current: case 12, rules proposed, not answered.
+12 cases done. Current: case 13, rules proposed, not answered.
 
-12. Make the whole PDF. The PM's answers: the order is cover, checks, levels, lists by block, then parts to order; one paper for the whole PDF, the tool gives the smallest text of all the levels and names its level; when it is too small even on A3, the tool says so and says that the level would gain from larger blocks, and the PDF can still be made. It also settles the first two conflicts below
-13. Make the file of a board with a sheet used twice and split. The PM's answers: the title of a list gives the path, "ampli_ht_vertical › Low-pass filter"; a split block has no list of its own; no company, no line and no warning. Also: a sheet used twice is named once on the cover, with its blocks, as [REQ-VUE-1e2d]; and the last conflict below, the number of components
+13. Make the file of a board with a sheet used twice and split. The PM's answers: the title of a list gives the path, "ampli_ht_vertical › Low-pass filter"; a split block has no list of its own; no company, no line and no warning. Also: a sheet used twice is named once on the cover, with its blocks, as [REQ-VUE-1e2d]; and the conflict below, the number of components
 14. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
@@ -32,19 +31,17 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 
 - T1, left: two first files made at the same time by two people.
 - T2, left: the CSV in a spreadsheet set to French.
-- T3 and T4: answered, cases 12 and 13.
+- T4: answered, case 13.
 
-Conflicts to settle with the PM after the themes:
+Conflict to settle with the PM, in case 13:
 
-- [REQ-VUE-vf46] and [REQ-VUE-q33v], one page per level, against [REQ-DOC-g7kg] and [REQ-DOC-m4pq], a list and a legend after the drawing.
-- [REQ-VUE-wxd9] lists the supply rails too, [REQ-DOC-g7kg] only the links.
 - [REQ-VUE-0kdr] shows 10 components for the full adder, [REQ-DOC-9mh1] counts 5.
 
 Depends on ForgED, in its own repo: mark the sub-circuits in the netlist ([REQ-DOC-y6fr]), and, better, write their parts in it.
 
 ## Counts
 
-Read with `sdd count` on 2027-01-01: 35 rules, none with a priority, 0 open question, 0 fact to verify.
+Read with `sdd count` on 2027-01-01: 37 rules, none with a priority, 0 open question, 0 fact to verify.
 
 To settle with the priorities: [REQ-VUE-f0mg] asks for an image too, which V5 does not plan.
 
@@ -56,4 +53,4 @@ To check before the code: the trial PDF was made with Chromium only, Firefox was
 
 ## PM's move
 
-`ok` pour les 5 règles du cas 12, ou les exceptions (`R1 ok · R2 ok · R3 non · R4 ? · R5 ok`).
+`ok` pour les règles du cas 13, ou les exceptions (`R1 ok · R2 non · R3 ?`).

@@ -16,8 +16,8 @@ and `PC-DATA-OUT` is set to 1 in the simulation: none of it shows on the sheet.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-g7kg After the drawing of a level, the PDF lists each link of that level with all its signals, without "+N". | |
-| REQ-DOC-1bt8 Before the PDF of a level is made, the tool gives the size of the smallest text on the chosen paper; under 6 points it says the text is small and gives the size on A3; the user can keep their choice. | |
+| REQ-DOC-g7kg After the drawing of a level, the PDF lists each link of that level with all its signals, without "+N", then each supply rail with its source and the blocks it reaches. | |
+| REQ-DOC-1bt8 Before the PDF of a level is made, the tool gives the size of the smallest text on the chosen paper; under 6 points it says the text is small and gives the size on A3, and when that is under 6 points too, it advises larger blocks; the user can keep their choice. | |
 | REQ-DOC-scnx The page of a level shows that level only: no button, no panel, no selection and no simulation state. | |
 | REQ-DOC-ee89 The PDF is on a light background, whatever the theme of the screen. | |
 | [REQ-VUE-q33v] | |
@@ -35,7 +35,7 @@ the list of pages says "pic_sockets: no blocks inside, no page".
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-k9v7 One PDF holds the cover, then the levels of the board from the highest down, each level followed by its own sub-levels. | |
+| REQ-DOC-k9v7 One PDF holds, in this order, the cover, the checks page, the levels of the board from the highest down, each level followed by its own sub-levels, the lists by block, then the parts to order. | |
 | REQ-DOC-385g The cover gives the title, the revision, the date and the company of the KiCad title block, the sentence of the blocks text that says what the board is for, the number of components, and the list of pages. | |
 | REQ-DOC-r1w2 A level with no block inside, and the highest level when nothing is drawn outside the board, have no page; the list of pages names each of them with the reason. | |
 | REQ-DOC-cmff Each page carries its number and the total number of pages, for example "4 / 5". | |
@@ -194,3 +194,23 @@ content code; the one of `ecc83-pp` also has its revision, 0.1.
 | [REQ-DOC-9mh1] | |
 | [REQ-DOC-fss3] | |
 | [REQ-DOC-zbb7] | |
+
+## Case: make the whole PDF
+
+The author of `pic_programmer` makes the whole PDF on A4 for a reviewer, who reads the cover, the checks
+page, the two levels, the lists by block, then the parts to order. The level of the board has 9 links and
+3 supply rails to list: the list goes under the drawing when it fits there whole, otherwise on the next
+page. Before the PDF is made, the tool says that the smallest text is 4.7 points high, on
+`pic_programmer`, and 7.2 points on A3. `complex_hierarchy` has no link and 2 supply rails: its list
+holds the 2 rails.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-tf1p The drawing of a level and its legend are on one page; its list goes under them when it fits there whole, otherwise it starts on the next page. | |
+| REQ-DOC-0z87 The whole PDF has one paper size; before it is made, the tool gives the size of the smallest text of all its levels and names that level. | |
+| [REQ-DOC-k9v7] | |
+| [REQ-DOC-g7kg] | |
+| [REQ-DOC-1bt8] | |
+| [REQ-DOC-r1w2] | |
+| [REQ-DOC-m4pq] | |
+| [REQ-DOC-3frp] | |

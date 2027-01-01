@@ -152,7 +152,7 @@ export that a reviewer understands without the tool, even printed.
 | REQ-VUE-56e0 The export reproduces the displayed level, with the path (for example `Board › Power supply`) written as the title. | W V1 · W V2 · W V3 |
 | REQ-VUE-ksk5 The export carries the title block's title, the revision and the date entered by the author in KiCad, and the export date. | W V1 · W V2 · W V3 |
 | REQ-VUE-fmfg Flags remain legible in the export, including when printed in black and white. | W V1 · W V2 · W V3 |
-| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one level per page, except the levels that [REQ-DOC-r1w2] leaves without a page. | W V1 · W V2 · W V3 |
+| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one drawing per page, except the levels that [REQ-DOC-r1w2] leaves without a page. | W V1 · W V2 · W V3 |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-w79b] | |
 
@@ -1206,7 +1206,7 @@ in a size she can print.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-q33v The PDF export puts the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | W V1 · W V2 · W V3 |
+| REQ-VUE-q33v The PDF export puts the drawing of the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | W V1 · W V2 · W V3 |
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-fmfg] | |
 
