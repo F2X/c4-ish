@@ -36,7 +36,7 @@ the list of pages says "pic_sockets: no blocks inside, no page".
 | Rule | Priority |
 |---|---|
 | REQ-DOC-k9v7 One PDF holds, in this order, the cover, the checks page, the levels of the board from the highest down, each level followed by its own sub-levels, the lists by block, then the parts to order. | |
-| REQ-DOC-385g The cover gives the title, the revision, the date and the company of the KiCad title block, the sentence of the blocks text that says what the board is for, the number of components, and the list of pages. | |
+| REQ-DOC-385g The cover gives the title, the revision, the date and the company of the KiCad title block, the sentence of the blocks text that says what the board is for, the number of components, and the list of pages; with no company in the title block, it has no company line and no warning. | |
 | REQ-DOC-r1w2 A level with no block inside, and the highest level when nothing is drawn outside the board, have no page; the list of pages names each of them with the reason. | |
 | REQ-DOC-cmff Each page carries its number and the total number of pages, for example "4 / 5". | |
 | [REQ-VUE-vf46] | |
@@ -69,7 +69,7 @@ hold 57 components, the number the cover gives.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-vtjt Each block has its list, with its name, its role and one line per component (reference, value, footprint), in the natural order of the references. | |
+| REQ-DOC-vtjt Each block that holds no other block has its list, with its name, its role and one line per component (reference, value, footprint), in the natural order of the references. | |
 | REQ-DOC-khpb Each component of the board is in one list and only one; the components that are in no block are under "To place". | |
 | REQ-DOC-3281 A component that is not to order keeps its line in the list of its block, with the reason. | |
 | REQ-DOC-3frp The list of a block is not cut between two pages when it fits on one. | |
@@ -122,7 +122,7 @@ under the revision, so that the reviewer does not take the whole board for revis
 |---|---|
 | REQ-DOC-7pvv The checks page has one line "Information" that counts and names the blocks without a role; "To place" is not counted. | |
 | REQ-DOC-6szh When no sentence says what the board is for, the cover reads "Purpose not written" in its place. | |
-| REQ-DOC-34b0 Under the revision, the cover names each sheet whose revision or date differs from those of the root sheet, with its revision and its date. | |
+| REQ-DOC-34b0 Under the revision, the cover names each sheet whose revision or date differs from those of the root sheet, with its revision and its date; a sheet used several times is named once, with its blocks. | |
 | REQ-DOC-2wh2 The PDF is made even when information is missing. | |
 | [REQ-VUE-297k] | |
 | [REQ-VUE-radn] | |
@@ -214,3 +214,25 @@ holds the 2 rails.
 | [REQ-DOC-r1w2] | |
 | [REQ-DOC-m4pq] | |
 | [REQ-DOC-3frp] | |
+
+## Case: a sheet used twice and split
+
+`complex_hierarchy` uses the sheet `ampli_ht` twice, for `ampli_ht_vertical` and `ampli_ht_horizontal`.
+The author splits it with a block "Low-pass filter" of 6 components, then makes the whole PDF. It holds 8
+lists and 68 components: "ampli_ht_vertical › Low-pass filter" (6, `R201`, `C201`…), "ampli_ht_vertical ›
+To place" (23), the same two for `ampli_ht_horizontal` (6, `R301`, `C301`…, and 23), and the 4 lists of the
+board level, its own "To place" included. `ampli_ht_vertical` has no list of its own. Under the revision,
+the cover names `ampli_ht` once, revision 1, with its two blocks; the board has no company, and the cover
+says nothing about it. On screen, the board box of "Full adder" reads "5 components, 3 inputs, 2 outputs",
+as its cover.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-3qp2 The title of the list of a block inside another block gives its path, for example "ampli_ht_vertical › Low-pass filter". | |
+| [REQ-DOC-vtjt] | |
+| [REQ-DOC-34b0] | |
+| [REQ-DOC-385g] | |
+| [REQ-DOC-khpb] | |
+| [REQ-VUE-0kdr] | |
+| [REQ-VUE-rd74] | |
+| [REQ-VUE-bf2q] | |

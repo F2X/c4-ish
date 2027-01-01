@@ -1734,7 +1734,7 @@ root sheet holds 10 components and the sub-sheet file `ampli_ht` (29 components)
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-rd74 The top level shows the board's total number of components next to the project name (`complex_hierarchy`: 68). | S V1 · W V2 · W V3 |
+| REQ-VUE-rd74 The top level shows the board's total number of components, counted as on the cover ([REQ-DOC-9mh1]), next to the project name (`complex_hierarchy`: 68). | S V1 · W V2 · W V3 |
 | [REQ-VUE-5thg] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-41ey] | |
@@ -2418,7 +2418,7 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title and its number of components, its purpose shown only under the title of the page; selecting it opens the blocks level. | M V1 · W V2 · W V3 |
+| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title and its number of components, counted as on the cover ([REQ-DOC-9mh1]), its purpose shown only under the title of the page; selecting it opens the blocks level. | M V1 · W V2 · W V3 |
 | REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | M V1 · W V2 · W V3 |
 | REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | M V1 · W V2 · W V3 |
 | REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line reads "On connector <reference>", unless its name already starts with that reference. The tool never invents its name. | M V1 · W V2 · W V3 |
