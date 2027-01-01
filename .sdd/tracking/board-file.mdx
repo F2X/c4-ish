@@ -1,7 +1,7 @@
 # Tracking: Board file
 
 Mode: step-by-step
-Phase: tests
+Phase: build
 Current slice: T3
 
 Spec: `specs/board-file.md`
@@ -60,6 +60,30 @@ Tests: each test reads what the user gets (the screen, the file, the command's o
 
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
 - T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
+- T3 · Components by block, with the former T15, nested lists, merged into it by the PM on 2027-01-01; tests in `test/acceptance/v5-t3-components-by-block.test.ts`
+  - should print pages titled "Components by block" after the levels, several lists on a page, each page named in the pages of the cover, when the file of pic_programmer is made ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the height of a list is the one the page script computes
+  - should give the lists in the natural order of the block names, "To place" last, when the files of pic_programmer and of complex_hierarchy are made ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the footprint of C1 as KiCad writes it, with its library, when the file of pic_programmer is made ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should read "No footprint" on the line of C1 when the file of the ForgED netlist "Regulated 5 V supply" is made ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should read "Role not written" under the name of the block "U1 · ECC83" when the file of ecc83-pp is made ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the role of "5 V supply", then C1, C2, D1, D9, P1, R14 and U3 with their values and footprints, when the file of pic_programmer is made ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should hold 7 lists and the 57 components of the cover, each of them once, when the file of pic_programmer is made ([REQ-DOC-khpb]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should list C101 to C104 and P101 under "To place", and 68 components in all, when the file of complex_hierarchy is made ([REQ-DOC-khpb]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should hold 8 lists and 68 components, with no list for ampli_ht_vertical itself, when the file of complex_hierarchy is made with ampli_ht split ([REQ-DOC-vtjt]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should title a list "ampli_ht_vertical › Low-pass filter" when the file of complex_hierarchy is made with ampli_ht split ([REQ-DOC-3qp2]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should keep each list whole on one page when the A4 file of pic_programmer is made ([REQ-DOC-3frp]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the height of a list is the one the page script computes
+  - older tests to rewrite, in `test/acceptance/v5-t1-first-pdf.test.ts` and `test/acceptance/v5-t2-links-and-supplies.test.ts`: those that count every page of a file now meet the pages of the lists after the levels; the numbering test has a new title with no number in it ([REQ-DOC-cmff]), the others keep theirs
+- T4 · The checks page
+- T5 · The parts to order
+- T6 · The file of a ForgED circuit
+- T7 · An incomplete file
+- T8 · Text too small
+- T9 · A check read in black and white
+- T10 · The parts as CSV
+- T11 · The content code
+- T12 · Changed since
+- T13 · The change marks
+- T14 · Logic circuits
 
 ## Slice brief
 
@@ -80,4 +104,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-`ok pour tout · Q1 oui` pour les 11 tests de T3, les composants par bloc, en y joignant T15, les listes des blocs imbriqués ; `ok pour tout · Q1 non` pour garder T15 à part ; ou les exceptions (`A3 retirer · A5 : <correction>`).
+Rien à faire : T3, les composants par bloc, est en cours de code, sa démo suit.
