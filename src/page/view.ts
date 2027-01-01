@@ -294,6 +294,13 @@ function clearSpot([x, y]: readonly [number, number], rows: readonly string[], t
   return [spot, y];
 }
 
+function clearHeight(x: number, y: number, text: string, taken: PlacedArea[]): number {
+  const area = { x, y, width: labelWidth([text]), height: LABEL_LINE_HEIGHT };
+  while (taken.some((other) => overlaps(area, other))) area.y -= LABEL_LINE_HEIGHT;
+  taken.push(area);
+  return area.y;
+}
+
 function linkLabel(middle: readonly [number, number], lines: readonly string[], kindLine: string, area?: PlacedArea): SVGGElement {
   const rows = [...lines.map((text) => ({ text, kind: 'names' })), { text: kindLine, kind: 'kind' }];
   const top = middle[1] + 4 - ((rows.length - 1) * LABEL_LINE_HEIGHT) / 2;
@@ -436,8 +443,9 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
       group.append(svg('path', { d, class: 'link-hit' }), svg('path', { d, class: 'link-line' }));
     }
     group.append(svg('circle', { cx: point.x, cy: point.y, r: 6, class: 'shared-point' }));
-    const label = svg('text', { x: point.x, y: point.y - 11, class: 'link-label is-shared', 'text-anchor': 'middle' });
     const text = isSimulating ? withState(point.text, shared.signal) : point.text;
+    const y = isSimulating ? clearHeight(point.x, point.y - 11, text, taken) : point.y - 11;
+    const label = svg('text', { x: point.x, y, class: 'link-label is-shared', 'text-anchor': 'middle' });
     label.textContent = text;
     group.append(label);
     asButton(group, `Signal ${text} shared by ${shared.blocks.join(', ')}`, () => {
