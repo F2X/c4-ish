@@ -16,10 +16,10 @@ and `PC-DATA-OUT` is set to 1 in the simulation: none of it shows on the sheet.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-g7kg After the drawing of a level, the PDF lists each link of that level with all its signals, without "+N", then each supply rail with its source and the blocks it reaches. | |
-| REQ-DOC-1bt8 Before the PDF of a level is made, the tool gives the size of the smallest text on the chosen paper; under 6 points it says the text is small and gives the size on A3, and when that is under 6 points too, it advises larger blocks; the user can keep their choice. | |
-| REQ-DOC-scnx The page of a level shows that level only: no button, no panel, no selection and no simulation state. | |
-| REQ-DOC-ee89 The PDF is on a light background, whatever the theme of the screen. | |
+| REQ-DOC-g7kg After the drawing of a level, the PDF lists each link of that level with all its signals, without "+N", then each supply rail with its source and the blocks it reaches. | M V5 |
+| REQ-DOC-1bt8 Before the PDF of a level is made, the tool gives the size of the smallest text on the chosen paper; under 6 points it says the text is small and gives the size on A3, and when that is under 6 points too, it advises larger blocks; the user can keep their choice. | S V5 |
+| REQ-DOC-scnx The page of a level shows that level only: no button, no panel, no selection and no simulation state. | M V5 |
+| REQ-DOC-ee89 The PDF is on a light background, whatever the theme of the screen. | M V5 |
 | [REQ-VUE-q33v] | |
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-ksk5] | |
@@ -35,10 +35,10 @@ the list of pages says "pic_sockets: no blocks inside, no page".
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-k9v7 One PDF holds, in this order, the cover, the checks page, the levels of the board from the highest down, each level followed by its own sub-levels, the lists by block, then the parts to order. | |
-| REQ-DOC-385g The cover gives the title, the revision, the date and the company of the KiCad title block, the sentence of the blocks text that says what the board is for, the number of components, and the list of pages; with no company in the title block, it has no company line and no warning. | |
-| REQ-DOC-r1w2 A level with no block inside, and the highest level when nothing is drawn outside the board, have no page; the list of pages names each of them with the reason. | |
-| REQ-DOC-cmff Each page carries its number and the total number of pages, for example "4 / 5". | |
+| REQ-DOC-k9v7 One PDF holds, in this order, the cover, the checks page, the levels of the board from the highest down, each level followed by its own sub-levels, the lists by block, then the parts to order. | M V5 |
+| REQ-DOC-385g The cover gives the title, the revision, the date and the company of the KiCad title block, the sentence of the blocks text that says what the board is for, the number of components, and the list of pages; with no company in the title block, it has no company line and no warning. | M V5 |
+| REQ-DOC-r1w2 A level with no block inside, and the highest level when nothing is drawn outside the board, have no page; the list of pages names each of them with the reason. | S V5 |
+| REQ-DOC-cmff Each page carries its number and the total number of pages, for example "4 / 5". | M V5 |
 | [REQ-VUE-vf46] | |
 | [REQ-VUE-1kz3] | |
 | [REQ-DOC-g7kg] | |
@@ -53,10 +53,10 @@ he reads "Not to order: JP1, P101 to P106 (excluded from the BOM in KiCad)".
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-chdn The components page has one line per pair of value and footprint, with the quantity, the references, the value and the footprint. | |
-| REQ-DOC-5g1v A part excluded from the BOM in KiCad, or marked "Do not populate", has no line in the list of parts to order; it is named under the list with the reason. | |
-| REQ-DOC-wgqf The list gives each value as it is written in KiCad, with no correction and no grouping of close values. | |
-| REQ-DOC-zbb7 The same list can be saved as a CSV file, with the same lines and the same columns; a value that holds a comma stays in one column. | |
+| REQ-DOC-chdn The components page has one line per pair of value and footprint, with the quantity, the references, the value and the footprint. | M V5 |
+| REQ-DOC-5g1v A part excluded from the BOM in KiCad, or marked "Do not populate", has no line in the list of parts to order; it is named under the list with the reason. | M V5 |
+| REQ-DOC-wgqf The list gives each value as it is written in KiCad, with no correction and no grouping of close values. | M V5 |
+| REQ-DOC-zbb7 The same list can be saved as a CSV file, with the same lines and the same columns; a value that holds a comma stays in one column. | C V5 |
 | [REQ-VUE-ra4a] | |
 
 ## Case: assemble one block of a board
@@ -69,10 +69,10 @@ hold 57 components, the number the cover gives.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-vtjt Each block that holds no other block has its list, with its name, its role and one line per component (reference, value, footprint), in the natural order of the references. | |
-| REQ-DOC-khpb Each component of the board is in one list and only one; the components that are in no block are under "To place". | |
-| REQ-DOC-3281 A component that is not to order keeps its line in the list of its block, with the reason. | |
-| REQ-DOC-3frp The list of a block is not cut between two pages when it fits on one. | |
+| REQ-DOC-vtjt Each block that holds no other block has its list, with its name, its role and one line per component (reference, value, footprint), in the natural order of the references. | M V5 |
+| REQ-DOC-khpb Each component of the board is in one list and only one; the components that are in no block are under "To place". | M V5 |
+| REQ-DOC-3281 A component that is not to order keeps its line in the list of its block, with the reason. | S V5 |
+| REQ-DOC-3frp The list of a block is not cut between two pages when it fits on one. | C V5 |
 | [REQ-DOC-5g1v] | |
 
 ## Case: read the checks on a black and white print
@@ -85,10 +85,10 @@ tells where `VCC` comes from, and names the 5 blocks that use it.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-amkn The PDF has a checks page with one line per point found, with its level written as a word, "Warning" or "Information"; the warnings come first. | |
-| REQ-DOC-ty4n When a point is about a block, its line gives the number of the page where that block is drawn. | |
-| REQ-DOC-cvn4 The checks page lists each supply whose source is unknown, with the blocks that use it. | |
-| REQ-DOC-m4pq The legend of a level is printed under its drawing. | |
+| REQ-DOC-amkn The PDF has a checks page with one line per point found, with its level written as a word, "Warning" or "Information"; the warnings come first. | M V5 |
+| REQ-DOC-ty4n When a point is about a block, its line gives the number of the page where that block is drawn. | S V5 |
+| REQ-DOC-cvn4 The checks page lists each supply whose source is unknown, with the blocks that use it. | S V5 |
+| REQ-DOC-m4pq The legend of a level is printed under its drawing. | S V5 |
 | [REQ-VUE-fmfg] | |
 | [REQ-VUE-ed3b] | |
 | [REQ-VUE-radn] | |
@@ -104,9 +104,9 @@ line of `C1` reads "330 nF", then "No footprint": nobody can tell yet which capa
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-s8zn When a netlist opened on its own has no title, the PDF takes as its title the name of the schematic the netlist holds; when that name is a file path, only the file name without its extension. | |
-| REQ-DOC-863t For a netlist opened on its own, the PDF says a missing revision or date with "Revision not set in the netlist" and "Date not set in the netlist", and never names KiCad. | |
-| REQ-DOC-7bs9 In the list of parts, a line whose components have no footprint reads "No footprint". | |
+| REQ-DOC-s8zn When a netlist opened on its own has no title, the PDF takes as its title the name of the schematic the netlist holds; when that name is a file path, only the file name without its extension. | M V5 |
+| REQ-DOC-863t For a netlist opened on its own, the PDF says a missing revision or date with "Revision not set in the netlist" and "Date not set in the netlist", and never names KiCad. | S V5 |
+| REQ-DOC-7bs9 In the list of parts, a line whose components have no footprint reads "No footprint". | S V5 |
 | [REQ-DOC-385g] | |
 | [REQ-DOC-chdn] | |
 
@@ -120,10 +120,10 @@ under the revision, so that the reviewer does not take the whole board for revis
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-7pvv The checks page has one line "Information" that counts and names the blocks without a role; "To place" is not counted. | |
-| REQ-DOC-6szh When no sentence says what the board is for, the cover reads "Purpose not written" in its place. | |
-| REQ-DOC-34b0 Under the revision, the cover names each sheet whose revision or date differs from those of the root sheet, with its revision and its date; a sheet used several times is named once, with its blocks. | |
-| REQ-DOC-2wh2 The PDF is made even when information is missing. | |
+| REQ-DOC-7pvv The checks page has one line "Information" that counts and names the blocks without a role; "To place" is not counted. | S V5 |
+| REQ-DOC-6szh When no sentence says what the board is for, the cover reads "Purpose not written" in its place. | S V5 |
+| REQ-DOC-34b0 Under the revision, the cover names each sheet whose revision or date differs from those of the root sheet, with its revision and its date; a sheet used several times is named once, with its blocks. | S V5 |
+| REQ-DOC-2wh2 The PDF is made even when information is missing. | M V5 |
 | [REQ-VUE-297k] | |
 | [REQ-VUE-radn] | |
 | [REQ-VUE-0kwf] | |
@@ -140,9 +140,9 @@ nothing. A board with no revision is compared with the first file made without o
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-n00z Each page carries a short code computed from the content of the file, without its creation date and whatever the paper: the same content gives the same code on A4 and on A3. | |
-| REQ-DOC-jx94 When a component was added or removed, or when the value, the footprint or the exclusion from the order of a component, or a connection, has changed since the first file made at the same revision, the cover says so, with the date of that first file and the revision. | |
-| REQ-DOC-cceb The change marks "New", "Changed in the schematic", "Renumbered in the schematic" and "To re-read" are printed on the blocks, and listed as "Warning" on the checks page. | |
+| REQ-DOC-n00z Each page carries a short code computed from the content of the file, without its creation date and whatever the paper: the same content gives the same code on A4 and on A3. | C V5 |
+| REQ-DOC-jx94 When a component was added or removed, or when the value, the footprint or the exclusion from the order of a component, or a connection, has changed since the first file made at the same revision, the cover says so, with the date of that first file and the revision. | C V5 |
+| REQ-DOC-cceb The change marks "New", "Changed in the schematic", "Renumbered in the schematic" and "To re-read" are printed on the blocks, and listed as "Warning" on the checks page. | C V5 |
 | [REQ-VUE-99vm] | |
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
@@ -157,8 +157,8 @@ parts: A, B, Cin (inputs), S, Cout (outputs)". The cover reads "5 components, 3 
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-fss3 In a netlist made by ForgED, a component whose value is `Input` or `Output` is not a part: it is named under the list of parts, with that reason. | |
-| REQ-DOC-9mh1 The cover counts the inputs, the outputs and the sub-circuits of a ForgED netlist apart from its components. | |
+| REQ-DOC-fss3 In a netlist made by ForgED, a component whose value is `Input` or `Output` is not a part: it is named under the list of parts, with that reason. | C V5 |
+| REQ-DOC-9mh1 The cover counts the inputs, the outputs and the sub-circuits of a ForgED netlist apart from its components. | C V5 |
 | [REQ-DOC-3281] | |
 | [REQ-DOC-7bs9] | |
 
@@ -173,7 +173,7 @@ whole PDF is saved on Tuesday: the reference is the one of Tuesday.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-k0b0 Only the PDF of the whole board, once saved, becomes the first file of a revision. | |
+| REQ-DOC-k0b0 Only the PDF of the whole board, once saved, becomes the first file of a revision. | C V5 |
 | [REQ-DOC-jx94] | |
 | [REQ-DOC-n00z] | |
 | [REQ-VUE-99vm] | |
@@ -189,8 +189,8 @@ content code; the one of `ecc83-pp` also has its revision, 0.1.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-y6fr A component that a ForgED netlist marks as a sub-circuit is not a part: it is named under the list of parts, which says that its parts are not in this netlist. | |
-| REQ-DOC-nnkc The name of the CSV file gives the board, the revision when there is one, and the content code. | |
+| REQ-DOC-y6fr A component that a ForgED netlist marks as a sub-circuit is not a part: it is named under the list of parts, which says that its parts are not in this netlist. | W V5 |
+| REQ-DOC-nnkc The name of the CSV file gives the board, the revision when there is one, and the content code. | C V5 |
 | [REQ-DOC-9mh1] | |
 | [REQ-DOC-fss3] | |
 | [REQ-DOC-zbb7] | |
@@ -206,8 +206,8 @@ holds the 2 rails.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-tf1p The drawing of a level and its legend are on one page; its list goes under them when it fits there whole, otherwise it starts on the next page. | |
-| REQ-DOC-0z87 The whole PDF has one paper size; before it is made, the tool gives the size of the smallest text of all its levels and names that level. | |
+| REQ-DOC-tf1p The drawing of a level and its legend are on one page; its list goes under them when it fits there whole, otherwise it starts on the next page. | M V5 |
+| REQ-DOC-0z87 The whole PDF has one paper size; before it is made, the tool gives the size of the smallest text of all its levels and names that level. | S V5 |
 | [REQ-DOC-k9v7] | |
 | [REQ-DOC-g7kg] | |
 | [REQ-DOC-1bt8] | |
@@ -228,7 +228,7 @@ as its cover.
 
 | Rule | Priority |
 |---|---|
-| REQ-DOC-3qp2 The title of the list of a block inside another block gives its path, for example "ampli_ht_vertical › Low-pass filter". | |
+| REQ-DOC-3qp2 The title of the list of a block inside another block gives its path, for example "ampli_ht_vertical › Low-pass filter". | C V5 |
 | [REQ-DOC-vtjt] | |
 | [REQ-DOC-34b0] | |
 | [REQ-DOC-385g] | |

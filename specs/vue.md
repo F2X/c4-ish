@@ -148,11 +148,11 @@ export that a reviewer understands without the tool, even printed.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-f0mg The displayed view can be exported as an image and as a PDF. | W V1 · W V2 · W V3 |
-| REQ-VUE-56e0 The export reproduces the displayed level, with the path (for example `Board › Power supply`) written as the title. | W V1 · W V2 · W V3 |
-| REQ-VUE-ksk5 The export carries the title block's title, the revision and the date entered by the author in KiCad, and the export date. | W V1 · W V2 · W V3 |
-| REQ-VUE-fmfg Flags remain legible in the export, including when printed in black and white. | W V1 · W V2 · W V3 |
-| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one drawing per page, except the levels that [REQ-DOC-r1w2] leaves without a page. | W V1 · W V2 · W V3 |
+| REQ-VUE-f0mg The displayed view can be exported as an image and as a PDF. | W V1 · W V2 · W V3 · W V5 |
+| REQ-VUE-56e0 The export reproduces the displayed level, with the path (for example `Board › Power supply`) written as the title. | W V1 · W V2 · W V3 · S V5 |
+| REQ-VUE-ksk5 The export carries the title block's title, the revision and the date entered by the author in KiCad, and the export date. | W V1 · W V2 · W V3 · M V5 |
+| REQ-VUE-fmfg Flags remain legible in the export, including when printed in black and white. | W V1 · W V2 · W V3 · S V5 |
+| REQ-VUE-vf46 A single PDF can contain all the levels of the board, one drawing per page, except the levels that [REQ-DOC-r1w2] leaves without a page. | W V1 · W V2 · W V3 · M V5 |
 | [REQ-VUE-0dmc] | |
 | [REQ-VUE-w79b] | |
 
@@ -256,9 +256,9 @@ invent these values, and she wants the report to show that they are missing.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-gckg When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | W V1 · W V2 · W V3 |
-| REQ-VUE-j9qf When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | W V1 · W V2 · W V3 |
-| REQ-VUE-kzsf When the title block of a KiCad project has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | W V1 · W V2 · W V3 |
+| REQ-VUE-gckg When the title block has no revision, the export writes nothing in its place and carries the warning "Revision not set in KiCad". | W V1 · W V2 · W V3 · S V5 |
+| REQ-VUE-j9qf When the title block has no date, the export writes nothing in its place and carries the warning "Date not set in KiCad". | W V1 · W V2 · W V3 · S V5 |
+| REQ-VUE-kzsf When the title block of a KiCad project has no title, the export writes nothing in its place and carries the warning "Title not set in KiCad". | W V1 · W V2 · W V3 · S V5 |
 | REQ-VUE-5fq4 Each missing piece of title block information also appears in the view's flag summary. | C V1 · W V2 · W V3 |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-f0mg] | |
@@ -388,7 +388,7 @@ which revision the export carries, and be alerted to the discrepancy.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-1kz3 The export's title block title, revision and date come from the title block of the board's root sheet, whatever level is exported. | W V1 · W V2 · W V3 |
+| REQ-VUE-1kz3 The export's title block title, revision and date come from the title block of the board's root sheet, whatever level is exported. | W V1 · W V2 · W V3 · M V5 |
 | REQ-VUE-radn When a sub-sheet has a revision or a date different from those of the root sheet, it is flagged "Different title block" in the flag summary, with both values. | C V1 · W V2 · W V3 |
 | REQ-VUE-rmkr For a multi-board product, the export of the highest view carries the name, revision and date of each board. | W V1 · W V2 · W V3 |
 | REQ-VUE-1e2d A sub-sheet whose file serves several blocks is flagged "Different title block" only once, with the list of those blocks. | C V1 · W V2 · W V3 |
@@ -694,7 +694,7 @@ She wants yesterday's screenshot to still match what she sees.
 |---|---|
 | REQ-VUE-35yv Two openings of the same unchanged project that has no blocks text draft the same blocks. | S V1 · W V2 · W V3 |
 | REQ-VUE-7xp9 Two openings of the same unchanged project place the blocks in the same spot. | S V1 · W V2 · W V3 |
-| REQ-VUE-99vm Two exports of the same unchanged project, at the same level, are identical, apart from the export date. | W V1 · W V2 · W V3 |
+| REQ-VUE-99vm Two exports of the same unchanged project, at the same level, are identical, apart from the export date. | W V1 · W V2 · W V3 · C V5 |
 | [REQ-VUE-saz9] | |
 
 ## Case: share a confirmed grouping with the team
@@ -1206,7 +1206,7 @@ in a size she can print.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-q33v The PDF export puts the drawing of the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | W V1 · W V2 · W V3 |
+| REQ-VUE-q33v The PDF export puts the drawing of the exported level on a single page, scaled to fit; the user chooses A4 or A3, A4 by default. | W V1 · W V2 · W V3 · M V5 |
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-fmfg] | |
 
@@ -1734,7 +1734,7 @@ root sheet holds 10 components and the sub-sheet file `ampli_ht` (29 components)
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-rd74 The top level shows the board's total number of components, counted as on the cover ([REQ-DOC-9mh1]), next to the project name (`complex_hierarchy`: 68). | S V1 · W V2 · W V3 |
+| REQ-VUE-rd74 The top level shows the board's total number of components, counted as on the cover ([REQ-DOC-9mh1]), next to the project name (`complex_hierarchy`: 68). | S V1 · W V2 · W V3 · C V5 |
 | [REQ-VUE-5thg] | |
 | [REQ-VUE-rcm5] | |
 | [REQ-VUE-41ey] | |
@@ -2418,7 +2418,7 @@ dashed boxes outside the board: `P102 · CONN_2` and `P101 · CONN_2` bring `12V
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title and its number of components, counted as on the cover ([REQ-DOC-9mh1]), its purpose shown only under the title of the page; selecting it opens the blocks level. | M V1 · W V2 · W V3 |
+| REQ-VUE-0kdr The view opens on a first level, "The board and its outside", where the board is one box carrying its title and its number of components, counted as on the cover ([REQ-DOC-9mh1]), its purpose shown only under the title of the page; selecting it opens the blocks level. | M V1 · W V2 · W V3 · C V5 |
 | REQ-VUE-gerw Each connector written `in`, `out` or `both` gives a box outside the board, drawn dashed with the pictogram ┄ and the words "Outside the board", never told apart by colour alone. | M V1 · W V2 · W V3 |
 | REQ-VUE-mqp5 A connector in a sheet used several times gives one outside box per copy. | M V1 · W V2 · W V3 |
 | REQ-VUE-374g An outside box carries the reference and the value of its connector, unless a line `outside <reference> "<name>"` under the block names it; its second line reads "On connector <reference>", unless its name already starts with that reference. The tool never invents its name. | M V1 · W V2 · W V3 |
