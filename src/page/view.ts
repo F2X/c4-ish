@@ -1162,6 +1162,27 @@ function partRows(components: readonly Component[]): readonly (readonly string[]
   return [...lines.values()].map((parts) => [String(parts.length), referenceRanges(parts.map(({ reference }) => reference)), parts[0]!.value, footprintText(parts[0]!.footprint)]);
 }
 
+function inAnyOrder(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => JSON.stringify(inAnyOrder(item))).sort();
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.entries(value).map(([key, item]) => [key, inAnyOrder(item)] as const).sort(([first], [second]) => first.localeCompare(second, 'en'));
+}
+
+function contentCode(): string {
+  const { titleBlock, sheetTitleBlocks, purpose, isPurposeAssumed, componentCount, notToOrder, root, outsideBoxes, summary, textWarnings, unknownSources, signals } = view.board;
+  const content = JSON.stringify(inAnyOrder({ titleBlock, sheetTitleBlocks, purpose, isPurposeAssumed, componentCount, notToOrder, root, outsideBoxes, summary, textWarnings, unknownSources, signals }));
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < content.length; index += 1) hash = Math.imul(hash ^ content.charCodeAt(index), 0x01000193);
+  return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+
+const UNSAFE_IN_A_FILE_NAME = /[^\p{Letter}\p{Number}._-]+/gu;
+
+function csvFileName(): string {
+  const { name, titleBlock } = view.board;
+  return `${[name, titleBlock.revision, contentCode()].filter((part) => part !== '').join('-').replace(UNSAFE_IN_A_FILE_NAME, '-')}.csv`;
+}
+
 const PLAIN_NUMBER = /^[+-]?\d+([.,]\d+)?$/;
 const FORMULA_START = /^[=+\-@\t\r]/;
 
@@ -1176,7 +1197,7 @@ function partsCsv(): string {
 function partsCsvLink(): HTMLAnchorElement {
   const link = element('a', 'Save the parts as CSV', 'playback-button');
   link.setAttribute('href', `data:text/csv;charset=utf-8,${encodeURIComponent(partsCsv())}`);
-  link.setAttribute('download', `${view.board.name}.csv`);
+  link.setAttribute('download', csvFileName());
   return link;
 }
 
@@ -1275,11 +1296,14 @@ function buildBoardFile(): HTMLElement {
   file.setAttribute('data-theme', 'light');
   file.append(element('style', `@page { size: ${paper} landscape; margin: 0; } .file-page { width: ${width}mm; height: ${height - ROUNDING_ROOM_MM}mm; }`));
   const pages = filePages();
+  const code = contentCode();
   pages.forEach(({ title, content }, index) => {
     const page = element('section', undefined, 'file-page');
     markerScope = `page-${index + 1}-`;
     if (title !== '') page.append(element('h1', title));
-    page.append(...content(), element('p', `${index + 1} / ${pages.length}`, 'page-number'));
+    const footer = element('footer');
+    footer.append(element('p', `Content code ${code}`, 'content-code'), element('p', `${index + 1} / ${pages.length}`, 'page-number'));
+    page.append(...content(), footer);
     file.append(page);
   });
   return file;
