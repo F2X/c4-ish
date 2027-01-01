@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: build — wave 1, T15, T8 and T10 at the same time
+Phase: review — the demos of wave 1, T15, T8 and T10, are shown, the PM has not replied yet
 Current slice: T15
 
 Spec: `specs/simulation.md`
@@ -57,7 +57,7 @@ The test lists of waves 2 and 3 are prepared, not shown to the PM yet. What they
 - T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
 - T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
 - T14 · Replay a path — Demo reviewed: 2027-01-01, ok; gap: the drawing did not follow the step, now [REQ-SIM-p5sh], in T15
-- T15 · Step forward and backward — tests in `test/acceptance/v4-t15-step-by-step.test.ts`, pending
+- T15 · Step forward and backward — tests in `test/acceptance/v4-t15-step-by-step.test.ts`, 8 tests green on 2027-01-01
   - should ask the browser to bring the link between J1 and U1 into view when the playback reaches step 2 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-p5sh] — intermediate: the call the page makes to the browser on the marked element, which the browser turns into the scroll of the drawing; the real scroll is looked at in the demo
   - should stay one second on step 2, then show step 3, when "Play" is clicked while the playback is paused at step 2 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-magk] — text of the step, drawing
   - should show "Backward" disabled at step 1 and "Forward" disabled at step 5, which stays shown, when the playback is paused at each end of the path of TD0-PROG-D4 set to 0 in sonde xilinx · [REQ-SIM-magk] — the two buttons, text of the step
@@ -68,8 +68,12 @@ The test lists of waves 2 and 3 are prepared, not shown to the PM yet. What they
   - should end the playback and show the six signals at 1 when TD0-PROG-D4 is set to 1 while the playback is paused at step 2 of its path in sonde xilinx · [REQ-SIM-ej4k] — drawing, text of the step
   - Decided by the PM on 2027-01-01: "Backward" is disabled at step 1, "Forward" at the last step, which stays shown until "Play" or "Stop"; both are disabled when no playback runs.
   - "Play" clicked while the playback runs still restarts at step 1, as since T14; clicked while paused, it resumes from the step shown.
+  - Gap seen in the demo: while the playback is paused, a click on a link or on "Details" draws the page again and puts the scroll of the drawing back to the left, so the current step leaves the visible part (step 2 measured at 1168 px in a 1148 px drawing). The same jump happens outside a playback, and no rule covers it. Recommended to the PM: a rule that the drawing keeps its scroll position when the page is drawn again.
+  - Nothing says in words that the playback is paused. Put to the PM as a suggestion.
+  - Step 4 has two marks, 1367 px wide together: with the details open at 1500 px, the end of the link J1–U2 is cut; both labels are visible.
+  - Choices made in the PM's place: the buttons are in the order Play, Backward, Forward, Stop · the drawing moves as little as possible, without an animation · when the button just clicked becomes disabled, the focus goes to "Stop".
 - T7 · Why a signal is unknown
-- T8 · Conflict — tests in `test/acceptance/v4-t8-conflict.test.ts`, pending
+- T8 · Conflict — tests in `test/acceptance/v4-t8-conflict.test.ts`, 7 tests green on 2027-01-01
   - should show "conflict" on PC-DATA-IN and keep PC-DATA-OUT at 1 when PC-DATA-OUT is set to 1 and PC-DATA-IN to 0 in pic_programmer · [REQ-SIM-xhdb] — details of the link between U2 and J1 (PC-DATA-IN is folded under "+1" on the drawing)
   - should end on "Step 3 of 3: PC-DATA-IN · conflict" when PC-DATA-IN is set to 0, then PC-DATA-OUT to 1, and the path is played in pic_programmer · [REQ-SIM-xhdb] — text of the step
   - should show "conflict" on PC-DATA-IN when it is the only signal set, to 1, against the 0 that U2 outputs in pic_programmer · [REQ-SIM-xhdb] — details of the link between U2 and J1
@@ -79,7 +83,7 @@ The test lists of waves 2 and 3 are prepared, not shown to the PM yet. What they
   - should show "unknown", not "conflict", on a signal behind a resistor when the signal on the other side of the resistor is in conflict on a test schematic · [REQ-SIM-xhdb] — displayed page of the same schematic
   - Decided by the PM on 2027-01-01: turning into a conflict is a step of the playback; a chip output that opposes a supply or the ground is not a conflict, the supply keeps its state.
 - T9 · Keep or remove the set states
-- T10 · The page sent to a colleague — tests in `test/acceptance/v4-t10-written-page.test.ts`, pending
+- T10 · The page sent to a colleague — tests in `test/acceptance/v4-t10-written-page.test.ts`, no code: 3 tests green on 2027-01-01, done by T1, T5 and T14
   - should show step 1, then step 2 one second later, then no step when PC-DATA-OUT is set to 1, "Play" is clicked, then "Stop", in the page of pic_programmer written with --static · [REQ-SIM-vdh7] — the file written by the command, its own script run in the fake page
   - should bring DATA-RB7 from 0 to 1 when PC-DATA-OUT is set to 1 in the page of pic_programmer written with --static · [REQ-SIM-vdh7] — the file written by the command, its own script run in the fake page
   - should show no state before "Simulate" is on, then nothing set and "Play" disabled once it is on, when the page of pic_programmer written with --static is opened · [REQ-SIM-vdh7] — the file written by the command, its own script run in the fake page
@@ -98,7 +102,7 @@ None.
 
 ## PM's move
 
-Rien à faire : la vague 1 (T15, T8, T10) est en cours de code, sa démo vient ensuite.
+À toi : `ok` (le dessin garde sa position au clic : j'ajoute la règle et son test) · `ok + pause` (la même chose, et l'étape dit « paused ») · `sans suivi` · ou ce qui te surprend, avec tes mots.
 
 ## Slice brief
 
