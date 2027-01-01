@@ -47,7 +47,18 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, c
   return created;
 }
 
+const DRAWING_FONT_PX: Readonly<Record<string, number | undefined>> = {
+  'block-name': 13, 'block-line': 11, 'is-category': 9.5, 'is-role': 12, 'is-port': 10.5, 'is-technology': 10.5, 'is-small': 10, 'is-origin': 10, 'is-assumption': 10,
+  'frame-title': 10.5, 'link-label': 11, 'link-names': 11, 'link-kind': 10, 'supply-label': 11, 'supply-name': 12,
+};
+
+let drawnFontSizes: number[] | undefined;
+
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number>): SVGElementTagNameMap[K] {
+  if (drawnFontSizes && (tag === 'text' || tag === 'tspan')) {
+    const size = String(attributes['class']).split(' ').map((name) => DRAWING_FONT_PX[name]).findLast((px) => px !== undefined);
+    if (size !== undefined) drawnFontSizes.push(size);
+  }
   const created = document.createElementNS(SVG, tag);
   for (const [name, value] of Object.entries(attributes)) created.setAttribute(name, String(value));
   return created;
@@ -877,13 +888,64 @@ function printedLegend(placed: PlacedLevel): { readonly nodes: readonly Element[
   return { nodes: [legend], heights: [LEGEND_FRAME_MM + rowCount * LEGEND_ROW_MM] };
 }
 
-function drawingPages(title: string, placed: PlacedLevel, draw: () => SVGSVGElement, notice?: string): readonly FilePage[] {
+interface DrawnLevel {
+  readonly title: string;
+  readonly placed: PlacedLevel;
+  readonly draw: () => SVGSVGElement;
+  readonly notice?: string;
+}
+
+function drawnLevelOf(placed: PlacedLevel): DrawnLevel | { readonly missing: string } {
+  const title = levelTitle(placed.path);
+  if (placed.path.length === 0) {
+    if (view.board.outsideBoxes.length === 0) return { missing: `${title}: nothing outside the board, no page` };
+    return { title, placed, draw: () => drawBoardLevel(placed) };
+  }
+  const level = levelAt(placed.path)!;
+  if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
+  return { title, placed, draw: () => drawLevel(level, placed), ...(level.notice === undefined ? {} : { notice: level.notice }) };
+}
+
+const PRINTED_LINE_MM = 5.52;
+const PRINTED_LEGEND_ROW_MM = 7.92;
+const PRINTED_LEGEND_TITLE_MM = 16;
+const PRINTED_LEGEND_GAP_MM = 5;
+const PRINTED_LEGEND_ENTRY_MM: Readonly<Record<string, number | undefined>> = {
+  power: 43, signal: 50, drive: 41, interface: 35, board: 25, port: 50, outside: 45, 'stroke-power': 24, 'stroke-signal': 23, feedback: 29, assumption: 46,
+};
+
+function printedLegendHeight(entries: readonly string[]): readonly number[] {
+  if (entries.length === 0) return [];
+  const room = contentWidth() - PRINTED_LEGEND_TITLE_MM;
+  let rows = 1;
+  let used = 0;
+  for (const entry of entries) {
+    const width = PRINTED_LEGEND_ENTRY_MM[entry] ?? LEGEND_ENTRY_MM;
+    if (used > 0 && used + PRINTED_LEGEND_GAP_MM + width <= room) used += PRINTED_LEGEND_GAP_MM + width;
+    else {
+      if (used > 0) rows += 1;
+      used = width;
+    }
+  }
+  return [rows * PRINTED_LEGEND_ROW_MM - 1];
+}
+
+function drawingLayout({ placed, notice }: DrawnLevel) {
   const viewBoxWidth = placed.width + MARGIN * 2;
   const viewBoxHeight = placed.height + MARGIN * 2;
   const legend = printedLegend(placed);
   const noticeHeights = notice === undefined ? [] : [NOTE_MM];
   const isListUnder = fitsOnPage([TITLE_MM, (contentWidth() * viewBoxHeight) / viewBoxWidth, ...noticeHeights, ...legend.heights, listHeight(placed.fileList), PAGE_NUMBER_MM]);
   const isListApart = !isListUnder && placed.fileList.length > 0;
+  const listBeside = isListApart ? [] : [placed.fileList.length === 0 ? PRINTED_LINE_MM : listHeight(placed.fileList)];
+  const besideDrawing = [TITLE_MM, ...(notice === undefined ? [] : [PRINTED_LINE_MM]), ...printedLegendHeight(placed.legend), ...listBeside, PRINTED_LINE_MM];
+  const drawingHeight = pageHeight() - 2 * FILE_MARGIN_MM - stacked(besideDrawing) - FILE_GAP_MM;
+  return { isListUnder, isListApart, millimetresPerPixel: Math.min(contentWidth() / viewBoxWidth, drawingHeight / viewBoxHeight) };
+}
+
+function drawingPages(level: DrawnLevel): readonly FilePage[] {
+  const { title, placed, draw, notice } = level;
+  const { isListUnder, isListApart } = drawingLayout(level);
   const drawingPage: FilePage = {
     title,
     content: () => {
@@ -898,14 +960,44 @@ function drawingPages(title: string, placed: PlacedLevel, draw: () => SVGSVGElem
 }
 
 function levelPages(placed: PlacedLevel): readonly FilePage[] | { readonly missing: string } {
-  const title = levelTitle(placed.path);
-  if (placed.path.length === 0) {
-    if (view.board.outsideBoxes.length === 0) return { missing: `${title}: nothing outside the board, no page` };
-    return drawingPages(title, placed, () => drawBoardLevel(placed));
-  }
-  const level = levelAt(placed.path)!;
-  if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
-  return drawingPages(title, placed, () => drawLevel(level, placed), level.notice);
+  const level = drawnLevelOf(placed);
+  return 'missing' in level ? level : drawingPages(level);
+}
+
+const POINTS_PER_MM = 72 / 25.4;
+const SMALL_TEXT_POINTS = 6;
+
+interface TextSize {
+  readonly points: number;
+  readonly title: string;
+}
+
+function smallestTextOn(choice: Paper): TextSize | undefined {
+  const chosen = paper;
+  paper = choice;
+  const sizes = asPrinted(() =>
+    view.levels.map(drawnLevelOf).flatMap((level) => {
+      if ('missing' in level) return [];
+      drawnFontSizes = [];
+      level.draw();
+      const pixels = Math.min(...drawnFontSizes);
+      drawnFontSizes = undefined;
+      return [{ points: Number((pixels * drawingLayout(level).millimetresPerPixel * POINTS_PER_MM).toFixed(1)), title: level.title }];
+    }),
+  );
+  paper = chosen;
+  return sizes.sort((first, second) => first.points - second.points)[0];
+}
+
+function textSizeSentence(): string {
+  const smallest = smallestTextOn(paper);
+  if (!smallest) return '';
+  const first = `Smallest text: ${smallest.points.toFixed(1)} points on ${paper}, on "${smallest.title}".`;
+  if (smallest.points >= SMALL_TEXT_POINTS) return first;
+  const advice = 'Advice: group the components into larger blocks.';
+  if (paper === 'A3') return `${first} The text is small. ${advice}`;
+  const larger = smallestTextOn('A3')!;
+  return `${first} The text is small. It would be ${larger.points.toFixed(1)} points on A3.${larger.points < SMALL_TEXT_POINTS ? ` ${advice}` : ''}`;
 }
 
 const TO_PLACE_BLOCK = 'To place';
@@ -1145,7 +1237,7 @@ function makePdf(): void {
 const BOARD_FILE_ID = 'board-file-panel';
 const BOARD_FILE_TOGGLE_ID = 'board-file-toggle';
 
-function paperChoice(choice: Paper): HTMLElement {
+function paperChoice(choice: Paper, onChosen: () => void): HTMLElement {
   const label = element('label');
   const radio = element('input');
   radio.type = 'radio';
@@ -1154,6 +1246,7 @@ function paperChoice(choice: Paper): HTMLElement {
   radio.checked = paper === choice;
   radio.addEventListener('change', () => {
     paper = choice;
+    onChosen();
   });
   label.append(radio, ` ${choice}`);
   return label;
@@ -1176,7 +1269,12 @@ function boardFileControls(): HTMLElement[] {
   const make = element('button', 'Make the PDF', 'playback-button');
   make.type = 'button';
   make.addEventListener('click', makePdf);
-  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map(paperChoice), make);
+  const textSize = element('p', textSizeSentence(), 'text-size');
+  textSize.setAttribute('role', 'status');
+  const showTextSize = () => {
+    textSize.textContent = textSizeSentence();
+  };
+  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map((choice) => paperChoice(choice, showTextSize)), make, textSize);
   return [toggle, panel];
 }
 
