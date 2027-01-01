@@ -44,6 +44,8 @@ c4-ish ~/pic_programmer --static pic_programmer.html
 
 The links, the rails and their names come from the schematic: c4-ish never invents a signal name. An unnamed net reads by its pins, such as `R8.1 – U2.3`.
 
+On a digital board, tick **Simulate** in the page to set inputs to 0 or 1 and see which signals follow. [How to simulate a board](https://f2x.github.io/c4-ish/how-to/simulate-a-digital-board/).
+
 ## Getting started
 
 c4-ish is not published on npm yet. It needs Node.js 22.18 or later; KiCad is not needed.

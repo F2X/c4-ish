@@ -17,6 +17,7 @@ The file is named `<project>.blocks` and sits next to `<project>.kicad_pro`. Eac
 | `role <sentence>` | under a block | What the block is for; several lines are joined |
 | `category <word>` | under a block, once | `power`, `signal`, `drive` or `interface` |
 | `supplies <net> <net> …` | under a block | The block is the source of these power nets |
+| `power <net>` | anywhere | This net is a supply: it is drawn as a rail, and counts as 1 in a simulation |
 | `connector <reference> <direction>` | under a block, once per reference | `in`, `out` or `both` |
 | `outside <reference> "<name>"` | under a block, once per reference | The name of what lies beyond that connector |
 | `chip <reference> <chip>` | anywhere, once per reference | The component behaves like that chip in a simulation, whatever its value; the chips are `74LS125` and `74HC125` |
