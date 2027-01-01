@@ -1,7 +1,7 @@
 # Tracking: Board file
 
 Mode: step-by-step
-Phase: tests
+Phase: build
 Current slice: T2
 
 Spec: `specs/board-file.md`
@@ -57,7 +57,19 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
-- T2 · Links and supplies
+- T2 · Links and supplies, tests in `test/acceptance/v5-t2-links-and-supplies.test.ts`. The drawing keeps the largest size its page allows with its legend; the list never shrinks it.
+  - should list the 4 links of the first level under its drawing, on the same page, when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the room left under a drawing is the one the page script computes
+  - should title page 4 "The board and its outside › pic_programmer · Links and supplies", and name it so in the pages of the cover, when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should list the links between blocks, then the links to the outside, then the supplies, under "Between", "Exchanged" and "Kind", when the file of pic_programmer is made ([REQ-DOC-g7kg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should read "No exchange at this level" in place of the list when the file of ecc83-pp is made ([REQ-DOC-g7kg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the 9 links of the board level with all their signals, without "+1", when the file of pic_programmer is made ([REQ-DOC-g7kg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the 3 supplies of the board level after its links, each with its source and the blocks it reaches, when the file of pic_programmer is made ([REQ-DOC-g7kg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should list no link and the 2 supplies VCC and -VAA when the file of complex_hierarchy is made ([REQ-DOC-g7kg]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should draw the board level on page 3 and give its whole list on page 4 when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the room left under a drawing is the one the page script computes
+  - should keep the legend of the board level on page 3, with its drawing, when the A4 file of pic_programmer is made ([REQ-DOC-tf1p]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF; the room left under a drawing is the one the page script computes
+  - should print the 6 entries of the legend of the board level under its drawing when the file of pic_programmer is made ([REQ-DOC-m4pq]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - older test to rewrite, in `test/acceptance/v5-t1-first-pdf.test.ts`, title changed: the pages are numbered "1 / 4" to "4 / 4" (it was "1 / 3" to "3 / 3") ([REQ-DOC-cmff])
+  - older test to rewrite, same file, title kept: 4 pages, still one drawing per page at most (it was 3 pages) ([REQ-VUE-vf46])
 - T3 · Components by block
 - T4 · The checks page
 - T5 · The parts to order
@@ -91,4 +103,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-`ok pour tout` pour les 10 tests de T2, les liens et les alimentations (mes propositions comprises), `ok` sans elles, ou les exceptions (`A3 retirer · A5 : <correction>`).
+Rien à faire : T2, les liens et les alimentations, est en cours de code, sa démo suit.

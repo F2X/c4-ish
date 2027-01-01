@@ -166,7 +166,7 @@ describe('V5 T1 · the first PDF of a board', () => {
     assert.deepEqual(cover.filter((line) => /company|not set|⚠/i.test(line)), []);
   });
 
-  it('should number the pages "1 / 3", "2 / 3" and "3 / 3" when the file of pic_programmer is made · REQ-DOC-cmff', async () => {
+  it('should number the pages "1 / 4", "2 / 4", "3 / 4" and "4 / 4" when the file of pic_programmer is made · REQ-DOC-cmff', async () => {
     const page = await openedPicProgrammer();
 
     const file = makePdf(page);
