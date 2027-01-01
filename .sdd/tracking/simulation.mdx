@@ -3,7 +3,7 @@
 Mode: step-by-step
 Faster setting offered: demo on 2026-12-31, not taken
 Faster setting offered: tests on 2026-12-31, not taken
-Phase: tests — wave 2, T9 and T11, shown to the PM
+Phase: build — wave 2, T9 and T11 at the same time
 Current slice: T9
 
 Spec: `specs/simulation.md`
@@ -42,13 +42,11 @@ After T14, slices that change different functions are coded at the same time, ea
 - Wave 2: T9 (set states and their buttons) · T11 (blocks text, and which chip is simulated)
 - Wave 3: T7 then T12 (both change the deduction and the signal row) · T13 (one button in the header)
 
-The test lists of waves 2 and 3 are prepared, not shown to the PM yet. What they must settle first:
+The test lists of wave 3 are prepared, not shown to the PM yet. What they must settle first:
 
-- T9: the gesture that removes one state; what becomes of the state of a signal that disappears, or becomes a supply, then comes back. Known defect: a set state is stored under the pins of the signal, so removing `R7` from the schematic loses the state set on `TDI-DIN-D0`, against [REQ-SIM-80yr].
 - T13: the name and the place of the action, and what "Play" replays after a removal.
 - T7: the demo cannot be played as written: no signal shown by `pic_programmer` touches `Q1`, and the two that do are unnamed (measured on 2027-01-01). Either the details also name the parts reached through resistors, or the demo names `Q2` on `VPP`. Also: does [REQ-SIM-q6tz] hide a deduced 0 or 1? Two to four tests of T4 would be rewritten.
 - T12: which resistor is named when two are in series.
-- T11: the line the engineer types, the words of the details and of the warnings, and what counts as a chip that is not simulated.
 
 - T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
@@ -60,9 +58,34 @@ The test lists of waves 2 and 3 are prepared, not shown to the PM yet. What they
 - T15 · Step forward and backward — Demo reviewed: 2027-01-01, ok; gap: a click puts the scroll of the drawing back to the left, now [REQ-SIM-gz4h], in T9
 - T7 · Why a signal is unknown
 - T8 · Conflict — Demo reviewed: 2027-01-01, ok; decided: a chip output that opposes a supply or the ground is not a conflict
-- T9 · Keep or remove the set states
+- T9 · Keep or remove the set states — tests in `test/acceptance/v4-t9-keep-or-remove.test.ts`, pending
+  - should keep TDI-DIN-D0 at 1 with the word "set" when R7 is removed from the schematic after TDI-DIN-D0 is set to 1 in sonde xilinx · [REQ-SIM-80yr] — details of J1
+  - should show PWR_3,3-5V at 1 with the word "supply" and no button, then "unknown", when a power line for it is added to the blocks text, then removed, after it is set to 0 in sonde xilinx · [REQ-SIM-80yr] — details of J2, then details of the link that carries it
+  - should show "unknown" on PROG, then on TD0-PROG-D4, when TD0-PROG-D4, set to 0, is renamed PROG in the schematic, then back, in sonde xilinx · [REQ-SIM-80yr] — details of J1
+  - should bring DATA-RB7 and PC-DATA-IN to 1 with the word "deduced" when "Remove" is clicked on DATA-RB7, set to 0, while PC-DATA-OUT is set to 1 in pic_programmer · [REQ-SIM-5t8h] — details of the links
+  - should show "unknown" on TDI-DIN-D0 and no longer show its "Remove" button when "Remove" is clicked after TDI-DIN-D0 is set to 1 in sonde xilinx · [REQ-SIM-5t8h] — details of J1
+  - should start at "Step 1 of 5: TD0-PROG-D4 · unknown" when "Play" is clicked after the state set to 0 on TD0-PROG-D4 is removed in sonde xilinx · [REQ-SIM-qx4m] — text of the step
+  - should keep the scroll position of the drawing when the link between J1 and U1 is clicked after the drawing is scrolled to the right in sonde xilinx · [REQ-SIM-gz4h] — scroll position of the drawing in the fake page; the demo measures it in a browser
+  - should keep the scroll position of the drawing when the blocks text changes after the drawing is scrolled to the right in sonde xilinx · [REQ-SIM-gz4h] — scroll position of the drawing in the fake page; the demo measures it in a browser
+  - should keep CTRL-D3, TDI-DIN-D0, TD0-PROG-D4 and CLK-D1 as they were set when a role is added to the block of J1 in the blocks text of sonde xilinx · [REQ-SIM-80yr] — details of J1; green before the code
+  - should give J1.3 in GND, at 0 with the word "ground" and no button, when the label CLK-D1, set to 1, is replaced by GND in the schematic of sonde xilinx · [REQ-SIM-80yr] — details of J1
+  - should show nothing set when sonde xilinx is opened in a second page after CTRL-D3 and TDI-DIN-D0 are set in the first · [REQ-SIM-4gky] — details of J1 in the second page
+  - should keep "Simulate" on when pic_sockets is opened, then left with "Up", in pic_programmer · [REQ-SIM-h9kb] — the switch; green before the code
+  - should keep "Simulate" on when the blocks text of sonde xilinx changes · [REQ-SIM-h9kb] — the switch; green before the code
+  - Decided by the PM on 2027-01-01: the state of a signal that vanishes, or becomes a supply or the ground, is dropped for good; a removal is a change that "Play" replays. The state follows the name of the signal, no longer its pins.
 - T10 · The page sent to a colleague — Demo reviewed: 2027-01-01, ok (no code, done by T1, T5 and T14)
-- T11 · The line that says how a chip behaves
+- T11 · The line that says how a chip behaves — tests in `test/acceptance/v4-t11-chip-line.test.ts`, pending
+  - should say "U1 · behaves like 74LS125 (written in the blocks text)" and "U2 · behaves like 74LS125 (known by the tool)" in the details of their blocks when the blocks text holds "chip U1 74LS125" in sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-72f1] — details of the two blocks
+  - should say "Not simulated: U1" in the details of its block when no line says how U1 behaves in sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-2by4] — details of the block of U1
+  - should warn "Unknown chip "74LS999" on line 2 for U2, ignored (allowed: 74LS125, 74HC125)" when line 2 of the blocks text is "chip U2 74LS999" in pic_programmer · [REQ-SIM-fyp3] — "Checks" of the page
+  - should warn "Pins do not match: U5 and 74LS125" when the blocks text holds "chip U5 74LS125" in pic_programmer · [REQ-SIM-afk9] — "Checks" of the page
+  - should warn "Second chip line on line 4 for U2, ignored" and still bring DATA-RB7 to 1 from PC-DATA-OUT when the blocks text starts with the lines U9 74LS125, U2 74LS999, U5 74LS125 and U2 74LS125 in pic_programmer · [REQ-SIM-p134] — "Checks" of the page, and the drawing
+  - should warn "Not in the schematic: U9" and open the board when the blocks text holds "chip U9 74LS125" in pic_programmer · [REQ-SIM-nhnq] — "Checks" of the page
+  - should bring TDI-DIN to 1 when CTRL-D3 is set to 0, TDI-DIN-D0 to 1 and the blocks text holds "chip U1 74LS125" in sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-sanb] — the drawing
+  - should say "U2 · behaves like 74LS125 (written in the blocks text)" when the blocks text holds "chip U2 74LS125" in pic_programmer, where U2 has the value 74HC125 · [REQ-SIM-sanb] — details of the block of U2
+  - should still simulate the chip and not warn that it is missing when U1, named by "chip U1 74LS125", is renumbered U7 in the schematic of sonde xilinx where U1 has the value SN74LS125AN · [REQ-SIM-nhnq] — the drawing and "Checks", after the folder is opened again
+  - Decided by the PM on 2027-01-01: the line is `chip U1 74LS125`, accepted inside or outside a block and read before the references; the chip name is read in upper or lower case. Both detail lines go in the side panel, during a simulation only, never in the tooltip.
+  - A renumbered component already has its warning when the block text names it: no second one for the chip line.
 - T12 · Where a state comes from
 - T13 · Remove everything
 
@@ -76,7 +99,7 @@ None.
 
 ## PM's move
 
-À toi : `Q1 Q2 Q3 ok, ok pour tout` (les 22 tests de T9 et T11, propositions comprises) · `ok` (sans les propositions) · `Q2 : <ta réponse>` · `A6 retirer` · `A5 : <correction>`.
+Rien à faire : T9 et T11 sont en train d'être codées, leurs démos arrivent ensemble.
 
 ## Slice brief
 

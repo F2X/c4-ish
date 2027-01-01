@@ -27,7 +27,7 @@ description and its datasheet are empty.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-z592 The tool knows the function of a fixed list of common logic chips, and recognises a chip when its value in the schematic is exactly a name of the list, in upper or lower case. | M V4 |
-| REQ-SIM-sanb In the blocks text, the engineer can write that a chip behaves like a chip of the list; that line wins over the value. | C V4 |
+| REQ-SIM-sanb In the blocks text, a line `chip U1 74LS125`, written anywhere, says that `U1` behaves like a `74LS125`, a chip of the list; that line wins over the value. | C V4 |
 | REQ-SIM-72f1 The details of a block say which function is used for each simulated chip, and whether the tool knows it or the engineer wrote it. | C V4 |
 
 Source: a gate of a `74LS125` or a `74HC125` copies its input to its output when its enable is 0, and is cut off when its enable is 1 (enable, input, output: 1, 2, 3 · 4, 5, 6 · 10, 9, 8 · 13, 12, 11; ground 7, supply 14) — Texas Instruments SN74LS125A, SDLS044A, and SN74HC125, SCLS104F, read on 2026-12-31.
@@ -43,7 +43,7 @@ are on before she does anything.
 | REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | M V4 |
 | REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1; a name that starts with `VCC` or `VDD` is not enough. | M V4 |
 | REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz] and those that are not driven ([REQ-SIM-528f]). | M V4 |
-| REQ-SIM-5t8h The engineer can remove the state set on a signal, which becomes deduced or unknown again. | S V4 |
+| REQ-SIM-5t8h The engineer removes the state set on a signal with a button "Remove", shown next to the buttons 0 and 1 while a state is set; the signal becomes deduced or unknown again. | S V4 |
 
 ## Case: cut off the gates that drive a signal
 
@@ -93,7 +93,7 @@ counts as silent, and she sets `DATA-RB7` herself to play its answer.
 
 | Rule | Priority |
 |---|---|
-| REQ-SIM-2by4 The details of a block list the chips it holds that are not simulated. | C V4 |
+| REQ-SIM-2by4 During a simulation, the details of a block list the chips it holds that are not simulated, a chip being any component whose reference starts with `U`. | C V4 |
 
 ## Case: set a signal against what a chip outputs
 
