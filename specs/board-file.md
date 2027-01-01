@@ -74,3 +74,22 @@ hold 57 components, the number the cover gives.
 | REQ-DOC-3281 A component that is not to order keeps its line in the list of its block, with the reason. | |
 | REQ-DOC-3frp The list of a block is not cut between two pages when it fits on one. | |
 | [REQ-DOC-5g1v] | |
+
+## Case: read the checks on a black and white print
+
+A reviewer gets `pic_programmer` printed in black and white. He wants to know what the tool checked,
+what is wrong, and where to look. The checks page gives one warning, "Different title block" on
+`pic_sockets`, page 4, then one information, "No power" on "Serial port", page 4, then "2 checks found
+nothing: Unconnected, Unconnected pin". On the file of `sonde xilinx`, the same page says that nothing
+tells where `VCC` comes from, and names the 5 blocks that use it.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-amkn The PDF has a checks page with one line per point found, with its level written as a word, "Warning" or "Information"; the warnings come first. | |
+| REQ-DOC-ty4n When a point is about a block, its line gives the number of the page where that block is drawn. | |
+| REQ-DOC-cvn4 The checks page lists each supply whose source is unknown, with the blocks that use it. | |
+| REQ-DOC-m4pq The legend of a level is printed under its drawing. | |
+| [REQ-VUE-fmfg] | |
+| [REQ-VUE-ed3b] | |
+| [REQ-VUE-radn] | |
+| [REQ-VUE-x6z3] | |

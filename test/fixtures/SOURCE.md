@@ -30,3 +30,8 @@ Same one change after the export: the `source` line holds the file name.
 `netlists/kicad-cli/ecc83-pp-xml.net`: the netlist `kicad-cli` 10.0.9 exports from `ecc83/ecc83-pp.kicad_sch` in the XML
 format (`--format kicadxml`, 2026-12-22), kept as a file that is not a netlist in the s-expression format. Same one
 change after the export: the `source` element holds the file name.
+
+## `netlists/forged/regulated-5v-supply.net`
+
+The example "Regulated 5 V supply" of ForgED (`F2X/forged`), exported on 2027-01-01 by its own netlist export at
+commit `bc6596f`. No component has a package, so the netlist holds no footprint.
