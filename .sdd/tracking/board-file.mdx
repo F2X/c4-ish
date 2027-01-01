@@ -20,9 +20,8 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 ## Candidate cases
 
-10 cases done. Current: case 11, rules proposed, not answered.
+11 cases done. Next: the gaps of T3 and T4, then the conflicts, then the priorities.
 
-11. Order the parts of a board with sub-circuits. The PM's answers: a sub-circuit drawn in ForgED is no part, it is named under the list, once ForgED marks it in the netlist; the CSV gives the board, the revision and the content code in its file name, its columns unchanged
 12. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
@@ -40,9 +39,11 @@ Conflicts to settle with the PM after the themes:
 - [REQ-VUE-wxd9] lists the supply rails too, [REQ-DOC-g7kg] only the links.
 - [REQ-VUE-0kdr] shows 10 components for the full adder, [REQ-DOC-9mh1] counts 5.
 
+Depends on ForgED, in its own repo: mark the sub-circuits in the netlist ([REQ-DOC-y6fr]), and, better, write their parts in it.
+
 ## Counts
 
-Read with `sdd count` on 2027-01-01: 33 rules, none with a priority, 0 open question, 0 fact to verify.
+Read with `sdd count` on 2027-01-01: 35 rules, none with a priority, 0 open question, 0 fact to verify.
 
 To settle with the priorities: [REQ-VUE-f0mg] asks for an image too, which V5 does not plan.
 
@@ -54,4 +55,4 @@ To check before the code: the trial PDF was made with Chromium only, Firefox was
 
 ## PM's move
 
-`ok` pour les 3 règles du cas 11, ou les exceptions (`R1 ok · R2 non · R3 ?`).
+T3 et T4, 5 oublis montrés (O1 order of the pages, O2 one paper, O3 too small on A3, O4 names of nested lists, O5 no company). `ok` pour les 5 réponses proposées, ou les exceptions (`O2 : <réponse> · O4 écarter, <raison>`).

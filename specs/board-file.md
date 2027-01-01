@@ -158,7 +158,7 @@ parts: A, B, Cin (inputs), S, Cout (outputs)". The cover reads "5 components, 3 
 | Rule | Priority |
 |---|---|
 | REQ-DOC-fss3 In a netlist made by ForgED, a component whose value is `Input` or `Output` is not a part: it is named under the list of parts, with that reason. | |
-| REQ-DOC-9mh1 The cover counts the inputs and the outputs of a ForgED netlist apart from its components. | |
+| REQ-DOC-9mh1 The cover counts the inputs, the outputs and the sub-circuits of a ForgED netlist apart from its components. | |
 | [REQ-DOC-3281] | |
 | [REQ-DOC-7bs9] | |
 
@@ -177,3 +177,20 @@ whole PDF is saved on Tuesday: the reference is the one of Tuesday.
 | [REQ-DOC-jx94] | |
 | [REQ-DOC-n00z] | |
 | [REQ-VUE-99vm] | |
+
+## Case: order the parts of a board with sub-circuits
+
+A technician orders the parts of "4-bit adder", drawn in ForgED. Its netlist holds 9 inputs, 5 outputs
+and 4 sub-circuits, `FA0` to `FA3`, each one a "Full adder" of 5 gates drawn in another schematic. The 20
+gates are not in the netlist. He reads "No part to order", then "Sub-circuits, whose parts are not in
+this netlist: FA0 to FA3 (Full adder)", so he knows that something is left to buy. The cover reads "0
+components, 9 inputs, 5 outputs, 4 sub-circuits". The list saved as CSV is named after the board and the
+content code; the one of `ecc83-pp` also has its revision, 0.1.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-y6fr A component that a ForgED netlist marks as a sub-circuit is not a part: it is named under the list of parts, which says that its parts are not in this netlist. | |
+| REQ-DOC-nnkc The name of the CSV file gives the board, the revision when there is one, and the content code. | |
+| [REQ-DOC-9mh1] | |
+| [REQ-DOC-fss3] | |
+| [REQ-DOC-zbb7] | |
