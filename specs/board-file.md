@@ -42,3 +42,19 @@ the list of pages says "pic_sockets: no blocks inside, no page".
 | [REQ-VUE-vf46] | |
 | [REQ-VUE-1kz3] | |
 | [REQ-DOC-g7kg] | |
+
+## Case: order the parts of a board
+
+A technician orders the parts of `pic_programmer`: 56 parts, in 36 lines. He reads the components page
+of the PDF, then opens the same list in a spreadsheet to fill his basket. `R1` to `R7`, all `10K`, are
+one line of 7. `R8` and `RV1` are both `1K`, but `RV1` is a potentiometer with another footprint: two
+lines. `C4` has the value `0` and `R10` the value `5,1K`: both are copied as they are. Under the list
+he reads "Not to order: JP1, P101 to P106 (excluded from the BOM in KiCad)".
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-chdn The components page has one line per pair of value and footprint, with the quantity, the references, the value and the footprint. | |
+| REQ-DOC-5g1v A part excluded from the BOM in KiCad, or marked "Do not populate", has no line in the list of parts to order; it is named under the list with the reason. | |
+| REQ-DOC-wgqf The list gives each value as it is written in KiCad, with no correction and no grouping of close values. | |
+| REQ-DOC-zbb7 The same list can be saved as a CSV file, with the same lines and the same columns; a value that holds a comma stays in one column. | |
+| [REQ-VUE-ra4a] | |
