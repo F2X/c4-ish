@@ -24,3 +24,21 @@ and `PC-DATA-OUT` is set to 1 in the simulation: none of it shows on the sheet.
 | [REQ-VUE-56e0] | |
 | [REQ-VUE-ksk5] | |
 | [REQ-VUE-f0mg] | |
+
+## Case: send the whole board as one PDF
+
+An electronics engineer sends `pic_programmer` to a colleague who does not know the board. She makes
+one PDF. He first reads what the board is, then goes from the most general to the most detailed: the
+cover, the board and its outside (1 block, 4 boxes outside) with the list of its links, then the board
+level (7 blocks) with the list of its links. `pic_sockets` has no block inside: it gets no page, and
+the list of pages says "pic_sockets: no blocks inside, no page".
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-k9v7 One PDF holds the cover, then the levels of the board from the highest down, each level followed by its own sub-levels. | |
+| REQ-DOC-385g The cover gives the title, the revision, the date and the company of the KiCad title block, the sentence of the blocks text that says what the board is for, the number of components, and the list of pages. | |
+| REQ-DOC-r1w2 A level with no block inside, and the highest level when nothing is drawn outside the board, have no page; the list of pages names each of them with the reason. | |
+| REQ-DOC-cmff Each page carries its number and the total number of pages, for example "4 / 5". | |
+| [REQ-VUE-vf46] | |
+| [REQ-VUE-1kz3] | |
+| [REQ-DOC-g7kg] | |
