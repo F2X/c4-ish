@@ -33,6 +33,11 @@ let stepCount = 0;
 let canReplay = false;
 let currentStepKeys: ReadonlySet<string> = new Set();
 let stepWords = '';
+let showsBoardFile = false;
+let paper: Paper = 'A4';
+let boardFile: HTMLElement | undefined;
+let isPrinting = false;
+let markerScope = '';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const created = document.createElement(tag);
@@ -79,6 +84,7 @@ function go(target: readonly string[]): void {
 }
 
 function asButton(target: Element, label: string, action: () => void): void {
+  if (isPrinting) return;
   target.setAttribute('role', 'button');
   target.setAttribute('tabindex', '0');
   target.setAttribute('aria-label', label);
@@ -102,10 +108,10 @@ const pathOf = (points: readonly (readonly [number, number])[]) =>
 
 function arrowHead(): SVGDefsElement {
   const defs = svg('defs', {});
-  const marker = svg('marker', { id: 'supply-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse' });
+  const marker = svg('marker', { id: `${markerScope}supply-arrow`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse' });
   marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'supply-arrow' }));
   const linkMarkers = (['power', 'signal'] as const).map((kind) => {
-    const linkMarker = svg('marker', { id: `link-arrow-${kind}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 10, markerHeight: 10, orient: 'auto-start-reverse' });
+    const linkMarker = svg('marker', { id: `${markerScope}link-arrow-${kind}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerUnits: 'userSpaceOnUse', markerWidth: 10, markerHeight: 10, orient: 'auto-start-reverse' });
     linkMarker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: `link-arrow is-${kind}` }));
     return linkMarker;
   });
@@ -540,8 +546,8 @@ function outsideLink(link: PlacedLink, taken: PlacedArea[]): SVGGElement {
   const d = pathOf(link.points);
   const group = svg('g', { class: linkClass(key) });
   const ends = {
-    ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#link-arrow-${link.kind})` } : {}),
-    ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
+    ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#${markerScope}link-arrow-${link.kind})` } : {}),
+    ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#${markerScope}link-arrow-${link.kind})` } : {}),
   };
   group.append(svg('path', { d, class: 'link-hit' }), ...stepCasing(key, d), svg('path', { d, class: `link-line is-${link.stroke} is-${link.kind}${link.isDotted ? ' is-dotted' : ''}${link.isDashed ? ' is-dashed' : ''}`, ...ends }));
   const { label, drawn } = labelledLink(link, link.blocks.join(' – '), taken);
@@ -587,6 +593,8 @@ function asBlockToggle(group: SVGGElement, block: Block): void {
   });
 }
 
+const openableName = (name: string) => (isPrinting ? name : `${name} ›`);
+
 function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
   const placed = drawnLevel(shown);
   const width = placed.width + MARGIN * 2;
@@ -603,7 +611,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     group.append(title);
     for (const line of rail.lines) {
       const d = pathOf(line.points) + (line.end ? ` L${line.end[0]},${line.end[1]}` : '');
-      group.append(svg('path', { d, class: 'supply-line', ...(!line.isSource && rail.arrowheads.includes(line.block) ? { 'marker-end': 'url(#supply-arrow)' } : {}) }));
+      group.append(svg('path', { d, class: 'supply-line', ...(!line.isSource && rail.arrowheads.includes(line.block) ? { 'marker-end': `url(#${markerScope}supply-arrow)` } : {}) }));
     }
     if (rail.bus) group.append(svg('path', { d: `M${rail.bus.left},${rail.bus.y} H${rail.bus.right}`, class: 'supply-line' }));
     else if (rail.hasPoint) group.append(svg('circle', { cx: rail.x, cy: rail.y, r: 4, class: 'supply-point' }));
@@ -628,8 +636,8 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const d = pathOf(points);
     const group = svg('g', { class: linkClass(linkKey(link)) });
     const ends = {
-      ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#link-arrow-${placedLink.kind})` } : {}),
-      ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
+      ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#${markerScope}link-arrow-${placedLink.kind})` } : {}),
+      ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#${markerScope}link-arrow-${placedLink.kind})` } : {}),
     };
     group.append(svg('path', { d, class: 'link-hit' }), ...stepCasing(linkKey(link), d), svg('path', { d, class: `link-line is-${placedLink.stroke} is-${placedLink.kind}${placedLink.isDotted ? ' is-dotted' : ''}${placedLink.isDashed ? ' is-dashed' : ''}`, ...ends }));
     const { label, drawn } = labelledLink(placedLink, link.blocks.join(' – '), taken);
@@ -680,10 +688,10 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     if (categoryPictogram !== undefined) group.append(watermark(categoryPictogram, x + placedBlock.width, y + placedBlock.height));
     const holdsConnector = placedBlock.lines.some((line) => line.kind === 'port');
     if (holdsConnector && categoryPictogram !== 'plug') group.append(watermark('plug', x + placedBlock.width, categoryPictogram === undefined ? y + placedBlock.height : y + WATERMARK_SIZE + 14));
-    boxText(group, placedBlock, canOpen ? `${block.name} ›` : block.name);
+    boxText(group, placedBlock, canOpen ? openableName(block.name) : block.name);
     if (canOpen) asButton(group, `Open ${block.name}`, () => go([...level.path, block.name]));
     else if (isSimulating) asBlockToggle(group, block);
-    else {
+    else if (!isPrinting) {
       group.setAttribute('tabindex', '0');
       group.setAttribute('aria-label', block.name);
     }
@@ -718,7 +726,7 @@ function drawBoardLevel(shown: PlacedLevel): SVGSVGElement {
   for (const box of placed.blocks) {
     const group = svg('g', { class: 'block can-open' });
     group.append(svg('rect', { x: box.x - box.width / 2, y: box.y - box.height / 2, width: box.width, height: box.height, rx: 8 }));
-    boxText(group, box, `${box.name} ›`);
+    boxText(group, box, openableName(box.name));
     group.append(watermark('board', box.x + box.width / 2, box.y + box.height / 2));
     asButton(group, `Open the blocks of ${box.name}`, () => go(view.board.root.path));
     drawing.append(group);
@@ -765,6 +773,139 @@ function columnsSection(placed: PlacedLevel): HTMLElement {
   return section;
 }
 
+type Paper = 'A4' | 'A3';
+
+const PAPERS: Readonly<Record<Paper, { readonly width: number; readonly height: number }>> = { A4: { width: 297, height: 210 }, A3: { width: 420, height: 297 } };
+const ROUNDING_ROOM_MM = 1;
+
+const levelTitle = (levelPath: readonly string[]) => [view.levels.find((candidate) => candidate.path.length === 0)!.title, ...levelPath].join(' › ');
+
+interface FilePage {
+  readonly title: string;
+  readonly content: () => readonly Node[];
+}
+
+function levelPage(placed: PlacedLevel): FilePage | { readonly missing: string } {
+  const title = levelTitle(placed.path);
+  if (placed.path.length === 0) {
+    if (view.board.outsideBoxes.length === 0) return { missing: `${title}: nothing outside the board, no page` };
+    return { title, content: () => [drawBoardLevel(placed)] };
+  }
+  const level = levelAt(placed.path)!;
+  if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
+  return { title, content: () => [drawLevel(level, placed), ...(level.notice ? [element('p', level.notice, 'notice')] : [])] };
+}
+
+function cover(pageList: readonly string[]): FilePage {
+  const { title, revision, date, company } = view.board.titleBlock;
+  const { purpose, componentCount } = view.board;
+  const fields = [
+    ['Revision', revision],
+    ['Date', date],
+    ['Company', company],
+    ['Exported on', new Date().toLocaleDateString('en-CA')],
+  ].flatMap(([field, value]) => (value === '' ? [] : [element('p', `${field} ${value}`)]));
+  const list = element('ul', undefined, 'page-list');
+  list.append(...pageList.map((line) => element('li', line)));
+  const placedPurpose = view.levels[0]!.purpose;
+  return {
+    title,
+    content: () => [
+      ...fields,
+      ...(purpose === undefined ? [] : [purposeParagraph(placedPurpose)]),
+      element('p', `${componentCount} component${componentCount === 1 ? '' : 's'}`),
+      element('h2', 'Pages'),
+      list,
+    ],
+  };
+}
+
+function filePages(): readonly FilePage[] {
+  const levels = view.levels.map(levelPage);
+  let number = 1;
+  const pageList = ['Page 1 · Cover', ...levels.map((level) => ('missing' in level ? level.missing : `Page ${(number += 1)} · ${level.title}`))];
+  return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : [level]))];
+}
+
+function asPrinted<Built>(build: () => Built): Built {
+  const onScreen = { selected, isSimulating, showsOrigin, currentStepKeys };
+  [isPrinting, selected, isSimulating, showsOrigin, currentStepKeys] = [true, undefined, false, false, new Set()];
+  try {
+    return build();
+  } finally {
+    ({ selected, isSimulating, showsOrigin, currentStepKeys } = onScreen);
+    isPrinting = false;
+    markerScope = '';
+  }
+}
+
+function buildBoardFile(): HTMLElement {
+  const { width, height } = PAPERS[paper];
+  const file = element('div', undefined, 'board-file');
+  file.setAttribute('data-theme', 'light');
+  file.append(element('style', `@page { size: ${paper} landscape; margin: 0; } .file-page { width: ${width}mm; height: ${height - ROUNDING_ROOM_MM}mm; }`));
+  const pages = filePages();
+  pages.forEach(({ title, content }, index) => {
+    const page = element('section', undefined, 'file-page');
+    markerScope = `page-${index + 1}-`;
+    if (title !== '') page.append(element('h1', title));
+    page.append(...content(), element('p', `${index + 1} / ${pages.length}`, 'page-number'));
+    file.append(page);
+  });
+  return file;
+}
+
+function dropBoardFile(): void {
+  boardFile?.remove();
+  boardFile = undefined;
+}
+
+function makePdf(): void {
+  endPlayback();
+  dropBoardFile();
+  boardFile = asPrinted(buildBoardFile);
+  document.body.append(boardFile);
+  window.print();
+}
+
+const BOARD_FILE_ID = 'board-file-panel';
+const BOARD_FILE_TOGGLE_ID = 'board-file-toggle';
+
+function paperChoice(choice: Paper): HTMLElement {
+  const label = element('label');
+  const radio = element('input');
+  radio.type = 'radio';
+  radio.name = 'paper';
+  radio.value = choice;
+  radio.checked = paper === choice;
+  radio.addEventListener('change', () => {
+    paper = choice;
+  });
+  label.append(radio, ` ${choice}`);
+  return label;
+}
+
+function boardFileControls(): HTMLElement[] {
+  const toggle = element('button', 'Board file', 'board-file-toggle');
+  toggle.type = 'button';
+  toggle.id = BOARD_FILE_TOGGLE_ID;
+  toggle.setAttribute('aria-controls', BOARD_FILE_ID);
+  toggle.setAttribute('aria-expanded', String(showsBoardFile));
+  toggle.addEventListener('click', () => {
+    showsBoardFile = !showsBoardFile;
+    render();
+    document.getElementById(BOARD_FILE_TOGGLE_ID)?.focus();
+  });
+  if (!showsBoardFile) return [toggle];
+  const panel = element('fieldset', undefined, 'board-file-panel');
+  panel.id = BOARD_FILE_ID;
+  const make = element('button', 'Make the PDF', 'playback-button');
+  make.type = 'button';
+  make.addEventListener('click', makePdf);
+  panel.append(element('legend', 'Paper, landscape'), ...(Object.keys(PAPERS) as Paper[]).map(paperChoice), make);
+  return [toggle, panel];
+}
+
 function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const title = placed?.title ?? view.board.root.title;
   const main = element('main');
@@ -773,7 +914,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), simulateSwitch(), ...removeAllButton(), ...playbackButtons(), toggle);
+  header.append(originSwitch(), simulateSwitch(), ...removeAllButton(), ...playbackButtons(), ...boardFileControls(), toggle);
   main.append(header);
   const canvas = element('div', undefined, 'canvas');
   if (placed) canvas.append(columnsSection(placed), drawBoardLevel(placed));
@@ -1038,6 +1179,7 @@ function showPage(canvas: HTMLElement, ...content: Node[]): void {
 }
 
 function render(): void {
+  dropBoardFile();
   ({ states: signalStates, reasons: signalReasons } = isSimulating ? simulate(view.board, setStates) : { states: [], reasons: [] });
   if (path.length === 0) {
     const board = view.levels.find((candidate) => candidate.path.length === 0);
@@ -1054,7 +1196,7 @@ function render(): void {
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
-  header.append(originSwitch(), simulateSwitch(), ...removeAllButton(), ...playbackButtons(), toggle);
+  header.append(originSwitch(), simulateSwitch(), ...removeAllButton(), ...playbackButtons(), ...boardFileControls(), toggle);
   if (level.path.length > 0) {
     const up = element('button', '‹ Up', 'up');
     up.addEventListener('click', () => go(level.path.slice(0, -1)));

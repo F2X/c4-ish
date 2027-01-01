@@ -70,7 +70,7 @@ export function netlistDesign(fileName: string, source: string): Design {
   const sheetNames = [...symbolsOfSheet.keys()].filter((sheet) => sheet !== ROOT_SHEET);
   const sheetFileOf = (sheet: string) => `${fileName}/${sheet}`;
   const sheetOf = (uuid: string, sheets: Schematic['sheets'], sheetSymbols: readonly PlacedSymbol[]): Schematic =>
-    ({ format: 0, uuid, title: '', revision: '', date: '', notes: [], sheets, symbols: sheetSymbols });
+    ({ format: 0, uuid, title: '', revision: '', date: '', company: '', notes: [], sheets, symbols: sheetSymbols });
   const schematics = new Map<string, Schematic>([
     [fileName, sheetOf(ROOT_UUID, sheetNames.map((sheet) => ({ uuid: sheet, name: sheet, fileName: sheetFileOf(sheet) })), symbolsOfSheet.get(ROOT_SHEET)!)],
     ...sheetNames.map((sheet): [string, Schematic] => [sheetFileOf(sheet), sheetOf(sheet, [], symbolsOfSheet.get(sheet)!)]),

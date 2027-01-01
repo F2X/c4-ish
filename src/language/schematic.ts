@@ -28,6 +28,7 @@ export interface Schematic {
   readonly uuid: string;
   readonly title: string;
   readonly revision: string;
+  readonly company: string;
   readonly date: string;
   readonly notes: readonly Note[];
   readonly sheets: readonly SheetSymbol[];
@@ -89,7 +90,7 @@ function readNote(note: SexprList): Note {
   return { text: required(valueOf(note), 'note text'), at: [x, y] };
 }
 
-function titleBlockField(root: SexprList, field: 'title' | 'rev' | 'date'): string {
+function titleBlockField(root: SexprList, field: 'title' | 'rev' | 'date' | 'company'): string {
   const titleBlock = childNamed(root, 'title_block');
   return (titleBlock && valueOf(childNamed(titleBlock, field)))?.trim() ?? '';
 }
@@ -103,6 +104,7 @@ export function readSchematic(source: string): Schematic {
     title: titleBlockField(root, 'title'),
     revision: titleBlockField(root, 'rev'),
     date: titleBlockField(root, 'date'),
+    company: titleBlockField(root, 'company'),
     notes: [...childrenNamed(root, 'text'), ...childrenNamed(root, 'text_box')].map(readNote),
     sheets: childrenNamed(root, 'sheet').map(readSheet),
     symbols: childrenNamed(root, 'symbol').map(readSymbol),
