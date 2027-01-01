@@ -58,3 +58,19 @@ he reads "Not to order: JP1, P101 to P106 (excluded from the BOM in KiCad)".
 | REQ-DOC-wgqf The list gives each value as it is written in KiCad, with no correction and no grouping of close values. | |
 | REQ-DOC-zbb7 The same list can be saved as a CSV file, with the same lines and the same columns; a value that holds a comma stays in one column. | |
 | [REQ-VUE-ra4a] | |
+
+## Case: assemble one block of a board
+
+A technician received the parts of `pic_programmer`. She assembles the board block by block and starts
+with "5 V supply", to check the 5 V before she solders the rest. She puts the list of that block next
+to the board: 7 lines, from `C1` to `U3`. In the list of "VCC_PIC switch", the line of `JP1` reads
+"not to order: excluded from the BOM in KiCad", so she does not look for a missing part. The 7 lists
+hold 57 components, the number the cover gives.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-vtjt Each block has its list, with its name, its role and one line per component (reference, value, footprint), in the natural order of the references. | |
+| REQ-DOC-khpb Each component of the board is in one list and only one; the components that are in no block are under "To place". | |
+| REQ-DOC-3281 A component that is not to order keeps its line in the list of its block, with the reason. | |
+| REQ-DOC-3frp The list of a block is not cut between two pages when it fits on one. | |
+| [REQ-DOC-5g1v] | |
