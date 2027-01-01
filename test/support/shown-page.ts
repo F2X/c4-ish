@@ -17,6 +17,8 @@ export class ShownNode {
   id = '';
   disabled = false;
   isAskedIntoView = false;
+  scrollLeft = 0;
+  scrollTop = 0;
   #isPopoverOpen = false;
 
   constructor(tag: string, textContent?: string) {

@@ -1,5 +1,5 @@
 import type { BlockLine, ExchangeSubject, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
-import type { Block, Board, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import type { Block, Board, BoardSignal, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 import { type Bit, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
 interface View {
@@ -185,25 +185,63 @@ function stateOfRail(net: string): string {
   return texts.size > 1 ? 'unknown' : text;
 }
 
+function changeInput(key: string, value: Bit | undefined): void {
+  if (setStates.get(key) === value) return;
+  endPlayback();
+  lastChange = { key, before: setStates.get(key) };
+  if (value === undefined) setStates.delete(key);
+  else setStates.set(key, value);
+}
+
+const setButtonId = (value: Bit, key: string) => `set-${value}-${key}`;
+
+function stateButton(text: string, id: string, label: string, action: () => void, focusedId = id): HTMLButtonElement {
+  const button = element('button', text, 'state-button');
+  button.type = 'button';
+  button.id = id;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', () => {
+    action();
+    render();
+    document.getElementById(focusedId)?.focus();
+  });
+  return button;
+}
+
 function stateButtons(signal: Signal, name: string): HTMLButtonElement[] {
   const key = signalKey(signal.pins);
-  return ([0, 1] as const).map((value) => {
-    const button = element('button', String(value), 'state-button');
-    button.type = 'button';
-    button.id = `set-${value}-${key}`;
-    button.setAttribute('aria-label', `Set ${name} to ${value}`);
-    button.setAttribute('aria-pressed', String(setStates.get(key) === value));
-    button.addEventListener('click', () => {
-      if (setStates.get(key) !== value) {
-        endPlayback();
-        lastChange = { key, before: setStates.get(key) };
-        setStates.set(key, value);
-      }
-      render();
-      document.getElementById(button.id)?.focus();
-    });
+  const setState = setStates.get(key);
+  const buttons = ([0, 1] as const).map((value) => {
+    const button = stateButton(String(value), setButtonId(value, key), `Set ${name} to ${value}`, () => changeInput(key, value));
+    button.setAttribute('aria-pressed', String(setState === value));
     return button;
   });
+  if (setState === undefined) return buttons;
+  return [...buttons, stateButton('Remove', `remove-${key}`, `Remove the state of ${name}`, () => changeInput(key, undefined), setButtonId(setState, key))];
+}
+
+function followedSignal(former: BoardSignal, formerSignals: readonly BoardSignal[]): BoardSignal | undefined {
+  const isNamesake = (signal: BoardSignal) => signal.names.some((name) => former.names.includes(name));
+  const namesakes = view.board.signals.filter(isNamesake);
+  const onSamePins = namesakes.find((signal) => signal.pins.some((pin) => former.pins.includes(pin)));
+  if (onSamePins) return onSamePins;
+  return namesakes.length === 1 && formerSignals.filter(isNamesake).length === 1 ? namesakes[0] : undefined;
+}
+
+function followInputs(formerSignals: readonly BoardSignal[]): void {
+  const keyNow = (key: string) => {
+    const former = formerSignals.find((signal) => signalKey(signal.pins) === key);
+    const followed = former && followedSignal(former, formerSignals);
+    return followed && followed.held === undefined ? signalKey(followed.pins) : undefined;
+  };
+  const kept = [...setStates].flatMap(([key, value]) => {
+    const now = keyNow(key);
+    return now === undefined ? [] : [[now, value] as const];
+  });
+  setStates.clear();
+  for (const [key, value] of kept) setStates.set(key, value);
+  const changed = lastChange && keyNow(lastChange.key);
+  lastChange = changed === undefined ? undefined : { key: changed, before: lastChange!.before };
 }
 
 function signalRow(signal: Signal, shownPins: readonly string[] = signal.pins): HTMLTableRowElement {
@@ -721,7 +759,7 @@ function renderBoardLevel(placed: PlacedLevel | undefined): void {
   side.append(checks(view.board.root), ...[unknownSources()].filter((panel) => panel !== undefined));
   main.append(side);
   foldDetails(main, side, toggle);
-  showPage(main, sprite);
+  showPage(canvas, main, sprite);
   document.title = `${title} · c4-ish`;
 }
 
@@ -945,12 +983,17 @@ function exchangesTable(placed: PlacedLevel): HTMLElement {
 
 
 const screen = element('div');
+let drawn: { readonly level: string; readonly canvas: HTMLElement } | undefined;
 const stepLine = element('p', '', 'step-line');
 stepLine.setAttribute('role', 'status');
 
-function showPage(...content: Node[]): void {
+function showPage(canvas: HTMLElement, ...content: Node[]): void {
+  const level = keyOf(path);
+  const { scrollLeft = 0, scrollTop = 0 } = drawn?.level === level ? drawn.canvas : {};
   screen.replaceChildren(...content);
   if (!screen.isConnected) document.body.replaceChildren(screen, stepLine);
+  Object.assign(canvas, { scrollLeft, scrollTop });
+  drawn = { level, canvas };
   if (stepLine.textContent !== stepWords) stepLine.textContent = stepWords;
 }
 
@@ -993,7 +1036,7 @@ function render(): void {
   side.append(checks(level), ...[unknownSources(), sheetNotes(level)].filter((panel) => panel !== undefined));
   main.append(side);
   foldDetails(main, side, toggle);
-  showPage(main, sprite);
+  showPage(canvas, main, sprite);
   document.title = `${level.title} · c4-ish`;
 }
 
@@ -1013,7 +1056,10 @@ function projectPicker(): HTMLElement {
 }
 
 async function load(): Promise<void> {
-  view = views && shownProject !== undefined ? views[shownProject]! : ((await (await fetch('/api/view')).json()) as View);
+  const loaded = views && shownProject !== undefined ? views[shownProject]! : ((await (await fetch('/api/view')).json()) as View);
+  const formerSignals = view?.board.signals;
+  view = loaded;
+  if (formerSignals) followInputs(formerSignals);
 }
 
 if (!views) {
