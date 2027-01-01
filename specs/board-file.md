@@ -147,3 +147,17 @@ nothing. A board with no revision is compared with the first file made without o
 | [REQ-VUE-a40w] | |
 | [REQ-VUE-1vgf] | |
 | [REQ-VUE-9020] | |
+
+## Case: make the file of a logic circuit drawn in ForgED
+
+The author makes the file of "Full adder", the ForgED example that adds two bits. Its netlist holds 10
+components: the inputs `A`, `B` and `Cin` with the value `Input`, the outputs `S` and `Cout` with the
+value `Output`, and 5 gates, `U1` to `U5`. The list of parts orders the 5 gates only, then reads "Not
+parts: A, B, Cin (inputs), S, Cout (outputs)". The cover reads "5 components, 3 inputs, 2 outputs".
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-fss3 In a netlist made by ForgED, a component whose value is `Input` or `Output` is not a part: it is named under the list of parts, with that reason. | |
+| REQ-DOC-9mh1 The cover counts the inputs and the outputs of a ForgED netlist apart from its components. | |
+| [REQ-DOC-3281] | |
+| [REQ-DOC-7bs9] | |
