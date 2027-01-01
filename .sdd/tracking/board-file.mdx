@@ -1,7 +1,7 @@
 # Tracking: Board file
 
 Mode: step-by-step
-Phase: build
+Phase: review
 Current slice: T1
 
 Spec: `specs/board-file.md`
@@ -26,6 +26,19 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 14. Left for later, outside the MVP intent: list what changed between two revisions of a board
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
+
+Seen at the demo of T1, no rule found (searched in `specs/vue.md`: label, cross, cover, overlap): on screen and in the PDF, a link line crosses the label of another link ("signal · both" of `P2` at the first level of `pic_programmer`, "R8.1 – U2.3" at the board level). [REQ-VUE-4mqp] only speaks of blocks that cover a label.
+
+## Auto-accepted, not reviewed
+
+Choices made while coding T1, shown at its demo review:
+
+- the three columns "What comes in", "What it makes", "What goes out" are not in the PDF;
+- "Show origin" is ignored in the PDF, and the "›" that means "click to open" is dropped from block names;
+- the cover lists itself ("Page 1 · Cover"), and the export date is written `2027-01-01`;
+- a field the title block leaves empty has no line, until T7;
+- a cover whose list of pages is longer than the sheet is cut, not continued;
+- after "Make the PDF", the print command of the browser prints the file again, until the next click that redraws the screen.
 
 ## Gap evaluation, 2027-01-01
 
@@ -55,19 +68,19 @@ Demo review: a slice ends when its demo can be played in the product itself, not
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
 - T1 · The first PDF, tests in `test/acceptance/v5-t1-first-pdf.test.ts`. "Board file" opens a small panel: A4 already chosen, A3 beside it, and "Make the PDF", which opens the print window. Pages in landscape.
-  - should list "The board and its outside: nothing outside the board, no page" in the pages of the cover when the file of complex_hierarchy is made ([REQ-DOC-r1w2]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should title the page of the board level "The board and its outside › pic_programmer" when the file of pic_programmer is made ([REQ-VUE-56e0]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should lay each drawing whole on one landscape A4 page when the file of pic_programmer is made without touching the paper ([REQ-VUE-q33v]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF, with their print size in the style of the page
-  - should lay the same pages on A3 when A3 is chosen before the file of pic_programmer is made ([REQ-VUE-q33v]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF, with their print size in the style of the page
-  - should list "pic_sockets: no blocks inside, no page" in the pages of the cover when the file of pic_programmer is made ([REQ-DOC-r1w2]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should hold the cover, "The board and its outside" and pic_programmer, one drawing per page, when the file of pic_programmer is made ([REQ-VUE-vf46]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give the title, the revision 2, the date "05 jan 2014" and the export date on the cover when the file of pic_programmer is made ([REQ-VUE-ksk5]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give the revision 2 of the root sheet, never the revision 3 of pic_sockets, when the file of pic_programmer is made ([REQ-VUE-1kz3]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should give the company "KiCad", the purpose, 57 components and the list of pages on the cover when the file of pic_programmer is made with its blocks text ([REQ-DOC-385g]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should have neither a company line nor a warning about it on the cover when the file of complex_hierarchy is made ([REQ-DOC-385g]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should number the pages "1 / 3", "2 / 3" and "3 / 3" when the file of pic_programmer is made ([REQ-DOC-cmff]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print no button, no panel, no selection and no 0 or 1 when "Serial port" is selected and PC-DATA-OUT is set to 1 ([REQ-DOC-scnx]); pending; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
-  - should print on a light background when the screen is in the dark theme ([REQ-DOC-ee89]); pending; Observed on: intermediate: the theme set on the pages to print and the colours that theme gives in the style of the page
+  - should list "The board and its outside: nothing outside the board, no page" in the pages of the cover when the file of complex_hierarchy is made ([REQ-DOC-r1w2]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should title the page of the board level "The board and its outside › pic_programmer" when the file of pic_programmer is made ([REQ-VUE-56e0]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should lay each drawing whole on one landscape A4 page when the file of pic_programmer is made without touching the paper ([REQ-VUE-q33v]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF, with their print size in the style of the page
+  - should lay the same pages on A3 when A3 is chosen before the file of pic_programmer is made ([REQ-VUE-q33v]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF, with their print size in the style of the page
+  - should list "pic_sockets: no blocks inside, no page" in the pages of the cover when the file of pic_programmer is made ([REQ-DOC-r1w2]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should hold the cover, "The board and its outside" and pic_programmer, one drawing per page, when the file of pic_programmer is made ([REQ-VUE-vf46]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the title, the revision 2, the date "05 jan 2014" and the export date on the cover when the file of pic_programmer is made ([REQ-VUE-ksk5]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the revision 2 of the root sheet, never the revision 3 of pic_sockets, when the file of pic_programmer is made ([REQ-VUE-1kz3]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should give the company "KiCad", the purpose, 57 components and the list of pages on the cover when the file of pic_programmer is made with its blocks text ([REQ-DOC-385g]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should have neither a company line nor a warning about it on the cover when the file of complex_hierarchy is made ([REQ-DOC-385g]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should number the pages "1 / 3", "2 / 3" and "3 / 3" when the file of pic_programmer is made ([REQ-DOC-cmff]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should print no button, no panel, no selection and no 0 or 1 when "Serial port" is selected and PC-DATA-OUT is set to 1 ([REQ-DOC-scnx]); normal; Observed on: intermediate: the pages to print as the page script builds them on "Make the PDF", which the browser turns into the PDF
+  - should print on a light background when the screen is in the dark theme ([REQ-DOC-ee89]); normal; Observed on: intermediate: the theme set on the pages to print and the colours that theme gives in the style of the page
 - T2 · Links and supplies
 - T3 · Components by block
 - T4 · The checks page
@@ -102,4 +115,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-Rien à faire : le premier PDF est en cours de code, sa démo suit.
+`ok` pour T1, le premier PDF, ou ce qui te surprend, avec tes mots.
