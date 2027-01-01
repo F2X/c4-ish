@@ -3,13 +3,8 @@ import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
 import { copyFixture } from '../support/kicad-edit.ts';
 import { holdTime, passTime, type ShownNode, shownPage, updateView } from '../support/shown-page.ts';
-import { classOf, drawnSignals, labelOf, openLevel, picProgrammer, set, setIn, signalsOnLink, simulating, sondeXilinx, stateIn, turnSimulateOff, turnSimulateOn } from '../support/simulated-page.ts';
-
-const J1 = 'J1 · DB25MALE';
-
-const DRAWN_OF_THE_PATH = ['R6.1 – U1.1', 'C3.1 – R2.2 – R14.2 – U1.3 – U2.2', 'TD0-DONE', 'R4.1 – U2.3'];
-
-const SIX_AT_0 = ['0 (set)', ...Array<string>(5).fill('0 (deduced)')];
+import { ALL_AT_0, buttonNamed, heldProgrammer, heldSonde, J1, marked, play, press, shown, SIX_AT_0, sixStates, stepText } from '../support/playback-page.ts';
+import { classOf, openLevel, picProgrammer, set, setIn, signalsOnLink, simulating, turnSimulateOff, turnSimulateOn } from '../support/simulated-page.ts';
 
 const SPLIT_SOCKETS_TEXT = `block "Socket 18"
   U1
@@ -35,47 +30,7 @@ block "D1 · BAT46"
   R1 D1
 `;
 
-const ALL_AT_0 = [[], '', SIX_AT_0];
-
-const shown = (page: ShownNode) => [marked(page), stepText(page), sixStates(page)];
-
-async function held(opened: Promise<ShownNode>): Promise<ShownNode> {
-  const page = await simulating(opened);
-  holdTime(page);
-  return page;
-}
-
-const heldSonde = () => held(sondeXilinx());
-const heldProgrammer = () => held(picProgrammer());
-
-function buttonNamed(page: ShownNode, name: string): ShownNode {
-  const [button] = page.findAll((node) => node.tag === 'button' && node.text === name);
-  assert.ok(button, `no "${name}" button is shown`);
-  return button;
-}
-
-function press(page: ShownNode, name: string): void {
-  const button = buttonNamed(page, name);
-  assert.equal(button.disabled, false, `"${name}" is disabled`);
-  button.click();
-}
-
-const play = (page: ShownNode) => press(page, 'Play');
-
 const disabledButtons = (page: ShownNode) => ['Play', 'Stop'].map((name) => buttonNamed(page, name).disabled);
-
-const stepText = (page: ShownNode) => page.findAll((node) => node.attributes.get('role') === 'status').map((node) => node.text).join('');
-
-const marked = (page: ShownNode) =>
-  page
-    .findAll((node) => classOf(node).split(' ').includes('is-current-step'))
-    .map((node) => labelOf(node).split(labelOf(node).startsWith('Link ') ? ':' : labelOf(node).startsWith('Signal ') ? ' · ' : '\n')[0]!);
-
-function sixStates(page: ShownNode): string[] {
-  const drawn = drawnSignals(page);
-  const onDrawing = DRAWN_OF_THE_PATH.map((name) => [...new Set(drawn.filter((signal) => signal.startsWith(`${name} · `)))].map((signal) => signal.slice(name.length + 3)).join(' | '));
-  return [stateIn(page, J1, 'TD0-PROG-D4'), ...onDrawing, stateIn(page, J1, 'DONE-SELECT*')];
-}
 
 describe('replay the path of a state', () => {
   it('should show step 1 at once, with TD0-PROG-D4 at 0 and the five other signals of its path back to unknown, when "Play" is clicked after TD0-PROG-D4 is set to 0 in sonde xilinx · REQ-SIM-qx4m', async () => {

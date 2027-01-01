@@ -16,6 +16,7 @@ export class ShownNode {
   className = '';
   id = '';
   disabled = false;
+  isAskedIntoView = false;
   #isPopoverOpen = false;
 
   constructor(tag: string, textContent?: string) {
@@ -39,6 +40,7 @@ export class ShownNode {
   getBoundingClientRect() { return { left: 0, right: 0, top: 0 }; }
   focus() { this.#listeners.get('focus')?.(); }
   remove() {}
+  scrollIntoView() { this.isAskedIntoView = true; }
   querySelector() { return null; }
   querySelectorAll() { return []; }
 
@@ -152,6 +154,7 @@ async function runPage({ view, data, markup, script, levelPath, isServed }: Run)
     getElementById: (id: string) => (id === 'c4-ish-views' && !isServed ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
     createElement: (tag: string) => new ShownNode(tag),
     createElementNS: (_: string, tag: string) => new ShownNode(tag),
+    getElementsByClassName: (name: string) => body.findAll((node) => (node.attributes.get('class') ?? node.className).split(' ').includes(name)),
     querySelector: () => null,
     addEventListener: () => {},
   };

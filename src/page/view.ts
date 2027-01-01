@@ -275,6 +275,8 @@ function replayLastChange(given: readonly GivenSignal[]): void {
 }
 
 const PLAY_ID = 'play';
+const BACKWARD_ID = 'backward';
+const FORWARD_ID = 'forward';
 const STOP_ID = 'stop';
 const STEP_DURATION_MS = 1000;
 
@@ -295,10 +297,18 @@ function awaitNextStep(): void {
 
 function renderKeepingFocus(): void {
   const focused = document.activeElement;
+  renderAtStep();
+  if (focused && focused !== document.body) focusButton(focused.id);
+}
+
+function renderAtStep(): void {
   render();
-  if (!focused || focused === document.body) return;
-  const again = document.getElementById(focused.id) as HTMLButtonElement | null;
-  (again && !again.disabled ? again : document.getElementById(playback ? STOP_ID : PLAY_ID))?.focus();
+  for (const mark of document.getElementsByClassName('is-current-step')) mark.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function focusButton(id: string): void {
+  const again = document.getElementById(id) as HTMLButtonElement | null;
+  (again && !again.disabled ? again : document.getElementById(playback ? STOP_ID : PLAY_ID))?.focus({ preventScroll: true });
 }
 
 function playbackButton(id: string, text: string, isDisabled: boolean, action: () => void): HTMLButtonElement {
@@ -313,18 +323,30 @@ function playbackButton(id: string, text: string, isDisabled: boolean, action: (
 function playbackButtons(): HTMLButtonElement[] {
   if (!isSimulating) return [];
   const play = playbackButton(PLAY_ID, 'Play', !canReplay, () => {
-    endPlayback();
-    playback = { step: 0 };
+    const isPaused = playback !== undefined && playback.timer === undefined;
+    if (!isPaused) {
+      endPlayback();
+      playback = { step: 0 };
+    }
     awaitNextStep();
-    render();
-    document.getElementById(PLAY_ID)?.focus();
+    renderAtStep();
+    focusButton(PLAY_ID);
   });
+  const stepBy = (id: string, text: string, offset: 1 | -1) => {
+    const target = (playback?.step ?? 0) + offset;
+    return playbackButton(id, text, !playback || target < 0 || target >= stepCount, () => {
+      endPlayback();
+      playback = { step: target };
+      renderAtStep();
+      focusButton(id);
+    });
+  };
   const stop = playbackButton(STOP_ID, 'Stop', !playback, () => {
     endPlayback();
-    render();
-    document.getElementById(PLAY_ID)?.focus();
+    renderAtStep();
+    focusButton(PLAY_ID);
   });
-  return [play, stop];
+  return [play, stepBy(BACKWARD_ID, 'Backward', -1), stepBy(FORWARD_ID, 'Forward', 1), stop];
 }
 
 const stepClass = (key: string) => (currentStepKeys.has(key) ? ' is-current-step' : '');
