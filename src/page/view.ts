@@ -1,6 +1,6 @@
 import type { BlockLine, ExchangeSubject, ListRow, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
 import type { RolePart } from '../language/blocks-text.ts';
-import type { Block, Board, BoardSignal, Component, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import type { Block, Board, BoardSignal, Component, Level, Link, SharedSignal, Signal, SummaryLine } from '../language/board.ts';
 import { type Bit, type Reason, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
 interface View {
@@ -801,6 +801,7 @@ const LIST_CELL_PADDING_MM = 4;
 const LIST_CHARACTER_MM = 1.75;
 const LIST_COLUMNS = [['Between', 0.5], ['Exchanged', 0.38], ['Kind', 0.12]] as const;
 const COMPONENT_COLUMNS = [['Reference', 0.14], ['Value', 0.26], ['Footprint', 0.6]] as const;
+const CHECK_COLUMNS = [['Level', 0.14], ['Point', 0.86]] as const;
 const HEADING_CHARACTER_MM = 2.5;
 const HEADING_LINE_MM = 5;
 const BLOCK_LIST_GAP_MM = 1;
@@ -971,6 +972,18 @@ function componentPages(): readonly FilePage[] {
   return pages.map((page) => ({ title: 'Components by block', content: () => page.map(blockListContent) }));
 }
 
+const CHECK_LEVELS = ['Warning', 'Information', ''] as const;
+
+const checkLevel = (line: SummaryLine) => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
+
+function checkPages(): readonly FilePage[] {
+  const rows = [
+    ...view.board.summary.map((line) => [checkLevel(line), line.text] as const),
+    ...view.board.textWarnings.map((text) => ['Warning', text] as const),
+  ].sort(([first], [second]) => CHECK_LEVELS.indexOf(first) - CHECK_LEVELS.indexOf(second));
+  return inPages(rows, (chunk) => tableHeight(CHECK_COLUMNS, chunk)).map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk, 'file-list checks')] }));
+}
+
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
   const { purpose, componentCount } = view.board;
@@ -996,7 +1009,7 @@ function cover(pageList: readonly string[]): FilePage {
 }
 
 function filePages(): readonly FilePage[] {
-  const levels = [...view.levels.map(levelPages), componentPages()];
+  const levels = [checkPages(), ...view.levels.map(levelPages), componentPages()];
   let number = 1;
   const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
   return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];
@@ -1289,6 +1302,8 @@ function unknownSources(): HTMLElement | undefined {
   return panel;
 }
 
+const isInformationLine = ({ isInformation, text }: SummaryLine) => isInformation === true || text.includes('not checked');
+
 function checks(level: Level): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Checks'));
@@ -1296,7 +1311,7 @@ function checks(level: Level): HTMLElement {
   const summary = level.path.length === 1 ? view.board.summary : view.board.summary.filter((line) => line.check === 'No power' || line.checks?.includes('No power'));
   for (const line of summary) {
     const item = element('li');
-    const marker = line.isInformation || line.text.includes('not checked') ? 'ℹ️' : line.check === 'Found nothing' ? '✅' : '⚠️';
+    const marker = isInformationLine(line) ? 'ℹ️' : line.check === 'Found nothing' ? '✅' : '⚠️';
     item.append(`${marker} `);
     if (line.blockPath && levelAt(line.blockPath)) {
       const button = element('button', line.text, 'crumb');

@@ -43,13 +43,13 @@ describe('V5 T3 · components by block', () => {
     const file = makePdf(page);
 
     const titles = titlesOf(file);
-    const listTitles = titles.slice(4);
-    assert.deepEqual(titles.slice(1, 4), [BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`]);
+    const listTitles = titles.slice(5);
+    assert.deepEqual(titles.slice(2, 5), [BOARD_LEVEL, ROOT_LEVEL, `${ROOT_LEVEL} · Links and supplies`]);
     assert.ok(listTitles.length > 0, 'no page follows the levels');
     assert.deepEqual(listTitles.filter((title) => title !== LISTS_TITLE), []);
     assert.ok(pagesOf(file).some((sheet) => listNodesOf(sheet).length > 1), 'no page holds several lists');
     const cover = linesOf(pagesOf(file)[0]!);
-    assert.deepEqual(cover.filter((line) => line.endsWith(LISTS_TITLE)), listTitles.map((title, index) => `Page ${index + 5} · ${title}`));
+    assert.deepEqual(cover.filter((line) => line.endsWith(LISTS_TITLE)), listTitles.map((title, index) => `Page ${index + 6} · ${title}`));
   });
 
   it('should give the lists in the natural order of the block names, "To place" last, when the files of pic_programmer and of complex_hierarchy are made · REQ-DOC-vtjt', async () => {

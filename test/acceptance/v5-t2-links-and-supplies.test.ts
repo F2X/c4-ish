@@ -44,7 +44,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    const first = pagesOf(file)[1]!;
+    const first = pagesOf(file)[2]!;
     assert.equal(drawingsOf(first).length, 1);
     assert.deepEqual(rowsOf(first).map(([between]) => between), [
       `PC serial port — ${BOARD}`,
@@ -59,8 +59,8 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.equal(titlesOf(file)[3], LIST_TITLE);
-    assert.ok(linesOf(pagesOf(file)[0]!).includes(`Page 4 · ${LIST_TITLE}`));
+    assert.equal(titlesOf(file)[4], LIST_TITLE);
+    assert.ok(linesOf(pagesOf(file)[0]!).includes(`Page 5 · ${LIST_TITLE}`));
   });
 
   it('should list the links between blocks, then the links to the outside, then the supplies, under "Between", "Exchanged" and "Kind", when the file of pic_programmer is made · REQ-DOC-g7kg', async () => {
@@ -68,7 +68,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    const list = pagesOf(file)[3]!;
+    const list = pagesOf(file)[4]!;
     assert.deepEqual(headersOf(list), ['Between', 'Exchanged', 'Kind']);
     assert.deepEqual(rowsOf(list).map(([between]) => between), [...LINKS_BETWEEN_BLOCKS, ...LINKS_TO_THE_OUTSIDE, ...SUPPLIES].map(([between]) => between));
   });
@@ -79,7 +79,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    const level = pagesOf(file)[1]!;
+    const level = pagesOf(file)[2]!;
     assert.ok(linesOf(level).includes('No exchange at this level'));
     assert.deepEqual(rowsOf(level), []);
   });
@@ -89,7 +89,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    const rows = rowsOf(pagesOf(file)[3]!);
+    const rows = rowsOf(pagesOf(file)[4]!);
     assert.deepEqual(rows.slice(0, 9), [...LINKS_BETWEEN_BLOCKS, ...LINKS_TO_THE_OUTSIDE]);
     assert.deepEqual(rows.flat().filter((cell) => /\+\d/.test(cell)), []);
   });
@@ -99,7 +99,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(rowsOf(pagesOf(file)[3]!).slice(9), SUPPLIES);
+    assert.deepEqual(rowsOf(pagesOf(file)[4]!).slice(9), SUPPLIES);
   });
 
   it('should list no link and the 2 supplies VCC and -VAA when the file of complex_hierarchy is made · REQ-DOC-g7kg', async () => {
@@ -107,8 +107,8 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.equal(titlesOf(file)[2], 'Components by block');
-    assert.deepEqual(rowsOf(pagesOf(file)[1]!), [
+    assert.equal(titlesOf(file)[3], 'Components by block');
+    assert.deepEqual(rowsOf(pagesOf(file)[2]!), [
       ['U102 · ICL7660 → ampli_ht_vertical, ampli_ht_horizontal', '-VAA · power', 'power'],
       ['U101 · 78L05 → U102 · ICL7660', 'VCC · power', 'power'],
     ]);
@@ -119,9 +119,9 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 1, 1, 0, 0, 0, 0]);
-    assert.deepEqual(rowsOf(pagesOf(file)[2]!), []);
-    assert.equal(rowsOf(pagesOf(file)[3]!).length, 12);
+    assert.deepEqual(pagesOf(file).map((sheet) => drawingsOf(sheet).length), [0, 0, 1, 1, 0, 0, 0, 0]);
+    assert.deepEqual(rowsOf(pagesOf(file)[3]!), []);
+    assert.equal(rowsOf(pagesOf(file)[4]!).length, 12);
   });
 
   it('should keep the legend of the board level on page 3, with its drawing, when the A4 file of pic_programmer is made · REQ-DOC-tf1p', async () => {
@@ -129,8 +129,8 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    assert.deepEqual(pagesOf(file).map((sheet) => legendsOf(sheet).length), [0, 1, 1, 0, 0, 0, 0]);
-    assert.equal(drawingsOf(pagesOf(file)[2]!).length, 1);
+    assert.deepEqual(pagesOf(file).map((sheet) => legendsOf(sheet).length), [0, 0, 1, 1, 0, 0, 0, 0]);
+    assert.equal(drawingsOf(pagesOf(file)[3]!).length, 1);
   });
 
   it('should print the 6 entries of the legend of the board level under its drawing when the file of pic_programmer is made · REQ-DOC-m4pq', async () => {
@@ -138,7 +138,7 @@ describe('V5 T2 · links and supplies under each drawing', () => {
 
     const file = makePdf(page);
 
-    const sheet = pagesOf(file)[2]!;
+    const sheet = pagesOf(file)[3]!;
     const [legend] = legendsOf(sheet);
     assert.deepEqual(legend!.findAll((node) => node.tag === 'li').map((node) => node.text.trim()), ['Power supply', 'The board', 'Connector to the outside', 'Outside the board', 'power', 'signal']);
     const order = sheet.findAll((node) => classOf(node) === 'drawing' || classOf(node) === 'legend').map(classOf);
