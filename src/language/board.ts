@@ -160,6 +160,7 @@ export interface Board {
   readonly isPurposeAssumed?: boolean;
   readonly explanations?: Explanations;
   readonly format?: number;
+  readonly isNetlist?: boolean;
   readonly titleBlock: TitleBlock;
   readonly componentCount: number;
   readonly notToOrder: readonly NotToOrder[];
@@ -405,6 +406,7 @@ export interface Design {
   readonly format?: number;
   readonly marks: readonly string[];
   readonly source: Source;
+  readonly titleBlock?: TitleBlock;
   readonly marksFormerValues?: boolean;
   readonly markedPower?: (netNames: readonly string[]) => { readonly circuit: Circuit; readonly missing: readonly string[] };
 }
@@ -577,9 +579,9 @@ class SheetReader {
     return otherBlocks.length === 0 ? {} : { sharedFile: { name: fileName, otherBlocks } };
   }
 
-  titleBlockLines(root: Schematic, rootName: string): SummaryLine[] {
+  titleBlockLines(root: TitleBlock, rootName: string, source: Source): SummaryLine[] {
     const missing = [['Title', root.title], ['Revision', root.revision], ['Date', root.date]].flatMap(([field, value]): SummaryLine[] =>
-      value === '' ? [{ check: 'Missing title block', text: `${field} not set in KiCad` }] : [],
+      value === '' ? [{ check: 'Missing title block', text: `${field} not set in ${source === 'netlist' ? 'the netlist' : 'KiCad'}` }] : [],
     );
     const different = [...this.#usesOfFile].flatMap(([fileName, uses]): SummaryLine[] => {
       const sheet = this.schematic(fileName);
@@ -1040,8 +1042,8 @@ export function buildBoardOf(name: string, design: Design, blocksText?: string, 
   const withCategory = new Set(everyBlock(root).filter((block) => block.category !== undefined).map((block) => block.name));
   for (const block of text ?? []) if (block.category !== undefined && !withCategory.has(block.name)) reader.textWarnings.push(`Category ignored: "${block.name}"`);
   const holders = root.blocks;
-  const { title, revision, date, company } = schematic;
-  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), titleBlock: { title, revision, date, company }, componentCount, notToOrder: reader.notToOrder, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines(schematic, name)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
+  const { title, revision, date, company } = design.titleBlock ?? schematic;
+  return { name, ...(read?.purpose === undefined ? {} : { purpose: read.purpose.sentence }), ...(read?.purpose?.isAssumed ? { isPurposeAssumed: true } : {}), ...(read?.explanations === undefined ? {} : { explanations: read.explanations }), ...(design.format === undefined ? {} : { format: design.format }), ...(design.source === 'netlist' ? { isNetlist: true } : {}), titleBlock: { title, revision, date, company }, componentCount, notToOrder: reader.notToOrder, marks: design.marks, root, ...(proposal ? { proposal } : {}), summary: [...summaryOf(root, reader.isPowerMarked, reader.hasUnnamedPowerFlag), ...reader.titleBlockLines({ title, revision, date, company }, name, design.source)], textWarnings: reader.textWarnings, outsideBoxes: reader.outsideBoxes(root.blocks), unknownSources: reader.unknownSources(holders), inventory: reader.inventory, signals: boardSignals(design, marked?.circuit ?? design.circuit, new Set(powerLines.map(({ net }) => net))), chips };
 }
 
 export function openBlock(level: Level, blockName: string): Level {

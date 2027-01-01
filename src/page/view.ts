@@ -1049,7 +1049,10 @@ function cover(pageList: readonly string[]): FilePage {
     ['Date', date],
     ['Company', company],
     ['Exported on', new Date().toLocaleDateString('en-CA')],
-  ].flatMap(([field, value]) => (value === '' ? [] : [element('p', `${field} ${value}`)]));
+  ].flatMap(([field, value]) => {
+    if (value !== '') return [element('p', `${field} ${value}`)];
+    return view.board.isNetlist && field !== 'Company' ? [element('p', `${field} not set in the netlist`)] : [];
+  });
   const list = element('ul', undefined, 'page-list');
   list.append(...pageList.map((line) => element('li', line)));
   const placedPurpose = view.levels[0]!.purpose;

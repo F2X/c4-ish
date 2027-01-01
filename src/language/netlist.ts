@@ -9,6 +9,7 @@ const ROOT_SHEET = '/';
 const ROOT_UUID = 'netlist';
 const ROOT_PATH = `/${ROOT_UUID}`;
 const NAMES_MADE_UP_BY_KICAD = ['Net-(', 'unconnected-('];
+const SCHEMATIC_PATH = /^([A-Za-z]:|\.{0,2})[/\\]|\.(kicad_sch|sch|tex)$/;
 
 const topSheetOf = (names: string) => names.split('/').find((part) => part !== '') ?? ROOT_SHEET;
 const isNamedByAuthor = (name: string) => name !== '' && !NAMES_MADE_UP_BY_KICAD.some((prefix) => name.startsWith(prefix));
@@ -30,6 +31,16 @@ function exportOf(fileName: string, source: string): SexprList {
   const root = nodes[0];
   if (!isList(root) || headOf(root) !== 'export') throw notANetlist;
   return root;
+}
+
+function titleBlockOf(root: SexprList, fileName: string) {
+  const design = childNamed(root, 'design');
+  const sheet = design && childrenNamed(design, 'sheet').find((candidate) => valueOf(childNamed(candidate, 'name')) === ROOT_SHEET);
+  const block = sheet && childNamed(sheet, 'title_block');
+  const field = (name: string) => (block && valueOf(childNamed(block, name)))?.trim() ?? '';
+  const source = (design && valueOf(childNamed(design, 'source'))) || fileName;
+  const sourceName = SCHEMATIC_PATH.test(source) ? source.replace(/^.*[/\\]/, '').replace(/\.[^.]*$/, '') : source;
+  return { title: field('title') || sourceName, revision: field('rev'), date: field('date'), company: field('company') };
 }
 
 export function netlistDesign(fileName: string, source: string): Design {
@@ -101,6 +112,7 @@ export function netlistDesign(fileName: string, source: string): Design {
     circuit,
     marks: [],
     source: 'netlist',
+    titleBlock: titleBlockOf(root, fileName),
     marksFormerValues: !hasIdentifiers,
     markedPower: (netNames) => markPower(circuit, netNames),
   };
