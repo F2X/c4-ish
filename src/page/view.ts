@@ -177,7 +177,12 @@ const detailedStateText = (index: number) => {
   return state?.origin === 'not driven' ? `${stateText(index)}: ${state.cutOffs.map(({ output, by }) => `${output} cut off by ${by}`).join(', ')}` : stateText(index);
 };
 
-const reasonText = (reason: Reason | undefined) => (reason === undefined ? '' : `stopped by ${reason.parts.join(', ')}`);
+function reasonText(reason: Reason | undefined): string {
+  if (reason === undefined) return '';
+  if (reason.kind === 'stopped') return `stopped by ${reason.parts.join(', ')}`;
+  if (reason.kind === 'pulled') return `pulled by ${reason.pulls.map(({ resistor, toward }) => `${resistor} toward ${toward}`).join(', ')}`;
+  return reason.sources.map(({ pin, value }) => (pin === undefined ? `set to ${value}` : `${pin} at ${value}`)).join(', ');
+}
 
 const indexOfSignal = (signal: Pick<Signal, 'pins'>) => view.board.signals.findIndex((candidate) => candidate.pins.includes(signal.pins[0] ?? ''));
 
