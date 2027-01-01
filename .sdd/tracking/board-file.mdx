@@ -34,7 +34,7 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 
 18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
 
-19. An area of a sheet marked "Do not populate" or excluded from the BOM: KiCad applies it to the components inside (measured with kicad-cli 10.0.9), c4-ish does not, so those parts stay to order. The rule exists, [REQ-VUE-61ha], W until now; the exclusion from the BOM has none.
+19. An area of a sheet marked "Do not populate" or excluded from the BOM: KiCad applies it to the components inside (measured with kicad-cli 10.0.9), c4-ish does not, so those parts stay to order. The rule exists, [REQ-VUE-61ha], W until now; the exclusion from the BOM has none. Played on 2027-01-01, short addition T16 proposed, not answered. Measured with kicad-cli 10.0.9: a component is inside as soon as the area touches the rectangle around its body, pins and visible texts; the area is its real polygon; an area in a sheet used twice acts on both uses; an area around a sheet symbol does nothing to the components of that sheet; a component of several units leaves the BOM only when all its units are inside.
 
 20. Seen at the demo of T15: the drawing does not say that the sheet of a block is "Do not populate"; only the lists say it. No rule asks for it: [REQ-VUE-z0dk], the note on a marked component, is W.
 
@@ -99,4 +99,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : la V5 est close, rien n'est obligatoire. Tu peux demander une vérification non faite (fenêtre d'impression, Firefox, CSV dans un tableur français), un cas gardé pour plus tard (14, 15, 16, 18, 19, 20) ou la pull request en brouillon.
+À toi : `ok` (les 4 règles et les 6 tests des zones « Do not populate », tranche T16, codée jusqu'à sa démo), ou seulement les exceptions (`R3 : avec les textes` · `R4 non`).
