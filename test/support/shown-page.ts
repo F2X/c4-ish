@@ -123,11 +123,30 @@ export async function updateView(page: ShownNode, board: Board): Promise<void> {
 }
 
 export async function shownPage(board: Board, levelPath: readonly string[], { isServed = false } = {}): Promise<ShownNode> {
-  const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view: await viewOf(board) };
-  const data = JSON.stringify({ [board.name]: driver.view });
+  const view = await viewOf(board);
+  const markup = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
+  return runPage({ view, data: JSON.stringify({ [board.name]: view }), markup, script: await pageScript(), levelPath, isServed });
+}
+
+export function writtenPage(html: string): Promise<ShownNode> {
+  const [, data] = html.match(/<script type="application\/json" id="c4-ish-views">(.*?)<\/script>/s)!;
+  const [, script] = html.match(/<script type="module">(.*?)<\/script>/s)!;
+  return runPage({ view: undefined, data: data!, markup: html, script: script!, levelPath: [], isServed: false });
+}
+
+interface Run {
+  readonly view: unknown;
+  readonly data: string;
+  readonly markup: string;
+  readonly script: string;
+  readonly levelPath: readonly string[];
+  readonly isServed: boolean;
+}
+
+async function runPage({ view, data, markup, script, levelPath, isServed }: Run): Promise<ShownNode> {
+  const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view };
   const body = new ShownNode('body');
-  const page = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
-  const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(page) : new ShownNode('shapes')) }) } };
+  const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(markup) : new ShownNode('shapes')) }) } };
   const document = {
     body,
     getElementById: (id: string) => (id === 'c4-ish-views' && !isServed ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
@@ -148,7 +167,8 @@ export async function shownPage(board: Board, levelPath: readonly string[], { is
   };
   const fetch = async () => ({ json: async () => structuredClone(driver.view) });
   drivers.set(body, driver);
-  runInNewContext(await pageScript(), { document, location, URLSearchParams, EventSource, fetch, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
+  const server = isServed ? { EventSource, fetch } : {};
+  runInNewContext(script, { document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
   await settled();
   return body;
 }
