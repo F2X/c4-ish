@@ -109,3 +109,21 @@ line of `C1` reads "330 nF", then "No footprint": nobody can tell yet which capa
 | REQ-DOC-7bs9 In the list of parts, a line whose components have no footprint reads "No footprint". | |
 | [REQ-DOC-385g] | |
 | [REQ-DOC-chdn] | |
+
+## Case: make a file with missing roles, or sheets that disagree on the revision
+
+The author sends two files to a reviewer who has no KiCad. `sonde xilinx`, opened for the first time,
+says neither what the board is for nor what its 6 blocks do: the cover reads "Purpose not written", and
+the checks page "Role not written: 6 blocks", then their names. `pic_programmer` is at revision 2, dated
+05 jan 2014, but its sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015: the cover says so
+under the revision, so that the reviewer does not take the whole board for revision 2.
+
+| Rule | Priority |
+|---|---|
+| REQ-DOC-7pvv The checks page has one line "Information" that counts and names the blocks without a role; "To place" is not counted. | |
+| REQ-DOC-6szh When no sentence says what the board is for, the cover reads "Purpose not written" in its place. | |
+| REQ-DOC-34b0 Under the revision, the cover names each sheet whose revision or date differs from those of the root sheet, with its revision and its date. | |
+| REQ-DOC-2wh2 The PDF is made even when information is missing. | |
+| [REQ-VUE-297k] | |
+| [REQ-VUE-radn] | |
+| [REQ-VUE-0kwf] | |
