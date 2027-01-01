@@ -1,5 +1,6 @@
 import type { BlockLine, ExchangeSubject, ListRow, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
-import type { Block, Board, BoardSignal, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import type { RolePart } from '../language/blocks-text.ts';
+import type { Block, Board, BoardSignal, Component, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 import { type Bit, type Reason, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
 interface View {
@@ -790,6 +791,7 @@ const FILE_GAP_MM = 3;
 const TITLE_MM = 7;
 const PAGE_NUMBER_MM = 6;
 const NOTE_MM = 6;
+const FLOAT_ERROR_MM = 0.001;
 const LEGEND_ENTRY_MM = 55;
 const LEGEND_ROW_MM = 8;
 const LEGEND_FRAME_MM = 3;
@@ -797,13 +799,17 @@ const LIST_LINE_MM = 4;
 const LIST_ROW_PADDING_MM = 1.3;
 const LIST_CELL_PADDING_MM = 4;
 const LIST_CHARACTER_MM = 1.75;
-const LIST_COLUMNS = [['Between', 'between', 0.5], ['Exchanged', 'exchanged', 0.38], ['Kind', 'kind', 0.12]] as const;
+const LIST_COLUMNS = [['Between', 0.5], ['Exchanged', 0.38], ['Kind', 0.12]] as const;
+const COMPONENT_COLUMNS = [['Reference', 0.14], ['Value', 0.26], ['Footprint', 0.6]] as const;
+const HEADING_CHARACTER_MM = 2.5;
+const HEADING_LINE_MM = 5;
+const BLOCK_LIST_GAP_MM = 1;
 
 const pageHeight = () => PAPERS[paper].height - ROUNDING_ROOM_MM;
 const contentWidth = () => PAPERS[paper].width - 2 * FILE_MARGIN_MM;
 
 const stacked = (heights: readonly number[]) => heights.reduce((total, height) => total + height, FILE_GAP_MM * (heights.length - 1));
-const fitsOnPage = (heights: readonly number[]) => stacked(heights) <= pageHeight() - 2 * FILE_MARGIN_MM;
+const fitsOnPage = (heights: readonly number[]) => stacked(heights) <= pageHeight() - 2 * FILE_MARGIN_MM + FLOAT_ERROR_MM;
 
 function wrappedLineCount(text: string, characters: number): number {
   let count = 1;
@@ -819,34 +825,43 @@ function wrappedLineCount(text: string, characters: number): number {
   return count;
 }
 
-function rowHeight(row: ListRow): number {
-  const lines = LIST_COLUMNS.map(([, field, share]) => wrappedLineCount(row[field], Math.floor((contentWidth() * share - LIST_CELL_PADDING_MM) / LIST_CHARACTER_MM)));
+type Columns = readonly (readonly [string, number])[];
+
+const lineCount = (text: string, widthMm: number, characterMm: number) => wrappedLineCount(text, Math.floor(widthMm / characterMm));
+
+function rowHeight(columns: Columns, cells: readonly string[]): number {
+  const lines = columns.map(([, share], index) => lineCount(cells[index]!, contentWidth() * share - LIST_CELL_PADDING_MM, LIST_CHARACTER_MM));
   return Math.max(...lines) * LIST_LINE_MM + LIST_ROW_PADDING_MM;
 }
 
 const HEADER_ROW_MM = LIST_LINE_MM + LIST_ROW_PADDING_MM;
 
-const listHeight = (rows: readonly ListRow[]) => (rows.length === 0 ? NOTE_MM : rows.reduce((total, row) => total + rowHeight(row), HEADER_ROW_MM));
+const tableHeight = (columns: Columns, rows: readonly (readonly string[])[]) => rows.reduce((total, cells) => total + rowHeight(columns, cells), HEADER_ROW_MM);
 
-function listContent(rows: readonly ListRow[]): HTMLElement {
-  if (rows.length === 0) return element('p', 'No exchange at this level');
-  const table = element('table', undefined, 'file-list');
+function tableOf(columns: Columns, rows: readonly (readonly string[])[], className: string): HTMLTableElement {
+  const table = element('table', undefined, className);
   const head = element('tr');
-  head.append(...LIST_COLUMNS.map(([title]) => element('th', title)));
+  head.append(...columns.map(([title]) => element('th', title)));
   table.append(head);
-  for (const row of rows) {
+  for (const cells of rows) {
     const line = element('tr');
-    line.append(...LIST_COLUMNS.map(([, field]) => element('td', row[field])));
+    line.append(...cells.map((cell) => element('td', cell)));
     table.append(line);
   }
   return table;
 }
 
-function inPages(rows: readonly ListRow[]): readonly (readonly ListRow[])[] {
-  const chunks: ListRow[][] = [[]];
+const linkCells = ({ between, exchanged, kind }: ListRow) => [between, exchanged, kind];
+
+const listHeight = (rows: readonly ListRow[]) => (rows.length === 0 ? NOTE_MM : tableHeight(LIST_COLUMNS, rows.map(linkCells)));
+
+const listContent = (rows: readonly ListRow[]) => (rows.length === 0 ? element('p', 'No exchange at this level') : tableOf(LIST_COLUMNS, rows.map(linkCells), 'file-list'));
+
+function inPages<Row>(rows: readonly Row[], heightOf: (chunk: readonly Row[]) => number): readonly (readonly Row[])[] {
+  const chunks: Row[][] = [[]];
   for (const row of rows) {
     const chunk = chunks.at(-1)!;
-    if (chunk.length === 0 || fitsOnPage([TITLE_MM, listHeight([...chunk, row]), PAGE_NUMBER_MM])) chunk.push(row);
+    if (chunk.length === 0 || fitsOnPage([TITLE_MM, heightOf([...chunk, row]), PAGE_NUMBER_MM])) chunk.push(row);
     else chunks.push([row]);
   }
   return chunks;
@@ -876,7 +891,7 @@ function drawingPages(title: string, placed: PlacedLevel, draw: () => SVGSVGElem
     },
   };
   if (!isListApart) return [drawingPage];
-  const listPages = inPages(placed.fileList).map((rows): FilePage => ({ title: `${title} · Links and supplies`, content: () => [listContent(rows)] }));
+  const listPages = inPages(placed.fileList, listHeight).map((rows): FilePage => ({ title: `${title} · Links and supplies`, content: () => [listContent(rows)] }));
   return [drawingPage, ...listPages];
 }
 
@@ -889,6 +904,71 @@ function levelPages(placed: PlacedLevel): readonly FilePage[] | { readonly missi
   const level = levelAt(placed.path)!;
   if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
   return drawingPages(title, placed, () => drawLevel(level, placed), level.notice);
+}
+
+const TO_PLACE_BLOCK = 'To place';
+
+const inNaturalOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
+
+const inListOrder = (first: Block, second: Block) => Number(first.name === TO_PLACE_BLOCK) - Number(second.name === TO_PLACE_BLOCK) || inNaturalOrder(first.name, second.name);
+
+interface BlockList {
+  readonly name: string;
+  readonly role: readonly RolePart[];
+  readonly components: readonly Component[];
+}
+
+const ROLE_NOT_WRITTEN: RolePart = { text: 'Role not written', isAssumed: false };
+
+function blockLists(level: Level, above: readonly string[]): BlockList[] {
+  return [...level.blocks].sort(inListOrder).flatMap((block) => {
+    const names = [...above, block.name];
+    if (block.inside && block.inside.blocks.length > 0) return blockLists(block.inside, names);
+    const role = block.roleParts ?? (block.name === TO_PLACE_BLOCK ? [] : [ROLE_NOT_WRITTEN]);
+    return [{ name: names.join(' › '), role, components: [...block.components].sort((first, second) => inNaturalOrder(first.reference, second.reference)) }];
+  });
+}
+
+const componentCells = ({ reference, value, footprint }: Component) => [reference, value, footprint ?? 'No footprint'];
+
+const roleText = (role: readonly RolePart[]) => role.map(({ text, isAssumed }) => (isAssumed ? `${text} ? assumption` : text)).join(' ');
+
+function blockListHeight({ name, role, components }: BlockList): number {
+  const heading = lineCount(name, contentWidth(), HEADING_CHARACTER_MM) * HEADING_LINE_MM;
+  const roleHeight = role.length === 0 ? 0 : BLOCK_LIST_GAP_MM + lineCount(roleText(role), contentWidth(), LIST_CHARACTER_MM) * LIST_LINE_MM;
+  const rows = components.length === 0 ? NOTE_MM : tableHeight(COMPONENT_COLUMNS, components.map(componentCells));
+  return heading + roleHeight + BLOCK_LIST_GAP_MM + rows;
+}
+
+function roleParagraph(role: readonly RolePart[]): HTMLElement {
+  const paragraph = element('p');
+  paragraph.append(...role.flatMap(({ text, isAssumed }, index) => [index === 0 ? text : ` ${text}`, ...(isAssumed ? [' ', element('span', '? assumption', 'assumption-mark')] : [])]));
+  return paragraph;
+}
+
+function blockListContent({ name, role, components }: BlockList): HTMLElement {
+  const section = element('section', undefined, 'block-list');
+  const rows = components.length === 0 ? element('p', 'No component') : tableOf(COMPONENT_COLUMNS, components.map(componentCells), 'file-list components');
+  section.append(element('h2', name), ...(role.length === 0 ? [] : [roleParagraph(role)]), rows);
+  return section;
+}
+
+function listedOnce(lists: readonly BlockList[]): BlockList[] {
+  const listed = new Set<string>();
+  return lists.map((list) => ({ ...list, components: list.components.filter(({ reference }) => !listed.has(reference) && listed.add(reference)) }));
+}
+
+function componentPages(): readonly FilePage[] {
+  const parts = listedOnce(blockLists(view.board.root, [])).flatMap((list) =>
+    inPages(list.components, (components) => blockListHeight({ ...list, components })).map((components, index) => ({ ...list, components, role: index === 0 ? list.role : [] })),
+  );
+  const pages: BlockList[][] = [];
+  for (const part of parts) {
+    const page = pages.at(-1);
+    if (page && fitsOnPage([TITLE_MM, ...[...page, part].map(blockListHeight), PAGE_NUMBER_MM])) page.push(part);
+    else pages.push([part]);
+  }
+  return pages.map((page) => ({ title: 'Components by block', content: () => page.map(blockListContent) }));
 }
 
 function cover(pageList: readonly string[]): FilePage {
@@ -916,7 +996,7 @@ function cover(pageList: readonly string[]): FilePage {
 }
 
 function filePages(): readonly FilePage[] {
-  const levels = view.levels.map(levelPages);
+  const levels = [...view.levels.map(levelPages), componentPages()];
   let number = 1;
   const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
   return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];
@@ -1073,7 +1153,7 @@ function blockPanel(block: Block): HTMLElement {
 
 function chipLines(block: Block): string[] {
   const chips = new Map(view.board.chips.map((chip) => [chip.reference, chip]));
-  const references = block.components.map(({ reference }) => reference).sort((first, second) => first.localeCompare(second, 'en', { numeric: true }));
+  const references = block.components.map(({ reference }) => reference).sort(inNaturalOrder);
   const simulated = references.flatMap((reference) => {
     const chip = chips.get(reference);
     return chip ? [`${reference} · behaves like ${chip.name} (${chip.isWritten ? 'written in the blocks text' : 'known by the tool'})`] : [];

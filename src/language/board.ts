@@ -8,6 +8,7 @@ import { type Schematic, type SheetSymbol, readSchematic } from './schematic.ts'
 export interface Component {
   readonly reference: string;
   readonly value: string;
+  readonly footprint?: string;
   readonly isNew?: boolean;
   readonly formerValue?: string;
 }
@@ -531,7 +532,7 @@ class SheetReader {
       const identity = `${instancePath}/${symbol.uuid}`;
       const reference = this.#circuit.unannotatedReferences.get(identity) ?? instance.reference;
       if (this.#isComponent(reference, symbol.isInBom)) {
-        byReference.set(reference, { reference, value: symbol.value });
+        byReference.set(reference, { reference, value: symbol.value, ...(symbol.footprint === '' ? {} : { footprint: symbol.footprint }) });
         this.#values.set(reference, symbol.value);
         const known = this.#identities.get(reference) ?? [];
         if (!known.includes(identity)) this.#identities.set(reference, [...known, identity]);
