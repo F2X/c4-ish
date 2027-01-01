@@ -26,6 +26,19 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 
 Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
 
+## Gap evaluation, 2027-01-01, not answered
+
+- T1, the versions of a file: what counts as a change (footprint, value, "Do not populate"); which action makes the first file (whole PDF, one level, CSV, cancelled export); the first file cannot be kept, or two exist; same code for A4 and A3.
+- T2, what is ordered: a missing sheet makes the list incomplete; `FA0` to `FA3`, "Full adder", are sub-circuits; the CSV names neither board nor version; the CSV in a spreadsheet set to French.
+- T3, the pages: the place of the parts list, the block lists and the checks page; one paper for all pages or not; text too small even on A3.
+- T4, repeated or nested blocks and blanks: two lists of the same name; a sheet used twice; a sub-sheet with a revision under a root without one; no company.
+
+Conflicts to settle with the PM after the themes:
+
+- [REQ-VUE-vf46] and [REQ-VUE-q33v], one page per level, against [REQ-DOC-g7kg] and [REQ-DOC-m4pq], a list and a legend after the drawing.
+- [REQ-VUE-wxd9] lists the supply rails too, [REQ-DOC-g7kg] only the links.
+- [REQ-VUE-0kdr] shows 10 components for the full adder, [REQ-DOC-9mh1] counts 5.
+
 ## Counts
 
 Read with `sdd count` on 2027-01-01: 32 rules, none with a priority, 0 open question, 0 fact to verify.
@@ -38,4 +51,4 @@ To check before the code: the trial PDF was made with Chromium only, Firefox was
 
 ## PM's move
 
-`ok` pour les 2 règles du cas 9, ou les exceptions (`R1 ok · R2 non`).
+`T1 T2 · 5` : les thèmes à creuser et le nombre maximum d'oublis à montrer, ou `T4 : tout écarter` avec la raison.
