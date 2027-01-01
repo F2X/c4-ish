@@ -1,4 +1,4 @@
-import type { BlockLine, ExchangeSubject, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
+import type { BlockLine, ExchangeSubject, ListRow, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
 import type { Block, Board, BoardSignal, Level, Link, SharedSignal, Signal } from '../language/board.ts';
 import { type Bit, type Reason, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
@@ -785,15 +785,110 @@ interface FilePage {
   readonly content: () => readonly Node[];
 }
 
-function levelPage(placed: PlacedLevel): FilePage | { readonly missing: string } {
+const FILE_MARGIN_MM = 10;
+const FILE_GAP_MM = 3;
+const TITLE_MM = 7;
+const PAGE_NUMBER_MM = 6;
+const NOTE_MM = 6;
+const LEGEND_ENTRY_MM = 55;
+const LEGEND_ROW_MM = 8;
+const LEGEND_FRAME_MM = 3;
+const LIST_LINE_MM = 4;
+const LIST_ROW_PADDING_MM = 1.3;
+const LIST_CELL_PADDING_MM = 4;
+const LIST_CHARACTER_MM = 1.75;
+const LIST_COLUMNS = [['Between', 'between', 0.5], ['Exchanged', 'exchanged', 0.38], ['Kind', 'kind', 0.12]] as const;
+
+const pageHeight = () => PAPERS[paper].height - ROUNDING_ROOM_MM;
+const contentWidth = () => PAPERS[paper].width - 2 * FILE_MARGIN_MM;
+
+const stacked = (heights: readonly number[]) => heights.reduce((total, height) => total + height, FILE_GAP_MM * (heights.length - 1));
+const fitsOnPage = (heights: readonly number[]) => stacked(heights) <= pageHeight() - 2 * FILE_MARGIN_MM;
+
+function wrappedLineCount(text: string, characters: number): number {
+  let count = 1;
+  let used = 0;
+  for (const word of text.split(' ')) {
+    if (used > 0 && used + 1 + word.length <= characters) used += 1 + word.length;
+    else {
+      if (used > 0) count += 1;
+      count += Math.ceil(word.length / characters) - 1;
+      used = word.length % characters || characters;
+    }
+  }
+  return count;
+}
+
+function rowHeight(row: ListRow): number {
+  const lines = LIST_COLUMNS.map(([, field, share]) => wrappedLineCount(row[field], Math.floor((contentWidth() * share - LIST_CELL_PADDING_MM) / LIST_CHARACTER_MM)));
+  return Math.max(...lines) * LIST_LINE_MM + LIST_ROW_PADDING_MM;
+}
+
+const HEADER_ROW_MM = LIST_LINE_MM + LIST_ROW_PADDING_MM;
+
+const listHeight = (rows: readonly ListRow[]) => (rows.length === 0 ? NOTE_MM : rows.reduce((total, row) => total + rowHeight(row), HEADER_ROW_MM));
+
+function listContent(rows: readonly ListRow[]): HTMLElement {
+  if (rows.length === 0) return element('p', 'No exchange at this level');
+  const table = element('table', undefined, 'file-list');
+  const head = element('tr');
+  head.append(...LIST_COLUMNS.map(([title]) => element('th', title)));
+  table.append(head);
+  for (const row of rows) {
+    const line = element('tr');
+    line.append(...LIST_COLUMNS.map(([, field]) => element('td', row[field])));
+    table.append(line);
+  }
+  return table;
+}
+
+function inPages(rows: readonly ListRow[]): readonly (readonly ListRow[])[] {
+  const chunks: ListRow[][] = [[]];
+  for (const row of rows) {
+    const chunk = chunks.at(-1)!;
+    if (chunk.length === 0 || fitsOnPage([TITLE_MM, listHeight([...chunk, row]), PAGE_NUMBER_MM])) chunk.push(row);
+    else chunks.push([row]);
+  }
+  return chunks;
+}
+
+function printedLegend(placed: PlacedLevel): { readonly nodes: readonly Element[]; readonly heights: readonly number[] } {
+  const { legend } = shapes(placed);
+  legend.className = 'legend';
+  if (placed.legend.length === 0) return { nodes: [], heights: [] };
+  const rowCount = Math.ceil(placed.legend.length / Math.floor(contentWidth() / LEGEND_ENTRY_MM));
+  return { nodes: [legend], heights: [LEGEND_FRAME_MM + rowCount * LEGEND_ROW_MM] };
+}
+
+function drawingPages(title: string, placed: PlacedLevel, draw: () => SVGSVGElement, notice?: string): readonly FilePage[] {
+  const viewBoxWidth = placed.width + MARGIN * 2;
+  const viewBoxHeight = placed.height + MARGIN * 2;
+  const legend = printedLegend(placed);
+  const noticeHeights = notice === undefined ? [] : [NOTE_MM];
+  const isListUnder = fitsOnPage([TITLE_MM, (contentWidth() * viewBoxHeight) / viewBoxWidth, ...noticeHeights, ...legend.heights, listHeight(placed.fileList), PAGE_NUMBER_MM]);
+  const isListApart = !isListUnder && placed.fileList.length > 0;
+  const drawingPage: FilePage = {
+    title,
+    content: () => {
+      const drawing = draw();
+      if (isListUnder) drawing.setAttribute('data-list-under', '');
+      return [drawing, ...(notice === undefined ? [] : [element('p', notice, 'notice')]), ...printedLegend(placed).nodes, ...(isListApart ? [] : [listContent(placed.fileList)])];
+    },
+  };
+  if (!isListApart) return [drawingPage];
+  const listPages = inPages(placed.fileList).map((rows): FilePage => ({ title: `${title} · Links and supplies`, content: () => [listContent(rows)] }));
+  return [drawingPage, ...listPages];
+}
+
+function levelPages(placed: PlacedLevel): readonly FilePage[] | { readonly missing: string } {
   const title = levelTitle(placed.path);
   if (placed.path.length === 0) {
     if (view.board.outsideBoxes.length === 0) return { missing: `${title}: nothing outside the board, no page` };
-    return { title, content: () => [drawBoardLevel(placed)] };
+    return drawingPages(title, placed, () => drawBoardLevel(placed));
   }
   const level = levelAt(placed.path)!;
   if (level.blocks.length === 0) return { missing: `${placed.path.slice(1).join(' › ') || placed.path[0]}: no blocks inside, no page` };
-  return { title, content: () => [drawLevel(level, placed), ...(level.notice ? [element('p', level.notice, 'notice')] : [])] };
+  return drawingPages(title, placed, () => drawLevel(level, placed), level.notice);
 }
 
 function cover(pageList: readonly string[]): FilePage {
@@ -821,10 +916,10 @@ function cover(pageList: readonly string[]): FilePage {
 }
 
 function filePages(): readonly FilePage[] {
-  const levels = view.levels.map(levelPage);
+  const levels = view.levels.map(levelPages);
   let number = 1;
-  const pageList = ['Page 1 · Cover', ...levels.map((level) => ('missing' in level ? level.missing : `Page ${(number += 1)} · ${level.title}`))];
-  return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : [level]))];
+  const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
+  return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];
 }
 
 function asPrinted<Built>(build: () => Built): Built {
