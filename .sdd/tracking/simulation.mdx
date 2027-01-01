@@ -36,6 +36,8 @@ Plan: `docs/plan-simulation-V4.md`.
 Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
 Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
 
+After T14, the slices that share no file are prepared and coded at the same time (asked by the PM on 2027-01-01). Groups to check against the code once T14 is merged: T15, T9, T13 (playback and set states) · T7, T8, T12 (deduction and its details) · T10 (static page) · T11 (blocks text). Their test lists still wait for the PM's reply.
+
 - T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
 - T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
 - T3 · A gate that may be cut off — Demo reviewed: 2026-12-31, ok (no code, done by T2)
