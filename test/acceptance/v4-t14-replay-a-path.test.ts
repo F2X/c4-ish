@@ -26,4 +26,6 @@ describe('replay the path of a state', () => {
   it.todo('should end the playback and show DATA-RB7 at 1 when pic_sockets, split into two blocks, is opened at step 1 of the path of PC-DATA-OUT in pic_programmer · REQ-SIM-ej4k');
 
   it.todo('should end the playback and show the six signals at 0 when a line is added to the blocks text at step 2 of the path of TD0-PROG-D4 in sonde xilinx · REQ-SIM-ej4k');
+
+  it.todo('should end the playback and show the six signals at 0 when "Simulate" is turned off at step 2 of the path of TD0-PROG-D4, then on again, in sonde xilinx · REQ-SIM-ej4k');
 });
