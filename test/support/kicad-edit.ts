@@ -61,3 +61,24 @@ export const changeValue = (folder: string, file: string, reference: string, val
 
 export const changeValueOfEveryUnit = (folder: string, file: string, value: string, former: string) =>
   editSheet(folder, file, (source) => source.replaceAll(`(property "Value" "${former}"`, `(property "Value" "${value}"`));
+
+function everySymbolOf(source: string, reference: string): [number, number][] {
+  const spans: [number, number][] = [];
+  for (let from = 0; source.indexOf(`(property "Reference" "${reference}"`, from) >= 0; from = spans.at(-1)![1]) {
+    const [start, end] = symbolSpan(source.slice(from), reference);
+    spans.push([from + start, from + end]);
+  }
+  if (spans.length === 0) throw new Error(`No symbol ${reference}`);
+  return spans;
+}
+
+const editEveryUnitOf = (folder: string, file: string, reference: string, edit: (symbol: string) => string) =>
+  editSheet(folder, file, (source) =>
+    everySymbolOf(source, reference).reverse().reduce((edited, [start, end]) => `${edited.slice(0, start)}${edit(edited.slice(start, end))}${edited.slice(end)}`, source),
+  );
+
+export const revalueComponent = (folder: string, file: string, reference: string, value: string) =>
+  editEveryUnitOf(folder, file, reference, (symbol) => symbol.replace(/\(property "Value" "[^"]*"/, `(property "Value" "${value}"`));
+
+export const renumberComponent = (folder: string, file: string, reference: string, newReference: string) =>
+  editEveryUnitOf(folder, file, reference, (symbol) => symbol.replaceAll(`"${reference}"`, `"${newReference}"`));
