@@ -812,7 +812,7 @@ const LIST_CELL_PADDING_MM = 4;
 const LIST_CHARACTER_MM = 1.75;
 const LIST_COLUMNS = [['Between', 0.5], ['Exchanged', 0.38], ['Kind', 0.12]] as const;
 const COMPONENT_COLUMNS = [['Reference', 0.14], ['Value', 0.26], ['Footprint', 0.6]] as const;
-const CHECK_COLUMNS = [['Level', 0.14], ['Point', 0.86]] as const;
+const CHECK_COLUMNS = [['Level', 0.12], ['Point', 0.8], ['Page', 0.08]] as const;
 const PART_COLUMNS = [['Quantity', 0.1], ['References', 0.2], ['Value', 0.2], ['Footprint', 0.5]] as const;
 const HEADING_CHARACTER_MM = 2.5;
 const HEADING_LINE_MM = 5;
@@ -1074,26 +1074,63 @@ function componentPages(lists: readonly BlockList[]): readonly FilePage[] {
 
 const CHECK_LEVELS = ['Warning', 'Information', ''] as const;
 
-const checkLevel = (line: SummaryLine) => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
+const checkLevel = (line: SummaryLine): (typeof CHECK_LEVELS)[number] => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
 
-const everyBlock = (level: Level, above: readonly string[]): { readonly name: string; readonly block: Block }[] =>
-  level.blocks.flatMap((block) => [{ name: [...above, block.name].join(' › '), block }, ...(block.inside ? everyBlock(block.inside, [...above, block.name]) : [])]);
+type BlockPath = readonly string[];
 
-function missingRoleRows(): readonly (readonly ['Information', string])[] {
-  const names = everyBlock(view.board.root, [])
-    .filter(({ block }) => block.name !== TO_PLACE_BLOCK && block.roleParts === undefined)
-    .map(({ name }) => name)
-    .sort(inNaturalOrder);
-  return names.length === 0 ? [] : [['Information', `Role not written: ${names.length} block${names.length === 1 ? '' : 's'} (${names.join(', ')})`]];
+interface CheckRow {
+  readonly level: (typeof CHECK_LEVELS)[number];
+  readonly point: string;
+  readonly blocks: readonly BlockPath[];
 }
 
-function checkPages(): readonly FilePage[] {
-  const rows = [
-    ...view.board.summary.map((line) => [checkLevel(line), line.text] as const),
+const everyBlock = (level: Level): { readonly path: BlockPath; readonly block: Block }[] =>
+  level.blocks.flatMap((block) => [{ path: [...level.path, block.name], block }, ...(block.inside ? everyBlock(block.inside) : [])]);
+
+const nameOfPath = (path: BlockPath) => path.slice(1).join(' › ');
+
+const blockCount = (count: number) => `${count} block${count === 1 ? '' : 's'}`;
+
+function missingRoleRows(): readonly CheckRow[] {
+  const blocks = everyBlock(view.board.root)
+    .filter(({ block }) => block.name !== TO_PLACE_BLOCK && block.roleParts === undefined)
+    .map(({ path }) => path)
+    .sort((first, second) => inNaturalOrder(nameOfPath(first), nameOfPath(second)));
+  return blocks.length === 0 ? [] : [{ level: 'Information', point: `Role not written: ${blockCount(blocks.length)} (${blocks.map(nameOfPath).join(', ')})`, blocks }];
+}
+
+function unknownSourceRows(): readonly CheckRow[] {
+  return view.board.unknownSources.map(({ net, title, holders, usedBy }) => {
+    const names = [...(usedBy ?? holders.map(({ block }) => block))].sort((first, second) => Number(first === TO_PLACE_BLOCK) - Number(second === TO_PLACE_BLOCK) || inNaturalOrder(first, second));
+    const supply = net ?? title.replace(/^Unnamed power net: (.*)$/, 'the unnamed power net ($1)');
+    return { level: 'Information', point: `Unknown source: nothing tells where ${supply} comes from, used by ${blockCount(names.length)} (${names.join(', ')})`, blocks: names.map((name) => [...view.board.root.path, name]) };
+  });
+}
+
+function warningRow(text: string): CheckRow {
+  const quoted = new Set([...text.matchAll(/"([^"]*)"/g)].map(([, name]) => name));
+  return { level: 'Warning', point: text, blocks: everyBlock(view.board.root).filter(({ block }) => quoted.has(block.name)).map(({ path }) => path) };
+}
+
+function checkRows(): readonly CheckRow[] {
+  return [
+    ...view.board.summary.map((line): CheckRow => ({ level: checkLevel(line), point: line.text, blocks: line.blockPaths ?? (line.blockPath ? [line.blockPath] : []) })),
     ...missingRoleRows(),
-    ...view.board.textWarnings.map((text) => ['Warning', text] as const),
-  ].sort(([first], [second]) => CHECK_LEVELS.indexOf(first) - CHECK_LEVELS.indexOf(second));
-  return inPages(rows, (chunk) => tableHeight(CHECK_COLUMNS, chunk)).map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk, 'file-list checks')] }));
+    ...unknownSourceRows(),
+    ...view.board.textWarnings.map(warningRow),
+  ].sort((first, second) => CHECK_LEVELS.indexOf(first.level) - CHECK_LEVELS.indexOf(second.level));
+}
+
+const checkCells = ({ level, point }: CheckRow, pages: string) => [level, point, pages];
+
+function checkChunks(): readonly (readonly CheckRow[])[] {
+  return inPages(checkRows(), (chunk) => tableHeight(CHECK_COLUMNS, chunk.map((row) => checkCells(row, ''))));
+}
+
+function checkPages(chunks: readonly (readonly CheckRow[])[], drawingPageOf: ReadonlyMap<string, number>): readonly FilePage[] {
+  const pagesDrawing = (blocks: readonly BlockPath[]) =>
+    [...new Set(blocks.flatMap((path) => drawingPageOf.get(JSON.stringify(path.slice(0, -1))) ?? []))].sort((first, second) => first - second).join(', ');
+  return chunks.map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk.map((row) => checkCells(row, pagesDrawing(row.blocks))), 'file-list checks')] }));
 }
 
 const NUMBERED_REFERENCE = /^(.*?)(\d+)$/;
@@ -1187,7 +1224,16 @@ function cover(pageList: readonly string[]): FilePage {
 
 function filePages(): readonly FilePage[] {
   const lists = listedOnce(blockLists(view.board.root, []));
-  const levels = [checkPages(), ...view.levels.map(levelPages), componentPages(lists), partPages(lists.flatMap(({ components }) => components))];
+  const checked = checkChunks();
+  const drawn = view.levels.map((placed) => ({ placed, pages: levelPages(placed) }));
+  const drawingPageOf = new Map<string, number>();
+  let drawingPage = 2 + checked.length;
+  for (const { placed, pages } of drawn) {
+    if ('missing' in pages) continue;
+    drawingPageOf.set(JSON.stringify(placed.path), drawingPage);
+    drawingPage += pages.length;
+  }
+  const levels = [checkPages(checked, drawingPageOf), ...drawn.map(({ pages }) => pages), componentPages(lists), partPages(lists.flatMap(({ components }) => components))];
   let number = 1;
   const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
   return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];

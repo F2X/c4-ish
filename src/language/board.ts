@@ -121,6 +121,7 @@ export interface SummaryLine {
   readonly text: string;
   readonly isInformation?: boolean;
   readonly blockPath?: readonly string[];
+  readonly blockPaths?: readonly (readonly string[])[];
 }
 
 export interface SupplyHolder {
@@ -132,6 +133,7 @@ export interface UnknownSource {
   readonly net?: string;
   readonly title: string;
   readonly holders: readonly SupplyHolder[];
+  readonly usedBy?: readonly string[];
   readonly declaration?: string;
 }
 
@@ -595,7 +597,7 @@ class SheetReader {
     const different = this.sheetTitleBlocks(root, rootName).map(({ blockPaths, gaps }): SummaryLine => {
       const blocks = blockPaths.map((blockPath) => blockPath.slice(1).join(' › ')).join(', ');
       const text = `Different title block: ${blocks} ${blockPaths.length > 1 ? 'have' : 'has'} ${gaps.join(' and ')}`;
-      return { check: 'Different title block', text, ...(blockPaths.length === 1 ? { blockPath: blockPaths[0]! } : {}) };
+      return { check: 'Different title block', text, blockPaths, ...(blockPaths.length === 1 ? { blockPath: blockPaths[0]! } : {}) };
     });
     return [...missing, ...different];
   }
@@ -825,17 +827,18 @@ class SheetReader {
   unknownSources(blocks: readonly Block[]): UnknownSource[] {
     const flagged = new Set(this.#circuit.powerFlagNets.flatMap((net) => powerName(net) ?? []));
     const named = [...flagged].filter((name) => !isGround(name) && !this.#isDriven(name) && !this.#declared.some((declared) => declared.net === name)).sort(inReferenceOrder);
-    const holdersOf = (name: string): SupplyHolder[] => {
-      const onNet = new Set(this.#nets.filter((net) => powerName(net) === name).flatMap((net) => net.pins.map(referenceOfPin)));
+    const holdersOn = (pins: readonly string[]): SupplyHolder[] => {
+      const onNet = new Set(pins.map(referenceOfPin));
       return blocks.flatMap((block) => {
         const references = block.components.map((component) => component.reference).filter((reference) => onNet.has(reference)).sort(inReferenceOrder);
         return references.length > 0 ? [{ block: block.name, references }] : [];
       });
     };
+    const holdersOf = (name: string) => holdersOn(this.#nets.filter((net) => powerName(net) === name).flatMap((net) => net.pins));
     const pinLabel = (pin: string) => `${referenceOfPin(pin)} pin ${pin.slice(pin.lastIndexOf('.') + 1)}`;
     return [
       ...named.map((net): UnknownSource => ({ net, title: net, holders: holdersOf(net), declaration: `supplies ${net}` })),
-      ...this.#unnamedPowerFlagNets.map((net): UnknownSource => ({ title: `Unnamed power net: ${[...net.pins].sort(inReferenceOrder).map(pinLabel).join(', ')}`, holders: [] })),
+      ...this.#unnamedPowerFlagNets.map((net): UnknownSource => ({ title: `Unnamed power net: ${[...net.pins].sort(inReferenceOrder).map(pinLabel).join(', ')}`, holders: [], usedBy: holdersOn(net.pins).map(({ block }) => block) })),
     ];
   }
 
