@@ -1,6 +1,6 @@
 import type { Design } from './board.ts';
 import { type Circuit, type Net, type PinState, type SymbolState, markPower } from './nets.ts';
-import { childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
+import { DO_NOT_POPULATE, childNamed, childrenNamed, isList, required, valueOf } from './schematic.ts';
 import type { PlacedSymbol, Schematic } from './schematic.ts';
 import { headOf, parseSexpr } from './sexpr.ts';
 import type { SexprList, SexprNode } from './sexpr.ts';
@@ -9,6 +9,7 @@ const ROOT_SHEET = '/';
 const ROOT_UUID = 'netlist';
 const ROOT_PATH = `/${ROOT_UUID}`;
 const NAMES_MADE_UP_BY_KICAD = ['Net-(', 'unconnected-('];
+const SCHEMATIC_PATH = /^([A-Za-z]:|\.{0,2})[/\\]|\.(kicad_sch|sch|tex)$/;
 
 const topSheetOf = (names: string) => names.split('/').find((part) => part !== '') ?? ROOT_SHEET;
 const isNamedByAuthor = (name: string) => name !== '' && !NAMES_MADE_UP_BY_KICAD.some((prefix) => name.startsWith(prefix));
@@ -32,6 +33,16 @@ function exportOf(fileName: string, source: string): SexprList {
   return root;
 }
 
+function titleBlockOf(root: SexprList, fileName: string) {
+  const design = childNamed(root, 'design');
+  const sheet = design && childrenNamed(design, 'sheet').find((candidate) => valueOf(childNamed(candidate, 'name')) === ROOT_SHEET);
+  const block = sheet && childNamed(sheet, 'title_block');
+  const field = (name: string) => (block && valueOf(childNamed(block, name)))?.trim() ?? '';
+  const source = (design && valueOf(childNamed(design, 'source'))) || fileName;
+  const sourceName = SCHEMATIC_PATH.test(source) ? source.replace(/^.*[/\\]/, '').replace(/\.[^.]*$/, '') : source;
+  return { title: field('title') || sourceName, revision: field('rev'), date: field('date'), company: field('company') };
+}
+
 export function netlistDesign(fileName: string, source: string): Design {
   const root = exportOf(fileName, source);
   const components = childNamed(root, 'components');
@@ -44,7 +55,9 @@ export function netlistDesign(fileName: string, source: string): Design {
     const path = sheet === ROOT_SHEET ? ROOT_PATH : `${ROOT_PATH}/${sheet}`;
     const ownIdentifier = valueOf(childNamed(comp, 'tstamps'));
     if (ownIdentifier !== undefined) hasIdentifiers = true;
-    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, instances: [{ path, reference }] };
+    const properties = childrenNamed(comp, 'property').map((property) => valueOf(childNamed(property, 'name')));
+    const notToOrder = properties.includes('exclude_from_bom') ? 'excluded from the BOM' : properties.includes('dnp') ? DO_NOT_POPULATE : undefined;
+    const symbol = { uuid: ownIdentifier ?? reference, value: valueOf(childNamed(comp, 'value')) ?? '', footprint: valueOf(childNamed(comp, 'footprint')) ?? '', isInBom: true, ...(notToOrder === undefined ? {} : { notToOrder }), instances: [{ path, reference }] };
     symbolsOfSheet.set(sheet, [...(symbolsOfSheet.get(sheet) ?? []), symbol]);
   }
   const symbols = [...symbolsOfSheet.values()].flat();
@@ -99,6 +112,7 @@ export function netlistDesign(fileName: string, source: string): Design {
     circuit,
     marks: [],
     source: 'netlist',
+    titleBlock: titleBlockOf(root, fileName),
     marksFormerValues: !hasIdentifiers,
     markedPower: (netNames) => markPower(circuit, netNames),
   };

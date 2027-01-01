@@ -16,6 +16,7 @@ export interface PlacedSymbol {
   readonly value: string;
   readonly footprint: string;
   readonly isInBom: boolean;
+  readonly notToOrder?: string;
   readonly instances: readonly SymbolInstance[];
 }
 
@@ -78,8 +79,12 @@ function readInstances(symbol: SexprList): SymbolInstance[] {
   );
 }
 
+export const DO_NOT_POPULATE = 'Do not populate';
+
 function readSymbol(symbol: SexprList): PlacedSymbol {
-  return { uuid: valueOf(childNamed(symbol, 'uuid')) ?? '', value: property(symbol, 'Value') ?? '', footprint: property(symbol, 'Footprint') ?? '', isInBom: valueOf(childNamed(symbol, 'in_bom')) !== 'no', instances: readInstances(symbol) };
+  const isInBom = valueOf(childNamed(symbol, 'in_bom')) !== 'no';
+  const notToOrder = !isInBom ? 'excluded from the BOM in KiCad' : valueOf(childNamed(symbol, 'dnp')) === 'yes' ? DO_NOT_POPULATE : undefined;
+  return { uuid: valueOf(childNamed(symbol, 'uuid')) ?? '', value: property(symbol, 'Value') ?? '', footprint: property(symbol, 'Footprint') ?? '', isInBom, ...(notToOrder === undefined ? {} : { notToOrder }), instances: readInstances(symbol) };
 }
 
 export function numbers(list: SexprList | undefined): number[] {

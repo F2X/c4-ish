@@ -46,3 +46,6 @@ export const pagesOf = (file: ShownNode) => file.findAll((node) => classOf(node)
 export const titlesOf = (file: ShownNode) => pagesOf(file).map((page) => page.findAll((node) => node.tag === 'h1').map((node) => node.text).join(''));
 export const drawingsOf = (page: ShownNode) => page.findAll((node) => classOf(node) === 'drawing');
 export const linesOf = (page: ShownNode) => page.findAll((node) => node.tag === 'p' || node.tag === 'li' || node.tag === 'h1').map((node) => node.text);
+
+export const pagesTitled = (file: ShownNode, title: string) => pagesOf(file).filter((page) => page.findAll((node) => node.tag === 'h1').map((node) => node.text).join('') === title);
+export const rowsOf = (node: ShownNode) => node.findAll((child) => child.tag === 'tr').map((row) => row.findAll((cell) => cell.tag === 'td').map((cell) => cell.text)).filter((cells) => cells.length > 0);

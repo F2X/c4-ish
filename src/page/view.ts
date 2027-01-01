@@ -1,6 +1,6 @@
 import type { BlockLine, ExchangeSubject, ListRow, PlacedArea, PlacedBlock, PlacedFrame, PlacedLevel, PlacedLink, PlacedOutside, SignalLabel } from '../command/layout.ts';
 import type { RolePart } from '../language/blocks-text.ts';
-import type { Block, Board, BoardSignal, Component, Level, Link, SharedSignal, Signal } from '../language/board.ts';
+import type { Block, Board, BoardSignal, Component, Level, Link, SharedSignal, Signal, SummaryLine } from '../language/board.ts';
 import { type Bit, type Reason, type SignalState, signalKey, simulate, travelOf } from './simulation.ts';
 
 interface View {
@@ -801,6 +801,8 @@ const LIST_CELL_PADDING_MM = 4;
 const LIST_CHARACTER_MM = 1.75;
 const LIST_COLUMNS = [['Between', 0.5], ['Exchanged', 0.38], ['Kind', 0.12]] as const;
 const COMPONENT_COLUMNS = [['Reference', 0.14], ['Value', 0.26], ['Footprint', 0.6]] as const;
+const CHECK_COLUMNS = [['Level', 0.14], ['Point', 0.86]] as const;
+const PART_COLUMNS = [['Quantity', 0.1], ['References', 0.2], ['Value', 0.2], ['Footprint', 0.5]] as const;
 const HEADING_CHARACTER_MM = 2.5;
 const HEADING_LINE_MM = 5;
 const BLOCK_LIST_GAP_MM = 1;
@@ -929,7 +931,14 @@ function blockLists(level: Level, above: readonly string[]): BlockList[] {
   });
 }
 
-const componentCells = ({ reference, value, footprint }: Component) => [reference, value, footprint ?? 'No footprint'];
+const footprintText = (footprint: string | undefined) => footprint ?? 'No footprint';
+
+const notToOrderReasons = () => new Map(view.board.notToOrder.map(({ reference, reason }) => [reference, reason]));
+
+function componentCells({ reference, value, footprint }: Component): readonly string[] {
+  const reason = notToOrderReasons().get(reference);
+  return [reference, value, reason === undefined ? footprintText(footprint) : `${footprintText(footprint)} · not to order: ${reason}`];
+}
 
 const roleText = (role: readonly RolePart[]) => role.map(({ text, isAssumed }) => (isAssumed ? `${text} ? assumption` : text)).join(' ');
 
@@ -958,8 +967,8 @@ function listedOnce(lists: readonly BlockList[]): BlockList[] {
   return lists.map((list) => ({ ...list, components: list.components.filter(({ reference }) => !listed.has(reference) && listed.add(reference)) }));
 }
 
-function componentPages(): readonly FilePage[] {
-  const parts = listedOnce(blockLists(view.board.root, [])).flatMap((list) =>
+function componentPages(lists: readonly BlockList[]): readonly FilePage[] {
+  const parts = lists.flatMap((list) =>
     inPages(list.components, (components) => blockListHeight({ ...list, components })).map((components, index) => ({ ...list, components, role: index === 0 ? list.role : [] })),
   );
   const pages: BlockList[][] = [];
@@ -971,6 +980,67 @@ function componentPages(): readonly FilePage[] {
   return pages.map((page) => ({ title: 'Components by block', content: () => page.map(blockListContent) }));
 }
 
+const CHECK_LEVELS = ['Warning', 'Information', ''] as const;
+
+const checkLevel = (line: SummaryLine) => (line.check === 'Found nothing' ? '' : isInformationLine(line) ? 'Information' : 'Warning');
+
+function checkPages(): readonly FilePage[] {
+  const rows = [
+    ...view.board.summary.map((line) => [checkLevel(line), line.text] as const),
+    ...view.board.textWarnings.map((text) => ['Warning', text] as const),
+  ].sort(([first], [second]) => CHECK_LEVELS.indexOf(first) - CHECK_LEVELS.indexOf(second));
+  return inPages(rows, (chunk) => tableHeight(CHECK_COLUMNS, chunk)).map((chunk) => ({ title: 'Checks', content: () => [tableOf(CHECK_COLUMNS, chunk, 'file-list checks')] }));
+}
+
+const NUMBERED_REFERENCE = /^(.*?)(\d+)$/;
+
+function followsInRange(previous: string, next: string): boolean {
+  const [, prefix, number] = NUMBERED_REFERENCE.exec(previous) ?? [];
+  const [, nextPrefix, nextNumber] = NUMBERED_REFERENCE.exec(next) ?? [];
+  return prefix !== undefined && prefix === nextPrefix && Number(nextNumber) === Number(number) + 1;
+}
+
+function referenceRanges(references: readonly string[]): string {
+  const runs: string[][] = [];
+  for (const reference of references) {
+    const run = runs.at(-1);
+    if (run && followsInRange(run.at(-1)!, reference)) run.push(reference);
+    else runs.push([reference]);
+  }
+  return runs.map((run) => (run.length > 2 ? `${run[0]} to ${run.at(-1)}` : run.join(', '))).join(', ');
+}
+
+function partRows(components: readonly Component[]): readonly (readonly string[])[] {
+  const reasons = notToOrderReasons();
+  const lines = new Map<string, Component[]>();
+  for (const component of [...components].sort((first, second) => inNaturalOrder(first.reference, second.reference))) {
+    if (reasons.has(component.reference)) continue;
+    const key = [component.value, component.footprint ?? ''].join('\u0000');
+    lines.set(key, [...(lines.get(key) ?? []), component]);
+  }
+  return [...lines.values()].map((parts) => [String(parts.length), referenceRanges(parts.map(({ reference }) => reference)), parts[0]!.value, footprintText(parts[0]!.footprint)]);
+}
+
+function notToOrderLines(): readonly string[] {
+  const reasons = [...new Set(view.board.notToOrder.map(({ reason }) => reason))];
+  return reasons.map((reason) => `Not to order: ${referenceRanges(view.board.notToOrder.filter((part) => part.reason === reason).map(({ reference }) => reference))} (${reason})`);
+}
+
+const noteHeight = (text: string) => lineCount(text, contentWidth(), LIST_CHARACTER_MM) * LIST_LINE_MM;
+
+function partPages(components: readonly Component[]): readonly FilePage[] {
+  const rows = partRows(components);
+  const notes = notToOrderLines();
+  const tableOrNone = (chunk: readonly (readonly string[])[]) => (rows.length === 0 ? element('p', 'No part to order') : tableOf(PART_COLUMNS, chunk, 'file-list parts'));
+  const chunks = [...inPages(rows, (chunk) => tableHeight(PART_COLUMNS, chunk))];
+  const lastHeight = rows.length === 0 ? NOTE_MM : tableHeight(PART_COLUMNS, chunks.at(-1)!);
+  if (notes.length > 0 && !fitsOnPage([TITLE_MM, lastHeight, ...notes.map(noteHeight), PAGE_NUMBER_MM])) chunks.push([]);
+  return chunks.map((chunk, index) => ({
+    title: 'Parts to order',
+    content: () => [...(chunk.length === 0 && rows.length > 0 ? [] : [tableOrNone(chunk)]), ...(index === chunks.length - 1 ? notes.map((note) => element('p', note, 'part-note')) : [])],
+  }));
+}
+
 function cover(pageList: readonly string[]): FilePage {
   const { title, revision, date, company } = view.board.titleBlock;
   const { purpose, componentCount } = view.board;
@@ -979,7 +1049,10 @@ function cover(pageList: readonly string[]): FilePage {
     ['Date', date],
     ['Company', company],
     ['Exported on', new Date().toLocaleDateString('en-CA')],
-  ].flatMap(([field, value]) => (value === '' ? [] : [element('p', `${field} ${value}`)]));
+  ].flatMap(([field, value]) => {
+    if (value !== '') return [element('p', `${field} ${value}`)];
+    return view.board.isNetlist && field !== 'Company' ? [element('p', `${field} not set in the netlist`)] : [];
+  });
   const list = element('ul', undefined, 'page-list');
   list.append(...pageList.map((line) => element('li', line)));
   const placedPurpose = view.levels[0]!.purpose;
@@ -996,7 +1069,8 @@ function cover(pageList: readonly string[]): FilePage {
 }
 
 function filePages(): readonly FilePage[] {
-  const levels = [...view.levels.map(levelPages), componentPages()];
+  const lists = listedOnce(blockLists(view.board.root, []));
+  const levels = [checkPages(), ...view.levels.map(levelPages), componentPages(lists), partPages(lists.flatMap(({ components }) => components))];
   let number = 1;
   const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
   return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];
@@ -1289,6 +1363,8 @@ function unknownSources(): HTMLElement | undefined {
   return panel;
 }
 
+const isInformationLine = ({ isInformation, text }: SummaryLine) => isInformation === true || text.includes('not checked');
+
 function checks(level: Level): HTMLElement {
   const panel = element('section', undefined, 'panel');
   panel.append(element('h2', 'Checks'));
@@ -1296,7 +1372,7 @@ function checks(level: Level): HTMLElement {
   const summary = level.path.length === 1 ? view.board.summary : view.board.summary.filter((line) => line.check === 'No power' || line.checks?.includes('No power'));
   for (const line of summary) {
     const item = element('li');
-    const marker = line.isInformation || line.text.includes('not checked') ? 'ℹ️' : line.check === 'Found nothing' ? '✅' : '⚠️';
+    const marker = isInformationLine(line) ? 'ℹ️' : line.check === 'Found nothing' ? '✅' : '⚠️';
     item.append(`${marker} `);
     if (line.blockPath && levelAt(line.blockPath)) {
       const button = element('button', line.text, 'crumb');
