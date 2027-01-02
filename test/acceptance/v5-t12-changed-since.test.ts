@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { serveProject } from '../../src/command/server.ts';
-import { buttonNamed, linesOf, makePdf, pagesOf, savedCsv } from '../support/board-file.ts';
+import { buttonNamed, linesOf, makePdf, pagesOf, pagesTitled, rowsOf, savedCsv } from '../support/board-file.ts';
 import { changeFootprint, changeValue, copyFixture, mirror, moveSideways, removeSymbol, setRevision } from '../support/kicad-edit.ts';
 import { servedPage, type ShownNode, until } from '../support/shown-page.ts';
 
@@ -25,13 +27,15 @@ async function visit<Result>(folder: string, project: string, today: string, use
 
 const madeFile = (folder: string, project: string, today: string, answer?: 'Yes' | 'No') =>
   visit(folder, project, today, async (page) => {
-    const cover = linesOf(pagesOf(makePdf(page))[0]!);
+    const file = makePdf(page);
+    const cover = linesOf(pagesOf(file)[0]!);
+    const checks = pagesTitled(file, 'Checks').flatMap(rowsOf).map(([, point]) => point!);
     const isAsked = asks(page);
     if (answer !== undefined) {
       buttonNamed(page, answer).click();
       await until(() => !asks(page), `the question stays after "${answer}"`);
     }
-    return { isAsked, changes: cover.filter((line) => line.startsWith('Changed since')) };
+    return { isAsked, checks, changes: cover.filter((line) => line.startsWith('Changed since')) };
   });
 
 const since = (date: string) => `Changed since the file of ${date}, revision still 0.1`;
@@ -44,6 +48,21 @@ async function changesAfter(edit: (folder: string) => Promise<void>) {
 }
 
 describe('V5 T12 · changed since', () => {
+  for (const [state, source] of [['empty', ''], ['left with a git conflict', '<<<<<<< HEAD\n{"revision": "0.1"}\n'], ['without its content', '{"revision": "0.1"}']]) {
+    it(`should open the board, name the file in a check and ask nothing when the first file of ecc83-pp is ${state} · REQ-DOC-jx94`, async () => {
+      const folder = await copiedEcc83();
+      await madeFile(folder, ECC83, '2027-01-01', 'Yes');
+      const name = (await readdir(join(folder, '.c4-ish'))).find((file) => file.includes('first-file'))!;
+      await writeFile(join(folder, '.c4-ish', name), source!);
+
+      const { isAsked, changes, checks } = await madeFile(folder, ECC83, '2027-03-15');
+
+      assert.deepEqual(changes, []);
+      assert.equal(isAsked, false);
+      assert.ok(checks.includes(`First file not read: .c4-ish/${name} is damaged, nothing is compared with it`), checks.join('\n'));
+    });
+  }
+
   it('should read "Changed since the file of" with the date of the first file, then "revision still 0.1", when only the footprint of C2 changed in ecc83-pp · REQ-DOC-jx94', async () => {
     const edit = (folder: string) => changeFootprint(folder, SHEET, 'C2', AXIAL);
 

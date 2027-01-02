@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { openProject } from '../../src/command/project-folder.ts';
+import { openNetlist, openProject } from '../../src/command/project-folder.ts';
 import { linesOf, makePdf, openedComplexHierarchy, openedPicProgrammer, pagesOf, pagesTitled, rowsOf } from '../support/board-file.ts';
 import { copyFixture } from '../support/kicad-edit.ts';
 import { shownPage, type ShownNode } from '../support/shown-page.ts';
@@ -11,6 +11,9 @@ import { sondeXilinx } from '../support/simulated-page.ts';
 const coverOf = (file: ShownNode) => linesOf(pagesOf(file)[0]!);
 const roleLinesOf = (file: ShownNode) => pagesTitled(file, 'Checks').flatMap(rowsOf).filter(([, point]) => /\brole/i.test(point!)).map(([level, point]) => [level, point]);
 const lineUnder = (lines: readonly string[], start: string) => lines[lines.findIndex((line) => line.startsWith(start)) + 1];
+
+const NETLISTS = join(import.meta.dirname, '..', 'fixtures', 'netlists', 'kicad-cli');
+const fileOfNetlist = async (name: string) => makePdf(await shownPage(await openNetlist(join(NETLISTS, name)), []));
 
 async function fileOfEccWithout(field: 'title' | 'date'): Promise<ShownNode> {
   const folder = await copyFixture('ecc83');
@@ -60,6 +63,20 @@ describe('V5 T7 · an incomplete file', () => {
     const page = await openedComplexHierarchy();
 
     const file = makePdf(page);
+
+    const cover = coverOf(file);
+    assert.equal(lineUnder(cover, 'Revision '), 'Sheet ampli_ht (ampli_ht_vertical, ampli_ht_horizontal): revision 1, date 2017-01-15');
+    assert.equal(cover.filter((line) => line.startsWith('Sheet ampli_ht')).length, 1);
+  });
+
+  it('should name pic_sockets under the revision, with revision 3 and date Sun 22 Mar 2015, when the file is made from the netlist of pic_programmer · REQ-DOC-34b0', async () => {
+    const file = await fileOfNetlist('pic_programmer.net');
+
+    assert.equal(lineUnder(coverOf(file), 'Revision '), 'Sheet pic_sockets: revision 3, date Sun 22 Mar 2015');
+  });
+
+  it('should name ampli_ht once under the revision, with ampli_ht_vertical and ampli_ht_horizontal, when the file is made from the netlist of complex_hierarchy · REQ-DOC-34b0', async () => {
+    const file = await fileOfNetlist('complex_hierarchy.net');
 
     const cover = coverOf(file);
     assert.equal(lineUnder(cover, 'Revision '), 'Sheet ampli_ht (ampli_ht_vertical, ampli_ht_horizontal): revision 1, date 2017-01-15');

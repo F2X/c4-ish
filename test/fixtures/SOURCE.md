@@ -27,6 +27,10 @@ the file name, not the absolute path of the machine that ran it.
 `pic_programmer/pic_programmer.kicad_sch` (same command, 2026-12-22): 56 components on `/`, 7 on `/pic_sockets/`.
 Same one change after the export: the `source` line holds the file name.
 
+`netlists/kicad-cli/complex_hierarchy.net`: the netlist `kicad-cli` 10.0.9 exports from the V1 fixture
+`complex_hierarchy/complex_hierarchy.kicad_sch` (same command, 2027-01-02), whose sheet `ampli_ht` is used twice.
+Same one change after the export: the `source` line holds the file name.
+
 `netlists/kicad-cli/ecc83-pp-xml.net`: the netlist `kicad-cli` 10.0.9 exports from `ecc83/ecc83-pp.kicad_sch` in the XML
 format (`--format kicadxml`, 2026-12-22), kept as a file that is not a netlist in the s-expression format. Same one
 change after the export: the `source` element holds the file name.
