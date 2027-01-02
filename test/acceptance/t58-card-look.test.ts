@@ -5,10 +5,10 @@ import { describe, it } from 'node:test';
 import { PAGE_FOLDER } from '../../src/command/static-page.ts';
 
 const TINTS = {
-  power: { light: '#fdf0dc', dark: '#3b2b14' },
-  signal: { light: '#e3eefb', dark: '#16283c' },
-  drive: { light: '#f6e3e3', dark: '#3a1f1f' },
-  interface: { light: '#ece7fb', dark: '#2a2440' },
+  power: { light: '#fbe7d8', dark: '#3a2619' },
+  signal: { light: '#e0eeee', dark: '#182c30' },
+  drive: { light: '#f8e1e6', dark: '#3d1f29' },
+  interface: { light: '#ece5f1', dark: '#2e2438' },
 };
 
 const page = async () => readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
 import { serveProject } from '../../src/command/server.ts';
-import { staticPage, viewOf } from '../../src/command/static-page.ts';
+import { PAGE_FOLDER, staticPage, viewOf } from '../../src/command/static-page.ts';
 import { copyFixture } from '../support/kicad-edit.ts';
 
 const fixture = (name: string) => join(import.meta.dirname, '..', 'fixtures', name);
@@ -29,5 +30,38 @@ describe('fonts of the page', () => {
 
     assert.deepEqual(embeddedFonts(html), FACES);
     assert.doesNotMatch(html, REMOTE_RESOURCE);
+  });
+});
+
+const page = () => readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
+const themes = async () => [...(await page()).matchAll(/(:root[^{]*)\{([^{}]*)\}/g)].map(([, , body]) => body!);
+const variable = (body: string, name: string) => body.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`))![1]!;
+const luminance = (colour: string) =>
+  [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16) / 255).map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index]!, 0);
+const contrast = (one: string, other: string) => {
+  const [light, dark] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+};
+
+describe('colours of the page', () => {
+  it('should keep every text at 4.5:1 and every stroke at 3:1 on each background, when the page is read in any theme', async () => {
+    const blocks = await themes();
+
+    const tooLow = blocks.flatMap((body) => {
+      const backgrounds = ['bg', 'surface', 'tint-power', 'tint-signal', 'tint-drive', 'tint-interface'];
+      return backgrounds.flatMap((background) =>
+        ([['text', 4.5], ['muted', 4.5], ['accent', 4.5], ['line', 3], ['block-border', 3], ['power', 3], ['signal', 3]] as const)
+          .filter(([ink, floor]) => contrast(variable(body, ink), variable(body, background)) < floor)
+          .map(([ink]) => `${ink} on ${background}`),
+      );
+    });
+
+    assert.equal(blocks.length, 3);
+    assert.deepEqual(tooLow, []);
+  });
+
+  it('should show the c4-ish mark as its icon, drawn inside the page, when the page is opened', async () => {
+    assert.match(await page(), /<link rel="icon" href="data:image\/svg\+xml,[^"]*aria-label='c4-ish'/);
   });
 });

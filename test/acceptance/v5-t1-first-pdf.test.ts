@@ -178,7 +178,7 @@ describe('V5 T1 · the first PDF of a board', () => {
 
     const style = await pageStyle();
     assert.equal(file.attributes.get('data-theme'), 'light');
-    assert.match(style, /\[data-theme="light"\], :root \{[^}]*--bg: #fafaf9;[^}]*--text: #1c1917;[^}]*color-scheme: light;/);
+    assert.match(style, /\[data-theme="light"\], :root \{[^}]*--bg: #fbf5ea;[^}]*--text: #24191d;[^}]*color-scheme: light;/);
     assert.match(style, /\.board-file \{[^}]*--bg: #ffffff;[^}]*background: var\(--bg\);[^}]*color: var\(--text\);/);
   });
 });
