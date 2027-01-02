@@ -825,6 +825,9 @@ const PART_COLUMNS = [['Quantity', 0.1], ['References', 0.2], ['Value', 0.2], ['
 const HEADING_CHARACTER_MM = 2.5;
 const HEADING_LINE_MM = 5;
 const BLOCK_LIST_GAP_MM = 1;
+const COVER_CHARACTER_MM = 2.6;
+const COVER_HEADING_MM = 7.5;
+const COVER_CONTINUED = 'Cover, continued';
 
 const pageHeight = () => PAPERS[paper].height - ROUNDING_ROOM_MM;
 const contentWidth = () => PAPERS[paper].width - 2 * FILE_MARGIN_MM;
@@ -1276,7 +1279,22 @@ function changeLines(): readonly string[] {
   return [`Changed since the file of ${firstFile.date}, ${titleBlock.revision === '' ? 'still with no revision' : `revision still ${titleBlock.revision}`}`];
 }
 
-function cover(pageList: readonly string[]): FilePage {
+interface CoverItem {
+  readonly node: HTMLElement;
+  readonly height: number;
+  readonly isInPageList?: boolean;
+}
+
+const coverLine = (node: HTMLElement, text: string): CoverItem => ({ node, height: lineCount(text, contentWidth(), COVER_CHARACTER_MM) * PRINTED_LINE_MM });
+
+function coverContent(items: readonly CoverItem[]): readonly Node[] {
+  const list = element('ul', undefined, 'page-list');
+  const listed = items.filter(({ isInPageList }) => isInPageList);
+  list.append(...listed.map(({ node }) => node));
+  return [...items.filter(({ isInPageList }) => !isInPageList).map(({ node }) => node), ...(listed.length === 0 ? [] : [list])];
+}
+
+function coverPages(pageList: readonly string[]): readonly FilePage[] {
   const { title, revision, date, company } = view.board.titleBlock;
   const { purpose, componentSummary } = view.board;
   const fields = [
@@ -1287,37 +1305,43 @@ function cover(pageList: readonly string[]): FilePage {
     ...fieldLines('Date', date),
     ...(company === '' ? [] : [`Company ${company}`]),
     `Exported on ${today()}`,
-  ].map((line) => element('p', line));
-  const list = element('ul', undefined, 'page-list');
-  list.append(...pageList.map((line) => element('li', line)));
-  const placedPurpose = view.levels[0]!.purpose;
-  return {
-    title,
-    content: () => [
-      ...fields,
-      purpose === undefined ? element('p', 'Purpose not written') : purposeParagraph(placedPurpose),
-      element('p', componentSummary),
-      element('h2', 'Pages'),
-      list,
-    ],
+  ].map((line) => coverLine(element('p', line), line));
+  const purposeNode = purpose === undefined ? element('p', 'Purpose not written') : purposeParagraph(view.levels[0]!.purpose);
+  const items: readonly CoverItem[] = [
+    ...fields,
+    coverLine(purposeNode, purposeNode.textContent ?? ''),
+    coverLine(element('p', componentSummary), componentSummary),
+    { node: element('h2', 'Pages'), height: COVER_HEADING_MM },
+    ...pageList.map((line) => ({ ...coverLine(element('li', line), line), isInPageList: true })),
+  ];
+  const heightOf = (chunk: readonly CoverItem[]) => {
+    const listHeights = chunk.filter(({ isInPageList }) => isInPageList).map(({ height }) => height);
+    return stacked([...chunk.filter(({ isInPageList }) => !isInPageList).map(({ height }) => height), ...(listHeights.length === 0 ? [] : [listHeights.reduce((total, height) => total + height)])]);
   };
+  return inPages(items, heightOf).map((chunk, index) => ({ title: index === 0 ? title : COVER_CONTINUED, content: () => coverContent(chunk) }));
 }
 
 function filePages(): readonly FilePage[] {
   const lists = listedOnce(blockLists(view.board.root, []));
   const checked = checkChunks();
   const drawn = view.levels.map((placed) => ({ placed, pages: levelPages(placed) }));
-  const drawingPageOf = new Map<string, number>();
-  let drawingPage = 2 + checked.length;
-  for (const { placed, pages } of drawn) {
-    if ('missing' in pages) continue;
-    drawingPageOf.set(JSON.stringify(placed.path), drawingPage);
-    drawingPage += pages.length;
-  }
-  const levels = [checkPages(checked, drawingPageOf), ...drawn.map(({ pages }) => pages), componentPages(lists), partPages(lists.flatMap(({ components }) => components))];
-  let number = 1;
-  const pageList = ['Page 1 · Cover', ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
-  return [cover(pageList), ...levels.flatMap((level) => ('missing' in level ? [] : level))];
+  const components = [...componentPages(lists), ...partPages(lists.flatMap(({ components }) => components))];
+  const fileWith = (coverCount: number): readonly FilePage[] => {
+    const drawingPageOf = new Map<string, number>();
+    let drawingPage = coverCount + checked.length + 1;
+    for (const { placed, pages } of drawn) {
+      if ('missing' in pages) continue;
+      drawingPageOf.set(JSON.stringify(placed.path), drawingPage);
+      drawingPage += pages.length;
+    }
+    const levels = [checkPages(checked, drawingPageOf), ...drawn.map(({ pages }) => pages), components];
+    const coverTitles = ['Cover', ...Array.from({ length: coverCount - 1 }, () => COVER_CONTINUED)];
+    let number = coverCount;
+    const pageList = [...coverTitles.map((title, index) => `Page ${index + 1} · ${title}`), ...levels.flatMap((level) => ('missing' in level ? [level.missing] : level.map(({ title }) => `Page ${(number += 1)} · ${title}`)))];
+    const covers = coverPages(pageList);
+    return covers.length > coverCount ? fileWith(covers.length) : [...covers, ...levels.flatMap((level) => ('missing' in level ? [] : level))];
+  };
+  return fileWith(1);
 }
 
 function asPrinted<Built>(build: () => Built): Built {
