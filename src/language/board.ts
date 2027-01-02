@@ -117,7 +117,7 @@ export interface Level {
 }
 
 export interface SummaryLine {
-  readonly check: Check | 'Missing title block' | 'Different title block' | 'Found nothing' | 'Not read' | 'Blocks text not found';
+  readonly check: Check | 'Missing title block' | 'Different title block' | 'Found nothing' | 'Not read' | 'First file not read' | 'Blocks text not found';
   readonly checks?: readonly Check[];
   readonly text: string;
   readonly isInformation?: boolean;
@@ -656,8 +656,14 @@ class SheetReader {
   }
 
   sheetTitleBlocks(root: TitleBlock, rootName: string): SheetTitleBlock[] {
-    return [...this.#usesOfFile].flatMap(([fileName, uses]): SheetTitleBlock[] => {
-      const { revision, date } = this.schematic(fileName);
+    const sheets = new Map<string, { readonly revision: string; readonly date: string; readonly uses: { readonly names: readonly string[] }[] }>();
+    for (const [fileName, uses] of this.#usesOfFile) {
+      const { sourceFile = fileName, revision, date } = this.schematic(fileName);
+      const sheet = sheets.get(sourceFile) ?? { revision, date, uses: [] };
+      sheet.uses.push(...uses);
+      sheets.set(sourceFile, sheet);
+    }
+    return [...sheets].flatMap(([fileName, { revision, date, uses }]): SheetTitleBlock[] => {
       const own = { revision, date };
       const gaps = (['revision', 'date'] as const)
         .filter((field) => own[field] !== '' && own[field] !== root[field])

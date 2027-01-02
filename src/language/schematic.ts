@@ -28,6 +28,7 @@ export interface Note {
 }
 
 export interface Schematic {
+  readonly sourceFile?: string;
   readonly format: number;
   readonly uuid: string;
   readonly title: string;

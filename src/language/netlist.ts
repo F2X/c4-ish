@@ -40,11 +40,16 @@ function exportOf(fileName: string, source: string): SexprList {
   return root;
 }
 
+function titleFieldsOf(root: SexprList, sheetName: string): (name: string) => string {
+  const design = childNamed(root, 'design');
+  const sheet = design && childrenNamed(design, 'sheet').find((candidate) => valueOf(childNamed(candidate, 'name')) === sheetName);
+  const block = sheet && childNamed(sheet, 'title_block');
+  return (name) => (block && valueOf(childNamed(block, name)))?.trim() ?? '';
+}
+
 function titleBlockOf(root: SexprList, fileName: string) {
   const design = childNamed(root, 'design');
-  const sheet = design && childrenNamed(design, 'sheet').find((candidate) => valueOf(childNamed(candidate, 'name')) === ROOT_SHEET);
-  const block = sheet && childNamed(sheet, 'title_block');
-  const field = (name: string) => (block && valueOf(childNamed(block, name)))?.trim() ?? '';
+  const field = titleFieldsOf(root, ROOT_SHEET);
   const source = (design && valueOf(childNamed(design, 'source'))) || fileName;
   const sourceName = SCHEMATIC_PATH.test(source) ? source.replace(/^.*[/\\]/, '').replace(/\.[^.]*$/, '') : source;
   return { title: field('title') || sourceName, revision: field('rev'), date: field('date'), company: field('company') };
@@ -96,7 +101,10 @@ export function netlistDesign(fileName: string, source: string): Design {
     ({ format: 0, uuid, title: '', revision: '', date: '', company: '', notes: [], sheets, symbols: sheetSymbols });
   const schematics = new Map<string, Schematic>([
     [fileName, sheetOf(ROOT_UUID, sheetNames.map((sheet) => ({ uuid: sheet, name: sheet, fileName: sheetFileOf(sheet) })), symbolsOfSheet.get(ROOT_SHEET)!)],
-    ...sheetNames.map((sheet): [string, Schematic] => [sheetFileOf(sheet), sheetOf(sheet, [], symbolsOfSheet.get(sheet)!)]),
+    ...sheetNames.map((sheet): [string, Schematic] => {
+      const field = titleFieldsOf(root, `/${sheet}/`);
+      return [sheetFileOf(sheet), { ...sheetOf(sheet, [], symbolsOfSheet.get(sheet)!), sourceFile: field('source') || sheet, revision: field('rev'), date: field('date') }];
+    }),
   ]);
   const circuit: Circuit = {
     nets,
