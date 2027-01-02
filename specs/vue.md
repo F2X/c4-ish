@@ -2906,16 +2906,16 @@ all, such as `P99`, still gives "Not in the schematic".
 Looks like: [Functional blocks](assets/proto-level-2-functional-blocks.png), in "Reference rendering".
 
 An electronics engineer opens `complex_hierarchy` with the blocks text of the prototype, and writes `category power`
-under "Régulateur 5 V". The rail `HT`, from "Entrée haute tension" to both amplifiers, is orange, and so are its
-arrowheads and its branch points. The link `PIEZO_IN`, from `P201` to `ampli_ht_vertical`, is blue. The bar on the
-left edge of "Régulateur 5 V" is orange. In the legend, the line "power" is an orange stroke and the line "signal" a
-blue one. The link from "Alimentation 12 V" reads `12Vext` in bold, and under it, smaller, "power · in". Printed in
+under "Régulateur 5 V". The rail `HT`, from "Entrée haute tension" to both amplifiers, is copper, and so are its
+arrowheads and its branch points. The link `PIEZO_IN`, from `P201` to `ampli_ht_vertical`, is teal. The bar on the
+left edge of "Régulateur 5 V" is copper. In the legend, the line "power" is a copper stroke and the line "signal" a
+teal one. The link from "Alimentation 12 V" reads `12Vext` in bold, and under it, smaller, "power · in". Printed in
 grey, the page reads the same: thick and thin strokes, and the words.
 
 | Rule | Priority |
 |---|---|
-| REQ-VUE-hrba A power link, a rail, their arrowheads and their branch points are drawn in the power colour, orange, in addition to their thick stroke and the word "power". | S V1 · W V2 · W V3 |
-| REQ-VUE-kjte A signal link and its arrowheads are drawn in the signal colour, blue, in addition to their thin stroke and the word "signal". | S V1 · W V2 · W V3 |
+| REQ-VUE-hrba A power link, a rail, their arrowheads and their branch points are drawn in the power colour, copper, in addition to their thick stroke and the word "power". | S V1 · W V2 · W V3 |
+| REQ-VUE-kjte A signal link and its arrowheads are drawn in the signal colour, teal, in addition to their thin stroke and the word "signal". | S V1 · W V2 · W V3 |
 | REQ-VUE-a01t The bar of a "Power supply" block and each stroke of the legend take the colour of the kind they stand for. | S V1 · W V2 · W V3 |
 | REQ-VUE-kb3y The label of a link shows its signal names in bold, and under them, in smaller text, its kind and its direction word. | S V1 · W V2 · W V3 |
 

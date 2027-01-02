@@ -1,4 +1,9 @@
-# c4-ish
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+    <img alt="c4-ish" src="docs/images/banner-light.svg">
+  </picture>
+</h1>
 
 The functional blocks of a KiCad project, kept as text and viewable without KiCad.
 

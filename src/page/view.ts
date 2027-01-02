@@ -51,7 +51,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, c
 }
 
 const DRAWING_FONT_PX: Readonly<Record<string, number | undefined>> = {
-  'block-name': 13, 'block-line': 11, 'is-category': 9.5, 'is-role': 12, 'is-port': 10.5, 'is-technology': 10.5, 'is-small': 10, 'is-origin': 10, 'is-assumption': 10,
+  'block-name': 14, 'block-line': 11, 'is-category': 9.5, 'is-role': 12, 'is-port': 10.5, 'is-technology': 10.5, 'is-small': 10, 'is-origin': 10, 'is-assumption': 10,
   'frame-title': 10.5, 'link-label': 11, 'link-names': 11, 'link-kind': 10, 'supply-label': 11, 'supply-name': 12,
 };
 
@@ -1497,11 +1497,17 @@ function boardFileControls(): HTMLElement[] {
   return [toggle, panel];
 }
 
+function logoMark(): SVGElement {
+  const mark = svg('svg', { class: 'logo', role: 'img', 'aria-label': 'c4-ish' });
+  mark.append(svg('use', { href: '#i-logo' }));
+  return mark;
+}
+
 function renderBoardLevel(placed: PlacedLevel | undefined): void {
   const title = placed?.title ?? view.board.root.title;
   const main = element('main');
   const header = element('header');
-  header.append(element('h1', title));
+  header.append(logoMark(), element('h1', title));
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();
@@ -1785,7 +1791,7 @@ function render(): void {
   replayLastChange([...givenInside(level), ...givenOutside(placed)]);
   const main = element('main');
   const header = element('header');
-  header.append(element('h1', level.title), breadcrumb(level));
+  header.append(logoMark(), element('h1', level.title), breadcrumb(level));
   if (placed) header.append(purposeParagraph(placed.purpose));
   if (projectNames.length > 1) header.append(projectPicker());
   const toggle = detailsToggle();

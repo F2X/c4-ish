@@ -4,46 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>c4-ish</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' role='img' aria-label='c4-ish'%3E%3Crect x='0' y='0' width='100' height='100' rx='16' fill='%23135A63'/%3E%3Cpath d='M35.4 42.6Q38.4 42.6 40.1 43.3Q41.9 43.9 42.7 44.9Q43.4 45.9 43.4 46.8Q43.4 47.8 43 48.6Q42.6 49.3 41.8 49.8Q41.1 50.2 40.1 50.2Q39.1 50.2 38.2 49.7Q37.4 49.3 36.7 48.6Q36 47.9 35.3 47.3Q34.6 46.6 33.8 46.2Q33 45.7 31.9 45.7Q29.9 45.7 28.1 46.9Q26.2 48 25 50.5Q23.8 52.9 23.8 56.5Q23.8 60.8 25.2 63.9Q26.7 67 29.3 68.7Q31.9 70.4 35.5 70.4Q37.5 70.4 39.4 69.6Q41.3 68.7 43 67.2L43.9 68.2Q42.2 70.4 40.4 71.9Q38.6 73.3 36.6 74Q34.5 74.7 32.2 74.7Q28.2 74.7 25.1 72.7Q22 70.7 20.2 67.3Q18.5 63.8 18.5 59.5Q18.5 56.1 19.6 53Q20.7 50 22.9 47.6Q25 45.3 28.2 44Q31.3 42.6 35.4 42.6ZM71.8 25L71.8 70.8L77.5 72.7L77.5 74L60.2 74L60.2 72.7L66.3 70.8L66.3 30.9L69.6 29.4L50 55.7L49.2 54.5L76.7 54.5L83.4 53.5L81.4 59.3L45.1 59.3L45.1 58.2L68.7 25Z' fill='%23FBF5EA' stroke='%23FBF5EA' stroke-width='3'/%3E%3Crect x='16' y='83' width='68' height='14' fill='%23FFC094'/%3E%3C/svg%3E">
 <style>
 [data-theme="light"], :root {
-  --bg: #fafaf9; --surface: #ffffff; --text: #1c1917; --muted: #57534e; --line: #a8a29e;
-  --block: #ffffff; --block-border: #44403c; --accent: #1d4ed8; --selected: #b45309;
-  --power: #b45f00; --signal: #0b5cad;
-  --tint-power: #fdf0dc; --tint-signal: #e3eefb; --tint-drive: #f6e3e3; --tint-interface: #ece7fb;
-  --shadow: rgba(28, 25, 23, 0.14); --grid: rgba(87, 83, 78, 0.1); --frame-fill: rgba(87, 83, 78, 0.05);
+  --bg: #fbf5ea; --surface: #ffffff; --text: #24191d; --muted: #5f5054; --line: #7d6a6e;
+  --block: #ffffff; --block-border: #7d6a6e; --accent: #135a63; --selected: #24191d;
+  --power: #8f4208; --signal: #135a63;
+  --tint-power: #fbe7d8; --tint-signal: #e0eeee; --tint-drive: #f8e1e6; --tint-interface: #ece5f1;
+  --shadow: rgba(36, 25, 29, 0.14); --grid: rgba(95, 80, 84, 0.14); --frame-fill: rgba(95, 80, 84, 0.05);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1c1917; --surface: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #78716c;
-    --block: #292524; --block-border: #d6d3d1; --accent: #93c5fd; --selected: #fbbf24;
-    --power: #f0a83a; --signal: #6db3f2;
-    --tint-power: #3b2b14; --tint-signal: #16283c; --tint-drive: #3a1f1f; --tint-interface: #2a2440;
-    --shadow: rgba(0, 0, 0, 0.5); --grid: rgba(245, 245, 244, 0.07); --frame-fill: rgba(245, 245, 244, 0.04);
+    --bg: #1c1418; --surface: #271d21; --text: #f8efe4; --muted: #c4b3b4; --line: #8f7a80;
+    --block: #271d21; --block-border: #8f7a80; --accent: #8ad0d6; --selected: #f8efe4;
+    --power: #ffb27d; --signal: #8ad0d6;
+    --tint-power: #3a2619; --tint-signal: #182c30; --tint-drive: #3d1f29; --tint-interface: #2e2438;
+    --shadow: rgba(0, 0, 0, 0.5); --grid: rgba(248, 239, 228, 0.08); --frame-fill: rgba(248, 239, 228, 0.04);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1c1917; --surface: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #78716c;
-  --block: #292524; --block-border: #d6d3d1; --accent: #93c5fd; --selected: #fbbf24;
-  --power: #f0a83a; --signal: #6db3f2;
-    --tint-power: #3b2b14; --tint-signal: #16283c; --tint-drive: #3a1f1f; --tint-interface: #2a2440;
-    --shadow: rgba(0, 0, 0, 0.5); --grid: rgba(245, 245, 244, 0.07); --frame-fill: rgba(245, 245, 244, 0.04);
+  --bg: #1c1418; --surface: #271d21; --text: #f8efe4; --muted: #c4b3b4; --line: #8f7a80;
+    --block: #271d21; --block-border: #8f7a80; --accent: #8ad0d6; --selected: #f8efe4;
+    --power: #ffb27d; --signal: #8ad0d6;
+    --tint-power: #3a2619; --tint-signal: #182c30; --tint-drive: #3d1f29; --tint-interface: #2e2438;
+    --shadow: rgba(0, 0, 0, 0.5); --grid: rgba(248, 239, 228, 0.08); --frame-fill: rgba(248, 239, 228, 0.04);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.45 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.45 'Hanken Grotesk', system-ui, sans-serif; }
 [hidden] { display: none !important; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto 1fr; min-height: 100vh; }
 main:has(.signal-reason) { grid-template-columns: minmax(0, 1fr) 28rem; }
 main.is-folded { grid-template-columns: minmax(0, 1fr); }
-.details-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.6rem; }
+.details-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 99px; padding: 0.15rem 0.8rem; }
 .details-toggle[aria-expanded="true"] { background: var(--surface); font-weight: 600; }
 header { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
-h1 { font-size: 1.1rem; margin: 0; }
-h2 { font-size: 0.95rem; margin: 0 0 0.5rem; }
+h1, h2 { font-family: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0; }
+h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+a { color: var(--accent); }
+input { accent-color: var(--accent); }
 nav { display: flex; gap: 0.25rem; align-items: baseline; flex-wrap: wrap; }
 .separator { color: var(--muted); }
+.logo { width: 5.5rem; height: 2rem; align-self: center; border-right: 1px solid var(--line); padding-right: 0.75rem; box-sizing: content-box; }
 button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-align: left; }
 .up { margin-left: 0; }
 .projects { margin-left: auto; gap: 0.75rem; }
@@ -99,12 +104,12 @@ details + details { margin-top: 0.25rem; }
 .block.is-selected rect.box { stroke: var(--selected); stroke-width: 4; stroke-dasharray: 10 3; }
 .block.can-show:hover rect, .block.can-show:focus rect { stroke: var(--accent); }
 .block-popover { position: fixed; inset: auto; margin: 0; max-width: 22rem; max-height: 70vh; overflow: auto; padding: 0.75rem 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); font-size: 0.85rem; }
-.block-popover h2 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.block-popover h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
 .block-popover ul { margin: 0; padding-left: 1.1rem; }
 .assumption-mark { border: 1px dashed var(--text); padding: 0 0.25rem; font-size: 0.75rem; white-space: nowrap; }
 .block-popover .hint { margin: 0.5rem 0 0; color: var(--muted); }
 .block.can-open:hover rect, .block.can-open:focus rect { stroke: var(--accent); }
-.block-name { fill: var(--text); font-weight: 600; font-size: 13px; text-anchor: start; }
+.block-name { fill: var(--text); font-family: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif; font-weight: 600; font-size: 14px; text-anchor: start; }
 .block-line { fill: var(--muted); font-size: 11px; text-anchor: start; }
 .block-line.is-technology { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
 .block-line.is-role { fill: var(--text); font-size: 12px; }
@@ -164,7 +169,7 @@ details + details { margin-top: 0.25rem; }
 .step-line { position: fixed; left: 1rem; bottom: 1rem; z-index: 2; max-width: calc(100% - 2rem); margin: 0; padding: 0.5rem 0.75rem; background: var(--surface); border: 3px solid var(--text); border-radius: 8px; font-weight: 600; box-shadow: 0 4px 14px var(--shadow); }
 .step-line:empty { padding: 0; border: 0; box-shadow: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.board-file-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.6rem; }
+.board-file-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 99px; padding: 0.15rem 0.8rem; }
 .board-file-toggle[aria-expanded="true"] { background: var(--surface); font-weight: 600; }
 .text-size { flex-basis: 100%; margin: 0; text-align: right; }
 .first-file { flex-basis: 100%; display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end; }
@@ -219,6 +224,7 @@ details + details { margin-top: 0.25rem; }
 <body>
 <template id="c4-ish-shapes">
 <svg class="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-logo" viewBox="-6 -14 499 180"><path d="M54.6 62.8Q62.8 62.8 67.7 64.7Q72.5 66.5 74.7 69.2Q76.8 71.9 76.8 74.5Q76.8 77.3 75.7 79.4Q74.5 81.5 72.4 82.7Q70.3 83.8 67.6 83.8Q64.7 83.8 62.4 82.6Q60.1 81.3 58.2 79.4Q56.2 77.6 54.3 75.8Q52.3 73.9 50 72.6Q47.7 71.4 44.8 71.4Q39.3 71.4 34.2 74.6Q29 77.9 25.7 84.6Q22.3 91.3 22.3 101.5Q22.3 113.3 26.3 122Q30.3 130.6 37.6 135.3Q44.9 140 54.8 140Q60.3 140 65.6 137.7Q70.8 135.4 75.7 131.1L78.1 133.8Q73.3 140 68.3 144.1Q63.3 148.1 57.7 150.1Q52.1 152 45.6 152Q34.4 152 25.8 146.5Q17.2 140.9 12.4 131.4Q7.5 121.8 7.5 109.8Q7.5 100.3 10.6 91.8Q13.7 83.3 19.7 76.8Q25.6 70.3 34.4 66.6Q43.2 62.8 54.6 62.8ZM156.4 14L156.4 141.2L172.2 146.3L172.2 150L124.1 150L124.1 146.3L141.2 141.2L141.2 30.3L150.3 26.2L95.9 99.3L93.7 95.9L170 95.9L188.5 93.1L183.2 109.3L82.2 109.3L82.2 106.2L147.7 14ZM292.5 62.8L291.9 79L291.9 141.5L307.4 146.3L307.4 150L262.1 150L262.1 146.3L277.3 141.5L277.3 81.4Q276.2 80.2 273.9 78.8Q271.5 77.3 268.5 75.9Q265.6 74.5 262.5 73.6L262.5 70.5L290.7 62.8ZM347.4 62.8Q353 62.8 357.6 63.9Q362.2 65 368 67.9L369.5 91.5L365.2 91.5L355.4 67.2L362.2 75.6Q358.5 72.7 355.2 71.3Q351.8 69.8 347.7 69.8Q340.2 69.8 335.8 73.1Q331.5 76.4 331.5 82.3Q331.5 87.2 334.2 90.3Q336.9 93.4 341.3 95.7Q345.7 97.9 350.7 100.2Q354.5 101.9 358.2 104.1Q361.9 106.2 364.9 109.2Q367.9 112.2 369.8 116.4Q371.6 120.6 371.6 126.5Q371.6 134.7 367.5 140.4Q363.5 146.1 356.5 149.1Q349.6 152 340.7 152Q334.9 152 330.3 151.2Q325.8 150.3 321.3 148.4L316.8 124.3L321.5 124.3L334.9 149.2L322.7 141.4Q326.5 143.2 329 144.1Q331.6 145 333.7 145.3Q335.8 145.5 338 145.5Q347.5 145.5 353 141.7Q358.6 137.9 358.6 130.4Q358.6 126.2 356.7 123.4Q354.7 120.6 351.4 118.6Q348.2 116.5 344.4 114.8Q340.6 113.1 337 111.3Q332.2 108.8 328.2 105.7Q324.2 102.6 321.8 97.9Q319.4 93.2 319.4 86.2Q319.4 78.8 323 73.6Q326.7 68.4 333 65.6Q339.4 62.8 347.4 62.8ZM439.2 146.3L454.7 141.5L454.7 94.2Q454.7 88.8 452.4 84.9Q450.1 80.9 445.6 78.8Q441.1 76.6 434.6 76.6Q426.7 76.6 419.9 79.6Q413.2 82.5 410.6 86.6L406.7 83.4Q412 77.7 416.7 73.8Q421.5 69.8 426.1 67.4Q430.6 65 435.4 63.9Q440.2 62.8 445.5 62.8Q457.6 62.8 463.4 70.6Q469.3 78.3 469.3 95.1L469.3 141.5L484.7 146.3L484.7 150L439.2 150ZM427.1 150L381.8 150L381.8 146.3L397 141.5L397 28.2Q395.7 26.6 393.6 25Q391.5 23.4 388.5 21.7Q385.5 20.1 381.6 18.5L381.6 16.5L410.6 8.1L412.6 8.1L411.6 24.1L411.6 141.5L427.1 146.3Z" style="fill:var(--text)"/><rect x="198.9" y="90" width="50" height="22" style="fill:var(--power)"/><path d="M260.59999999999997 39C270.59999999999997 22 279.59999999999997 26 285.59999999999997 32S299.59999999999997 41 307.59999999999997 25" fill="none" style="stroke:var(--signal)" stroke-width="7" stroke-linecap="round"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9.5 0.5 3 9h4l-1 6.5L13 7H9z" fill="currentColor"/></symbol>
 <symbol id="i-wave" viewBox="0 0 16 16"><path d="M0.5 8c2-7 4-7 5.5 0s3.5 7 5.5 0 3-5 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 <symbol id="i-triangle" viewBox="0 0 16 16"><path d="M2 1.5 14 8 2 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
