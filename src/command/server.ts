@@ -1,12 +1,10 @@
 import { watch } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
 import type { Board } from '../language/board.ts';
 import { NetlistRefused } from '../language/netlist.ts';
 import { type FirstFile, openedProject } from './project-folder.ts';
-import { PAGE_FOLDER, type View, pageScript, refusalPage, viewOf } from './static-page.ts';
+import { type View, pageScript, pageShell, refusalPage, viewOf } from './static-page.ts';
 
 export interface ServedProject {
   readonly url: string;
@@ -93,7 +91,7 @@ export async function serveOpened(opened: Opened, port: number): Promise<ServedP
     try {
       if (route === FIRST_FILE_ROUTE) return await keepPosted(request, response);
       if (view instanceof NetlistRefused) return send(response, 200, 'text/html', await refusalPage(view.message));
-      if (route === '/') return send(response, 200, 'text/html', await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8'));
+      if (route === '/') return send(response, 200, 'text/html', await pageShell());
       if (route === '/view.js') {
         return send(response, 200, 'text/javascript', await pageScript());
       }

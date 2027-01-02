@@ -32,7 +32,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.45 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 0.9rem/1.45 'Hanken Grotesk', system-ui, sans-serif; }
 [hidden] { display: none !important; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto 1fr; min-height: 100vh; }
 main:has(.signal-reason) { grid-template-columns: minmax(0, 1fr) 28rem; }
@@ -40,8 +40,9 @@ main.is-folded { grid-template-columns: minmax(0, 1fr); }
 .details-toggle { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.6rem; }
 .details-toggle[aria-expanded="true"] { background: var(--surface); font-weight: 600; }
 header { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
-h1 { font-size: 1.1rem; margin: 0; }
-h2 { font-size: 0.95rem; margin: 0 0 0.5rem; }
+h1, h2 { font-family: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+h1 { font-size: 1.35rem; line-height: 1.25; margin: 0; }
+h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
 nav { display: flex; gap: 0.25rem; align-items: baseline; flex-wrap: wrap; }
 .separator { color: var(--muted); }
 button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-align: left; }
@@ -99,12 +100,12 @@ details + details { margin-top: 0.25rem; }
 .block.is-selected rect.box { stroke: var(--selected); stroke-width: 4; stroke-dasharray: 10 3; }
 .block.can-show:hover rect, .block.can-show:focus rect { stroke: var(--accent); }
 .block-popover { position: fixed; inset: auto; margin: 0; max-width: 22rem; max-height: 70vh; overflow: auto; padding: 0.75rem 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); font-size: 0.85rem; }
-.block-popover h2 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.block-popover h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
 .block-popover ul { margin: 0; padding-left: 1.1rem; }
 .assumption-mark { border: 1px dashed var(--text); padding: 0 0.25rem; font-size: 0.75rem; white-space: nowrap; }
 .block-popover .hint { margin: 0.5rem 0 0; color: var(--muted); }
 .block.can-open:hover rect, .block.can-open:focus rect { stroke: var(--accent); }
-.block-name { fill: var(--text); font-weight: 600; font-size: 13px; text-anchor: start; }
+.block-name { fill: var(--text); font-family: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif; font-weight: 600; font-size: 14px; text-anchor: start; }
 .block-line { fill: var(--muted); font-size: 11px; text-anchor: start; }
 .block-line.is-technology { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
 .block-line.is-role { fill: var(--text); font-size: 12px; }
