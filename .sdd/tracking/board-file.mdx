@@ -38,6 +38,12 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 
 21. Seen at the check of T16, older than it: a component drawn in several parts, with only one part marked "Do not populate" itself (no area, no sheet), is left out of the order, while the BOM of KiCad keeps it ([REQ-DOC-h8sg] only covers areas). Measured with kicad-cli 10.0.9 on `U201` of `complex_hierarchy`: 68 parts in KiCad, 66 here.
 
+22. Minor, code review of 2027-01-02: the page answers "Kept as the first file" when a first file of the same revision was already there, kept meanwhile from another page; the older one stays.
+
+23. Minor, code review of 2027-01-02, measured by the reviewer and not replayed: a very wide text, such as a run of `W`, takes more lines than estimated and may overflow its page.
+
+24. Seen while fixing the sheets of a netlist, 2027-01-02: a sheet inside another sheet is not named on the cover when the file comes from a netlist, since the netlist is read down to its first level of sheets only.
+
 ## Gap evaluation, 2027-01-01
 
 - T1, left: two first files made at the same time by two people.
