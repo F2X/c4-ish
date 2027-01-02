@@ -38,6 +38,25 @@ async function pulledBothWays(lower = 'GND'): Promise<ShownNode> {
 }
 
 describe('V4 T12 where a state comes from', () => {
+  for (const supply of ['0V', 'NEUT', 'V-', 'VNEG', '-12V', 'VSS', 'VEE']) {
+    it(`should show "unknown" on a supply marked by the KiCad power symbol ${supply}, then 0 with the word "set" once the engineer sets it to 0, on a test schematic · REQ-SIM-sd7q`, async () => {
+      const page = await simulating(pulledBothWays(supply));
+      const before = stateAndReason(rowIn(blockPanel(page, BLOCK), supply))[0];
+
+      setIn(page, BLOCK, supply, 0);
+
+      assert.deepEqual([before, stateAndReason(rowIn(blockPanel(page, BLOCK), supply))[0]], ['unknown', '0 (set)']);
+    });
+  }
+
+  it('should show 1 with the word "supply" on the KiCad power symbol 0V9, a supply of 0.9 V, on a test schematic · REQ-SIM-sd7q', async () => {
+    const page = await simulating(pulledBothWays('0V9'));
+
+    const row = rowIn(blockPanel(page, BLOCK), '0V9');
+
+    assert.equal(stateAndReason(row)[0], '1 (supply)');
+  });
+
   it('should name R2 and VCC, and not R14, in the details of TD0-DONE, at 1 with the word "deduced", when TD0-PROG-D4 is set to 1 in sonde xilinx · REQ-SIM-j3wy', async () => {
     const page = await simulatedProbe();
     setIn(page, J1, 'TD0-PROG-D4', 1);

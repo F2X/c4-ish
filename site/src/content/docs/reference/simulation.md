@@ -19,6 +19,8 @@ The simulation works on 0s and 1s. It has no voltages, no delays and no clocks.
 
 A name that starts with `VCC` or `VDD` is not enough to make a supply.
 
+A supply whose name says that it is negative, at 0 V or a neutral (`-12V`, `V-`, `VNEG`, `VSS`, `VEE`, `0V`, `NEUT`) shows `unknown` until you set it.
+
 An unnamed signal that touches no simulated chip shows nothing instead of `unknown`.
 
 ## Reasons

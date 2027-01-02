@@ -281,7 +281,7 @@ const isGround = (netName: string) => /^(GND|Earth)/.test(netName);
 
 const isSupplyNet = (net: Net) => powerName(net) !== undefined || net.names.some(({ name }) => isGround(name));
 
-const MAY_NOT_BE_AT_1 = /GND|VSS|VEE|^-/i;
+const MAY_NOT_BE_AT_1 = /GND|VSS|VEE|NEG|NEUT|^0V0?$|^-|-$/i;
 
 function boardSignals({ circuit, source }: Design, marked: Circuit, powerLineNets: ReadonlySet<string>): BoardSignal[] {
   const isRail = (net: Net) => isSupplyNet(net) || net.pins.some((pin) => circuit.powerOutputPins.has(pin));
