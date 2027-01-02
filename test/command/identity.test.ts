@@ -65,3 +65,26 @@ describe('colours of the page', () => {
     assert.match(await page(), /<link rel="icon" href="data:image\/svg\+xml,[^"]*aria-label='c4-ish'/);
   });
 });
+
+const ROOT = join(import.meta.dirname, '..', '..');
+const read = (...path: string[]) => readFile(join(ROOT, ...path), 'utf8');
+
+describe('identity of the docs', () => {
+  it('should give the site the c4-ish mark, logo and fonts from the repository, when it is built', async () => {
+    const config = await read('site', 'astro.config.mjs');
+    const styles = await read('site', 'src', 'styles', 'identity.css');
+
+    assert.match(await read('site', 'public', 'favicon.svg'), /aria-label="c4-ish"/);
+    assert.match(config, /logo:\s*\{[^}]*logo-light\.svg[^}]*replacesTitle:\s*true/);
+    assert.match(config, /customCss:\s*\['\.\/src\/styles\/identity\.css'\]/);
+    assert.match(styles, /url\('\.\.\/\.\.\/\.\.\/src\/page\/fonts\/Newsreader-latin\.woff2'\)/);
+    assert.doesNotMatch(styles, REMOTE_RESOURCE);
+  });
+
+  it('should head the README with the banner of the theme of the reader, named c4-ish, when it is read', async () => {
+    const readme = await read('README.md');
+
+    assert.match(readme, /<source media="\(prefers-color-scheme: dark\)" srcset="docs\/images\/banner-dark\.svg">\s*<img alt="c4-ish" src="docs\/images\/banner-light\.svg"/);
+    for (const theme of ['light', 'dark']) assert.doesNotMatch(await read('docs', 'images', `banner-${theme}.svg`), /<text|href="http/);
+  });
+});
