@@ -165,7 +165,7 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
         const isDriven = driving.length > 0;
         const meetsStopped = stopping.size > 0;
         const isNotDriven = !isDriven && !meetsStopped && !meetsRail && pulling.length === 0 && cutOffs.length > 0;
-        return { value: agreed(isDriven ? driving : meetsStopped ? [] : pulling), sources: isDriven ? drivers : pullers, cutOffs: isNotDriven ? cutOffs : [], stopping: isDriven ? [] : [...stopping].sort(byReference), pulls: isDriven ? [] : pulls.sort((first, second) => byReference(first.resistor, second.resistor)) };
+        return { value: agreed(isDriven ? driving : meetsStopped || meetsRail ? [] : pulling), sources: isDriven ? drivers : pullers, cutOffs: isNotDriven ? cutOffs : [], stopping: isDriven ? [] : [...stopping].sort(byReference), pulls: isDriven ? [] : pulls.sort((first, second) => byReference(first.resistor, second.resistor)) };
       };
       const next = signals.map((signal, index) => {
         if (signal.held !== undefined) return heldAt(signal);
@@ -187,10 +187,12 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
     }
   };
 
+  const isOpposed = (outputs: readonly Output[][], index: number) => outputs[index]!.some(({ value }) => value !== undefined && value !== setStates[index]);
+
   const conflicts = new Set<number>();
   for (;;) {
     const { values, outputs, cutOffs, walks } = settle(conflicts);
-    const found = setStates.flatMap((state, index) => (state !== undefined && !conflicts.has(index) && outputs[index]!.some(({ value }) => value !== undefined && value !== state) ? [index] : []));
+    const found = setStates.flatMap((state, index) => (state !== undefined && !conflicts.has(index) && isOpposed(outputs, index) ? [index] : []));
     if (found.length === 0) {
       const states = values.map((value, index): SignalState | undefined => {
         if (value !== undefined) return { value, origin: signals[index]!.held ?? (setStates[index] === undefined ? 'deduced' : 'set') };
@@ -210,6 +212,7 @@ export function simulate(board: Pick<Board, 'signals' | 'chips'>, inputs: Readon
       });
       return { states, reasons };
     }
-    for (const index of found) conflicts.add(index);
+    const opposedByThemselves = found.length === 1 ? found : found.filter((index) => isOpposed(settle(new Set([...conflicts, ...found.filter((other) => other !== index)])).outputs, index));
+    for (const index of opposedByThemselves.length > 0 ? opposedByThemselves : found) conflicts.add(index);
   }
 }
