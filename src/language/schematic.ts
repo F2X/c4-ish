@@ -91,7 +91,7 @@ const EXCLUDED_FROM_BOM = 'excluded from the BOM in KiCad';
 
 const isExcludedFromBom = (element: SexprList) => valueOf(childNamed(element, 'in_bom')) === 'no';
 
-function markedNotToOrder(element: SexprList): string | undefined {
+export function markedNotToOrder(element: SexprList): string | undefined {
   if (isExcludedFromBom(element)) return EXCLUDED_FROM_BOM;
   return valueOf(childNamed(element, 'dnp')) === 'yes' ? DO_NOT_POPULATE : undefined;
 }

@@ -502,7 +502,7 @@ class SheetReader {
   readonly #nonComponents = new Set<string>();
   readonly #notToOrder = new Map<string, string>();
   readonly #markOfSheetPath = new Map<string, string>();
-  readonly #sheetMarksOfUnits = new Map<string, Map<string, string | undefined>>();
+  readonly #placeMarksOfUnits = new Map<string, Map<string, string | undefined>>();
   readonly #terminals = new Map<string, Terminal>();
   readonly parts = new Map<string, Pick<PlacedSymbol, 'value' | 'footprint'>>();
   readonly #identities = new Map<string, string[]>();
@@ -524,11 +524,11 @@ class SheetReader {
   }
 
   get notToOrder(): NotToOrder[] {
-    return [...this.#sheetMarksOfUnits]
+    return [...this.#placeMarksOfUnits]
       .flatMap(([reference, units]) => {
         const marks = [...units.values()];
-        const fromSheets = marks.every((mark) => mark !== undefined) ? strongestReason(marks) : undefined;
-        const reason = strongestReason([this.#notToOrder.get(reference), fromSheets]);
+        const fromPlaces = marks.every((mark) => mark !== undefined) ? strongestReason(marks) : undefined;
+        const reason = strongestReason([this.#notToOrder.get(reference), fromPlaces]);
         return reason === undefined ? [] : [{ reference, reason }];
       })
       .sort((first, second) => inReferenceOrder(first.reference, second.reference));
@@ -602,8 +602,8 @@ class SheetReader {
       const reference = this.#circuit.unannotatedReferences.get(identity) ?? instance.reference;
       if (!reference.startsWith('#')) {
         this.parts.set(reference, { value: symbol.value, footprint: symbol.footprint });
-        const units = this.#sheetMarksOfUnits.get(reference) ?? new Map<string, string | undefined>();
-        this.#sheetMarksOfUnits.set(reference, units.set(identity, this.#markOfSheetPath.get(instancePath)));
+        const units = this.#placeMarksOfUnits.get(reference) ?? new Map<string, string | undefined>();
+        this.#placeMarksOfUnits.set(reference, units.set(identity, strongestReason([this.#markOfSheetPath.get(instancePath), this.#circuit.areaMarks.get(identity)])));
       }
       if (symbol.terminal !== undefined) this.#terminals.set(reference, symbol.terminal);
       if (symbol.notToOrder !== undefined && !reference.startsWith('#')) this.#notToOrder.set(reference, symbol.notToOrder);

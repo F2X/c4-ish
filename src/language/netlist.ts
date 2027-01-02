@@ -111,6 +111,7 @@ export function netlistDesign(fileName: string, source: string): Design {
     }])),
     partsOfSheet: new Map([ROOT_PATH, ...sheetNames.map((sheet) => `${ROOT_PATH}/${sheet}`)].map((path) => [path, []])),
     unannotatedReferences: new Map(),
+    areaMarks: new Map(),
   };
   return {
     rootFileName: fileName,

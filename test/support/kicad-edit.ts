@@ -177,3 +177,12 @@ export async function moveUnitToRoot(folder: string, rootFile: string, file: str
     parent.replace('(lib_symbols', () => `(lib_symbols${parent.includes(`(symbol "${library}"`) ? '' : definition}`).replace(firstSheet, () => `${moved}${firstSheet}`),
   );
 }
+
+export const addArea = (folder: string, file: string, corners: readonly (readonly [number, number])[], { dnp = true, inBom = true } = {}) =>
+  editSheet(folder, file, (source) => {
+    const points = corners.map(([x, y]) => `(xy ${x} ${y})`).join(' ');
+    const area = `\t(rule_area\n\t\t(exclude_from_sim no)\n\t\t(in_bom ${inBom ? 'yes' : 'no'})\n\t\t(on_board yes)\n\t\t(dnp ${dnp ? 'yes' : 'no'})\n\t\t(polyline\n\t\t\t(pts ${points})\n\t\t\t(uuid "${freshUuid()}")\n\t\t)\n\t)\n`;
+    return source.replace('\t(symbol\n', () => `${area}\t(symbol\n`);
+  });
+
+export const rectangle = (left: number, top: number, right: number, bottom: number): [number, number][] => [[left, top], [right, top], [right, bottom], [left, bottom]];
