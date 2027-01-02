@@ -2,8 +2,8 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: review
-Current slice: T16
+Phase: closed
+Current slice: none
 
 Spec: `specs/board-file.md`
 Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
@@ -19,12 +19,6 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 - `ecc83-pp` and `ecc83-pp_v2`, in `test/fixtures/ecc83`: same title, revision 0.1 and date, same 15 references; read on 2027-01-01, 7 components have another footprint (`C1`, `C2`, `P1` to `P4`, `U1`) and `P5` to `P8` another value. Pins 1 and 2 of `P4` are swapped (netlists exported with `kicad-cli`).
 - `pic_programmer`, in `test/fixtures`. Read on 2027-01-01: its root sheet is at revision 2, dated 05 jan 2014; its sub-sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015. `C4` has the value `0`. `JP1` is excluded from the BOM but wired; the mounting holes `P101` to `P106` are excluded too.
 - The ForgED example "Regulated 5 V supply": `B1` 9 V, `U1` 7805, `C1` 330 nF, `C2` 100 nF. Its netlist, exported on 2027-01-01 from `F2X/forged` at `bc6596f`, is `test/fixtures/netlists/forged/regulated-5v-supply.net`: the name of the schematic in `source`, references and values, no signal name, no title block, and no footprint. ForgED writes a footprint once the user chooses a package; no example does.
-
-## Auto-accepted, not reviewed
-
-- T16: the outline of a component includes half the width of its strokes and the 0.381 mm round end KiCad draws on a pin, so that an area reaches it where KiCad's does (within about 0.006 mm at a pin end).
-- T16: a hidden pin does not count, as in KiCad; the small signs on a pin (inversion bubble, clock) do not count, where KiCad's outline is up to 0.635 mm wider.
-- T16: two unit tests on the pin end were added outside the list, in `test/unit/rule-areas.test.ts`.
 
 ## Candidate cases
 
@@ -70,6 +64,7 @@ Plan closed: 2027-01-01, left for later: candidate cases 14 to 18, and the sub-c
 Plan reopened: 2027-01-01, short addition: the parts of an excluded sheet are not ordered (former candidate case 17)
 Plan closed: 2027-01-01, left for later: candidate cases 14, 15, 16, 18, 19 and 20 — checks not run: the real print window, Firefox, the CSV in a French spreadsheet
 Plan reopened: 2027-01-01, short addition: the parts located in an excluded area are not ordered (former candidate case 19)
+Plan closed: 2027-01-02, left for later: candidate cases 14, 15, 16, 18, 20 and 21 — checks not run: the real print window, Firefox, the CSV in a French spreadsheet
 
 - T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
 - T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
@@ -86,7 +81,7 @@ Plan reopened: 2027-01-01, short addition: the parts located in an excluded area
 - T13 · The change marks — Demo reviewed: 2027-01-01, ok
 - T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
 - T15 · A sheet left out of the order — Demo reviewed: 2027-01-01, ok; surprises kept as candidate cases 19 and 20
-- T16 · An area left out of the order — coded, demo shown and not answered yet; tests in `test/acceptance/v5-t16-excluded-area.test.ts`
+- T16 · An area left out of the order — Demo reviewed: 2027-01-02, ok; older gap kept as candidate case 21
 
 ## Slice brief
 
@@ -107,4 +102,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : `ok` (la démo de T16 est vue et le plan V5 est clos, rien n'est poussé), ou ce qui te surprend dans le PDF.
+À toi : rien n'est à faire sur la V5. Tu peux demander les PR en brouillon (V4 puis V5), un des cas laissés pour plus tard (14, 15, 16, 18, 20, 21), ou une des vérifications non faites (impression, Firefox, CSV).
