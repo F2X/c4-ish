@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ALL_AT_0, buttonNamed, heldProgrammer, heldSonde, J1, marked, play, press, shown, SIX_AT_0, sixStates, stepText } from '../support/playback-page.ts';
-import { passTime, type ShownNode } from '../support/shown-page.ts';
+import { focusedNode, passTime, type ShownNode } from '../support/shown-page.ts';
 import { labelOf, set, setIn } from '../support/simulated-page.ts';
 
 const reached = (count: number) => SIX_AT_0.map((state, index) => (index < count ? state : 'unknown'));
@@ -27,7 +27,21 @@ async function pausedAtStep2(): Promise<ShownNode> {
   return page;
 }
 
+const focusName = (page: ShownNode) => labelOf(focusedNode(page)).split(':')[0] || (focusedNode(page) === page ? 'nothing' : focusedNode(page).text);
+
 describe('V4 T15 step forward and backward', () => {
+  for (const name of ['Link J1 · DB25MALE – U1 · 74LS125', '☰ Details']) {
+    it(`should keep the keyboard focus on "${name}" when the playback goes on to step 2 in sonde xilinx`, async () => {
+      const page = await played();
+      const focusable = page.findAll((node) => labelOf(node).split(':')[0] === name || (node.tag === 'button' && node.text === name))[0]!;
+      focusable.focus();
+
+      passTime(page, 1000);
+
+      assert.deepEqual([stepNumber(page), focusName(page)], ['Step 2 of 5', name]);
+    });
+  }
+
   it('should ask the browser to bring the link between J1 and U1 into view when the playback reaches step 2 of the path of TD0-PROG-D4 set to 0 in sonde xilinx · REQ-SIM-p5sh', async () => {
     const page = await played();
 
