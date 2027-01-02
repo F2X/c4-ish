@@ -23,9 +23,11 @@ export interface DesignatedBlock extends Omit<TextBlock, 'references'> {
 
 const knownBy = (saved: SavedText | undefined) => new Map([...(saved?.renumbered ?? []), ...(saved?.components ?? [])].map((component) => [component.reference, component]));
 
-const writtenIn = (blocks: readonly TextBlock[]) => [...new Set(blocks.flatMap((block) => block.references))];
+type Referring = Pick<TextBlock, 'references'>;
 
-export function savedTextOf(blocks: readonly TextBlock[], inventory: readonly SavedComponent[], previous: SavedText | undefined): SavedText {
+const writtenIn = (blocks: readonly Referring[]) => [...new Set(blocks.flatMap((block) => block.references))];
+
+export function savedTextOf(blocks: readonly Referring[], inventory: readonly SavedComponent[], previous: SavedText | undefined): SavedText {
   const present = new Set(inventory.map((component) => component.reference));
   const identities = new Set(inventory.flatMap((component) => component.identities));
   const known = knownBy(previous);
@@ -36,7 +38,7 @@ export function savedTextOf(blocks: readonly TextBlock[], inventory: readonly Sa
   return { components: inventory, renumbered };
 }
 
-export function designate(blocks: readonly TextBlock[], inventory: readonly SavedComponent[], saved: SavedText | undefined): DesignatedBlock[] {
+export function designate<Block extends Referring>(blocks: readonly Block[], inventory: readonly SavedComponent[], saved: SavedText | undefined): (Omit<Block, 'references'> & { readonly references: readonly Designation[] })[] {
   const present = new Set(inventory.map((component) => component.reference));
   const referenceOf = new Map(inventory.flatMap((component) => component.identities.map((identity) => [identity, component.reference] as const)));
   const known = knownBy(saved);

@@ -1,0 +1,96 @@
+# Tracking: Simulation
+
+Mode: step-by-step
+Faster setting offered: demo on 2026-12-31, not taken
+Faster setting offered: tests on 2026-12-31, not taken
+Phase: closed
+Current slice: none
+
+Spec: `specs/simulation.md`
+Branch: `spec/v4-simulation`
+
+## Intention
+
+- Intent: set the inputs of a digital board, see the 0s and 1s travel between its blocks.
+- MVP intent (V4): `sonde xilinx` and `pic_programmer`; a signal the tool cannot deduce is shown as unknown.
+- Projection: analog first, then time.
+
+## Test set
+
+Both are KiCad demos. `pic_programmer` is already in `test/fixtures`; `sonde xilinx` came with the fix below (read on 2026-12-31 from the demos installed with KiCad 10.0.9).
+
+c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought into this branch; the board is in `test/fixtures/sonde_xilinx`.
+
+## Candidate cases
+
+19 cases done.
+
+- Left for later, outside the simulation: reloading the page inside the blocks of a board goes back to the board level.
+- Left for later: the keyboard focus may be lost when the pins of a signal change in KiCad while the page is open.
+- Decided by the PM on 2027-01-02, after the code review: a supply whose name says that it is negative, at 0 V or a neutral stays unknown until it is set, now in [REQ-SIM-sd7q].
+- Left for later, minor, code review of 2027-01-02: a signal whose name only starts with `GND`, such as `GND_DETECT#`, is held at 0.
+- Left for later, minor, code review of 2027-01-02: a part with a reference in `R` and 3 pins is ignored, instead of stopping the deduction.
+- Left for later, minor, code review of 2027-01-02, read in the code and not reproduced: two signals set to 0 and to 1, then joined in KiCad, keep one of the two states without saying so.
+- The playback case is done: 6 rules accepted by the PM on 2027-01-01, then a seventh after the demo of T14, [REQ-SIM-p5sh], and an eighth after the demo of T15, [REQ-SIM-gz4h].
+
+The four themes of the gap evaluation of 2026-12-31 are played.
+
+## Slices
+
+Plan: `docs/plan-simulation-V4.md`.
+
+Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
+Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+
+After T14, slices that change different functions are coded at the same time, each in its own worktree (asked by the PM on 2027-01-01). Nearly all of them change `src/page/view.ts`, so the groups go by function, and each wave starts from the merge of the one before:
+
+- Wave 1: T15 (playback) · T8 (conflict, in the deduction) · T10 (tests only: the written page already simulates, seen in a browser on 2027-01-01)
+- Wave 2: T9 (set states and their buttons) · T11 (blocks text, and which chip is simulated)
+- Wave 3: T7 then T12 (both change the deduction and the signal row) · T13 (one button in the header)
+
+Plan closed: 2027-01-01, left for later: the two candidate cases above; the docs pages on the simulation are written after the closing
+
+- T1 · A 1 goes through a chip — Demo reviewed: 2026-12-31, ok
+- T2 · The pull resistor — Demo reviewed: 2026-12-31, ok
+- T3 · A gate that may be cut off — Demo reviewed: 2026-12-31, ok (no code, done by T2)
+- T4 · The stop at the transistor — Demo reviewed: 2026-12-31, ok
+- T5 · Set and read everywhere — Demo reviewed: 2026-12-31, ok; surprise: the tooltip stayed open after a click on a block, now closed by the click ([REQ-SIM-y0wy])
+- T6 · Not driven — Demo reviewed: 2027-01-01, ok; gap: two labels touched on the drawing, now one goes up a line
+- T14 · Replay a path — Demo reviewed: 2027-01-01, ok; gap: the drawing did not follow the step, now [REQ-SIM-p5sh], in T15
+- T15 · Step forward and backward — Demo reviewed: 2027-01-01, ok; gap: a click puts the scroll of the drawing back to the left, now [REQ-SIM-gz4h], in T9
+- T7 · Why a signal is unknown — Demo reviewed: 2027-01-01, ok
+- T8 · Conflict — Demo reviewed: 2027-01-01, ok; decided: a chip output that opposes a supply or the ground is not a conflict
+- T9 · Keep or remove the set states — Demo reviewed: 2027-01-01, ok
+- T10 · The page sent to a colleague — Demo reviewed: 2027-01-01, ok (no code, done by T1, T5 and T14)
+- T11 · The line that says how a chip behaves — Demo reviewed: 2027-01-01, ok
+- T12 · Where a state comes from — Demo reviewed: 2027-01-01, ok
+- T13 · Remove everything — Demo reviewed: 2027-01-01, ok
+
+## Refused rules
+
+None.
+
+## Counts
+
+48 rules for V4: 19 M, 17 S, 12 C, 0 W; 0 open questions, 0 facts to verify.
+
+## PM's move
+
+Rien à faire pour ce plan. Tu peux demander la PR en brouillon, un des deux cas laissés pour plus tard, ou la suite : l'analogique.
+
+## Slice brief
+
+You code one or more slices of a plan of c4-ish (the handoff names the plan file), in your own git worktree, starting from the commit you are given (check it out on a new branch `build/<slice>`).
+
+- Read first: `~/perso/CLAUDE.md` (personal repo: never push, never publish, git identity F2X, check `git config user.email` before the first commit), `package.json`, the plan file (your slice's `Demo:` and `Delivers:` lines), the rules it delivers in `specs/simulation.md` with the cases that define or cite them, and the slice's section in `.sdd/tracking/simulation.mdx` (its test list and its `Observed on:`).
+- Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply. The session that launched you shows it: you end with your report.
+- Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+- Commits, one each: first the pending tests of the slice turned into real failing tests (`it.todo` → `it` with a body; Arrange, Act and Assert separated by blank lines; titles unchanged), run and seen red; then the production code that turns them green. A test already green before the code is kept, and named in the report; a slice whose tests are all green that way gets its test commit only, and `no code` in its `Commits` cell. Messages: `test: simulation <slice> … (red)` then `feat(simulation): <slice> …`, each ending with the `Co-Authored-By:` line the handoff gives. No comments in code by default. No in-place `sed -i` or `perl -pi`.
+- Code: the simplest thing that holds. The deduction is a pure function of the board and the set states, apart from the drawing; the chip list is data. Do not build what a later slice delivers, but do not show a state that a later rule would call wrong without saying so in the report. States are words, never a colour alone; every control works with the keyboard and has an accessible name.
+- Checks before the report: `npm test` (nothing fails; the other slices may stay pending), `npm run typecheck`, and `node ~/.claude/local-plugins/sdd/bin/sdd.mts check contract --plan <plan file> --slice <slice>` (exit 0).
+- Demo: serve with `node src/command/cli.ts <folder> --port <free port>` run on a scratch copy of the fixtures (never on `test/fixtures`), open `http://127.0.0.1:<port>/` in a browser (the session's browser tool, or a headless browser), play the slice's `Demo:` line and look at what is displayed; stop the server you started. What you could not look at starts with "Not seen" and the reason.
+- Never touch `.sdd/tracking/`, `.sdd/contract.json`, `specs/`, a test title, a rule, an anchor or a priority. Never push.
+- End with this table and nothing else, one row per slice:
+
+| Slice | Commits | Tests (pass, pending) | Anchors its tests cite | What the demo showed | Gap to the prototype | Choices made in the PM's place |
+|---|---|---|---|---|---|---|

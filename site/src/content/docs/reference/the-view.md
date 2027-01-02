@@ -43,6 +43,10 @@ Tick **Show origin** to mark where each piece of information comes from:
 | `▲ written` | Written by you in the blocks text |
 | `◇ drafted` | Proposed by c4-ish, not yet confirmed |
 
+## Simulation
+
+Tick **Simulate** to show the state of each signal, 0, 1 or `unknown`, and to set inputs yourself. Every state and button is in the [simulation reference](/c4-ish/reference/simulation/).
+
 ## Checks
 
 | Check | Says |

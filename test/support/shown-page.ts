@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -13,11 +14,20 @@ export class ShownNode {
   readonly tag: string;
   textContent: string | undefined;
   className = '';
+  id = '';
+  disabled = false;
+  isAskedIntoView = false;
+  scrollLeft = 0;
+  scrollTop = 0;
+  #isPopoverOpen = false;
+  onFocus: (() => void) | undefined;
 
   constructor(tag: string, textContent?: string) {
     this.tag = tag;
     this.textContent = textContent;
   }
+
+  get tagName(): string { return this.tag; }
 
   get text(): string {
     return [this.textContent ?? '', ...this.children.map((child) => (typeof child === 'string' ? child : child.text))].join('');
@@ -25,15 +35,23 @@ export class ShownNode {
 
   append(...added: (ShownNode | string)[]) { this.children.push(...added); }
   replaceChildren(...added: (ShownNode | string)[]) { this.children.splice(0, this.children.length, ...added); }
-  setAttribute(name: string, value: string) { this.attributes.set(name, value); }
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
+    if (name === 'id') this.id = value;
+  }
   addEventListener(type: string, listener: () => void) { this.#listeners.set(type, listener); }
   click() { this.fire('click'); }
   fire(type: string) { this.#listeners.get(type)!(); }
-  matches() { return false; }
-  showPopover() {}
+  matches(selector: string) { return selector === ':popover-open' && this.#isPopoverOpen; }
+  showPopover() { this.#isPopoverOpen = true; }
+  hidePopover() { this.#isPopoverOpen = false; }
   getBoundingClientRect() { return { left: 0, right: 0, top: 0 }; }
-  focus() {}
+  focus() {
+    this.onFocus?.();
+    this.#listeners.get('focus')?.();
+  }
   remove() {}
+  scrollIntoView() { this.isAskedIntoView = true; }
   querySelector() { return null; }
   querySelectorAll() { return []; }
 
@@ -73,21 +91,112 @@ function legendOfTheTemplate(page: string): ShownNode {
   return Object.assign(legend, { querySelector: () => list.children[0] ?? null, querySelectorAll: () => [...list.children] });
 }
 
-export async function shownPage(board: Board, levelPath: readonly string[]): Promise<ShownNode> {
-  const data = JSON.stringify({ [board.name]: await viewOf(board) });
+interface Timer {
+  readonly at: number;
+  readonly action: () => void;
+}
+
+interface Driver {
+  isTimeHeld: boolean;
+  now: number;
+  lastTimer: number;
+  readonly timers: Map<number, Timer>;
+  view: unknown;
+  changed?: () => void;
+}
+
+const focusedNodes = new WeakMap<ShownNode, ShownNode>();
+
+export function focusedNode(page: ShownNode): ShownNode {
+  const focused = focusedNodes.get(page);
+  return focused && page.findAll((node) => node === focused).length > 0 ? focused : page;
+}
+
+const drivers = new WeakMap<ShownNode, Driver>();
+
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+export function holdTime(page: ShownNode): void {
+  drivers.get(page)!.isTimeHeld = true;
+}
+
+export function passTime(page: ShownNode, milliseconds: number): void {
+  const driver = drivers.get(page)!;
+  const until = driver.now + milliseconds;
+  for (;;) {
+    const [due] = [...driver.timers].filter(([, { at }]) => at <= until).sort(([, first], [, second]) => first.at - second.at);
+    if (!due) break;
+    const [id, { at, action }] = due;
+    driver.timers.delete(id);
+    driver.now = at;
+    action();
+  }
+  driver.now = until;
+}
+
+export async function updateView(page: ShownNode, board: Board): Promise<void> {
+  const driver = drivers.get(page)!;
+  assert.ok(driver.changed, 'the page does not listen to updates of the view');
+  driver.view = await viewOf(board);
+  driver.changed();
+  await settled();
+}
+
+export async function shownPage(board: Board, levelPath: readonly string[], { isServed = false } = {}): Promise<ShownNode> {
+  const view = await viewOf(board);
+  const markup = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
+  return runPage({ view, data: JSON.stringify({ [board.name]: view }), markup, script: await pageScript(), levelPath, isServed });
+}
+
+export function writtenPage(html: string): Promise<ShownNode> {
+  const [, data] = html.match(/<script type="application\/json" id="c4-ish-views">(.*?)<\/script>/s)!;
+  const [, script] = html.match(/<script type="module">(.*?)<\/script>/s)!;
+  return runPage({ view: undefined, data: data!, markup: html, script: script!, levelPath: [], isServed: false });
+}
+
+interface Run {
+  readonly view: unknown;
+  readonly data: string;
+  readonly markup: string;
+  readonly script: string;
+  readonly levelPath: readonly string[];
+  readonly isServed: boolean;
+}
+
+async function runPage({ view, data, markup, script, levelPath, isServed }: Run): Promise<ShownNode> {
+  const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view };
   const body = new ShownNode('body');
-  const page = await readFile(join(PAGE_FOLDER, 'index.html'), 'utf8');
-  const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(page) : new ShownNode('shapes')) }) } };
+  const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(markup) : new ShownNode('shapes')) }) } };
+  const created = (tag: string) => {
+    const node = new ShownNode(tag);
+    node.onFocus = () => void focusedNodes.set(body, node);
+    return node;
+  };
   const document = {
     body,
-    getElementById: (id: string) => (id === 'c4-ish-views' ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : null),
-    createElement: (tag: string) => new ShownNode(tag),
-    createElementNS: (_: string, tag: string) => new ShownNode(tag),
+    get activeElement() { return focusedNode(body); },
+    getElementById: (id: string) => (id === '' ? null : id === 'c4-ish-views' && !isServed ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
+    createElement: created,
+    createElementNS: (_: string, tag: string) => created(tag),
+    getElementsByClassName: (name: string) => body.findAll((node) => (node.attributes.get('class') ?? node.className).split(' ').includes(name)),
     querySelector: () => null,
+    querySelectorAll: (tag: string) => body.findAll((node) => node.tag === tag),
     addEventListener: () => {},
   };
   const location = { search: '', pathname: '/', hash: `#${levelPath.map(encodeURIComponent).join('/')}` };
-  runInNewContext(await pageScript(), { document, location, URLSearchParams, history: { pushState: () => {} }, addEventListener: () => {}, clearTimeout: () => {}, innerWidth: 0, innerHeight: 0 });
-  await new Promise((resolve) => setImmediate(resolve));
+  const setTimeout = (action: () => void, delay: number) => {
+    if (!driver.isTimeHeld) return void action();
+    driver.timers.set((driver.lastTimer += 1), { at: driver.now + delay, action });
+    return driver.lastTimer;
+  };
+  const clearTimeout = (id: number) => void driver.timers.delete(id);
+  const EventSource = class {
+    addEventListener(_: string, listener: () => void) { driver.changed = listener; }
+  };
+  const fetch = async () => ({ json: async () => structuredClone(driver.view) });
+  drivers.set(body, driver);
+  const server = isServed ? { EventSource, fetch } : {};
+  runInNewContext(script, { document, location, URLSearchParams, ...server, history: { pushState: () => {} }, addEventListener: () => {}, setTimeout, clearTimeout, innerWidth: 0, innerHeight: 0 });
+  await settled();
   return body;
 }

@@ -80,7 +80,12 @@ export function netlistDesign(fileName: string, source: string): Design {
     powerInputPins,
     powerOutputPins,
     powerFlagNets: [],
-    symbols: new Map(symbols.map(({ instances: [{ reference }] }): [string, SymbolState] => [reference, { reference, isInBom: true, pins: pinsOf.get(reference) ?? [] }])),
+    symbols: new Map(symbols.map(({ instances: [{ reference }] }): [string, SymbolState] => [reference, {
+      reference,
+      isInBom: true,
+      pins: pinsOf.get(reference) ?? [],
+      packagePins: (pinsOf.get(reference) ?? []).filter(({ pin }) => !powerInputPins.has(pin)).map(({ pin }) => pin.slice(pin.lastIndexOf('.') + 1)),
+    }])),
     partsOfSheet: new Map([ROOT_PATH, ...sheetNames.map((sheet) => `${ROOT_PATH}/${sheet}`)].map((path) => [path, []])),
     unannotatedReferences: new Map(),
   };

@@ -17,8 +17,10 @@ The file is named `<project>.blocks` and sits next to `<project>.kicad_pro`. Eac
 | `role <sentence>` | under a block | What the block is for; several lines are joined |
 | `category <word>` | under a block, once | `power`, `signal`, `drive` or `interface` |
 | `supplies <net> <net> …` | under a block | The block is the source of these power nets |
+| `power <net>` | anywhere | This net is a supply: it is drawn as a rail, and counts as 1 in a simulation |
 | `connector <reference> <direction>` | under a block, once per reference | `in`, `out` or `both` |
 | `outside <reference> "<name>"` | under a block, once per reference | The name of what lies beyond that connector |
+| `chip <reference> <chip>` | anywhere, once per reference | The component behaves like that chip in a simulation, whatever its value; the chips are `74LS125` and `74HC125` |
 
 ## Example
 
@@ -50,6 +52,8 @@ A line c4-ish cannot read is ignored and shown in **Checks** with its line numbe
 | A second `purpose`, an empty `purpose` | Ignored |
 | An unknown category or direction | Ignored, the allowed words are listed |
 | A second `category`, `connector` or `outside` for the same block or reference | Ignored |
+| A `chip` line naming no component, an unknown chip, or a chip with other pin numbers | Ignored, **Checks** says which |
+| A second `chip` line for the same reference | Ignored, even when the first one is wrong |
 | An unreadable line that looks like a block line | It also closes the block above, so the components below it go to **To place** |
 | `block "Ungrouped"`, written before the block was renamed | Read as the block **To place**; c4-ish writes `block "To place"` |
 
