@@ -8,6 +8,8 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'c4-ish',
+      logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', replacesTitle: true },
+      customCss: ['./src/styles/identity.css'],
       description: 'The functional blocks of a KiCad project, kept as text and viewable without KiCad.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/F2X/c4-ish' }],
       plugins: [starlightLinksValidator()],

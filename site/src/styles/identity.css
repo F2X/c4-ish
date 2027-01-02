@@ -1,0 +1,65 @@
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../src/page/fonts/Newsreader-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../src/page/fonts/HankenGrotesk-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../../src/page/fonts/Newsreader-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../src/page/fonts/HankenGrotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+
+:root {
+  --sl-font: 'Hanken Grotesk';
+  --c4-serif: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif;
+  --sl-color-white: #f8efe4;
+  --sl-color-gray-1: #efe3d7;
+  --sl-color-gray-2: #d9cbc9;
+  --sl-color-gray-3: #c4b3b4;
+  --sl-color-gray-4: #8f7a80;
+  --sl-color-gray-5: #47363c;
+  --sl-color-gray-6: #271d21;
+  --sl-color-black: #1c1418;
+  --sl-color-accent-low: #18343a;
+  --sl-color-accent: #1e7480;
+  --sl-color-accent-high: #8ad0d6;
+}
+:root[data-theme='light'] {
+  --sl-color-white: #24191d;
+  --sl-color-gray-1: #33262b;
+  --sl-color-gray-2: #45363b;
+  --sl-color-gray-3: #5f5054;
+  --sl-color-gray-4: #7d6a6e;
+  --sl-color-gray-5: #cdbfb1;
+  --sl-color-gray-6: #f0e6d6;
+  --sl-color-gray-7: #f6eee0;
+  --sl-color-black: #fbf5ea;
+  --sl-color-accent-low: #dcedec;
+  --sl-color-accent: #135a63;
+  --sl-color-accent-high: #0c3d44;
+}
+:is(h1, h2, h3) {
+  font-family: var(--c4-serif);
+}
+.landing :is(h1, h2, h3),
+.sl-markdown-content :is(h1, h2),
+h1#_top {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
