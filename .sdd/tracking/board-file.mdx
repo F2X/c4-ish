@@ -2,7 +2,7 @@
 
 Mode: step-by-step
 Pace: fast
-Phase: build
+Phase: review
 Current slice: T16
 
 Spec: `specs/board-file.md`
@@ -20,6 +20,12 @@ Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged
 - `pic_programmer`, in `test/fixtures`. Read on 2027-01-01: its root sheet is at revision 2, dated 05 jan 2014; its sub-sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015. `C4` has the value `0`. `JP1` is excluded from the BOM but wired; the mounting holes `P101` to `P106` are excluded too.
 - The ForgED example "Regulated 5 V supply": `B1` 9 V, `U1` 7805, `C1` 330 nF, `C2` 100 nF. Its netlist, exported on 2027-01-01 from `F2X/forged` at `bc6596f`, is `test/fixtures/netlists/forged/regulated-5v-supply.net`: the name of the schematic in `source`, references and values, no signal name, no title block, and no footprint. ForgED writes a footprint once the user chooses a package; no example does.
 
+## Auto-accepted, not reviewed
+
+- T16: the outline of a component includes half the width of its strokes and the 0.381 mm round end KiCad draws on a pin, so that an area reaches it where KiCad's does (within about 0.006 mm at a pin end).
+- T16: a hidden pin does not count, as in KiCad; the small signs on a pin (inversion bubble, clock) do not count, where KiCad's outline is up to 0.635 mm wider.
+- T16: two unit tests on the pin end were added outside the list, in `test/unit/rule-areas.test.ts`.
+
 ## Candidate cases
 
 15 cases done.
@@ -35,6 +41,8 @@ Already written in `specs/vue.md`, W until now, to cite rather than write again:
 18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
 
 20. Seen at the demo of T15: the drawing does not say that the sheet of a block is "Do not populate"; only the lists say it. No rule asks for it: [REQ-VUE-z0dk], the note on a marked component, is W.
+
+21. Seen at the check of T16, older than it: a component drawn in several parts, with only one part marked "Do not populate" itself (no area, no sheet), is left out of the order, while the BOM of KiCad keeps it ([REQ-DOC-h8sg] only covers areas). Measured with kicad-cli 10.0.9 on `U201` of `complex_hierarchy`: 68 parts in KiCad, 66 here.
 
 ## Gap evaluation, 2027-01-01
 
@@ -78,9 +86,7 @@ Plan reopened: 2027-01-01, short addition: the parts located in an excluded area
 - T13 · The change marks — Demo reviewed: 2027-01-01, ok
 - T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
 - T15 · A sheet left out of the order — Demo reviewed: 2027-01-01, ok; surprises kept as candidate cases 19 and 20
-- T16 · An area left out of the order — in build; tests in `test/acceptance/v5-t16-excluded-area.test.ts`, pending
-
-Observed on, for the six tests of T16: user, the parts to order and the lists by block of the PDF.
+- T16 · An area left out of the order — coded, demo shown and not answered yet; tests in `test/acceptance/v5-t16-excluded-area.test.ts`
 
 ## Slice brief
 
@@ -101,4 +107,4 @@ You code one or more slices of a plan of c4-ish (the handoff names the plan file
 
 ## PM's move
 
-À toi : rien pour l'instant ; la tranche T16 est en cours de code, sa démo vient ensuite.
+À toi : `ok` (la démo de T16 est vue et le plan V5 est clos, rien n'est poussé), ou ce qui te surprend dans le PDF.
