@@ -27,7 +27,7 @@ c4-ish opens `sonde xilinx` since F2X/c4-ish#4, merged on 2026-12-31 and brought
 
 - Left for later, outside the simulation: reloading the page inside the blocks of a board goes back to the board level.
 - Left for later: the keyboard focus may be lost when the pins of a signal change in KiCad while the page is open.
-- To decide by the PM, code review of 2027-01-02: a power symbol such as `0V`, `NEUT` or `V-` counts as 1, as [REQ-SIM-sd7q] says of every supply marked by a power symbol.
+- Decided by the PM on 2027-01-02, after the code review: a supply whose name says that it is negative, at 0 V or a neutral stays unknown until it is set, now in [REQ-SIM-sd7q].
 - Left for later, minor, code review of 2027-01-02: a signal whose name only starts with `GND`, such as `GND_DETECT#`, is held at 0.
 - Left for later, minor, code review of 2027-01-02: a part with a reference in `R` and 3 pins is ignored, instead of stopping the deduction.
 - Left for later, minor, code review of 2027-01-02, read in the code and not reproduced: two signals set to 0 and to 1, then joined in KiCad, keep one of the two states without saying so.
