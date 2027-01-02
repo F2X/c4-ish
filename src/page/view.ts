@@ -1422,7 +1422,8 @@ function makePdf(): void {
   const { titleBlock, content, firstFile } = view.board;
   const printed = { revision: titleBlock.revision, date: today(), content };
   window.print();
-  firstFileQuestion = views || firstFile ? undefined : printed;
+  const isFirstFileDamaged = view.board.summary.some(({ check }) => check === 'First file not read');
+  firstFileQuestion = views || firstFile || isFirstFileDamaged ? undefined : printed;
   showFirstFileMessage(undefined);
 }
 

@@ -40,11 +40,23 @@ export async function keepFirstFile(folder: string, stateName: string, { revisio
   }
 }
 
+function firstFileIn(text: string): Pick<FirstFile, 'date' | 'content'> | undefined {
+  try {
+    const { date, content } = JSON.parse(text) as Partial<FirstFile>;
+    return typeof date === 'string' && typeof content === 'string' ? { date, content } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function withFirstFile(board: Board, folder: string, stateName: string): Promise<Board> {
-  const text = await readBlocksFile(firstFilePath(folder, stateName, board.titleBlock.revision));
+  const path = firstFilePath(folder, stateName, board.titleBlock.revision);
+  const text = await readBlocksFile(path);
   if (text === undefined) return board;
-  const { date, content } = JSON.parse(text) as FirstFile;
-  return { ...board, firstFile: { date, isChanged: content !== board.content } };
+  const first = firstFileIn(text);
+  if (first) return { ...board, firstFile: { date: first.date, isChanged: first.content !== board.content } };
+  const notRead: SummaryLine = { check: 'First file not read', text: `First file not read: ${STATE_FOLDER}/${basename(path)} is damaged, nothing is compared with it` };
+  return { ...board, summary: [...board.summary, notRead] };
 }
 
 const hashOf = (text: string) => createHash('sha256').update(text).digest('hex');
