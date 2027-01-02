@@ -45,6 +45,7 @@ async function show(argv: readonly string[], port: number, opened: Opened): Prom
   if (staticIndex >= 0) {
     const out = argv[staticIndex + 1];
     if (!out) fail('--static expects the path of the page to write');
+    if (!/\.html$/i.test(out)) fail(`--static writes an HTML page: ${out} does not end in .html`);
     const page = await opened.open().then(
       async (board) => staticPage({ [project]: await viewOf(board) }),
       (error: unknown) => (error instanceof NetlistRefused ? refusalPage(error.message) : Promise.reject(error)),
