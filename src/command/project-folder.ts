@@ -16,12 +16,48 @@ const BLOCKS_EXTENSION = '.blocks';
 const STATE_FOLDER = '.c4-ish';
 const NETLIST_STATE_SUFFIX = '.netlist';
 
+export interface FirstFile {
+  readonly revision: string;
+  readonly date: string;
+  readonly content: string;
+}
+
 interface SavedState extends SavedText {
   readonly textHash: string;
   readonly isRedrafted?: boolean;
 }
 
 type StoredState = SavedState | { readonly textHash: string; readonly components: null };
+
+const firstFilePath = (folder: string, stateName: string, revision: string) => join(folder, STATE_FOLDER, `${stateName}.first-file@${encodeURIComponent(revision)}.json`);
+
+export async function keepFirstFile(folder: string, stateName: string, { revision, date, content }: FirstFile): Promise<void> {
+  await mkdir(join(folder, STATE_FOLDER), { recursive: true });
+  try {
+    await writeFile(firstFilePath(folder, stateName, revision), `${JSON.stringify({ revision, date, content }, null, 2)}\n`, { flag: 'wx' });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+  }
+}
+
+function firstFileIn(text: string): Pick<FirstFile, 'date' | 'content'> | undefined {
+  try {
+    const { date, content } = JSON.parse(text) as Partial<FirstFile>;
+    return typeof date === 'string' && typeof content === 'string' ? { date, content } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function withFirstFile(board: Board, folder: string, stateName: string): Promise<Board> {
+  const path = firstFilePath(folder, stateName, board.titleBlock.revision);
+  const text = await readBlocksFile(path);
+  if (text === undefined) return board;
+  const first = firstFileIn(text);
+  if (first) return { ...board, firstFile: { date: first.date, isChanged: first.content !== board.content } };
+  const notRead: SummaryLine = { check: 'First file not read', text: `First file not read: ${STATE_FOLDER}/${basename(path)} is damaged, nothing is compared with it` };
+  return { ...board, summary: [...board.summary, notRead] };
+}
 
 const hashOf = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -58,7 +94,7 @@ async function soleProject(folder: string): Promise<string> {
 export async function openProject(folder: string, projectName?: string, blocksText?: string, saved?: SavedText): Promise<Board> {
   const name = projectName ?? (await soleProject(folder));
   const text = blocksText ?? (await readBlocksFile(join(folder, `${name}${BLOCKS_EXTENSION}`)));
-  const board = buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder), text, saved);
+  const board = await withFirstFile(buildBoard(name, `${name}${SCHEMATIC_EXTENSION}`, await readSchematics(folder), text, saved), folder, name);
   const netlists = (await readdir(folder)).filter(isNetlistFile).sort();
   if (netlists.length === 0) return board;
   const notRead: SummaryLine = { check: 'Not read', text: `Not read: ${netlists.join(', ')}, the folder is opened as its KiCad project` };
@@ -79,7 +115,8 @@ export async function openNetlist(path: string, blocksText?: string, saved?: Sav
   const fileName = basename(path);
   const name = netlistNameOf(fileName);
   const text = blocksText ?? (await readBlocksFile(join(dirname(path), `${name}${BLOCKS_EXTENSION}`)));
-  return buildBoardOf(name, netlistDesign(fileName, await readFile(path, 'utf8')), text, saved);
+  const board = buildBoardOf(name, netlistDesign(fileName, await readFile(path, 'utf8')), text, saved);
+  return withFirstFile(board, dirname(path), `${name}${NETLIST_STATE_SUFFIX}`);
 }
 
 export const openedNetlist = (path: string): Opened => ({
@@ -88,6 +125,16 @@ export const openedNetlist = (path: string): Opened => ({
   open: () => openNetlist(path),
   start: () => startNetlist(path),
   watches: (fileName) => fileName === basename(path),
+  keep: (first) => keepFirstFile(dirname(path), `${netlistNameOf(basename(path))}${NETLIST_STATE_SUFFIX}`, first),
+});
+
+export const openedProject = (folder: string, projectName: string): Opened => ({
+  folder,
+  name: projectName,
+  open: () => openProject(folder, projectName),
+  start: () => startProject(folder, projectName),
+  watches: (fileName) => fileName.endsWith(SCHEMATIC_EXTENSION),
+  keep: (first) => keepFirstFile(folder, projectName, first),
 });
 
 export const startNetlist = (path: string): Promise<Board> =>

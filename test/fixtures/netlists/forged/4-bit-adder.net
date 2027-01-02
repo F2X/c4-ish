@@ -1,0 +1,376 @@
+(export
+	(version "E")
+	(design
+		(source "4-bit adder")
+		(tool "ForgED 0.0.0")
+	)
+	(components
+		(comp
+			(ref "A[0]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "A[1]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "A[2]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "A[3]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "B[0]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "B[1]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "B[2]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "B[3]")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "Cin")
+			(value "Input")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "Cout")
+			(value "Output")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "FA0")
+			(value "Full adder")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "FA1")
+			(value "Full adder")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "FA2")
+			(value "Full adder")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "FA3")
+			(value "Full adder")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "S[0]")
+			(value "Output")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "S[1]")
+			(value "Output")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "S[2]")
+			(value "Output")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+		(comp
+			(ref "S[3]")
+			(value "Output")
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "Net-(A[0]-Pad1)")
+			(class "Default")
+			(node
+				(ref "A[0]")
+				(pin "1")
+			)
+			(node
+				(ref "FA0")
+				(pin "A")
+			)
+		)
+		(net
+			(code "2")
+			(name "Net-(A[1]-Pad1)")
+			(class "Default")
+			(node
+				(ref "A[1]")
+				(pin "1")
+			)
+			(node
+				(ref "FA1")
+				(pin "A")
+			)
+		)
+		(net
+			(code "3")
+			(name "Net-(A[2]-Pad1)")
+			(class "Default")
+			(node
+				(ref "A[2]")
+				(pin "1")
+			)
+			(node
+				(ref "FA2")
+				(pin "A")
+			)
+		)
+		(net
+			(code "4")
+			(name "Net-(A[3]-Pad1)")
+			(class "Default")
+			(node
+				(ref "A[3]")
+				(pin "1")
+			)
+			(node
+				(ref "FA3")
+				(pin "A")
+			)
+		)
+		(net
+			(code "5")
+			(name "Net-(B[0]-Pad1)")
+			(class "Default")
+			(node
+				(ref "B[0]")
+				(pin "1")
+			)
+			(node
+				(ref "FA0")
+				(pin "B")
+			)
+		)
+		(net
+			(code "6")
+			(name "Net-(B[1]-Pad1)")
+			(class "Default")
+			(node
+				(ref "B[1]")
+				(pin "1")
+			)
+			(node
+				(ref "FA1")
+				(pin "B")
+			)
+		)
+		(net
+			(code "7")
+			(name "Net-(B[2]-Pad1)")
+			(class "Default")
+			(node
+				(ref "B[2]")
+				(pin "1")
+			)
+			(node
+				(ref "FA2")
+				(pin "B")
+			)
+		)
+		(net
+			(code "8")
+			(name "Net-(B[3]-Pad1)")
+			(class "Default")
+			(node
+				(ref "B[3]")
+				(pin "1")
+			)
+			(node
+				(ref "FA3")
+				(pin "B")
+			)
+		)
+		(net
+			(code "9")
+			(name "Net-(Cin-Pad1)")
+			(class "Default")
+			(node
+				(ref "Cin")
+				(pin "1")
+			)
+			(node
+				(ref "FA0")
+				(pin "Cin")
+			)
+		)
+		(net
+			(code "10")
+			(name "Net-(Cout-Pad1)")
+			(class "Default")
+			(node
+				(ref "Cout")
+				(pin "1")
+			)
+			(node
+				(ref "FA3")
+				(pin "Cout")
+			)
+		)
+		(net
+			(code "11")
+			(name "Net-(FA0-PadCout)")
+			(class "Default")
+			(node
+				(ref "FA0")
+				(pin "Cout")
+			)
+			(node
+				(ref "FA1")
+				(pin "Cin")
+			)
+		)
+		(net
+			(code "12")
+			(name "Net-(FA0-PadS)")
+			(class "Default")
+			(node
+				(ref "FA0")
+				(pin "S")
+			)
+			(node
+				(ref "S[0]")
+				(pin "1")
+			)
+		)
+		(net
+			(code "13")
+			(name "Net-(FA1-PadCout)")
+			(class "Default")
+			(node
+				(ref "FA1")
+				(pin "Cout")
+			)
+			(node
+				(ref "FA2")
+				(pin "Cin")
+			)
+		)
+		(net
+			(code "14")
+			(name "Net-(FA1-PadS)")
+			(class "Default")
+			(node
+				(ref "FA1")
+				(pin "S")
+			)
+			(node
+				(ref "S[1]")
+				(pin "1")
+			)
+		)
+		(net
+			(code "15")
+			(name "Net-(FA2-PadCout)")
+			(class "Default")
+			(node
+				(ref "FA2")
+				(pin "Cout")
+			)
+			(node
+				(ref "FA3")
+				(pin "Cin")
+			)
+		)
+		(net
+			(code "16")
+			(name "Net-(FA2-PadS)")
+			(class "Default")
+			(node
+				(ref "FA2")
+				(pin "S")
+			)
+			(node
+				(ref "S[2]")
+				(pin "1")
+			)
+		)
+		(net
+			(code "17")
+			(name "Net-(FA3-PadS)")
+			(class "Default")
+			(node
+				(ref "FA3")
+				(pin "S")
+			)
+			(node
+				(ref "S[3]")
+				(pin "1")
+			)
+		)
+	)
+)

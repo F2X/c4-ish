@@ -7,11 +7,12 @@
   },
   "domains": {
     "VUE": "Visualisation de l'architecture d'un projet existant",
-    "SIM": "Simulation d'une carte dans la vue"
+    "SIM": "Simulation d'une carte dans la vue",
+    "DOC": "Dossier d'une carte"
   },
   "targets": {
-    "current": "V4",
-    "known": ["V1", "V2", "V3", "V4"]
+    "current": "V5",
+    "known": ["V1", "V2", "V3", "V4", "V5"]
   },
   "tests": {
     "acceptance": {

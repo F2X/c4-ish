@@ -146,6 +146,7 @@ export interface PlacedLevel {
   readonly exchanges: readonly Exchange[];
   readonly exchangeSubjects: readonly ExchangeSubject[];
   readonly exchangesNotice?: string;
+  readonly fileList: readonly ListRow[];
   readonly legend: readonly string[];
   readonly exchangesCaption: string;
   readonly withOrigin?: PlacedLevel;
@@ -170,14 +171,18 @@ export interface Exchange {
 
 export type ExchangeSubject = SignalLabel | { readonly net: string };
 
+export type ListRow = Pick<Exchange, 'between' | 'exchanged'> & { readonly kind: string };
+
 
 
 const inNaturalOrder = (first: string, second: string) => first.localeCompare(second, 'en', { numeric: true });
 
 const EMPTY_EXCHANGES = 'No exchange at this level';
 
+const inBlockOrder = (links: readonly Link[]) => [...links].sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]));
+
 function exchangesOf(level: Level): { readonly row: Exchange; readonly subject: ExchangeSubject }[] {
-  const links = [...level.links].sort((first, second) => inNaturalOrder(first.blocks[0], second.blocks[0]) || inNaturalOrder(first.blocks[1], second.blocks[1]));
+  const links = inBlockOrder(level.links);
   const supplies = [...level.supplies].sort((first, second) => inNaturalOrder(first.net, second.net));
   return [
     ...links.map((link) => ({ row: { between: link.blocks.join(' — '), exchanged: signalNames(link), kind: 'signal' as const, origin: signalsOrigin }, subject: signalLabelOf(link) })),
@@ -287,6 +292,7 @@ function blockLines(block: PortedBlock, originLine?: string): BlockLine[] {
   if (block.powerOnly.length > 0) statuses.push(`Power only (${block.powerOnly.length})`);
   if (block.isProposed) statuses.push('Proposed');
   if (block.changedIn) statuses.push(`✏️ Changed in the ${block.changedIn}`);
+  if (block.renumberedIn) statuses.push(`Renumbered in the ${block.renumberedIn}`);
   const newCount = block.components.filter((component) => component.isNew).length;
   if (newCount > 0) statuses.push(`🆕 ${newCount} New`);
   const information = block.flags.filter((flag) => flag.isInformation).length;
@@ -305,13 +311,17 @@ type Carried = Pick<Link, 'signals' | 'unnamedSignals' | 'selection'>;
 
 const SIGNALS_IN_A_LABEL = 3;
 
-function signalLabelOf(link: Carried): SignalLabel {
+function carriedSignals(link: Carried): ShownSignal[] {
   const named = link.signals.map((name): ShownSignal => {
     const signal = link.selection.find((candidate) => candidate.name === name);
     return { name: signal?.feedbackName ?? name, pins: signal?.pins ?? [] };
   });
   const unnamed = link.selection.filter((signal) => signal.name === undefined).map((signal): ShownSignal => ({ name: pinGroupOf(signal), pins: signal.pins }));
-  const signals = [...named, ...unnamed];
+  return [...named, ...unnamed];
+}
+
+function signalLabelOf(link: Carried): SignalLabel {
+  const signals = carriedSignals(link);
   return { signals: signals.slice(0, SIGNALS_IN_A_LABEL), foldedCount: Math.max(0, signals.length - SIGNALS_IN_A_LABEL) };
 }
 
@@ -331,6 +341,8 @@ interface ShownDirection {
 const kindLineOf = (kind: Kind, { direction, isDirectionAssumed }: ShownDirection) => [kind, ...(direction === undefined ? [] : [direction]), ...(isDirectionAssumed ? [ASSUMPTION] : [])].join(' · ');
 
 const linkLabel = (link: Carried & ShownDirection, kind: Kind = 'signal') => `${signalNames(link)} · ${kindLineOf(kind, link)}`;
+
+const listRow = (blocks: readonly string[], link: Carried & ShownDirection, kind: Kind = 'signal'): ListRow => ({ between: blocks.join(' — '), exchanged: carriedSignals(link).map(({ name }) => name).join(', '), kind: kindLineOf(kind, link) });
 
 const LABEL_CHARACTER_WIDTH = 6.5;
 
@@ -795,10 +807,16 @@ function placeSorted(graphviz: Graphviz, level: Level, purpose: PlacedPurpose, b
     const toward = box.direction === 'both' ? [name, box.holder!] : box.direction === 'in' ? [box.holder!] : [name];
     return { ...strokeOf(box, kind), blocks: [name, box.holder!], arrowheads: toward, points, text: linkLabel(box, kind), signalLabel: signalLabelOf(box), lines, kindLine: kindLineOf(kind, box), outside: box.reference, ...(label ? { label } : {}), ...(labelBox ? { labelBox } : {}) };
   });
+  const fileList: ListRow[] = [
+    ...inBlockOrder(level.links).map((link) => listRow(link.blocks, link)),
+    ...level.sharedSignals.map((shared): ListRow => ({ between: shared.blocks.join(' — '), exchanged: shared.signal.name === undefined ? pinGroupOf(shared.signal) : sharedSignalLabel(shared), kind: 'signal' })),
+    ...outsides.map(({ box }, position) => listRow(outsideLinks[position]!.blocks, box, outsideLinks[position]!.kind)),
+    ...exchanges.filter((row) => row.kind === 'power').map(({ between, exchanged, kind }): ListRow => ({ between, exchanged, kind })),
+  ];
   const labelsEnd = Math.max(0, ...supplies.filter((supply) => supply.bus !== undefined).map((supply) => supply.x + RAIL_LABEL_GAP + railLabelWidth(supply.text)));
   const fullWidth = Math.max(width, labelsEnd + left);
   const frame = framed ? frameOf(board.root.title, blocks, supplies, left, above, below, fullWidth, height) : undefined;
-  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, exchangeSubjects, exchangesCaption: `Exchanges (${exchanges.length})`, legend: [...(frame ? ['board'] : []), ...legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies)], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
+  return { title: level.title, path: level.path, purpose, outside: placedOutside, ...(frame ? { frame } : {}), columns: [], width: fullWidth, height, blocks, links: [...links, ...outsideLinks], sharedSignals, supplies, exchanges, exchangeSubjects, fileList, exchangesCaption: `Exchanges (${exchanges.length})`, legend: [...(frame ? ['board'] : []), ...legendOf(blocks, placedOutside, [...links, ...outsideLinks], supplies)], ...(exchanges.length === 0 ? { exchangesNotice: EMPTY_EXCHANGES } : {}) };
 }
 
 function frameOf(title: string, blocks: readonly PlacedBlock[], supplies: readonly PlacedSupply[], side: number, above: number, below: number, width: number, height: number): PlacedFrame {
@@ -923,8 +941,7 @@ function columnsOf(board: Board): PlacedColumn[] {
 
 function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, showsOrigin: boolean, hasAssumptionInside: boolean): PlacedLevel {
   const title = board.root.title;
-  const count = board.componentCount;
-  const boardLines: BlockLine[] = [{ text: `${count} component${count === 1 ? '' : 's'}`, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
+  const boardLines: BlockLine[] = [{ text: board.componentSummary, kind: 'small' }, ...(hasAssumptionInside ? [assumptionInsideLine] : [])];
   const outsides = board.outsideBoxes.map((box) => ({ box, name: outsideName(box), lines: outsideLines(box, showsOrigin) }));
   const size = sizeOf;
   const kindOf = (box: OutsideBox): Kind => (isPowerEntry(board, box) ? 'power' : 'signal');
@@ -965,6 +982,7 @@ function placeBoard(graphviz: Graphviz, board: Board, purpose: PlacedPurpose, sh
     supplies: [],
     exchanges: [],
     exchangeSubjects: [],
+    fileList: links.map((link, index) => listRow(link.blocks, outsides[index]!.box, link.kind)),
     legend: ['board', ...legendOf([], outsides, links, [])],
     exchangesCaption: 'Exchanges (0)',
   };

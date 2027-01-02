@@ -1,0 +1,111 @@
+# Tracking: Board file
+
+Mode: step-by-step
+Pace: fast
+Phase: closed
+Current slice: none
+
+Spec: `specs/board-file.md`
+Branch: `spec/v5-board-file`, cut from `spec/v4-simulation`, which is not merged yet
+
+## Intention
+
+- Intent: the complete file of a board, readable without the drawing tool.
+- MVP intent (V5): a PDF with a cover, one page per level, the components by block and the checks.
+- Projection: the drawn schematic, then the PCB, then comments and questions to an AI.
+
+## Test set
+
+- `ecc83-pp` and `ecc83-pp_v2`, in `test/fixtures/ecc83`: same title, revision 0.1 and date, same 15 references; read on 2027-01-01, 7 components have another footprint (`C1`, `C2`, `P1` to `P4`, `U1`) and `P5` to `P8` another value. Pins 1 and 2 of `P4` are swapped (netlists exported with `kicad-cli`).
+- `pic_programmer`, in `test/fixtures`. Read on 2027-01-01: its root sheet is at revision 2, dated 05 jan 2014; its sub-sheet `pic_sockets` is at revision 3, dated Sun 22 Mar 2015. `C4` has the value `0`. `JP1` is excluded from the BOM but wired; the mounting holes `P101` to `P106` are excluded too.
+- The ForgED example "Regulated 5 V supply": `B1` 9 V, `U1` 7805, `C1` 330 nF, `C2` 100 nF. Its netlist, exported on 2027-01-01 from `F2X/forged` at `bc6596f`, is `test/fixtures/netlists/forged/regulated-5v-supply.net`: the name of the schematic in `source`, references and values, no signal name, no title block, and no footprint. ForgED writes a footprint once the user chooses a package; no example does.
+
+## Candidate cases
+
+15 cases done.
+
+14. Left for later, outside the MVP intent: list what changed between two revisions of a board
+
+Already written in `specs/vue.md`, W until now, to cite rather than write again: the export cases, among them [REQ-VUE-f0mg], [REQ-VUE-56e0], [REQ-VUE-ksk5], [REQ-VUE-fmfg], [REQ-VUE-vf46], [REQ-VUE-q33v], [REQ-VUE-gckg], [REQ-VUE-j9qf], [REQ-VUE-kzsf] and [REQ-VUE-1kz3].
+
+15. A link line crosses the label of another link. Seen at the demo of T1, no rule found (searched in `specs/vue.md`: label, cross, cover, overlap): on screen and in the PDF, a link line crosses the label of another link ("signal · both" of `P2` at the first level of `pic_programmer`, "R8.1 – U2.3" at the board level). [REQ-VUE-4mqp] only speaks of blocks that cover a label.
+
+16. The text of a drawing comes out doubled when it is extracted from the PDF ("PPCC--CCLLOOCCKK"), so a search for a signal name may fail in a drawing; the list of the links comes out right. Seen at the demo of T2, in PDFs made by Chrome.
+
+18. The card of a block counts its inputs and outputs as components ("10 components" in "Full adder"), while the cover reads "5 components, 3 inputs, 2 outputs". Seen at the closing.
+
+20. Seen at the demo of T15: the drawing does not say that the sheet of a block is "Do not populate"; only the lists say it. No rule asks for it: [REQ-VUE-z0dk], the note on a marked component, is W.
+
+21. Seen at the check of T16, older than it: a component drawn in several parts, with only one part marked "Do not populate" itself (no area, no sheet), is left out of the order, while the BOM of KiCad keeps it ([REQ-DOC-h8sg] only covers areas). Measured with kicad-cli 10.0.9 on `U201` of `complex_hierarchy`: 68 parts in KiCad, 66 here.
+
+22. Minor, code review of 2027-01-02: the page answers "Kept as the first file" when a first file of the same revision was already there, kept meanwhile from another page; the older one stays.
+
+23. Minor, code review of 2027-01-02, measured by the reviewer and not replayed: a very wide text, such as a run of `W`, takes more lines than estimated and may overflow its page.
+
+24. Seen while fixing the sheets of a netlist, 2027-01-02: a sheet inside another sheet is not named on the cover when the file comes from a netlist, since the netlist is read down to its first level of sheets only.
+
+## Gap evaluation, 2027-01-01
+
+- T1, left: two first files made at the same time by two people.
+- T2, left: the CSV in a spreadsheet set to French.
+
+Depends on ForgED, in its own repo: mark the sub-circuits in the netlist ([REQ-DOC-y6fr]), and, better, write their parts in it.
+
+## Counts
+
+Read with `sdd count` on 2027-01-01: 43 rules, 18 M, 14 S, 10 C and 1 W for V5, 0 open question, 0 fact to verify.
+
+`sdd check plan` takes one spec page: on the V5 plan it reports 14 unknown anchors, the 14 [REQ-VUE-…] rules, all defined in `specs/vue.md`. Any other finding is a real one.
+
+## Slices
+
+Plan: `docs/plan-board-file-V5.md`
+
+Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply.
+
+Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+
+Plan closed: 2027-01-01, left for later: candidate cases 14 to 18, and the sub-circuits that ForgED does not mark yet ([REQ-DOC-y6fr]) — checks not run: the real print window with its question "Was the PDF saved?", Firefox, the CSV in a spreadsheet set to French
+
+Plan reopened: 2027-01-01, short addition: the parts of an excluded sheet are not ordered (former candidate case 17)
+Plan closed: 2027-01-01, left for later: candidate cases 14, 15, 16, 18, 19 and 20 — checks not run: the real print window, Firefox, the CSV in a French spreadsheet
+Plan reopened: 2027-01-01, short addition: the parts located in an excluded area are not ordered (former candidate case 19)
+Plan closed: 2027-01-02, left for later: candidate cases 14, 15, 16, 18, 20 and 21 — checks not run: the real print window, Firefox, the CSV in a French spreadsheet
+
+- T1 · The first PDF — Demo reviewed: 2027-01-01, ok; link labels crossed by a line: candidate case 15, left for later by the PM's choice of T2 first
+- T2 · Links and supplies — Demo reviewed: 2027-01-01, ok; text of a drawing doubled when it is taken out of the PDF: candidate case 16
+- T3 · Components by block, with the former T15, nested lists — Demo reviewed: 2027-01-01, ok
+- T4 · The checks page — Demo reviewed: 2027-01-01, ok
+- T5 · The parts to order — Demo reviewed: 2027-01-01, ok
+- T6 · The file of a ForgED circuit — Demo reviewed: 2027-01-01, ok
+- T7 · An incomplete file — Demo reviewed: 2027-01-01, ok
+- T8 · Text too small — Demo reviewed: 2027-01-01, ok
+- T9 · A check read in black and white — Demo reviewed: 2027-01-01, ok
+- T10 · The parts as CSV — Demo reviewed: 2027-01-01, ok
+- T11 · The content code — Demo reviewed: 2027-01-01, ok
+- T12 · Changed since — Demo reviewed: 2027-01-01, ok
+- T13 · The change marks — Demo reviewed: 2027-01-01, ok
+- T14 · Logic circuits — Demo reviewed: 2027-01-01, ok
+- T15 · A sheet left out of the order — Demo reviewed: 2027-01-01, ok; surprises kept as candidate cases 19 and 20
+- T16 · An area left out of the order — Demo reviewed: 2027-01-02, ok; older gap kept as candidate case 21
+
+## Slice brief
+
+You code one or more slices of a plan of c4-ish (the handoff names the plan file), in your own git worktree, starting from the commit you are given (check it out on a new branch `build/<slice>`).
+
+- Read first: `~/perso/CLAUDE.md` (personal repo: never push, never publish, git identity F2X, check `git config user.email` before the first commit), `package.json`, the plan file (your slice's `Demo:` and `Delivers:` lines), the rules it delivers, in `specs/board-file.md` ([REQ-DOC-…]) and in `specs/vue.md` ([REQ-VUE-…]), with the cases that define or cite them, and the slice's section in `.sdd/tracking/board-file.mdx` (its test list and its `Observed on:`).
+- Demo review: a slice ends when its demo can be played in the product itself, not only in tests. Stop there and show it to the PM; the next slice starts after their reply. The session that launched you shows it: you end with your report.
+- Tests: each test reads what the user gets (the screen, the file, the command's output), never a function that only tests call.
+- Commits, one each: first the pending tests of the slice turned into real failing tests (`it.todo` → `it` with a body; Arrange, Act and Assert separated by blank lines; titles unchanged), run and seen red; then the production code that turns them green. A test already green before the code is kept, and named in the report; a slice whose tests are all green that way gets its test commit only, and `no code` in its `Commits` cell. Messages: `test: board file <slice> … (red)` then `feat(board-file): <slice> …`, each ending with the `Co-Authored-By:` line the handoff gives. No comments in code by default. No in-place `sed -i` or `perl -pi`.
+- Code: the simplest thing that holds. The pages of the file are built from the same views as the screen, apart from its panels; the drawing code is reused, never copied. The PDF is made by the print window of the browser: no new dependency, and it works on the served page and on the static page. Do not build what a later slice delivers, but do not show a state that a later rule would call wrong without saying so in the report. States are words, never a colour alone; every control works with the keyboard and has an accessible name.
+- Checks before the report: `npm test` (nothing fails; the other slices may stay pending), `npm run typecheck`, and `node ~/.claude/local-plugins/sdd/bin/sdd.mts check contract --plan <plan file> --slice <slice>` (exit 0).
+- Demo: serve with `node src/command/cli.ts <folder> --port <free port>` run on a scratch copy of the fixtures (never on `test/fixtures`), open `http://127.0.0.1:<port>/` in a browser (the session's browser tool, or a headless browser), play the slice's `Demo:` line, make the real PDF with a headless Chrome (`--print-to-pdf`, or `Page.printToPDF` with `preferCSSPageSize`) and look at each of its pages as an image; stop the server you started. What you could not look at starts with "Not seen" and the reason.
+- Never touch `.sdd/tracking/`, `.sdd/contract.json`, `specs/`, a test title, a rule, an anchor or a priority. Never push.
+- End with this table and nothing else, one row per slice:
+
+| Slice | Commits | Tests (pass, pending) | Anchors its tests cite | What the demo showed | Gap to the prototype | Choices made in the PM's place |
+|---|---|---|---|---|---|---|
+
+## PM's move
+
+À toi : rien n'est à faire sur la V5. Tu peux demander les PR en brouillon (V4 puis V5), un des cas laissés pour plus tard (14, 15, 16, 18, 20, 21), ou une des vérifications non faites (impression, Firefox, CSV).

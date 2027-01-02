@@ -1,6 +1,7 @@
 import { type SexprList, headOf, parseSexpr } from './sexpr.ts';
 import { displayedNetName } from './net-name.ts';
-import { childNamed, childrenNamed, isList, numbers, property, required, valueOf } from './schematic.ts';
+import { type Point, arcExtremes, bezierPoints, boxOf, polygonTouchesBox } from './geometry.ts';
+import { childNamed, childrenNamed, isList, markedNotToOrder, numbers, property, required, strongestReason, valueOf } from './schematic.ts';
 
 export type NetNameKind = 'label' | 'sheet-pin' | 'power' | 'hidden-power';
 
@@ -42,11 +43,7 @@ export interface Circuit {
   readonly symbols: ReadonlyMap<string, SymbolState>;
   readonly partsOfSheet: ReadonlyMap<string, readonly PlacedPart[]>;
   readonly unannotatedReferences: ReadonlyMap<string, string>;
-}
-
-interface Point {
-  readonly x: number;
-  readonly y: number;
+  readonly areaMarks: ReadonlyMap<string, string>;
 }
 
 const SCALE = 10_000;
@@ -96,6 +93,7 @@ class UnannotatedReferences {
 interface LibraryPin {
   readonly x: number;
   readonly y: number;
+  readonly outline: readonly Point[];
   readonly number: string;
   readonly unit: number;
   readonly bodyStyle: number;
@@ -105,36 +103,86 @@ interface LibraryPin {
   readonly hiddenPowerName?: string;
 }
 
-function readLibrary(root: SexprList): Map<string, { pins: LibraryPin[]; isPower: boolean; isLocalPower: boolean }> {
-  const library = new Map<string, { pins: LibraryPin[]; isPower: boolean; isLocalPower: boolean }>();
+const pointOf = (list: SexprList | undefined): Point => {
+  const [x = 0, y = 0] = numbers(list);
+  return { x, y };
+};
+
+const pointsOf = (shape: SexprList): Point[] => {
+  const points = childNamed(shape, 'pts');
+  return points ? childrenNamed(points, 'xy').map(pointOf) : [];
+};
+
+const squareAround = ({ x, y }: Point, halfSide: number): Point[] => [{ x: x - halfSide, y: y - halfSide }, { x: x + halfSide, y: y + halfSide }];
+
+const PIN_END_RADIUS = 0.381;
+
+function drawingPoints(unitSymbol: SexprList): Point[] {
+  const ofShapes = (head: string, points: (shape: SexprList) => Point[]) =>
+    childrenNamed(unitSymbol, head).flatMap((shape) => {
+      const stroke = childNamed(shape, 'stroke');
+      const [width = 0] = numbers(stroke && childNamed(stroke, 'width'));
+      return points(shape).flatMap((point) => squareAround(point, Math.max(width, 0) / 2));
+    });
+  const namedPoint = (shape: SexprList, name: string) => pointOf(childNamed(shape, name));
+  return [
+    ...ofShapes('rectangle', (shape) => [namedPoint(shape, 'start'), namedPoint(shape, 'end')]),
+    ...ofShapes('polyline', pointsOf),
+    ...ofShapes('bezier', (shape) => bezierPoints(pointsOf(shape) as [Point, Point, Point, Point])),
+    ...ofShapes('arc', (shape) => arcExtremes(namedPoint(shape, 'start'), namedPoint(shape, 'mid'), namedPoint(shape, 'end'))),
+    ...ofShapes('circle', (shape) => {
+      const { x, y } = namedPoint(shape, 'center');
+      const [radius = 0] = numbers(childNamed(shape, 'radius'));
+      return [{ x: x - radius, y: y - radius }, { x: x + radius, y: y + radius }];
+    }),
+  ];
+}
+
+interface LibrarySymbol {
+  readonly pins: LibraryPin[];
+  readonly drawing: { readonly unit: number; readonly bodyStyle: number; readonly points: readonly Point[] }[];
+  readonly isPower: boolean;
+  readonly isLocalPower: boolean;
+}
+
+const isOfPlacedUnit = (part: { readonly unit: number; readonly bodyStyle: number }, unit: number, bodyStyle: number) =>
+  (part.unit === 0 || part.unit === unit) && (part.bodyStyle === 0 || part.bodyStyle === bodyStyle);
+
+function readLibrary(root: SexprList): Map<string, LibrarySymbol> {
+  const library = new Map<string, LibrarySymbol>();
   const libSymbols = childNamed(root, 'lib_symbols');
   for (const symbol of libSymbols ? childrenNamed(libSymbols, 'symbol') : []) {
     const name = required(valueOf(symbol), 'library symbol name');
     const pins: LibraryPin[] = [];
+    const drawing: LibrarySymbol['drawing'] = [];
     for (const unitSymbol of childrenNamed(symbol, 'symbol')) {
       const match = /_(\d+)_(\d+)$/.exec(required(valueOf(unitSymbol), 'unit name'));
       const unit = Number(match?.[1] ?? 0);
       const bodyStyle = Number(match?.[2] ?? 0);
+      drawing.push({ unit, bodyStyle, points: drawingPoints(unitSymbol) });
       for (const pin of childrenNamed(unitSymbol, 'pin')) {
-        const [x = 0, y = 0] = numbers(childNamed(pin, 'at'));
+        const [x = 0, y = 0, angle = 0] = numbers(childNamed(pin, 'at'));
+        const [length = 0] = numbers(childNamed(pin, 'length'));
+        const bodyEnd = { x: x + length * Math.round(Math.cos((angle * Math.PI) / 180)), y: y + length * Math.round(Math.sin((angle * Math.PI) / 180)) };
         const pinNumber = required(valueOf(childNamed(pin, 'number')), 'pin number');
         const isHidden = valueOf(childNamed(pin, 'hide')) === 'yes' || pin.items.some((item) => item.kind === 'atom' && item.raw === 'hide');
         const type = pin.items[1]?.kind === 'atom' ? pin.items[1].raw : '';
+        const outline = isHidden ? [] : [...squareAround({ x, y }, type === 'no_connect' ? 0 : PIN_END_RADIUS), bodyEnd];
         const pinName = valueOf(childNamed(pin, 'name')) ?? '';
-        pins.push({ x, y, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', isPowerOutput: type === 'power_out', isNoConnect: type === 'no_connect', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
+        pins.push({ x, y, outline, number: pinNumber, unit, bodyStyle, isPowerInput: type === 'power_in', isPowerOutput: type === 'power_out', isNoConnect: type === 'no_connect', ...(isHidden && type === 'power_in' ? { hiddenPowerName: pinName } : {}) });
       }
     }
     const power = childNamed(symbol, 'power');
-    library.set(name, { pins, isPower: power !== undefined, isLocalPower: power?.items[1]?.kind === 'atom' && power.items[1].raw === 'local' });
+    library.set(name, { pins, drawing, isPower: power !== undefined, isLocalPower: power?.items[1]?.kind === 'atom' && power.items[1].raw === 'local' });
   }
   return library;
 }
 
-function placePin(pin: LibraryPin, symbol: SexprList): Point {
+function placeOnSheet(libraryPoint: Point, symbol: SexprList): Point {
   const { angle } = atOf(symbol);
   const [sx = 0, sy = 0] = numbers(childNamed(symbol, 'at'));
-  let x = pin.x;
-  let y = -pin.y;
+  let x = libraryPoint.x;
+  let y = -libraryPoint.y;
   const radians = (angle * Math.PI) / 180;
   const cos = Math.round(Math.cos(radians));
   const sin = Math.round(Math.sin(radians));
@@ -143,6 +191,14 @@ function placePin(pin: LibraryPin, symbol: SexprList): Point {
   if (mirror === 'x') y = -y;
   if (mirror === 'y') x = -x;
   return toPoint(sx + x, sy + y);
+}
+
+function readMarkedAreas(root: SexprList): { readonly corners: readonly Point[]; readonly reason: string }[] {
+  return childrenNamed(root, 'rule_area').flatMap((area) => {
+    const reason = markedNotToOrder(area);
+    const outline = childNamed(area, 'polyline');
+    return reason === undefined || !outline ? [] : [{ reason, corners: pointsOf(outline).map(({ x, y }) => toPoint(x, y)) }];
+  });
 }
 
 const isOnSegment = (point: Point, start: Point, end: Point) =>
@@ -185,6 +241,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   const powerFlagNodes = new Set<string>();
   const partsOfSheet = new Map<string, PlacedPart[]>();
   const unannotated = new UnannotatedReferences();
+  const areaMarks = new Map<string, string>();
   const placedPins: { readonly reference: string; readonly pin: string; readonly pointNode: string; readonly isNoConnect: boolean; readonly isInBom: boolean; readonly packagePins: readonly string[] }[] = [];
   const names: { readonly node: string; readonly name: NetName }[] = [];
   const nameAt = (node: string, kind: NetNameKind, name: string, instancePath: string) => names.push({ node, name: { kind, name, instancePath } });
@@ -203,6 +260,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   const visit = (fileName: string, instancePath: string): void => {
     const root = rootOf(fileName);
     const library = readLibrary(root);
+    const markedAreas = readMarkedAreas(root);
     const node = (kind: string, id: string) => `${instancePath}|${kind}|${id}`;
     const pointNode = (point: Point) => node('point', keyOf(point));
     const segments: [Point, Point, string][] = [];
@@ -259,10 +317,21 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
         .find((path) => valueOf(path) === instancePath);
       const written = reference ? valueOf(childNamed(reference, 'reference')) : undefined;
       if (!written) continue;
-      const referenceName = unannotated.nameOf(written, libraryName, unit, `${instancePath}/${valueOf(childNamed(symbol, 'uuid')) ?? ''}`);
+      const identity = `${instancePath}/${valueOf(childNamed(symbol, 'uuid')) ?? ''}`;
+      const referenceName = unannotated.nameOf(written, libraryName, unit, identity);
       const pins = definition.pins
-        .filter((pin) => (pin.unit === 0 || pin.unit === unit) && (pin.bodyStyle === 0 || pin.bodyStyle === bodyStyle))
-        .map((pin) => ({ pin, point: placePin(pin, symbol) }));
+        .filter((pin) => isOfPlacedUnit(pin, unit, bodyStyle))
+        .map((pin) => ({ pin, point: placeOnSheet(pin, symbol) }));
+      if (markedAreas.length > 0) {
+        const drawn = definition.drawing
+          .filter((part) => isOfPlacedUnit(part, unit, bodyStyle))
+          .flatMap((part) => part.points)
+          .map((point) => placeOnSheet(point, symbol));
+        const outline = [...drawn, ...pins.flatMap(({ pin }) => pin.outline.map((point) => placeOnSheet(point, symbol)))];
+        const box = boxOf(outline.length > 0 ? outline : [atOf(symbol).point]);
+        const reason = strongestReason(markedAreas.filter((area) => polygonTouchesBox(area.corners, box)).map((area) => area.reason));
+        if (reason !== undefined) areaMarks.set(identity, reason);
+      }
       if (!referenceName.startsWith('#')) {
         const points = pins.length > 0 ? pins.map(({ point }) => point) : [atOf(symbol).point];
         parts.push({ reference: referenceName, points: points.map((point) => [point.x / SCALE, point.y / SCALE]) });
@@ -331,6 +400,7 @@ export function readCircuit(rootFileName: string, sources: ReadonlyMap<string, s
   return {
     powerInputPins,
     powerOutputPins,
+    areaMarks,
     powerFlagNets: [...new Set([...powerFlagNodes].flatMap((node) => netOfGroup.get(groupOf(node)) ?? []))],
     partsOfSheet,
     unannotatedReferences: unannotated.ofSymbol,
