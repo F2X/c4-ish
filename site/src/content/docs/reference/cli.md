@@ -14,7 +14,7 @@ c4-ish <KiCad project folder> [project] [--port <number> | --static <page.html>]
 | `<KiCad project folder>` | `.` | A folder holding at least one `.kicad_pro` |
 | `[project]` | the only project of the folder | Which project to open when the folder holds several |
 | `--port <number>` | a free port | The port of the served view |
-| `--static <page.html>` | — | Write the view to this file and exit, instead of serving it |
+| `--static <page.html>` | — | Write the view to this file, whose name ends in `.html`, and exit, instead of serving it. A page already there is replaced |
 
 ## Modes
 
@@ -39,6 +39,7 @@ c4-ish <KiCad project folder> [project] [--port <number> | --static <page.html>]
 | `<folder> holds N projects: …` | Several projects and none named |
 | `<folder> holds no project <name>: …` | The named project is not there |
 | `--port expects a number`, `--static expects the path of the page to write` | A missing or wrong option value |
+| `--static writes an HTML page: <file> does not end in .html` | The file to write is not a page, for example a `.kicad_sch`. Nothing is written |
 
 ## Requirements
 
