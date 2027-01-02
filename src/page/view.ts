@@ -351,7 +351,10 @@ function awaitNextStep(): void {
 function renderKeepingFocus(): void {
   const focused = document.activeElement;
   renderAtStep();
-  if (focused && focused !== document.body) focusButton(focused.id);
+  if (!focused || focused === document.body) return;
+  const sameText = focused.id ? undefined : [...document.querySelectorAll<HTMLElement>(focused.tagName)].find((candidate) => candidate.textContent === focused.textContent);
+  if (sameText) sameText.focus({ preventScroll: true });
+  else focusButton(focused.id);
 }
 
 function renderAtStep(): void {
@@ -360,8 +363,8 @@ function renderAtStep(): void {
 }
 
 function focusButton(id: string): void {
-  const again = document.getElementById(id) as HTMLButtonElement | null;
-  (again && !again.disabled ? again : document.getElementById(playback ? STOP_ID : PLAY_ID))?.focus({ preventScroll: true });
+  const again = document.getElementById(id) as HTMLElement | null;
+  (again && !(again as HTMLButtonElement).disabled ? again : document.getElementById(playback ? STOP_ID : PLAY_ID))?.focus({ preventScroll: true });
 }
 
 function playbackButton(id: string, text: string, isDisabled: boolean, action: () => void): HTMLButtonElement {
@@ -415,6 +418,8 @@ function removeAllButton(): HTMLButtonElement[] {
 }
 
 const stepClass = (key: string) => (currentStepKeys.has(key) ? ' is-current-step' : '');
+
+const linkId = (key: string) => `link-${key.replaceAll('\u0000', ' – ')}`;
 
 const linkClass = (key: string) => `link${selected === key ? ' is-selected' : ''}${stepClass(key)}`;
 
@@ -538,7 +543,7 @@ function labelledLink(link: PlacedLink, between: string, taken: PlacedArea[]): {
 function outsideLink(link: PlacedLink, taken: PlacedArea[]): SVGGElement {
   const key = outsideKey(link.outside ?? '');
   const d = pathOf(link.points);
-  const group = svg('g', { class: linkClass(key) });
+  const group = svg('g', { id: linkId(key), class: linkClass(key) });
   const ends = {
     ...(link.arrowheads.includes(link.blocks[0]) ? { 'marker-start': `url(#link-arrow-${link.kind})` } : {}),
     ...(link.arrowheads.includes(link.blocks[1]) ? { 'marker-end': `url(#link-arrow-${link.kind})` } : {}),
@@ -626,7 +631,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     if (!link) continue;
     const points = placedLink.points;
     const d = pathOf(points);
-    const group = svg('g', { class: linkClass(linkKey(link)) });
+    const group = svg('g', { id: linkId(linkKey(link)), class: linkClass(linkKey(link)) });
     const ends = {
       ...(placedLink.arrowheads.includes(placedLink.blocks[0]) ? { 'marker-start': `url(#link-arrow-${placedLink.kind})` } : {}),
       ...(placedLink.arrowheads.includes(placedLink.blocks[1]) ? { 'marker-end': `url(#link-arrow-${placedLink.kind})` } : {}),
@@ -645,7 +650,7 @@ function drawLevel(level: Level, shown: PlacedLevel): SVGSVGElement {
     const shared = level.sharedSignals[index];
     if (!shared) return;
     const key = sharedSignalKey(shared);
-    const group = svg('g', { class: linkClass(key) });
+    const group = svg('g', { id: linkId(key), class: linkClass(key) });
     for (const line of point.lines) group.append(...stepCasing(key, pathOf(line.points)));
     for (const line of point.lines) {
       const d = pathOf(line.points);

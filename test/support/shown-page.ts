@@ -35,7 +35,10 @@ export class ShownNode {
 
   append(...added: (ShownNode | string)[]) { this.children.push(...added); }
   replaceChildren(...added: (ShownNode | string)[]) { this.children.splice(0, this.children.length, ...added); }
-  setAttribute(name: string, value: string) { this.attributes.set(name, value); }
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
+    if (name === 'id') this.id = value;
+  }
   addEventListener(type: string, listener: () => void) { this.#listeners.set(type, listener); }
   click() { this.fire('click'); }
   fire(type: string) { this.#listeners.get(type)!(); }
