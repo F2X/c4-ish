@@ -20,11 +20,14 @@ export class ShownNode {
   scrollLeft = 0;
   scrollTop = 0;
   #isPopoverOpen = false;
+  onFocus: (() => void) | undefined;
 
   constructor(tag: string, textContent?: string) {
     this.tag = tag;
     this.textContent = textContent;
   }
+
+  get tagName(): string { return this.tag; }
 
   get text(): string {
     return [this.textContent ?? '', ...this.children.map((child) => (typeof child === 'string' ? child : child.text))].join('');
@@ -32,7 +35,10 @@ export class ShownNode {
 
   append(...added: (ShownNode | string)[]) { this.children.push(...added); }
   replaceChildren(...added: (ShownNode | string)[]) { this.children.splice(0, this.children.length, ...added); }
-  setAttribute(name: string, value: string) { this.attributes.set(name, value); }
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
+    if (name === 'id') this.id = value;
+  }
   addEventListener(type: string, listener: () => void) { this.#listeners.set(type, listener); }
   click() { this.fire('click'); }
   fire(type: string) { this.#listeners.get(type)!(); }
@@ -40,7 +46,10 @@ export class ShownNode {
   showPopover() { this.#isPopoverOpen = true; }
   hidePopover() { this.#isPopoverOpen = false; }
   getBoundingClientRect() { return { left: 0, right: 0, top: 0 }; }
-  focus() { this.#listeners.get('focus')?.(); }
+  focus() {
+    this.onFocus?.();
+    this.#listeners.get('focus')?.();
+  }
   remove() {}
   scrollIntoView() { this.isAskedIntoView = true; }
   querySelector() { return null; }
@@ -95,6 +104,13 @@ interface Driver {
   view: unknown;
   prints: number;
   changed?: () => void;
+}
+
+const focusedNodes = new WeakMap<ShownNode, ShownNode>();
+
+export function focusedNode(page: ShownNode): ShownNode {
+  const focused = focusedNodes.get(page);
+  return focused && page.findAll((node) => node === focused).length > 0 ? focused : page;
 }
 
 const drivers = new WeakMap<ShownNode, Driver>();
@@ -186,13 +202,20 @@ async function runPage({ view, data, markup, script, levelPath, isServed, today,
   const driver: Driver = { isTimeHeld: false, now: 0, lastTimer: 0, timers: new Map(), view, prints: 0 };
   const body = new ShownNode('body');
   const shapes = { content: { cloneNode: () => ({ querySelector: (selector: string) => (selector === '.legend' ? legendOfTheTemplate(markup) : new ShownNode('shapes')) }) } };
+  const created = (tag: string) => {
+    const node = new ShownNode(tag);
+    node.onFocus = () => void focusedNodes.set(body, node);
+    return node;
+  };
   const document = {
     body,
-    getElementById: (id: string) => (id === 'c4-ish-views' && !isServed ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
-    createElement: (tag: string) => new ShownNode(tag),
-    createElementNS: (_: string, tag: string) => new ShownNode(tag),
+    get activeElement() { return focusedNode(body); },
+    getElementById: (id: string) => (id === '' ? null : id === 'c4-ish-views' && !isServed ? new ShownNode('script', data) : id === 'c4-ish-shapes' ? shapes : (body.findAll((node) => node.id === id || node.attributes.get('id') === id)[0] ?? null)),
+    createElement: created,
+    createElementNS: (_: string, tag: string) => created(tag),
     getElementsByClassName: (name: string) => body.findAll((node) => (node.attributes.get('class') ?? node.className).split(' ').includes(name)),
     querySelector: () => null,
+    querySelectorAll: (tag: string) => body.findAll((node) => node.tag === tag),
     addEventListener: () => {},
   };
   const location = { search: '', pathname: '/', hash: `#${levelPath.map(encodeURIComponent).join('/')}` };

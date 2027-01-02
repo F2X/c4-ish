@@ -16,7 +16,7 @@ const simulatedProbe = () => simulating(sondeXilinx());
 
 const simulatedProgrammer = () => simulating(picProgrammer());
 
-async function pulledBothWays(): Promise<ShownNode> {
+async function pulledBothWays(lower = 'GND'): Promise<ShownNode> {
   const folder = await writeProject('divider', {
     components: [
       { reference: 'R1', at: [20.32, 20.32] },
@@ -25,7 +25,7 @@ async function pulledBothWays(): Promise<ShownNode> {
     ],
     powers: [
       { name: 'VCC', at: [20.32, 16.51] },
-      { name: 'GND', at: [50.8, 16.51] },
+      { name: lower, at: [50.8, 16.51] },
     ],
     labels: [
       { name: 'MID', at: [20.32, 24.13] },
@@ -85,6 +85,14 @@ describe('V4 T12 where a state comes from', () => {
 
   it('should show "unknown" on a signal that one resistor links to VCC and another to GND when nothing drives it on a test schematic · REQ-SIM-ntwn', async () => {
     const page = await pulledBothWays();
+
+    await simulating(Promise.resolve(page));
+
+    assert.deepEqual(stateAndReason(rowIn(blockPanel(page, BLOCK), 'MID')), ['unknown', '']);
+  });
+
+  it('should show "unknown" on a signal that one resistor links to VCC and another to -12V, a supply whose state is unknown, when nothing drives it on a test schematic · REQ-SIM-5s26', async () => {
+    const page = await pulledBothWays('-12V');
 
     await simulating(Promise.resolve(page));
 

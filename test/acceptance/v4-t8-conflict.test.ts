@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { openProject } from '../../src/command/project-folder.ts';
 import { writeProject } from '../support/kicad-schematic.ts';
 import { holdTime, passTime, type ShownNode, shownPage } from '../support/shown-page.ts';
-import { drawnSignals, picProgrammer, set, simulating, stateIn, stateOf } from '../support/simulated-page.ts';
+import { drawnSignals, picProgrammer, set, setIn, simulating, stateIn, stateOf } from '../support/simulated-page.ts';
 
 const BLOCK = 'Buffers';
 
@@ -35,6 +35,28 @@ async function twoOpposedOutputs(): Promise<ShownNode> {
     ],
   });
   const board = await openProject(folder, 'two_outputs', TWO_OUTPUTS_TEXT);
+  return shownPage(board, [board.root.title]);
+}
+
+async function twoGatesInARow(): Promise<ShownNode> {
+  const folder = await writeProject('two_gates', {
+    components: [
+      { reference: 'U1', symbol: 'BUFFERS', value: '74LS125', at: [20.32, 20.32] },
+      { reference: 'J1', symbol: 'IC', value: 'CONN', at: [76.2, 58.42] },
+    ],
+    powers: [
+      { name: 'GND', at: [20.32, 22.86] },
+      { name: 'GND', at: [20.32, 30.48] },
+    ],
+    labels: [
+      { name: 'FIRST', at: [20.32, 25.4] },
+      { name: 'MIDDLE', at: [20.32, 27.94] },
+      { name: 'MIDDLE', at: [20.32, 33.02] },
+      { name: 'LAST', at: [20.32, 35.56] },
+      { name: 'LAST', at: [76.2, 54.61] },
+    ],
+  });
+  const board = await openProject(folder, 'two_gates', `block "${BLOCK}"\n  U1 J1\n`);
   return shownPage(board, [board.root.title]);
 }
 
@@ -109,5 +131,15 @@ describe('V4 T8 conflict', () => {
     await simulating(Promise.resolve(page));
 
     assert.deepEqual([stateIn(page, BLOCK, 'OUT'), stateIn(page, BLOCK, 'NEXT')], ['conflict', 'unknown']);
+  });
+
+  it('should keep a signal at 1 with the word "set" when the only state that opposes it goes through a signal in conflict on a test schematic · REQ-SIM-xhdb', async () => {
+    const page = await simulating(twoGatesInARow());
+    setIn(page, BLOCK, 'FIRST', 1);
+    setIn(page, BLOCK, 'LAST', 1);
+
+    setIn(page, BLOCK, 'MIDDLE', 0);
+
+    assert.deepEqual(['FIRST', 'MIDDLE', 'LAST'].map((name) => stateIn(page, BLOCK, name)), ['1 (set)', 'conflict', '1 (set)']);
   });
 });
