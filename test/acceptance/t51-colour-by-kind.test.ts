@@ -46,10 +46,10 @@ function assertColour(css: string, name: string, light: string, dark: string) {
 }
 
 describe('tell power from signal by colour too', () => {
-  it('should draw power links, rails, their arrowheads and their branch points in orange, #b45f00 in the light theme and #f0a83a in the dark one, on top of their 4 px stroke, when the page is opened · REQ-VUE-hrba', async () => {
+  it('should draw power links, rails, their arrowheads and their branch points in copper, #8f4208 in the light theme and #ffb27d in the dark one, on top of their 4 px stroke, when the page is opened · REQ-VUE-hrba', async () => {
     const css = await stylesheet();
 
-    assertColour(css, 'power', '#b45f00', '#f0a83a');
+    assertColour(css, 'power', '#8f4208', '#ffb27d');
     for (const selector of ['.link-line.is-power', '.supply-line']) assert.match(declarationsOf(css, selector), /stroke:\s*var\(--power\)/, selector);
     for (const selector of ['.link-arrow.is-power', '.supply-arrow', '.branch-dot', '.supply-point']) assert.match(declarationsOf(css, selector), /fill:\s*var\(--power\)/, selector);
     assert.match(declarationsOf(css, '.link-line.is-thick'), /stroke-width:\s*4/);
@@ -63,16 +63,16 @@ describe('tell power from signal by colour too', () => {
     assert.ok((rail?.branches.length ?? 0) > 0);
   });
 
-  it('should draw signal links and their arrowheads in blue, #0b5cad in the light theme and #6db3f2 in the dark one, on top of their thin stroke, when the page is opened · REQ-VUE-kjte', async () => {
+  it('should draw signal links and their arrowheads in teal, #135a63 in the light theme and #8ad0d6 in the dark one, on top of their thin stroke, when the page is opened · REQ-VUE-kjte', async () => {
     const css = await stylesheet();
 
-    assertColour(css, 'signal', '#0b5cad', '#6db3f2');
+    assertColour(css, 'signal', '#135a63', '#8ad0d6');
     assert.match(declarationsOf(css, '.link-line.is-signal'), /stroke:\s*var\(--signal\)/);
     assert.match(declarationsOf(css, '.link-arrow.is-signal'), /fill:\s*var\(--signal\)/);
     assert.match(declarationsOf(css, '.link-line'), /stroke-width:\s*1\.5/);
   });
 
-  it('should colour the bar of a "Power supply" block orange, the legend stroke "power" orange and the legend stroke "signal" blue, when the page is opened · REQ-VUE-a01t', async () => {
+  it('should colour the bar of a "Power supply" block copper, the legend stroke "power" copper and the legend stroke "signal" teal, when the page is opened · REQ-VUE-a01t', async () => {
     const css = await stylesheet();
 
     assert.match(declarationsOf(css, '.block rect.category-bar'), /fill:\s*var\(--power\)/);
