@@ -41,7 +41,7 @@ are on before she does anything.
 | Rule | Priority |
 |---|---|
 | REQ-SIM-6amv The view opens with no state shown; a switch "Simulate" shows them. | M V4 |
-| REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1; a name that starts with `VCC` or `VDD` is not enough. | M V4 |
+| REQ-SIM-sd7q Without being set, the ground counts as 0, and a supply marked by a KiCad power symbol or by a `power` line of the blocks text counts as 1, except when its name says that it is negative, at 0 V or a neutral (`-12V`, `V-`, `VNEG`, `VSS`, `VEE`, `0V`, `NEUT`): it stays unknown until the engineer sets it; a name that starts with `VCC` or `VDD` is not enough. | M V4 |
 | REQ-SIM-5s26 A signal that is neither set nor deduced shows the word "unknown", never a 0 by default, except those of [REQ-SIM-q6tz] and those that are not driven ([REQ-SIM-528f]). | M V4 |
 | REQ-SIM-5t8h The engineer removes the state set on a signal with a button "Remove", shown next to the buttons 0 and 1 while a state is set; the signal becomes deduced or unknown again. | S V4 |
 
